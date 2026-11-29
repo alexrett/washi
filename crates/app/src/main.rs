@@ -7,6 +7,7 @@ mod appearance;
 mod document;
 mod filetree;
 mod images;
+mod instance;
 mod keys;
 mod pasteboard;
 mod settings_window;
@@ -88,46 +89,73 @@ pub(crate) mod actions {
 }
 
 fn main() {
-    let open_paths: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
+    let open_paths = instance::paths_from_args();
     let session_dir = std::env::var_os("NOTE_WRITER_SESSION_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| SessionStore::default_dir(APP_ID));
+    let data_dir = session_dir.parent().map(PathBuf::from).unwrap_or_else(|| session_dir.clone());
+
+    // A second launch hands its files to the running app.
+    let listener = match instance::claim(&data_dir, &open_paths) {
+        instance::Claim::HandedOver => return,
+        instance::Claim::Primary(listener) => listener,
+    };
+
     let store = SessionStore::open(&session_dir).unwrap_or_else(|e| {
         eprintln!("note-writer: cannot open session dir {}: {e}", session_dir.display());
         std::process::exit(1);
     });
     let loaded = store.load();
 
-    gpui_kit::application()
-        .with_assets(gpui_kit::assets::AllAssets)
-        .run(move |cx| {
-            gpui_kit::init(cx);
-            markdown_editor::init(cx);
-            cx.bind_keys(keys::default_bindings());
-            // With no window to ask, quit right away.
-            cx.on_action(|_: &Quit, cx| cx.quit());
-            cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
-            let data_dir = session_dir.parent().map(PathBuf::from).unwrap_or_else(|| session_dir.clone());
-            let _ = DATA_DIR.set(data_dir.clone());
-            appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
-            // Snapshot every default binding, apply keymap.json, build menus.
-            keys::Keymap::init(data_dir.join("keymap.json"), cx);
+    // Files to open while running: from Finder / the Dock, and from later
+    // launches. Finder's may arrive before the window exists; they wait.
+    let (open_tx, mut open_rx) = futures::channel::mpsc::unbounded::<instance::Batch>();
+    if let Some(listener) = listener {
+        instance::listen(listener, open_tx.clone());
+    }
+    let app = gpui_kit::application().with_assets(gpui_kit::assets::AllAssets);
+    app.on_open_urls(move |urls| {
+        let _ = open_tx.unbounded_send(instance::paths_from_urls(&urls));
+    });
+    app.run(move |cx| {
+        gpui_kit::init(cx);
+        markdown_editor::init(cx);
+        cx.bind_keys(keys::default_bindings());
+        // With no window to ask, quit right away.
+        cx.on_action(|_: &Quit, cx| cx.quit());
+        cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
+        let _ = DATA_DIR.set(data_dir.clone());
+        appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
+        // Snapshot every default binding, apply keymap.json, build menus.
+        keys::Keymap::init(data_dir.join("keymap.json"), cx);
 
-            let window_bounds = match loaded.session.ui.window {
-                Some(r) if r.width >= 300. && r.height >= 200. => WindowBounds::Windowed(Bounds::new(
-                    point(px(r.x), px(r.y)),
-                    size(px(r.width), px(r.height)),
-                )),
-                _ => WindowBounds::centered(None, size(px(1100.), px(780.)), cx),
-            };
-            let options = WindowOptions {
-                window_bounds: Some(window_bounds),
-                ..Default::default()
-            };
-            gpui_kit::open_window(options, cx, |window, cx| {
-                cx.new(|cx| Workspace::restore(store, loaded, open_paths, window, cx))
-            })
-            .expect("failed to open window");
-            cx.activate(true);
-        });
+        let window_bounds = match loaded.session.ui.window {
+            Some(r) if r.width >= 300. && r.height >= 200. => WindowBounds::Windowed(Bounds::new(
+                point(px(r.x), px(r.y)),
+                size(px(r.width), px(r.height)),
+            )),
+            _ => WindowBounds::centered(None, size(px(1100.), px(780.)), cx),
+        };
+        let options = WindowOptions {
+            window_bounds: Some(window_bounds),
+            ..Default::default()
+        };
+        let (window, workspace) = gpui_kit::open_window(options, cx, |window, cx| {
+            cx.new(|cx| Workspace::restore(store, loaded, open_paths, window, cx))
+        })
+        .expect("failed to open window");
+        cx.activate(true);
+
+        cx.spawn(async move |cx| {
+            use futures::StreamExt as _;
+            while let Some(batch) = open_rx.next().await {
+                let _ = cx.update_window(window, |_, window, cx| {
+                    workspace.update(cx, |workspace, cx| workspace.open_paths(batch, window, cx));
+                    window.activate_window();
+                });
+                cx.update(|cx| cx.activate(true));
+            }
+        })
+        .detach();
+    });
 }

@@ -155,9 +155,7 @@ impl Workspace {
         let kept = this.session(cx);
         this.persist.store.collect_garbage(&kept);
 
-        for path in open_paths {
-            this.open_path(path, window, cx);
-        }
+        this.open_paths(open_paths, window, cx);
         if this.docs.is_empty() {
             this.new_tab(window, cx);
         }
@@ -337,6 +335,26 @@ impl Workspace {
     }
 
     // ---- files ------------------------------------------------------------
+
+    /// Open files as tabs; a folder becomes the sidebar's root.
+    pub fn open_paths(&mut self, paths: Vec<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
+        if paths.is_empty() {
+            return;
+        }
+        for path in paths {
+            if path.is_dir() {
+                self.set_tree_root(std::fs::canonicalize(&path).unwrap_or(path), cx);
+            } else {
+                self.open_path(path, window, cx);
+            }
+        }
+        if let Some(doc) = self.active_doc().cloned() {
+            Document::focus(&doc, window, cx);
+        }
+        self.update_watches(cx);
+        self.schedule_flush(cx);
+        cx.notify();
+    }
 
     pub fn open_path(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         let path = std::fs::canonicalize(&path).unwrap_or(path);

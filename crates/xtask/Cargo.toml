@@ -1,0 +1,10 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Build helpers: `cargo run -p xtask -- icon` makes assets/AppIcon.icns."
+
+[dependencies]
+resvg = "0.45"

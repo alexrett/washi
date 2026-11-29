@@ -1,0 +1,116 @@
+//! One running app per data folder. Files opened from Finder or dropped on
+//! the Dock icon arrive through `application:openURLs:` (macOS already
+//! routes them to the running app). A second launch from a terminal or a
+//! script would fight the first over the session, so it hands its paths to
+//! the running app over a Unix socket and exits.
+
+use std::io::{Read as _, Write as _};
+use std::os::unix::net::{UnixListener, UnixStream};
+use std::path::{Path, PathBuf};
+
+use futures::channel::mpsc::UnboundedSender;
+
+/// Files (or folders) to open; an empty batch just brings the app forward.
+pub type Batch = Vec<PathBuf>;
+
+/// The socket of the app that owns `data_dir`. Kept in the temp folder:
+/// socket paths are limited to ~100 bytes.
+fn socket_path(data_dir: &Path) -> PathBuf {
+    // FNV-1a: stable across builds, unlike std's hasher.
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in data_dir.as_os_str().as_encoded_bytes() {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x0100_0000_01b3);
+    }
+    std::env::temp_dir().join(format!("{}-{hash:016x}.sock", crate::APP_ID))
+}
+
+pub enum Claim {
+    /// This is the running app; the listener (if the socket could be made)
+    /// takes later launches.
+    Primary(Option<UnixListener>),
+    /// The paths went to the app already running; exit.
+    HandedOver,
+}
+
+/// Become the running app, or hand `paths` to the one already running.
+pub fn claim(data_dir: &Path, paths: &[PathBuf]) -> Claim {
+    let socket = socket_path(data_dir);
+    if let Ok(mut stream) = UnixStream::connect(&socket) {
+        let message: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+        if stream.write_all(message.join("\n").as_bytes()).is_ok() {
+            return Claim::HandedOver;
+        }
+    }
+    // Nobody answers: a socket left behind by a crash.
+    let _ = std::fs::remove_file(&socket);
+    match UnixListener::bind(&socket) {
+        Ok(listener) => Claim::Primary(Some(listener)),
+        Err(e) => {
+            // Still run; only the hand-over is lost.
+            eprintln!("note-writer: cannot listen on {}: {e}", socket.display());
+            Claim::Primary(None)
+        }
+    }
+}
+
+/// Serve later launches: each connection is one batch.
+pub fn listen(listener: UnixListener, tx: UnboundedSender<Batch>) {
+    std::thread::Builder::new()
+        .name("instance".into())
+        .spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { continue };
+                let mut message = String::new();
+                if stream.read_to_string(&mut message).is_err() {
+                    continue;
+                }
+                let batch = message.lines().filter(|l| !l.is_empty()).map(PathBuf::from).collect();
+                if tx.unbounded_send(batch).is_err() {
+                    break;
+                }
+            }
+        })
+        .expect("instance thread");
+}
+
+/// Paths from `file://` URLs (Finder, the Dock).
+pub fn paths_from_urls(urls: &[String]) -> Batch {
+    urls.iter()
+        .filter_map(|url| {
+            let rest = url.strip_prefix("file://")?;
+            let rest = rest.strip_prefix("localhost").unwrap_or(rest);
+            Some(PathBuf::from(note_core::paths::percent_decode(rest)))
+        })
+        .collect()
+}
+
+/// Command-line arguments as absolute paths (the running app has its own
+/// working folder). Skips the `-psn_…` argument old macOS versions add.
+pub fn paths_from_args() -> Batch {
+    std::env::args_os()
+        .skip(1)
+        .filter(|a| !a.to_string_lossy().starts_with("-psn_"))
+        .map(PathBuf::from)
+        .map(|p| std::path::absolute(&p).unwrap_or(p))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::paths_from_urls;
+    use std::path::PathBuf;
+
+    #[test]
+    fn file_urls_become_paths() {
+        let urls = vec![
+            "file:///Users/me/My%20Notes/%D0%B7%D0%B0%D0%BC%D0%B5%D1%82%D0%BA%D0%B0.md".to_string(),
+            "file://localhost/tmp/a.md".to_string(),
+            "https://example.com/x.md".to_string(),
+        ];
+        assert_eq!(
+            paths_from_urls(&urls),
+            vec![PathBuf::from("/Users/me/My Notes/заметка.md"), PathBuf::from("/tmp/a.md")]
+        );
+    }
+}
