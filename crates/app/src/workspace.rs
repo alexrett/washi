@@ -101,7 +101,10 @@ impl Workspace {
         let (watcher, mut changes) = Watcher::new();
         let mut subscriptions = Vec::new();
         subscriptions.push(cx.observe_window_activation(window, |this, window, cx| {
-            if !window.is_window_active() {
+            if window.is_window_active() {
+                // Pick up keymap.json edited in another app.
+                crate::keys::Keymap::reload_if_changed(cx);
+            } else {
                 this.flush(cx);
             }
         }));
@@ -660,6 +663,110 @@ impl Workspace {
         }
     }
 
+    // ---- edit and format -----------------------------------------------------
+
+    /// Send an edit command to whichever editor the active tab shows.
+    fn forward(&mut self, wysiwyg: &str, source: Box<dyn Action>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        Document::focus(&doc, window, cx);
+        if doc.read(cx).is_source_mode() {
+            window.dispatch_action(source, cx);
+        } else if let Ok(action) = cx.build_action(wysiwyg, None) {
+            window.dispatch_action(action, cx);
+        }
+    }
+
+    fn on_undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
+        self.forward("block_editor::Undo", Box::new(gpui_kit::component::input::Undo), window, cx);
+    }
+    fn on_redo(&mut self, _: &Redo, window: &mut Window, cx: &mut Context<Self>) {
+        self.forward("block_editor::Redo", Box::new(gpui_kit::component::input::Redo), window, cx);
+    }
+    fn on_cut(&mut self, _: &Cut, window: &mut Window, cx: &mut Context<Self>) {
+        self.forward("block_editor::Cut", Box::new(gpui_kit::component::input::Cut), window, cx);
+    }
+    fn on_copy(&mut self, _: &Copy, window: &mut Window, cx: &mut Context<Self>) {
+        self.forward("block_editor::Copy", Box::new(gpui_kit::component::input::Copy), window, cx);
+    }
+    fn on_paste(&mut self, _: &Paste, window: &mut Window, cx: &mut Context<Self>) {
+        self.forward("block_editor::Paste", Box::new(gpui_kit::component::input::Paste), window, cx);
+    }
+    fn on_paste_plain(&mut self, _: &PastePlain, window: &mut Window, cx: &mut Context<Self>) {
+        self.forward("block_editor::PastePlain", Box::new(gpui_kit::component::input::Paste), window, cx);
+    }
+    fn on_select_all(&mut self, _: &SelectAll, window: &mut Window, cx: &mut Context<Self>) {
+        self.forward("block_editor::SelectAll", Box::new(gpui_kit::component::input::SelectAll), window, cx);
+    }
+
+    /// Run a formatting command in the active WYSIWYG editor.
+    fn format(&mut self, command: markdown_editor::EditorCommand, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        if doc.read(cx).is_source_mode() {
+            self.status = "Форматирование работает в WYSIWYG (⌘/ — выйти из исходника)".into();
+            cx.notify();
+            return;
+        }
+        let editor = doc.read(cx).editor.clone();
+        let result = editor.update(cx, |state, cx| state.run(command, cx));
+        if let Err(e) = result {
+            self.status = format!("Не получилось: {e:?}").into();
+            cx.notify();
+        }
+        Document::focus(&doc, window, cx);
+    }
+
+    fn on_heading(&mut self, level: u8, window: &mut Window, cx: &mut Context<Self>) {
+        use markdown_editor::{BlockKind, EditorCommand};
+        self.format(EditorCommand::SetBlockKind(BlockKind::Heading { level }), window, cx);
+    }
+
+    fn register_format_actions(&self, root: Div, cx: &mut Context<Self>) -> Div {
+        use markdown_editor::{BlockKind, EditorCommand, MarkKind};
+        root.on_action(cx.listener(|this, _: &Heading1, w, cx| this.on_heading(1, w, cx)))
+            .on_action(cx.listener(|this, _: &Heading2, w, cx| this.on_heading(2, w, cx)))
+            .on_action(cx.listener(|this, _: &Heading3, w, cx| this.on_heading(3, w, cx)))
+            .on_action(cx.listener(|this, _: &Heading4, w, cx| this.on_heading(4, w, cx)))
+            .on_action(cx.listener(|this, _: &Heading5, w, cx| this.on_heading(5, w, cx)))
+            .on_action(cx.listener(|this, _: &Heading6, w, cx| this.on_heading(6, w, cx)))
+            .on_action(cx.listener(|this, _: &Quote, w, cx| this.format(EditorCommand::ToggleBlockquote, w, cx)))
+            .on_action(cx.listener(|this, _: &BulletList, w, cx| {
+                this.format(EditorCommand::ToggleList { ordered: false }, w, cx)
+            }))
+            .on_action(cx.listener(|this, _: &NumberedList, w, cx| {
+                this.format(EditorCommand::ToggleList { ordered: true }, w, cx)
+            }))
+            .on_action(cx.listener(|this, _: &TaskList, w, cx| this.format(EditorCommand::ToggleTask, w, cx)))
+            .on_action(cx.listener(|this, _: &CodeBlock, w, cx| {
+                this.format(EditorCommand::SetCodeBlock { lang: None }, w, cx)
+            }))
+            .on_action(cx.listener(|this, _: &MathBlock, w, cx| {
+                this.format(
+                    EditorCommand::SetCodeBlock { lang: Some(markdown_editor::preview::MATH_LANG.into()) },
+                    w,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|this, _: &InsertTable, w, cx| {
+                this.format(EditorCommand::InsertTable { rows: 3, cols: 3 }, w, cx)
+            }))
+            .on_action(cx.listener(|this, _: &HorizontalRule, w, cx| {
+                this.format(EditorCommand::InsertBlock(BlockKind::HorizontalRule), w, cx)
+            }))
+            .on_action(cx.listener(|this, _: &Strikethrough, w, cx| {
+                this.format(EditorCommand::ToggleMark(MarkKind::Strikethrough), w, cx)
+            }))
+            .on_action(cx.listener(|this, _: &Highlight, w, cx| {
+                this.format(EditorCommand::ToggleMark(MarkKind::Highlight), w, cx)
+            }))
+            .on_action(cx.listener(Self::on_undo))
+            .on_action(cx.listener(Self::on_redo))
+            .on_action(cx.listener(Self::on_cut))
+            .on_action(cx.listener(Self::on_copy))
+            .on_action(cx.listener(Self::on_paste))
+            .on_action(cx.listener(Self::on_paste_plain))
+            .on_action(cx.listener(Self::on_select_all))
+    }
+
     fn on_toggle_typewriter(&mut self, _: &ToggleTypewriter, window: &mut Window, cx: &mut Context<Self>) {
         self.ui.typewriter = !self.ui.typewriter;
         if self.ui.typewriter
@@ -1087,7 +1194,8 @@ impl Render for Workspace {
             status.push_str(&self.status);
         }
 
-        div()
+        let root = self.register_format_actions(div(), cx);
+        root
             .key_context("Workspace")
             .on_action(cx.listener(Self::on_new))
             .on_action(cx.listener(Self::on_open))

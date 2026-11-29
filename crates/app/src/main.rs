@@ -7,6 +7,7 @@ mod appearance;
 mod document;
 mod filetree;
 mod images;
+mod keys;
 mod settings_window;
 mod watch;
 mod workspace;
@@ -44,51 +45,34 @@ pub(crate) mod actions {
             ToggleTheme,
             ToggleSource,
             ToggleTypewriter,
-            OpenSettings
+            OpenSettings,
+            // Edit: forwarded to the WYSIWYG or the source editor.
+            Undo,
+            Redo,
+            Cut,
+            Copy,
+            Paste,
+            PastePlain,
+            SelectAll,
+            // Format: editor commands without an editor action of their own.
+            Heading1,
+            Heading2,
+            Heading3,
+            Heading4,
+            Heading5,
+            Heading6,
+            Quote,
+            BulletList,
+            NumberedList,
+            TaskList,
+            CodeBlock,
+            MathBlock,
+            InsertTable,
+            HorizontalRule,
+            Strikethrough,
+            Highlight
         ]
     );
-}
-
-fn menus() -> Vec<Menu> {
-    vec![
-        Menu::new("Note Writer").items([
-            MenuItem::action("Settings…", OpenSettings),
-            MenuItem::separator(),
-            MenuItem::os_submenu("Services", SystemMenuType::Services),
-            MenuItem::separator(),
-            MenuItem::action("Quit Note Writer", Quit),
-        ]),
-        Menu::new("File").items([
-            MenuItem::action("New Tab", NewFile),
-            MenuItem::action("Open…", Open),
-            MenuItem::action("Open Folder…", OpenFolder),
-            MenuItem::separator(),
-            MenuItem::action("Save", Save),
-            MenuItem::action("Save As…", SaveAs),
-            MenuItem::separator(),
-            MenuItem::action("Close Tab", CloseTab),
-        ]),
-        // Edit menu (undo/redo/cut/copy/paste) comes in M5: the editor's
-        // actions are private to its crate, so we need our own forwarding ones.
-        Menu::new("View").items([
-            MenuItem::action("Source Mode", ToggleSource),
-            MenuItem::action("Typewriter Mode", ToggleTypewriter),
-            MenuItem::separator(),
-            MenuItem::action("Toggle Sidebar", ToggleSidebar),
-            MenuItem::action("Files", ShowFiles),
-            MenuItem::action("Outline", ShowOutline),
-            MenuItem::separator(),
-            MenuItem::action("Zoom In", ZoomIn),
-            MenuItem::action("Zoom Out", ZoomOut),
-            MenuItem::action("Actual Size", ZoomReset),
-            MenuItem::separator(),
-            MenuItem::action("Toggle Dark Theme", ToggleTheme),
-        ]),
-        Menu::new("Window").items([
-            MenuItem::action("Next Tab", NextTab),
-            MenuItem::action("Previous Tab", PrevTab),
-        ]),
-    ]
 }
 
 fn main() {
@@ -107,37 +91,14 @@ fn main() {
         .run(move |cx| {
             gpui_kit::init(cx);
             markdown_editor::init(cx);
-            cx.bind_keys([
-                KeyBinding::new("cmd-q", Quit, None),
-                KeyBinding::new("cmd-n", NewFile, None),
-                KeyBinding::new("cmd-t", NewFile, None),
-                KeyBinding::new("cmd-o", Open, None),
-                KeyBinding::new("cmd-shift-o", OpenFolder, None),
-                KeyBinding::new("cmd-s", Save, None),
-                KeyBinding::new("cmd-shift-s", SaveAs, None),
-                KeyBinding::new("cmd-w", CloseTab, None),
-                KeyBinding::new("cmd-shift-]", NextTab, None),
-                KeyBinding::new("cmd-shift-[", PrevTab, None),
-                KeyBinding::new("ctrl-tab", NextTab, None),
-                KeyBinding::new("ctrl-shift-tab", PrevTab, None),
-                KeyBinding::new("cmd-\\", ToggleSidebar, None),
-                KeyBinding::new("cmd-shift-1", ShowFiles, None),
-                KeyBinding::new("cmd-shift-2", ShowOutline, None),
-                KeyBinding::new("cmd-=", ZoomIn, None),
-                KeyBinding::new("cmd-+", ZoomIn, None),
-                KeyBinding::new("cmd--", ZoomOut, None),
-                KeyBinding::new("cmd-0", ZoomReset, None),
-                KeyBinding::new("cmd-shift-l", ToggleTheme, None),
-                KeyBinding::new("cmd-/", ToggleSource, None),
-                KeyBinding::new("f9", ToggleTypewriter, None),
-                KeyBinding::new("cmd-,", OpenSettings, None),
-            ]);
+            cx.bind_keys(keys::default_bindings());
             // With no window to ask, quit right away.
             cx.on_action(|_: &Quit, cx| cx.quit());
             cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
             let data_dir = session_dir.parent().map(PathBuf::from).unwrap_or_else(|| session_dir.clone());
             appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
-            cx.set_menus(menus());
+            // Snapshot every default binding, apply keymap.json, build menus.
+            keys::Keymap::init(data_dir.join("keymap.json"), cx);
 
             let window_bounds = match loaded.session.ui.window {
                 Some(r) if r.width >= 300. && r.height >= 200. => WindowBounds::Windowed(Bounds::new(
