@@ -663,6 +663,74 @@ impl Workspace {
         }
     }
 
+    // ---- export -------------------------------------------------------------
+
+    fn export(&mut self, format: ExportFormat, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        let (markdown, path, title) = {
+            let doc = doc.read(cx);
+            let title = doc
+                .path
+                .as_deref()
+                .and_then(Path::file_stem)
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_else(|| suggested_name(&doc.source(cx)).trim_end_matches(".md").to_string());
+            (doc.file_text(cx), doc.path.clone(), title)
+        };
+        let settings = crate::appearance::AppSettings::get(cx).clone();
+        let options = note_export::Options {
+            base_dir: path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
+            title: title.clone(),
+            font_family: settings.font_family.clone(),
+            mono_font_family: settings.mono_font_family.clone(),
+        };
+        let dir = options
+            .base_dir
+            .clone()
+            .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+            .unwrap_or_default();
+        let target = cx.prompt_for_new_path(&dir, Some(&format!("{title}.{}", format.extension())));
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(Ok(Some(target))) = target.await else { return };
+            let _ = this.update(cx, |this, cx| {
+                this.status = format!("Экспорт в {}…", format.label()).into();
+                cx.notify();
+            });
+            let result = cx
+                .background_spawn(async move {
+                    let bytes = match format {
+                        ExportFormat::Html => Ok(note_export::to_html(&markdown, &options).into_bytes()),
+                        ExportFormat::Docx => note_export::to_docx(&markdown, &options),
+                        ExportFormat::Pdf => note_export::to_pdf(&markdown, &options),
+                    }?;
+                    note_core::fsio::write_atomic(&target, &bytes).map_err(|e| e.to_string())?;
+                    Ok::<PathBuf, String>(target)
+                })
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                this.status = match result {
+                    Ok(target) => {
+                        let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                        format!("Экспортировано: {name}").into()
+                    }
+                    Err(e) => format!("Экспорт не удался: {e}").into(),
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn on_export_html(&mut self, _: &ExportHtml, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Html, window, cx);
+    }
+    fn on_export_docx(&mut self, _: &ExportDocx, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Docx, window, cx);
+    }
+    fn on_export_pdf(&mut self, _: &ExportPdf, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Pdf, window, cx);
+    }
+
     // ---- edit and format -----------------------------------------------------
 
     /// Send an edit command to whichever editor the active tab shows.
@@ -765,6 +833,9 @@ impl Workspace {
             .on_action(cx.listener(Self::on_paste))
             .on_action(cx.listener(Self::on_paste_plain))
             .on_action(cx.listener(Self::on_select_all))
+            .on_action(cx.listener(Self::on_export_html))
+            .on_action(cx.listener(Self::on_export_docx))
+            .on_action(cx.listener(Self::on_export_pdf))
     }
 
     fn on_toggle_typewriter(&mut self, _: &ToggleTypewriter, window: &mut Window, cx: &mut Context<Self>) {
@@ -1084,6 +1155,30 @@ impl Workspace {
             );
         }
         list.into_any_element()
+    }
+}
+
+#[derive(Clone, Copy)]
+enum ExportFormat {
+    Html,
+    Docx,
+    Pdf,
+}
+
+impl ExportFormat {
+    fn extension(self) -> &'static str {
+        match self {
+            ExportFormat::Html => "html",
+            ExportFormat::Docx => "docx",
+            ExportFormat::Pdf => "pdf",
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            ExportFormat::Html => "HTML",
+            ExportFormat::Docx => "Word",
+            ExportFormat::Pdf => "PDF",
+        }
     }
 }
 

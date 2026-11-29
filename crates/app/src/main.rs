@@ -79,7 +79,10 @@ pub(crate) mod actions {
             InsertTable,
             HorizontalRule,
             Strikethrough,
-            Highlight
+            Highlight,
+            ExportHtml,
+            ExportDocx,
+            ExportPdf
         ]
     );
 }

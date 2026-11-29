@@ -45,6 +45,9 @@ pub const GROUPS: &[Group] = &[
             cmd!("note_writer::Save", "Сохранить"),
             cmd!("note_writer::SaveAs", "Сохранить как…"),
             cmd!("note_writer::CloseTab", "Закрыть вкладку"),
+            cmd!("note_writer::ExportHtml", "Экспорт в HTML…"),
+            cmd!("note_writer::ExportDocx", "Экспорт в Word…"),
+            cmd!("note_writer::ExportPdf", "Экспорт в PDF…"),
             cmd!("note_writer::OpenSettings", "Настройки"),
             cmd!("note_writer::Quit", "Выйти"),
         ],
@@ -156,6 +159,7 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("alt-cmd-t", InsertTable, None),
         KeyBinding::new("cmd-shift-x", Strikethrough, None),
         KeyBinding::new("cmd-shift-h", Highlight, None),
+        KeyBinding::new("cmd-shift-e", ExportPdf, None),
     ]
 }
 
@@ -192,6 +196,11 @@ pub fn menus(cx: &App) -> Vec<Menu> {
             MenuItem::separator(),
             MenuItem::action("Save", Save),
             MenuItem::action("Save As…", SaveAs),
+            MenuItem::submenu(Menu::new("Export").items([
+                MenuItem::action("HTML…", ExportHtml),
+                MenuItem::action("Word (.docx)…", ExportDocx),
+                MenuItem::action("PDF…", ExportPdf),
+            ])),
             MenuItem::separator(),
             MenuItem::action("Close Tab", CloseTab),
         ]),

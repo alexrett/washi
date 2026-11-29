@@ -1,0 +1,370 @@
+//! PDF through Typst: the Markdown tree becomes Typst markup, compiled with
+//! the system's fonts. Pictures (images, diagrams, formulas) are handed to
+//! Typst as virtual files; diagrams and formulas stay vector.
+//!
+//! Text never goes into Typst markup directly: every piece is a string
+//! literal (`#"…";`), so no character of the document can be read as Typst
+//! syntax. Each embedded expression ends with `;`, so what follows it can
+//! never become its argument.
+
+use std::collections::HashMap;
+use std::fmt::Write as _;
+
+use markdown::mdast::{AlignKind, Node};
+use typst_as_lib::TypstEngine;
+use typst_as_lib::typst_kit_options::TypstKitFontOptions;
+
+use crate::assets::{self, Downloads, Picture};
+use crate::{Options, definitions, footnotes, highlight_spans, image_urls, is_toc, mark_tag, parse};
+
+/// Text width of an A4 page with 2.2 cm side margins, in pt.
+const TEXT_WIDTH_PT: f32 = 470.;
+
+struct Writer<'a> {
+    out: String,
+    files: Vec<(String, Vec<u8>)>,
+    options: &'a Options,
+    defs: HashMap<String, (String, Option<String>)>,
+    notes: HashMap<String, Vec<Node>>,
+    downloads: Downloads,
+}
+
+pub fn to_pdf(markdown: &str, options: &Options) -> Result<Vec<u8>, String> {
+    let (source, files) = to_typst(markdown, options);
+    let engine = TypstEngine::builder()
+        .with_static_source_file_resolver([("main.typ", source)])
+        .with_static_file_resolver(files.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())))
+        .search_fonts_with(TypstKitFontOptions::default().include_system_fonts(true))
+        .build();
+    let doc = engine
+        .compile("main.typ")
+        .output
+        .map_err(|e| format!("Typst: {e:?}"))?;
+    typst_pdf::pdf(&doc, &Default::default()).map_err(|e| format!("PDF: {e:?}"))
+}
+
+/// The Typst source and the files it refers to (exposed for tests).
+pub fn to_typst(markdown: &str, options: &Options) -> (String, Vec<(String, Vec<u8>)>) {
+    let root = parse(markdown);
+    let mut w = Writer {
+        out: String::new(),
+        files: Vec::new(),
+        options,
+        defs: definitions(&root),
+        notes: footnotes(&root),
+        downloads: Downloads::fetch(image_urls(&root)),
+    };
+    w.preamble();
+    for node in root.children().into_iter().flatten() {
+        w.block(node);
+    }
+    (w.out, w.files)
+}
+
+/// A Typst string literal.
+fn lit(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => {}
+            '\t' => out.push_str("\\t"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn font_list(family: Option<&str>, fallbacks: &[&str]) -> String {
+    let mut names: Vec<String> = family.map(|f| lit(f)).into_iter().collect();
+    names.extend(fallbacks.iter().map(|f| lit(f)));
+    format!("({},)", names.join(", "))
+}
+
+impl Writer<'_> {
+    fn preamble(&mut self) {
+        let text = font_list(
+            self.options.font_family.as_deref(),
+            &["Helvetica Neue", "Arial", "PT Sans", "Libertinus Serif"],
+        );
+        let mono = font_list(self.options.mono_font_family.as_deref(), &["Menlo", "SF Mono", "DejaVu Sans Mono"]);
+        let _ = write!(
+            self.out,
+            r##"#set document(title: {title})
+#set page(paper: "a4", margin: (x: 2.2cm, y: 2.4cm), numbering: "1")
+#set text(font: {text}, size: 11pt, fallback: true)
+#set par(leading: 0.7em, spacing: 1.1em)
+#set super(typographic: false, size: 0.7em, baseline: -0.45em)
+#set footnote.entry(separator: line(length: 30%, stroke: 0.5pt))
+#show heading: set block(above: 1.5em, below: 0.8em)
+#show heading.where(level: 1): set text(size: 20pt)
+#show heading.where(level: 2): set text(size: 16pt)
+#show heading.where(level: 3): set text(size: 13pt)
+#show raw: set text(font: {mono}, size: 0.9em)
+#show raw.where(block: true): block.with(fill: rgb("#f6f8fa"), inset: 10pt, radius: 4pt, width: 100%)
+#show raw.where(block: false): box.with(fill: rgb("#eff1f3"), inset: (x: 2pt), outset: (y: 2pt), radius: 2pt)
+#show link: set text(fill: rgb("#0969da"))
+#show quote.where(block: true): it => block(inset: (left: 12pt), stroke: (left: 2pt + rgb("#d1d9e0")), text(fill: rgb("#59636e"), it.body))
+#set table(stroke: 0.5pt + rgb("#d1d9e0"), inset: 6pt)
+#show table.cell.where(y: 0): set text(weight: "bold")
+
+"##,
+            title = lit(&self.options.title),
+        );
+    }
+
+    /// Add a picture as a virtual file; returns its name.
+    fn file(&mut self, picture: &Picture) -> String {
+        let name = format!("img/{}.{}", self.files.len(), picture.kind.extension());
+        self.files.push((name.clone(), picture.bytes.clone()));
+        name
+    }
+
+    fn block(&mut self, node: &Node) {
+        let content = self.block_content(node);
+        if !content.is_empty() {
+            self.out.push_str(&content);
+            self.out.push_str("\n\n");
+        }
+    }
+
+    fn blocks(&mut self, nodes: &[Node]) -> String {
+        let parts: Vec<String> = nodes.iter().map(|n| self.block_content(n)).filter(|s| !s.is_empty()).collect();
+        parts.join("\n\n")
+    }
+
+    fn block_content(&mut self, node: &Node) -> String {
+        match node {
+            Node::Heading(h) => format!("#heading(level: {})[{}];", h.depth.clamp(1, 6), self.inlines(&h.children)),
+            Node::Paragraph(p) => {
+                // Typora's table of contents marker.
+                if is_toc(p) {
+                    return "#outline(title: none, indent: auto);".into();
+                }
+                if let [Node::Image(_)] | [Node::ImageReference(_)] = p.children.as_slice() {
+                    format!("#align(center)[{}];", self.inlines(&p.children))
+                } else {
+                    self.inlines(&p.children)
+                }
+            }
+            Node::Blockquote(b) => format!("#quote(block: true)[{}];", self.blocks(&b.children)),
+            Node::List(list) => {
+                let mut items = Vec::new();
+                for item in &list.children {
+                    let Node::ListItem(item) = item else { continue };
+                    let mut body = self.blocks(&item.children);
+                    if let Some(checked) = item.checked {
+                        body = format!("#{}; {body}", lit(if checked { "☑" } else { "☐" }));
+                    }
+                    items.push(format!("[{body}]"));
+                }
+                let tight = !list.spread;
+                // A pure task list: the checkboxes are the markers.
+                let all_tasks = list.children.iter().all(|i| matches!(i, Node::ListItem(i) if i.checked.is_some()));
+                if all_tasks && !list.ordered {
+                    return format!("#list(tight: {tight}, marker: [], body-indent: 0pt, {});", items.join(", "));
+                }
+                if list.ordered {
+                    format!("#enum(tight: {tight}, start: {}, {});", list.start.unwrap_or(1), items.join(", "))
+                } else {
+                    format!("#list(tight: {tight}, {});", items.join(", "))
+                }
+            }
+            Node::Code(code) => match code.lang.as_deref() {
+                Some("mermaid") => match assets::mermaid(&code.value) {
+                    Some(picture) => self.block_picture(&picture, None),
+                    None => format!("#raw(block: true, {});", lit(&code.value)),
+                },
+                Some("math") => self.display_math(&code.value),
+                lang => {
+                    let lang = lang.map(|l| format!("lang: {}, ", lit(l))).unwrap_or_default();
+                    format!("#raw(block: true, {lang}{});", lit(&code.value))
+                }
+            },
+            Node::Math(math) => self.display_math(&math.value),
+            Node::Table(table) => {
+                let columns = table.align.len().max(1);
+                let aligns: Vec<&str> = (0..columns)
+                    .map(|c| match table.align.get(c) {
+                        Some(AlignKind::Center) => "center",
+                        Some(AlignKind::Right) => "right",
+                        _ => "left",
+                    })
+                    .collect();
+                let mut cells = Vec::new();
+                for (r, row) in table.children.iter().enumerate() {
+                    let Node::TableRow(row) = row else { continue };
+                    let row_cells: Vec<String> = row
+                        .children
+                        .iter()
+                        .map(|cell| match cell {
+                            Node::TableCell(cell) => format!("[{}]", self.inlines(&cell.children)),
+                            _ => "[]".into(),
+                        })
+                        .collect();
+                    if r == 0 {
+                        cells.push(format!("table.header({})", row_cells.join(", ")));
+                    } else {
+                        cells.extend(row_cells);
+                    }
+                }
+                format!("#table(columns: {columns}, align: ({},), {});", aligns.join(", "), cells.join(", "))
+            }
+            Node::ThematicBreak(_) => "#line(length: 100%, stroke: 0.5pt + rgb(\"#d1d9e0\"));".into(),
+            Node::Html(html) => {
+                let text: String = strip_tags(&html.value);
+                if text.trim().is_empty() { String::new() } else { format!("#{};", lit(text.trim())) }
+            }
+            Node::Yaml(_) | Node::Toml(_) | Node::Definition(_) | Node::FootnoteDefinition(_) => String::new(),
+            other => match other.children() {
+                Some(children) => {
+                    let children = children.clone();
+                    self.blocks(&children)
+                }
+                None => String::new(),
+            },
+        }
+    }
+
+    fn display_math(&mut self, tex: &str) -> String {
+        match assets::math(tex, true) {
+            Some(picture) => {
+                let name = self.file(&picture);
+                format!("#align(center, image({}, height: {:.3}em));", lit(&name), picture.height * 1.1)
+            }
+            None => format!("#raw(block: true, {});", lit(tex)),
+        }
+    }
+
+    /// A diagram or image as its own block, at natural size but never
+    /// wider than the text.
+    fn block_picture(&mut self, picture: &Picture, alt: Option<&str>) -> String {
+        let name = self.file(picture);
+        let width_pt = (picture.width * 0.75).min(TEXT_WIDTH_PT);
+        let alt = alt.map(|a| format!(", alt: {}", lit(a))).unwrap_or_default();
+        format!("#align(center, image({}, width: {width_pt:.1}pt{alt}));", lit(&name))
+    }
+
+    fn inlines(&mut self, nodes: &[Node]) -> String {
+        let mut out = String::new();
+        // Inside a `<mark>…</mark>` written as inline HTML.
+        let mut marked: Option<String> = None;
+        for node in nodes {
+            if let Node::Html(html) = node
+                && let Some(open) = mark_tag(&html.value)
+            {
+                match (open, marked.take()) {
+                    (true, previous) => {
+                        out.push_str(&previous.unwrap_or_default());
+                        marked = Some(String::new());
+                    }
+                    (false, Some(inner)) => out.push_str(&highlight(&inner)),
+                    (false, None) => {}
+                }
+                continue;
+            }
+            let piece = self.inline(node);
+            match &mut marked {
+                Some(inner) => inner.push_str(&piece),
+                None => out.push_str(&piece),
+            }
+        }
+        out.push_str(&marked.unwrap_or_default());
+        out
+    }
+
+    fn inline(&mut self, node: &Node) -> String {
+        match node {
+            Node::Text(t) => highlighted(&t.value.replace('\n', " ")),
+            Node::Strong(n) => format!("#strong[{}];", self.inlines(&n.children)),
+            Node::Emphasis(n) => format!("#emph[{}];", self.inlines(&n.children)),
+            Node::Delete(n) => format!("#strike[{}];", self.inlines(&n.children)),
+            Node::InlineCode(c) => format!("#raw({});", lit(&c.value)),
+            Node::Break(_) => "#linebreak();".into(),
+            Node::Link(link) => format!("#link({})[{}];", lit(&link.url), self.inlines(&link.children)),
+            Node::LinkReference(r) => match self.defs.get(&r.identifier.to_lowercase()).cloned() {
+                Some((url, _)) => format!("#link({})[{}];", lit(&url), self.inlines(&r.children)),
+                None => self.inlines(&r.children),
+            },
+            Node::Image(img) => self.image(&img.url.clone(), &img.alt.clone()),
+            Node::ImageReference(r) => match self.defs.get(&r.identifier.to_lowercase()).cloned() {
+                Some((url, _)) => self.image(&url, &r.alt.clone()),
+                None => format!("#emph[#{};];", lit(&r.alt)),
+            },
+            Node::InlineMath(m) => match assets::math(&m.value, false) {
+                Some(picture) => {
+                    let name = self.file(&picture);
+                    format!(
+                        "#box(baseline: {:.3}em, image({}, height: {:.3}em));",
+                        picture.depth,
+                        lit(&name),
+                        picture.height
+                    )
+                }
+                None => format!("#raw({});", lit(&format!("${}$", m.value))),
+            },
+            Node::FootnoteReference(r) => {
+                let children = self.notes.get(&r.identifier.to_lowercase()).cloned().unwrap_or_default();
+                format!("#footnote[{}];", self.blocks(&children))
+            }
+            Node::Html(html) => {
+                if html.value.to_ascii_lowercase().starts_with("<br") {
+                    "#linebreak();".into()
+                } else {
+                    String::new()
+                }
+            }
+            other => match other.children() {
+                Some(children) => {
+                    let children = children.clone();
+                    self.inlines(&children)
+                }
+                None => String::new(),
+            },
+        }
+    }
+
+    fn image(&mut self, url: &str, alt: &str) -> String {
+        match assets::load_image(url, self.options.base_dir.as_deref(), &self.downloads) {
+            Some(picture) => {
+                let name = self.file(&picture);
+                let width_pt = (picture.width * 0.75).min(TEXT_WIDTH_PT);
+                format!("#box(image({}, width: {width_pt:.1}pt, alt: {}));", lit(&name), lit(alt))
+            }
+            None => format!("#emph[#{};];", lit(if alt.is_empty() { url } else { alt })),
+        }
+    }
+}
+
+/// Typst markup on a highlighter background.
+fn highlight(markup: &str) -> String {
+    format!("#highlight(fill: rgb(\"#fff3a3\"))[{markup}];")
+}
+
+/// Text with Typora's `==highlight==` spans as Typst highlights.
+fn highlighted(text: &str) -> String {
+    let mut out = String::new();
+    for (piece, marked) in highlight_spans(text) {
+        let piece = format!("#{};", lit(piece));
+        out.push_str(&if marked { highlight(&piece) } else { piece });
+    }
+    out
+}
+
+fn strip_tags(html: &str) -> String {
+    let mut out = String::new();
+    let mut in_tag = false;
+    for c in html.chars() {
+        match c {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            c if !in_tag => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}

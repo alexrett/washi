@@ -1,0 +1,25 @@
+[package]
+name = "note-export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Export Markdown documents to HTML, DOCX and PDF."
+
+[lib]
+name = "note_export"
+
+[dependencies]
+markdown = "1.0.0"
+note-core = { path = "../core" }
+note-render = { path = "../render" }
+docx-rs = "0.4"
+typst = "0.15"
+typst-as-lib = { version = "0.18", features = ["typst-kit-fonts"] }
+typst-pdf = "0.15"
+resvg = "0.45"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff"] }
+base64 = "0.22"
+ureq = "3"
+
+[dev-dependencies]
+zip = { version = "8", default-features = false, features = ["deflate"] }
