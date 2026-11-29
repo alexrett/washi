@@ -48,7 +48,7 @@ pub fn claim(data_dir: &Path, paths: &[PathBuf]) -> Claim {
         Ok(listener) => Claim::Primary(Some(listener)),
         Err(e) => {
             // Still run; only the hand-over is lost.
-            eprintln!("note-writer: cannot listen on {}: {e}", socket.display());
+            eprintln!("washi: cannot listen on {}: {e}", socket.display());
             Claim::Primary(None)
         }
     }

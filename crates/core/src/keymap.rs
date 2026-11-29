@@ -2,9 +2,9 @@
 //!
 //! ```json
 //! {
-//!   "note_writer::ToggleSidebar": "cmd-shift-l",
-//!   "note_writer::ToggleTheme": null,
-//!   "note_writer::Save": ["cmd-s", "f2"]
+//!   "washi::ToggleSidebar": "cmd-shift-l",
+//!   "washi::ToggleTheme": null,
+//!   "washi::Save": ["cmd-s", "f2"]
 //! }
 //! ```
 //!
@@ -46,12 +46,27 @@ impl Overrides {
     /// aside as `keymap.json.bad` and ignored.
     pub fn load(path: &Path) -> Self {
         match std::fs::read(path) {
-            Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|_| {
-                let _ = std::fs::rename(path, path.with_extension("json.bad"));
-                Self::default()
-            }),
+            Ok(bytes) => serde_json::from_slice::<Self>(&bytes)
+                .map(Self::renamed)
+                .unwrap_or_else(|_| {
+                    let _ = std::fs::rename(path, path.with_extension("json.bad"));
+                    Self::default()
+                }),
             Err(_) => Self::default(),
         }
+    }
+
+    /// Actions were `note_writer::…` before the app became Washi.
+    fn renamed(self) -> Self {
+        Self(
+            self.0
+                .into_iter()
+                .map(|(name, binding)| match name.strip_prefix("note_writer::") {
+                    Some(rest) => (format!("washi::{rest}"), binding),
+                    None => (name, binding),
+                })
+                .collect(),
+        )
     }
 
     pub fn save(&self, path: &Path) -> io::Result<()> {
@@ -173,17 +188,20 @@ mod tests {
         let path = dir.join("keymap.json");
         assert_eq!(Overrides::load(&path), Overrides::default());
         let mut o = Overrides::default();
-        o.set("note_writer::Save", vec!["cmd-s".into(), "f2".into()]);
-        o.set("note_writer::ToggleTheme", vec![]);
-        o.set("note_writer::ToggleSidebar", vec!["cmd-shift-l".into()]);
+        o.set("washi::Save", vec!["cmd-s".into(), "f2".into()]);
+        o.set("washi::ToggleTheme", vec![]);
+        o.set("washi::ToggleSidebar", vec!["cmd-shift-l".into()]);
         o.save(&path).unwrap();
         let loaded = Overrides::load(&path);
         assert_eq!(loaded, o);
-        assert_eq!(loaded.get("note_writer::Save"), Some(vec!["cmd-s".into(), "f2".into()]));
-        assert_eq!(loaded.get("note_writer::ToggleTheme"), Some(vec![]));
-        assert_eq!(loaded.get("note_writer::Open"), None);
+        assert_eq!(loaded.get("washi::Save"), Some(vec!["cmd-s".into(), "f2".into()]));
+        assert_eq!(loaded.get("washi::ToggleTheme"), Some(vec![]));
+        assert_eq!(loaded.get("washi::Open"), None);
         let json = std::fs::read_to_string(&path).unwrap();
-        assert!(json.contains("\"note_writer::ToggleTheme\": null"), "{json}");
+        assert!(json.contains("\"washi::ToggleTheme\": null"), "{json}");
+        // Written before the rename to Washi.
+        std::fs::write(&path, r#"{"note_writer::Save": "f2"}"#).unwrap();
+        assert_eq!(Overrides::load(&path).get("washi::Save"), Some(vec!["f2".into()]));
         std::fs::write(&path, "{ broken").unwrap();
         assert_eq!(Overrides::load(&path), Overrides::default());
         std::fs::remove_dir_all(&dir).unwrap();

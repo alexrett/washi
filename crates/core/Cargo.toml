@@ -3,7 +3,7 @@ name = "note-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "GUI-free core of note-writer: files, source-preserving Markdown saves."
+description = "GUI-free core of Washi: files, source-preserving Markdown saves."
 
 [lib]
 name = "note_core"

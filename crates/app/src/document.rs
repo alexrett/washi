@@ -437,7 +437,7 @@ impl Document {
                     editor.update(cx, |s, cx| s.apply_paste_markdown(request, &markdown, cx));
                 }
                 Err(e) => {
-                    eprintln!("note-writer: cannot save pasted image: {e}");
+                    eprintln!("washi: cannot save pasted image: {e}");
                     editor.update(cx, |s, cx| s.apply_paste(request, None, cx));
                 }
             }

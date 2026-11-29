@@ -1,4 +1,4 @@
-//! GUI-free core of note-writer. Nothing here depends on GPUI, so it is
+//! GUI-free core of Washi. Nothing here depends on GPUI, so it is
 //! tested with plain `cargo test -p note-core`.
 
 pub mod blocks;

@@ -1,9 +1,9 @@
 {
-  "name": "Note Writer",
-  "author": "Note Writer",
+  "name": "Washi",
+  "author": "Washi",
   "themes": [
     {
-      "name": "Note Writer Dark",
+      "name": "Washi Dark",
       "mode": "dark",
       "radius": 6,
       "radius.lg": 10,
@@ -131,7 +131,7 @@
       }
     },
     {
-      "name": "Note Writer Light",
+      "name": "Washi Light",
       "mode": "light",
       "radius": 6,
       "radius.lg": 10,

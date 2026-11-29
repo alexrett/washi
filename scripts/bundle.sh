@@ -1,12 +1,17 @@
 #!/bin/sh
-# Build Note Writer as a macOS app.
+# Build Washi as a macOS app.
 #
-#   scripts/bundle.sh            release: dist/Note Writer.app and dist/NoteWriter-<version>.dmg
-#   scripts/bundle.sh debug      target/debug/NoteWriter.app (bundle id app.notewriter.dev,
+#   scripts/bundle.sh            release: dist/Washi.app and dist/Washi.dmg
+#   scripts/bundle.sh debug      target/debug/WashiDev.app (bundle id dev.malikov.washi.dev,
 #                                no file associations; used by scripts/dev-bundle.sh)
 #
-# The release app owns .md files (Finder's "Open With", double click once it
-# is the default) and is signed ad hoc, which is enough to run on this Mac.
+# Signing: with a "Developer ID Application" certificate in the keychain
+# (WASHI_SIGNING_IDENTITY picks one when there are several) the release is
+# signed with the hardened runtime; otherwise ad hoc, which runs only on
+# this Mac. Notarization, when WASHI_SIGNING_PACKAGE points to a folder
+# with MACOS_NOTARY_KEY.txt (base64 .p8), WB_NOTARY_KEY_ID.txt and
+# WB_NOTARY_ISSUER_ID.txt, or WASHI_NOTARY_PROFILE names a
+# `notarytool store-credentials` keychain profile.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -14,22 +19,22 @@ PROFILE=${1:-release}
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 
 if [ "$PROFILE" = debug ]; then
-  cargo build -p note-writer 1>&2
-  APP=target/debug/NoteWriter.app
-  BUNDLE_ID=app.notewriter.dev
-  NAME="Note Writer Dev"
+  cargo build -p washi 1>&2
+  APP=target/debug/WashiDev.app
+  BUNDLE_ID=dev.malikov.washi.dev
+  NAME="Washi Dev"
 else
-  cargo build --release -p note-writer 1>&2
-  APP="dist/Note Writer.app"
-  BUNDLE_ID=app.notewriter
-  NAME="Note Writer"
+  cargo build --release -p washi 1>&2
+  APP="dist/Washi.app"
+  BUNDLE_ID=dev.malikov.washi
+  NAME="Washi"
 fi
 
 [ -f assets/AppIcon.icns ] || cargo run -q -p xtask -- icon 1>&2
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "target/$PROFILE/note-writer" "$APP/Contents/MacOS/note-writer"
+cp "target/$PROFILE/washi" "$APP/Contents/MacOS/washi"
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # One .lproj per UI language: macOS then offers them (System Settings →
 # Language & Region → Applications) and localizes its own menu items.
@@ -89,7 +94,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleName</key><string>$NAME</string>
   <key>CFBundleDisplayName</key><string>$NAME</string>
-  <key>CFBundleExecutable</key><string>note-writer</string>
+  <key>CFBundleExecutable</key><string>washi</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
@@ -105,18 +110,58 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$APP/Contents/Info.plist" 1>&2
 
-codesign --force --sign - --timestamp=none "$APP" 1>&2
-
-if [ "$PROFILE" != debug ]; then
-  DMG="dist/NoteWriter-$VERSION.dmg"
-  STAGE=$(mktemp -d)
-  cp -R "$APP" "$STAGE/"
-  ln -s /Applications "$STAGE/Applications"
-  rm -f "$DMG"
-  hdiutil create -quiet -volname "Note Writer" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
-  rm -rf "$STAGE"
+if [ "$PROFILE" = debug ]; then
+  codesign --force --sign - --timestamp=none "$APP" 1>&2
   echo "$APP"
-  echo "$DMG"
-else
-  echo "$APP"
+  exit 0
 fi
+
+IDENTITY=${WASHI_SIGNING_IDENTITY:-$(security find-identity -v -p codesigning \
+  | sed -n 's/.*"\(Developer ID Application:[^"]*\)".*/\1/p' | grep -F "(525W3628D2)" | head -n 1)}
+if [ -n "$IDENTITY" ]; then
+  echo "signing as: $IDENTITY" 1>&2
+  codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP" 1>&2
+else
+  echo "no Developer ID certificate: signing ad hoc" 1>&2
+  codesign --force --sign - --timestamp=none "$APP" 1>&2
+fi
+codesign --verify --deep --strict "$APP" 1>&2
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+notarize() { # file
+  if [ -n "${WASHI_NOTARY_PROFILE:-}" ]; then
+    xcrun notarytool submit "$1" --keychain-profile "$WASHI_NOTARY_PROFILE" --wait 1>&2
+  else
+    PKG=$WASHI_SIGNING_PACKAGE
+    base64 --decode < "$PKG/MACOS_NOTARY_KEY.txt" > "$TMP/key.p8"
+    chmod 600 "$TMP/key.p8"
+    xcrun notarytool submit "$1" --key "$TMP/key.p8" \
+      --key-id "$(tr -d '\r\n' < "$PKG/WB_NOTARY_KEY_ID.txt")" \
+      --issuer "$(tr -d '\r\n' < "$PKG/WB_NOTARY_ISSUER_ID.txt")" --wait 1>&2
+  fi
+}
+NOTARIZE=false
+if [ -n "$IDENTITY" ] && { [ -n "${WASHI_NOTARY_PROFILE:-}" ] || [ -n "${WASHI_SIGNING_PACKAGE:-}" ]; }; then
+  NOTARIZE=true
+  ditto -c -k --keepParent "$APP" "$TMP/Washi.zip"
+  notarize "$TMP/Washi.zip"
+  xcrun stapler staple "$APP" 1>&2
+fi
+
+DMG="dist/Washi.dmg"
+mkdir -p "$TMP/dmg"
+cp -R "$APP" "$TMP/dmg/"
+ln -s /Applications "$TMP/dmg/Applications"
+rm -f "$DMG"
+hdiutil create -quiet -volname "Washi" -srcfolder "$TMP/dmg" -fs HFS+ -format UDZO -ov "$DMG"
+if [ -n "$IDENTITY" ]; then
+  codesign --force --timestamp --sign "$IDENTITY" "$DMG" 1>&2
+fi
+if [ "$NOTARIZE" = true ]; then
+  notarize "$DMG"
+  xcrun stapler staple "$DMG" 1>&2
+  spctl -a -vv -t execute "$APP" 1>&2
+fi
+echo "$APP"
+echo "$DMG"

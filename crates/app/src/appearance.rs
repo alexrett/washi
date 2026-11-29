@@ -30,7 +30,7 @@ impl AppSettings {
                     cx.set_global(BuiltinThemes { light, dark });
                 }
             }
-            Err(e) => eprintln!("note-writer: built-in themes: {e}"),
+            Err(e) => eprintln!("washi: built-in themes: {e}"),
         }
         let _ = std::fs::create_dir_all(&themes_dir);
         // Custom themes: JSON theme sets in the folder, reloaded on change.
@@ -50,7 +50,7 @@ impl AppSettings {
         let language_changed = this.settings.language != language;
         this.settings = this.settings.clone().clamped();
         if let Err(e) = this.settings.save(&this.path) {
-            eprintln!("note-writer: cannot save settings: {e}");
+            eprintln!("washi: cannot save settings: {e}");
         }
         apply(None, cx);
         if language_changed {
@@ -62,9 +62,9 @@ impl AppSettings {
 }
 
 /// Our light and dark themes: warm paper and warm graphite.
-const BUILTIN_THEMES: &str = include_str!("../../../assets/themes/note-writer.json");
-const LIGHT_THEME: &str = "Note Writer Light";
-const DARK_THEME: &str = "Note Writer Dark";
+const BUILTIN_THEMES: &str = include_str!("../../../assets/themes/washi.json");
+const LIGHT_THEME: &str = "Washi Light";
+const DARK_THEME: &str = "Washi Dark";
 
 struct BuiltinThemes {
     light: Rc<ThemeConfig>,

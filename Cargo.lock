@@ -1804,7 +1804,7 @@ dependencies = [
 
 [[package]]
 name = "editor"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "gpui-kit",
@@ -5439,7 +5439,7 @@ dependencies = [
 
 [[package]]
 name = "note-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "dirs 6.0.0",
  "html-to-markdown-rs",
@@ -5452,7 +5452,7 @@ dependencies = [
 
 [[package]]
 name = "note-export"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "docx-rs",
@@ -5470,7 +5470,7 @@ dependencies = [
 
 [[package]]
 name = "note-l10n"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "core-foundation 0.10.1",
  "serde_json",
@@ -5478,32 +5478,13 @@ dependencies = [
 
 [[package]]
 name = "note-render"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "merman",
  "ratex-layout",
  "ratex-parser",
  "ratex-svg",
  "ratex-types",
-]
-
-[[package]]
-name = "note-writer"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "editor",
- "futures",
- "gpui-kit",
- "note-core",
- "note-export",
- "note-l10n",
- "notify",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "serde_json",
 ]
 
 [[package]]
@@ -10217,6 +10198,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "washi"
+version = "1.0.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "editor",
+ "futures",
+ "gpui-kit",
+ "note-core",
+ "note-export",
+ "note-l10n",
+ "notify",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "serde_json",
+]
+
+[[package]]
 name = "wasi"
 version = "0.11.1+wasi-snapshot-preview1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -11491,7 +11491,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "resvg 0.45.1",
  "serde_json",

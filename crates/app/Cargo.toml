@@ -1,11 +1,11 @@
 [package]
-name = "note-writer"
+name = "washi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "note-writer"
+name = "washi"
 path = "src/main.rs"
 
 [dependencies]

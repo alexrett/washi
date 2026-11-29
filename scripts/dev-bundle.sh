@@ -5,4 +5,4 @@
 set -eu
 cd "$(dirname "$0")/.."
 APP=$(scripts/bundle.sh debug)
-exec "$APP/Contents/MacOS/note-writer" "$@"
+exec "$APP/Contents/MacOS/washi" "$@"

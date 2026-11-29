@@ -1,4 +1,4 @@
-//! note-writer: a native WYSIWYG Markdown editor.
+//! Washi: a native WYSIWYG Markdown editor.
 
 // GPUI macros expand to `gpui::...` paths; resolve them through the Kit.
 extern crate gpui_kit as gpui;
@@ -24,21 +24,23 @@ use crate::actions::*;
 use crate::workspace::Workspace;
 
 /// Bundle id; also names the folder in Application Support.
-pub(crate) const APP_ID: &str = "app.notewriter";
+pub(crate) const APP_ID: &str = "dev.malikov.washi";
+/// Before the rename: its data folder is moved over on first launch.
+const OLD_APP_ID: &str = "app.notewriter";
 /// The name in the menu bar, the Dock and dialogs.
-pub(crate) const APP_NAME: &str = "Note Writer";
+pub(crate) const APP_NAME: &str = "Washi";
 
 /// Where settings, keymap, themes, the session and loose assets live.
 static DATA_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
-/// The app's data folder (`~/Library/Application Support/app.notewriter`).
+/// The app's data folder (`~/Library/Application Support/dev.malikov.washi`).
 pub(crate) fn data_dir() -> PathBuf {
     DATA_DIR.get().cloned().unwrap_or_else(std::env::temp_dir)
 }
 
 pub(crate) mod actions {
     gpui_kit::actions!(
-        note_writer,
+        washi,
         [
             Quit,
             Hide,
@@ -94,9 +96,26 @@ pub(crate) mod actions {
     );
 }
 
+/// The app was called Note Writer: take its settings, keymap, themes and
+/// session (unsaved texts included) along, once.
+fn migrate_data_dir() {
+    let Some(support) = dirs_data_dir() else { return };
+    let (old, new) = (support.join(OLD_APP_ID), support.join(APP_ID));
+    if old.is_dir() && !new.exists() {
+        if let Err(e) = std::fs::rename(&old, &new) {
+            eprintln!("washi: cannot move {} to {}: {e}", old.display(), new.display());
+        }
+    }
+}
+
+fn dirs_data_dir() -> Option<PathBuf> {
+    std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Library/Application Support"))
+}
+
 fn main() {
     let open_paths = instance::paths_from_args();
-    let session_dir = std::env::var_os("NOTE_WRITER_SESSION_DIR")
+    migrate_data_dir();
+    let session_dir = std::env::var_os("WASHI_SESSION_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| SessionStore::default_dir(APP_ID));
     let data_dir = session_dir.parent().map(PathBuf::from).unwrap_or_else(|| session_dir.clone());
@@ -108,7 +127,7 @@ fn main() {
     };
 
     let store = SessionStore::open(&session_dir).unwrap_or_else(|e| {
-        eprintln!("note-writer: cannot open session dir {}: {e}", session_dir.display());
+        eprintln!("washi: cannot open session dir {}: {e}", session_dir.display());
         std::process::exit(1);
     });
     let loaded = store.load();

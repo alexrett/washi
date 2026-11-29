@@ -90,7 +90,7 @@ impl Downloads {
         let config = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(20)))
             .timeout_connect(Some(Duration::from_secs(8)))
-            .user_agent("NoteWriter")
+            .user_agent("Washi")
             .build();
         let agent: ureq::Agent = config.into();
         let fetched = Mutex::new(HashMap::new());

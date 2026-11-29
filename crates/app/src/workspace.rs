@@ -340,7 +340,7 @@ impl Workspace {
         self.flush_timer = None;
         let job = self.build_job(cx);
         if let Err(e) = job.run(&self.persist) {
-            eprintln!("note-writer: session flush failed: {e}");
+            eprintln!("washi: session flush failed: {e}");
         }
     }
 

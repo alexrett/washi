@@ -1,42 +1,72 @@
-# Note Writer
+# Washi
 
-Нативный WYSIWYG-редактор Markdown для macOS на Rust (GPUI). Без WebView,
-без обновлятора, текст не теряется даже при `kill -9`.
+A native WYSIWYG Markdown editor for macOS, written in Rust on
+[GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui). No web
+view, no updater, and no lost text: unsaved edits survive even `kill -9`.
 
-## Сборка
+![Washi](assets/icon.png)
+
+- **What you see is Markdown.** Headings, lists, task lists, quotes, tables
+  you edit in place, code blocks with highlighting, math (KaTeX syntax) and
+  Mermaid diagrams rendered natively, images. Saving keeps your file as you
+  wrote it: blocks you didn't touch are written back byte for byte.
+- **Source and typewriter modes**, light and dark themes (or your own JSON
+  themes), any font, document zoom with ⌘+ / ⌘− / ⌘0.
+- **Rich clipboard.** Paste from Word, Google Docs, Pages or the web and get
+  clean Markdown; copy and get formatted text in other apps.
+- **Export** to HTML, Word (.docx) and PDF, with images, math, diagrams,
+  footnotes and `[TOC]`.
+- **Tabs, a folder sidebar and an outline.** Every shortcut can be changed.
+- **Hot exit.** Quit or crash with unsaved tabs; they are all back next time.
+- **34 languages** — every language macOS offers.
+
+## Install
 
 ```sh
-scripts/bundle.sh
+brew install --cask alexrett/tap/washi
 ```
 
-Собирает `dist/Note Writer.app` и `dist/NoteWriter-<версия>.dmg` (release,
-подпись ad hoc). Чтобы поставить — перетащить приложение в «Программы».
+Or download `Washi.dmg` from [Releases](https://github.com/alexrett/washi/releases).
+Apple silicon, macOS 13 or later.
 
-`.md` по двойному клику: Finder → «Свойства» любого `.md` → «Открывать в
-программе» → Note Writer → «Изменить все…».
+To open `.md` files with Washi on double click: Finder → Get Info on any
+`.md` file → Open with → Washi → Change All….
 
-Из терминала: `"/Applications/Note Writer.app/Contents/MacOS/note-writer" файл.md папка/` —
-если приложение уже открыто, файлы уйдут в него вкладками, папка станет
-корнем боковой панели.
+From the terminal: `open -a Washi notes.md folder/`. If Washi is already
+running, files open as tabs and a folder becomes the sidebar's root.
 
-## Разработка
+## Build
 
 ```sh
-scripts/dev-bundle.sh [файл.md]   # debug-сборка как .app (id app.notewriter.dev)
+scripts/bundle.sh          # dist/Washi.app and dist/Washi.dmg
+scripts/dev-bundle.sh [file.md]   # debug build as an .app (bundle id dev.malikov.washi.dev)
 cargo test --workspace
 cargo run -p xtask -- icon        # assets/icon.svg → assets/AppIcon.icns
 ```
 
-`NOTE_WRITER_SESSION_DIR=<папка>` — отдельная сессия (и настройки рядом с
-ней), чтобы не трогать рабочую.
+`bundle.sh` signs with your Developer ID certificate when there is one and
+notarizes when told how (see the script's header); otherwise it signs ad hoc.
 
-## Устройство
+`WASHI_SESSION_DIR=<dir>` runs with a separate session (and settings next to
+it), leaving your real one alone.
 
-| Крейт | Что делает |
+## Inside
+
+| Crate | |
 |---|---|
-| `crates/app` | окно, вкладки, сайдбар, меню, настройки, шорткаты, буфер обмена |
-| `crates/editor` | форк `gpui-kit-markdown-editor`: блоки, формулы, превью диаграмм |
-| `crates/core` | сессия (hot exit), сохранение без переформатирования, настройки, keymap, HTML → Markdown |
-| `crates/render` | Mermaid (merman) и формулы (RaTeX) в SVG |
+| `crates/app` | window, tabs, sidebar, menus, settings, shortcuts, clipboard |
+| `crates/editor` | fork of `gpui-kit-markdown-editor`: blocks, math, diagram previews |
+| `crates/core` | session (hot exit), source-preserving saves, settings, keymap, HTML → Markdown |
+| `crates/render` | Mermaid (merman) and math (RaTeX) to SVG |
 | `crates/export` | HTML, DOCX, PDF (Typst) |
-| `crates/xtask` | иконка |
+| `crates/l10n` | UI texts: one JSON per language |
+| `crates/xtask` | icon and language folders for the bundle |
+
+Translations live in `crates/l10n/locales/<lang>.json`; `en.json` is the
+source. Fixes are welcome.
+
+## License
+
+Apache-2.0. `crates/editor` is a fork of
+[gpui-kit-markdown-editor](https://github.com/wabzqem/gpui-kit-markdown-editor);
+see its `NOTICE`.
