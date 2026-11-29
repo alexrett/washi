@@ -1,0 +1,27 @@
+[package]
+name = "editor"
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+description = "Block WYSIWYG Markdown editor for GPUI. Fork of gpui-kit-markdown-editor 0.4.1."
+
+[lib]
+# Keep the upstream library name so the code and docs read the same.
+name = "markdown_editor"
+path = "src/lib.rs"
+doctest = false
+
+[features]
+default = ["syntect"]
+syntect = ["gpui-kit/syntect"]
+tree-sitter = ["gpui-kit/tree-sitter", "gpui-kit/tree-sitter-languages"]
+
+[dependencies]
+gpui-kit.workspace = true
+markdown = "1.0.0"
+unicode-segmentation = "1.12.0"
+
+[dev-dependencies]
+anyhow.workspace = true
+note-core = { path = "../core" }
+gpui-kit = { workspace = true, features = ["test-support"] }

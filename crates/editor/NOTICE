@@ -1,0 +1,10 @@
+This crate is a fork of gpui-kit-markdown-editor 0.4.1
+https://github.com/wabzqem/gpui-kit-markdown-editor
+(commit f8e11bc21139dd28657a4c558b5f56df77d7b238), licensed under Apache-2.0
+(see LICENSE-APACHE). That code began as the block editor spike in
+gpui-kit (https://github.com/longbridge/gpui-kit).
+
+Toolbar icons in assets/icons are Lucide icons (ISC, see
+assets/icons/LICENSE-LUCIDE).
+
+Changes in this fork are listed in CHANGES.md.

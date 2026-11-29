@@ -10,7 +10,6 @@ license = "Apache-2.0"
 [workspace.dependencies]
 # GPUI is pre-1.0 and breaks often: pin exact versions and upgrade on purpose.
 gpui-kit = "=0.11.0"
-gpui-kit-markdown-editor = "=0.4.1"
 anyhow = "1"
 
 [profile.dev]

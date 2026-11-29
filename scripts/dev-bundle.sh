@@ -3,7 +3,7 @@
 # (bundle id, Dock icon, accessibility). Usage: scripts/dev-bundle.sh [file.md]
 set -eu
 cd "$(dirname "$0")/.."
-cargo build -p note-writer
+cargo build -p note-writer 1>&2
 APP=target/debug/NoteWriter.app
 mkdir -p "$APP/Contents/MacOS"
 cp target/debug/note-writer "$APP/Contents/MacOS/note-writer"

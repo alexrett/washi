@@ -10,5 +10,6 @@ path = "src/main.rs"
 
 [dependencies]
 gpui-kit.workspace = true
-gpui-kit-markdown-editor.workspace = true
+editor = { path = "../editor" }
+note-core = { path = "../core" }
 anyhow.workspace = true
