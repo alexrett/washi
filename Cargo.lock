@@ -1810,6 +1810,7 @@ dependencies = [
  "gpui-kit",
  "markdown",
  "note-core",
+ "note-l10n",
  "note-render",
  "unicode-segmentation",
 ]
@@ -5468,6 +5469,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "note-l10n"
+version = "0.1.0"
+dependencies = [
+ "core-foundation 0.10.1",
+ "serde_json",
+]
+
+[[package]]
 name = "note-render"
 version = "0.1.0"
 dependencies = [
@@ -5489,6 +5498,7 @@ dependencies = [
  "gpui-kit",
  "note-core",
  "note-export",
+ "note-l10n",
  "notify",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -11484,6 +11494,7 @@ name = "xtask"
 version = "0.1.0"
 dependencies = [
  "resvg 0.45.1",
+ "serde_json",
 ]
 
 [[package]]

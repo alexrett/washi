@@ -25,6 +25,8 @@ use crate::workspace::Workspace;
 
 /// Bundle id; also names the folder in Application Support.
 pub(crate) const APP_ID: &str = "app.notewriter";
+/// The name in the menu bar, the Dock and dialogs.
+pub(crate) const APP_NAME: &str = "Note Writer";
 
 /// Where settings, keymap, themes, the session and loose assets live.
 static DATA_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
@@ -39,6 +41,9 @@ pub(crate) mod actions {
         note_writer,
         [
             Quit,
+            Hide,
+            HideOthers,
+            ShowAll,
             NewFile,
             Open,
             OpenFolder,
@@ -124,6 +129,9 @@ fn main() {
         cx.bind_keys(keys::default_bindings());
         // With no window to ask, quit right away.
         cx.on_action(|_: &Quit, cx| cx.quit());
+        cx.on_action(|_: &Hide, cx| cx.hide());
+        cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
+        cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
         cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
         appearance::init_zoom_actions(cx);
         let _ = DATA_DIR.set(data_dir.clone());

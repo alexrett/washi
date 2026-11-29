@@ -299,7 +299,7 @@ impl Document {
             .as_deref()
             .and_then(Path::file_name)
             .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "Без имени".into())
+            .unwrap_or_else(|| l10n::t("document.untitled").into())
     }
 
     /// The text kept in the session buffer: the source in source mode, the

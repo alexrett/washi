@@ -14,6 +14,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 
 use crate::appearance::{AppSettings, custom_themes, font_families};
 use crate::keys::{Command, GROUPS, Keymap, pretty_list};
+use l10n::{t, tf};
 
 pub struct SettingsWindow {
     fonts: Vec<String>,
@@ -35,7 +36,7 @@ impl SettingsWindow {
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::centered(None, size(px(720.), px(520.)), cx)),
             titlebar: Some(TitlebarOptions {
-                title: Some("Настройки".into()),
+                title: Some(t("settings.title").into()),
                 ..Default::default()
             }),
             ..Default::default()
@@ -96,7 +97,7 @@ impl SettingsWindow {
         if !errors.is_empty() {
             groups.push(
                 SettingGroup::new()
-                    .title("Ошибки в keymap.json")
+                    .title(t("settings.keymap_errors"))
                     .items(errors.into_iter().map(|e| SettingItem::render(move |_, _, _| div().text_sm().child(e.clone())))),
             );
         }
@@ -108,10 +109,10 @@ impl SettingsWindow {
                     let this = this.clone();
                     let conflicts = conflicts.clone();
                     SettingItem::render(move |_, _, cx| shortcut_row(command, &this, &conflicts, cx))
-                        .keywords([command.label, command.action])
+                        .keywords([command.label(), command.action.to_string()])
                 })
                 .collect();
-            groups.push(SettingGroup::new().title(group.title).items(items));
+            groups.push(SettingGroup::new().title(group.title()).items(items));
         }
         let reset_all = {
             let this = this.clone();
@@ -125,9 +126,9 @@ impl SettingsWindow {
                     .w_full()
                     .text_sm()
                     .text_color(theme.muted_foreground)
-                    .child("Свои сочетания хранятся в keymap.json рядом с настройками.")
+                    .child(t("settings.keymap_note"))
                     .child(
-                        button("reset-all", "Сбросить все", &theme).on_click(move |_, _, cx| {
+                        button("reset-all", t("settings.reset_all"), &theme).on_click(move |_, _, cx| {
                             Keymap::update(cx, |o| o.0.clear());
                             let _ = this.update(cx, |this, cx| {
                                 this.recording = None;
@@ -138,7 +139,7 @@ impl SettingsWindow {
             })
         };
         groups.push(SettingGroup::new().items([reset_all]));
-        SettingPage::new("Шорткаты").groups(groups)
+        SettingPage::new(t("settings.page.shortcuts")).groups(groups)
     }
 }
 
@@ -163,6 +164,7 @@ fn shortcut_row(
     cx: &mut App,
 ) -> AnyElement {
     let theme = cx.theme().clone();
+    let label = command.label();
     let keys = Keymap::shortcuts(command.action, cx);
     let overridden = Keymap::overrides(cx).get(command.action).is_some();
     let recording = this
@@ -172,11 +174,11 @@ fn shortcut_row(
         .iter()
         .filter_map(|k| conflicts.get(&note_core::keymap::normalize(k)))
         .flatten()
-        .filter(|label| label.as_str() != command.label)
+        .filter(|other| **other != label)
         .cloned()
         .collect();
     let shown = if recording {
-        "Нажмите сочетание… (Esc — отмена)".to_string()
+        t("settings.press_shortcut").to_string()
     } else if keys.is_empty() {
         "—".to_string()
     } else {
@@ -195,13 +197,13 @@ fn shortcut_row(
                 .min_w_0()
                 .flex()
                 .flex_col()
-                .child(command.label)
+                .child(label.clone())
                 .when(!clash.is_empty(), |d| {
                     d.child(
                         div()
                             .text_xs()
                             .text_color(theme.danger)
-                            .child(format!("то же у: {}", clash.join(", "))),
+                            .child(tf("settings.conflict", &[("list", &clash.join(", "))])),
                     )
                 }),
         )
@@ -218,7 +220,7 @@ fn shortcut_row(
                 .child(shown),
         )
         .child(
-            button(SharedString::from(format!("edit-{}", command.action)), "Изменить", &theme).on_click(
+            button(SharedString::from(format!("edit-{}", command.action)), t("settings.change"), &theme).on_click(
                 move |_, window, cx| {
                     let _ = start.update(cx, |this, cx| {
                         this.recording = Some(command.action);
@@ -229,7 +231,7 @@ fn shortcut_row(
             ),
         )
         .child(
-            button(SharedString::from(format!("clear-{}", command.action)), "Убрать", &theme).on_click(
+            button(SharedString::from(format!("clear-{}", command.action)), t("settings.remove"), &theme).on_click(
                 move |_, _, cx| {
                     Keymap::update(cx, |o| o.set(command.action, vec![]));
                     let _ = clear.update(cx, |_, cx| cx.notify());
@@ -238,7 +240,7 @@ fn shortcut_row(
         )
         .when(overridden, |d| {
             d.child(
-                button(SharedString::from(format!("reset-{}", command.action)), "Сбросить", &theme).on_click(
+                button(SharedString::from(format!("reset-{}", command.action)), t("settings.reset"), &theme).on_click(
                     move |_, _, cx| {
                         Keymap::update(cx, |o| o.reset(command.action));
                         let _ = reset.update(cx, |_, cx| cx.notify());
@@ -250,17 +252,18 @@ fn shortcut_row(
 }
 
 impl Render for SettingsWindow {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        window.set_window_title(t("settings.title"));
         let mut themes: Vec<(SharedString, SharedString)> = vec![
-            (THEME_SYSTEM.into(), "Как в системе".into()),
-            (THEME_LIGHT.into(), "Светлая".into()),
-            (THEME_DARK.into(), "Тёмная".into()),
+            (THEME_SYSTEM.into(), t("settings.theme.system").into()),
+            (THEME_LIGHT.into(), t("settings.theme.light").into()),
+            (THEME_DARK.into(), t("settings.theme.dark").into()),
         ];
         themes.extend(custom_themes(cx).into_iter().map(|n| (n.clone(), n)));
 
-        let appearance = SettingGroup::new().title("Внешний вид").items([
+        let appearance = SettingGroup::new().title(t("settings.group.appearance")).items([
             SettingItem::new(
-                "Тема",
+                t("settings.theme"),
                 SettingField::scrollable_dropdown(
                     themes,
                     |cx: &App| SharedString::from(AppSettings::get(cx).theme.clone()),
@@ -269,14 +272,26 @@ impl Render for SettingsWindow {
                     },
                 ),
             )
-            .description("Свои темы — JSON-файлы в папке themes рядом с настройками."),
+            .description(t("settings.theme.description")),
+            SettingItem::new(
+                t("settings.language"),
+                SettingField::scrollable_dropdown(
+                    std::iter::once((SharedString::default(), SharedString::from(t("settings.language.system"))))
+                        .chain(l10n::LANGUAGES.iter().map(|(code, name)| ((*code).into(), (*name).into())))
+                        .collect::<Vec<(SharedString, SharedString)>>(),
+                    |cx: &App| SharedString::from(AppSettings::get(cx).language.clone().unwrap_or_default()),
+                    |value: SharedString, cx: &mut App| {
+                        AppSettings::update(cx, |s| s.language = (!value.is_empty()).then(|| value.to_string()))
+                    },
+                ),
+            ),
         ]);
 
-        let text = SettingGroup::new().title("Текст").items([
+        let text = SettingGroup::new().title(t("settings.group.text")).items([
             SettingItem::new(
-                "Шрифт текста",
+                t("settings.font"),
                 SettingField::scrollable_dropdown(
-                    self.font_options("Системный"),
+                    self.font_options(t("settings.font.system")),
                     |cx: &App| {
                         SharedString::from(AppSettings::get(cx).font_family.clone().unwrap_or_default())
                     },
@@ -288,9 +303,9 @@ impl Render for SettingsWindow {
                 ),
             ),
             SettingItem::new(
-                "Шрифт кода",
+                t("settings.mono_font"),
                 SettingField::scrollable_dropdown(
-                    self.font_options("Системный моноширинный"),
+                    self.font_options(t("settings.mono_font.system")),
                     |cx: &App| {
                         SharedString::from(
                             AppSettings::get(cx).mono_font_family.clone().unwrap_or_default(),
@@ -304,7 +319,7 @@ impl Render for SettingsWindow {
                 ),
             ),
             SettingItem::new(
-                "Размер текста",
+                t("settings.font_size"),
                 SettingField::number_input(
                     NumberFieldOptions {
                         min: S::FONT_SIZE_RANGE.0 as f64,
@@ -316,9 +331,9 @@ impl Render for SettingsWindow {
                     |value: f64, cx: &mut App| AppSettings::update(cx, |s| s.font_size = value as f32),
                 ),
             )
-            .description("В пунктах при масштабе 100 %. Масштаб всего окна — ⌘+ / ⌘− / ⌘0."),
+            .description(t("settings.font_size.description")),
             SettingItem::new(
-                "Ширина колонки",
+                t("settings.width"),
                 SettingField::number_input(
                     NumberFieldOptions {
                         min: S::WIDTH_RANGE.0 as f64,
@@ -330,7 +345,7 @@ impl Render for SettingsWindow {
                     |value: f64, cx: &mut App| AppSettings::update(cx, |s| s.content_width = value as f32),
                 ),
             )
-            .description("В em: сколько примерно символов помещается в строку, делённое на два."),
+            .description(t("settings.width.description")),
         ]);
 
         let shortcuts = self.shortcuts_page(cx);
@@ -341,7 +356,7 @@ impl Render for SettingsWindow {
             .child(
                 Settings::new("settings")
                     .page(
-                        SettingPage::new("Основные")
+                        SettingPage::new(t("settings.page.general"))
                             .default_open(true)
                             .groups([appearance, text]),
                     )

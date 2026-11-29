@@ -2,6 +2,10 @@
 //!
 //! `cargo run -p xtask -- icon` renders `assets/icon.svg` at every size macOS
 //! wants and packs them into `assets/AppIcon.icns` (with `iconutil`).
+//!
+//! `cargo run -p xtask -- lproj <Resources dir>` writes a `<lang>.lproj`
+//! per UI language, so macOS lists the app's languages, localizes its own
+//! menu items in them and names our document types in Finder.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -13,11 +17,46 @@ fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     match task.as_str() {
         "icon" => icon(&root),
+        "lproj" => {
+            let resources = std::env::args().nth(2).expect("usage: xtask lproj <Resources dir>");
+            lproj(&root, Path::new(&resources));
+        }
         _ => {
-            eprintln!("usage: cargo run -p xtask -- icon");
+            eprintln!("usage: cargo run -p xtask -- icon | lproj <Resources dir>");
             std::process::exit(2);
         }
     }
+}
+
+/// Info.plist names (the English text is the key) → their text keys.
+const PLIST_TEXTS: &[(&str, &str)] =
+    &[("Markdown Document", "plist.markdown_document"), ("Folder", "plist.folder")];
+
+fn lproj(root: &Path, resources: &Path) {
+    let locales = root.join("crates/l10n/locales");
+    let mut codes = Vec::new();
+    for entry in std::fs::read_dir(&locales).expect("locales") {
+        let path = entry.unwrap().path();
+        let Some(code) = path.file_stem().and_then(|s| s.to_str()).map(str::to_string) else { continue };
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let texts: std::collections::HashMap<String, String> =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).expect("locale JSON");
+        let dir = resources.join(format!("{code}.lproj"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut strings = String::new();
+        for (english, key) in PLIST_TEXTS {
+            let text = texts.get(*key).map(String::as_str).unwrap_or(english);
+            let quote = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+            strings.push_str(&format!("\"{}\" = \"{}\";\n", quote(english), quote(text)));
+        }
+        std::fs::write(dir.join("InfoPlist.strings"), strings).unwrap();
+        codes.push(code);
+    }
+    codes.sort();
+    // For Info.plist's CFBundleLocalizations.
+    println!("{}", codes.join(" "));
 }
 
 fn icon(root: &Path) {

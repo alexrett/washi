@@ -175,7 +175,7 @@ impl BlockEditorState {
         };
         match (menu.line, item) {
             (TableLine::Row(0), MenuItem::Edit(TableEdit::RemoveRow)) => {
-                Err("The header row can't be deleted")
+                Err(l10n::t("table.header_row_stays"))
             }
             _ => Ok(()),
         }
@@ -314,22 +314,22 @@ pub(crate) fn render_menu(
         TableLine::Column(_) => vec![
             item(
                 "tm-col-left",
-                "Insert column left",
+                l10n::t("table.insert_column_left"),
                 TableEdit::AddColumnLeft,
             )
             .into_any_element(),
             item(
                 "tm-col-right",
-                "Insert column right",
+                l10n::t("table.insert_column_right"),
                 TableEdit::AddColumnRight,
             )
             .into_any_element(),
-            item("tm-col-delete", "Delete column", TableEdit::RemoveColumn).into_any_element(),
+            item("tm-col-delete", l10n::t("table.delete_column"), TableEdit::RemoveColumn).into_any_element(),
         ],
         TableLine::Row(_) => vec![
-            item("tm-row-above", "Insert row above", TableEdit::AddRowAbove).into_any_element(),
-            item("tm-row-below", "Insert row below", TableEdit::AddRowBelow).into_any_element(),
-            item("tm-row-delete", "Delete row", TableEdit::RemoveRow).into_any_element(),
+            item("tm-row-above", l10n::t("table.insert_row_above"), TableEdit::AddRowAbove).into_any_element(),
+            item("tm-row-below", l10n::t("table.insert_row_below"), TableEdit::AddRowBelow).into_any_element(),
+            item("tm-row-delete", l10n::t("table.delete_row"), TableEdit::RemoveRow).into_any_element(),
         ],
     };
     let current = s.table_menu_align();
@@ -364,15 +364,15 @@ pub(crate) fn render_menu(
             .mt_1()
             .border_t_1()
             .border_color(border)
-            .child(div().text_color(muted).text_xs().child("Alignment"))
+            .child(div().text_color(muted).text_xs().child(l10n::t("table.alignment")))
             .child(
                 div()
                     .flex()
                     .gap_1()
-                    .child(choice("tm-align-left", "Left", ColumnAlign::Left))
-                    .child(choice("tm-align-center", "Centre", ColumnAlign::Center))
-                    .child(choice("tm-align-right", "Right", ColumnAlign::Right))
-                    .child(choice("tm-align-none", "None", ColumnAlign::None)),
+                    .child(choice("tm-align-left", l10n::t("table.align_left"), ColumnAlign::Left))
+                    .child(choice("tm-align-center", l10n::t("table.align_center"), ColumnAlign::Center))
+                    .child(choice("tm-align-right", l10n::t("table.align_right"), ColumnAlign::Right))
+                    .child(choice("tm-align-none", l10n::t("table.align_none"), ColumnAlign::None)),
             )
     });
     let entity = state.clone();

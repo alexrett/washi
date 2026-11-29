@@ -25,6 +25,8 @@ pub struct Settings {
     pub font_size: f32,
     /// Width of the text column in em.
     pub content_width: f32,
+    /// UI language code (see `l10n::LANGUAGES`); `None` follows the system.
+    pub language: Option<String>,
 }
 
 impl Default for Settings {
@@ -35,6 +37,7 @@ impl Default for Settings {
             mono_font_family: None,
             font_size: 16.0,
             content_width: 48.0,
+            language: None,
         }
     }
 }

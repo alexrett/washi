@@ -2,6 +2,7 @@
 //! exit. Nothing is ever lost on quit or crash: unsaved text is written to
 //! the session store at most ~300 ms after it was typed.
 
+use l10n::{t, tf};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -163,9 +164,9 @@ impl Workspace {
             this.new_tab(window, cx);
         }
         if !recovered.is_empty() {
-            this.status = format!("Восстановлено несохранённых текстов: {}", recovered.len()).into();
+            this.status = tf("status.recovered", &[("count", &recovered.len())]).into();
         } else if !missing.is_empty() {
-            this.status = format!("Не найдены: {}", missing.join(", ")).into();
+            this.status = tf("status.missing", &[("list", &missing.join(", "))]).into();
         }
 
         let dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
@@ -327,7 +328,7 @@ impl Workspace {
                 .await;
             if let Err(e) = result {
                 let _ = this.update(cx, |this, cx| {
-                    this.status = format!("Не удалось сохранить сессию: {e}").into();
+                    this.status = tf("status.session_save_failed", &[("error", &e)]).into();
                     cx.notify();
                 });
             }
@@ -398,7 +399,7 @@ impl Workspace {
                 }
                 self.status = SharedString::default();
             }
-            Err(e) => self.status = format!("Не открыть {e}").into(),
+            Err(e) => self.status = tf("status.open_failed", &[("error", &e)]).into(),
         }
         self.update_watches(cx);
         self.focus_active(window, cx);
@@ -436,9 +437,9 @@ impl Workspace {
         let title = doc.read(cx).title();
         let answer = window.prompt(
             PromptLevel::Warning,
-            &format!("Сохранить изменения в «{title}»?"),
-            Some("Если не сохранить, изменения пропадут."),
-            &["Сохранить", "Не сохранять", "Отмена"],
+            &tf("dialog.save_changes", &[("title", &title)]),
+            Some(t("dialog.save_changes.detail")),
+            &[t("dialog.save"), t("dialog.dont_save"), t("dialog.cancel")],
             cx,
         );
         let doc = doc.downgrade();
@@ -509,12 +510,12 @@ impl Workspace {
     fn finish_save(&mut self, doc: &Entity<Document>, path: PathBuf, close: bool, window: &mut Window, cx: &mut Context<Self>) {
         match doc.update(cx, |doc, cx| doc.save_to(path, cx)) {
             Ok(()) => {
-                self.status = "Сохранено".into();
+                self.status = t("status.saved").into();
                 if close && let Some(ix) = self.docs.iter().position(|d| d == doc) {
                     self.remove_tab(ix, window, cx);
                 }
             }
-            Err(e) => self.status = format!("Не сохранить {e}").into(),
+            Err(e) => self.status = tf("status.save_failed", &[("error", &e)]).into(),
         }
         self.update_watches(cx);
         self.flush(cx);
@@ -581,7 +582,7 @@ impl Workspace {
             files: true,
             directories: false,
             multiple: true,
-            prompt: Some("Открыть".into()),
+            prompt: Some(t("dialog.open").into()),
         });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = paths.await else { return };
@@ -599,7 +600,7 @@ impl Workspace {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some("Открыть папку".into()),
+            prompt: Some(t("dialog.open_folder").into()),
         });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(mut paths))) = paths.await else { return };
@@ -700,7 +701,7 @@ impl Workspace {
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(target))) = target.await else { return };
             let _ = this.update(cx, |this, cx| {
-                this.status = format!("Экспорт в {}…", format.label()).into();
+                this.status = tf("status.exporting", &[("format", &format.label())]).into();
                 cx.notify();
             });
             let result = cx
@@ -718,9 +719,9 @@ impl Workspace {
                 this.status = match result {
                     Ok(target) => {
                         let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                        format!("Экспортировано: {name}").into()
+                        tf("status.exported", &[("name", &name)]).into()
                     }
-                    Err(e) => format!("Экспорт не удался: {e}").into(),
+                    Err(e) => tf("status.export_failed", &[("error", &e)]).into(),
                 };
                 cx.notify();
             });
@@ -777,14 +778,14 @@ impl Workspace {
     fn format(&mut self, command: markdown_editor::EditorCommand, window: &mut Window, cx: &mut Context<Self>) {
         let Some(doc) = self.active_doc().cloned() else { return };
         if doc.read(cx).is_source_mode() {
-            self.status = "Форматирование работает в WYSIWYG (⌘/ — выйти из исходника)".into();
+            self.status = t("status.format_in_source").into();
             cx.notify();
             return;
         }
         let editor = doc.read(cx).editor.clone();
         let result = editor.update(cx, |state, cx| state.run(command, cx));
         if let Err(e) = result {
-            self.status = format!("Не получилось: {e:?}").into();
+            self.status = tf("status.failed", &[("error", &format!("{e:?}"))]).into();
             cx.notify();
         }
         Document::focus(&doc, window, cx);
@@ -1032,8 +1033,8 @@ impl Workspace {
         let conflict = doc.read(cx).conflict.clone()?;
         let theme = cx.theme().clone();
         let message = match conflict {
-            Conflict::Changed(_) => "Файл изменился на диске, а здесь есть несохранённые правки.",
-            Conflict::Deleted => "Файл удалён или перемещён на диске. Текст сохранён здесь.",
+            Conflict::Changed(_) => t("conflict.changed"),
+            Conflict::Deleted => t("conflict.deleted"),
         };
         let button = |id: &'static str, label: &'static str| {
             div()
@@ -1063,13 +1064,13 @@ impl Workspace {
             .border_color(theme.border)
             .child(div().flex_1().child(message));
         if matches!(conflict, Conflict::Changed(_)) {
-            row = row.child(button("take-disk", "Загрузить с диска").on_click(cx.listener(
+            row = row.child(button("take-disk", t("conflict.load_disk")).on_click(cx.listener(
                 move |_, _, window, cx| d1.update(cx, |d, cx| d.take_disk_version(window, cx)),
             )));
         }
         Some(
             row.child(
-                button("keep-mine", "Оставить мою версию")
+                button("keep-mine", t("conflict.keep_mine"))
                     .on_click(cx.listener(move |_, _, _, cx| d2.update(cx, |d, cx| d.keep_mine(cx)))),
             )
             .into_any_element(),
@@ -1106,10 +1107,10 @@ impl Workspace {
             .rounded(px(8.))
             .bg(theme.tab_bar_segmented)
             .text_size(px(12.))
-            .child(switch("sb-files", "Файлы", tab == SidebarTab::Files).on_click(cx.listener(
+            .child(switch("sb-files", t("menu.view.files"), tab == SidebarTab::Files).on_click(cx.listener(
                 |this, _, window, cx| this.on_show_files(&ShowFiles, window, cx),
             )))
-            .child(switch("sb-outline", "Оглавление", tab == SidebarTab::Outline).on_click(
+            .child(switch("sb-outline", t("menu.view.outline"), tab == SidebarTab::Outline).on_click(
                 cx.listener(|this, _, window, cx| this.on_show_outline(&ShowOutline, window, cx)),
             ));
         let body = match tab {
@@ -1140,7 +1141,7 @@ impl Workspace {
                 .py(px(6.))
                 .text_size(px(13.))
                 .text_color(theme.muted_foreground)
-                .child("Папка не открыта.")
+                .child(t("sidebar.no_folder"))
                 .child(
                     div()
                         .id("open-folder")
@@ -1148,7 +1149,7 @@ impl Workspace {
                         .text_color(theme.link)
                         .cursor_pointer()
                         .on_click(cx.listener(|this, _, window, cx| this.on_open_folder(&OpenFolder, window, cx)))
-                        .child("Открыть папку… (⌘⇧O)"),
+                        .child(t("sidebar.open_folder")),
                 )
                 .into_any_element();
         };
@@ -1232,7 +1233,7 @@ impl Workspace {
                         .px(px(12.))
                         .py(px(6.))
                         .text_color(theme.muted_foreground)
-                        .child("В документе нет заголовков."),
+                        .child(t("sidebar.no_headings")),
                 )
                 .into_any_element();
         }
@@ -1258,7 +1259,7 @@ impl Workspace {
                         });
                         Document::focus(&doc, window, cx);
                     }))
-                    .child(div().min_w_0().truncate().child(if text.is_empty() { "(пусто)".to_string() } else { text })),
+                    .child(div().min_w_0().truncate().child(if text.is_empty() { t("sidebar.empty_heading").to_string() } else { text })),
             );
         }
         list.into_any_element()
@@ -1313,7 +1314,7 @@ fn suggested_name(source: &str) -> String {
         .lines()
         .map(|l| l.trim_start_matches('#').trim())
         .find(|l| !l.is_empty())
-        .unwrap_or("Без имени");
+        .unwrap_or(t("document.untitled"));
     let clean: String = first
         .chars()
         .filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|'))
@@ -1405,11 +1406,12 @@ impl Render for Workspace {
                 .into_any_element()
         });
         let mut status = match self.active_doc().map(|d| d.read(cx).is_dirty()) {
-            Some(true) => "изменён · сохранён в сессии".to_string(),
-            _ => "сохранён".to_string(),
+            Some(true) => t("status.edited").to_string(),
+            _ => t("status.clean").to_string(),
         };
         if self.active_doc().is_some_and(|d| d.read(cx).is_source_mode()) {
-            status.push_str("  ·  исходник");
+            status.push_str("  ·  ");
+            status.push_str(t("status.source"));
         }
         if !self.status.is_empty() {
             status.push_str("  ·  ");

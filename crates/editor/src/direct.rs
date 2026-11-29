@@ -49,7 +49,7 @@ fn image_placeholder(image: &gpui_kit::base::text::editor_host::ImageNode) -> In
         .alt
         .clone()
         .filter(|alt| !alt.is_empty())
-        .unwrap_or_else(|| "Image".into());
+        .unwrap_or_else(|| l10n::t("image.placeholder").into());
     InlineNode::custom(
         gpui_kit::base::text::MarkdownNode::new("image-placeholder", ())
             .text(label.clone())

@@ -1,5 +1,5 @@
 //! Settings as an app-wide global, and applying them: theme (system, light,
-//! dark or a theme from the themes folder) and fonts.
+//! dark or a theme from the themes folder), fonts and the UI language.
 
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -45,12 +45,18 @@ impl AppSettings {
     /// Change settings, save them and apply them everywhere.
     pub fn update(cx: &mut App, change: impl FnOnce(&mut Settings)) {
         let this = cx.global_mut::<AppSettings>();
+        let language = this.settings.language.clone();
         change(&mut this.settings);
+        let language_changed = this.settings.language != language;
         this.settings = this.settings.clone().clamped();
         if let Err(e) = this.settings.save(&this.path) {
             eprintln!("note-writer: cannot save settings: {e}");
         }
         apply(None, cx);
+        if language_changed {
+            // Menus are built once per keymap change; rebuild them in the new language.
+            crate::keys::Keymap::apply(cx);
+        }
         cx.refresh_windows();
     }
 }
@@ -82,6 +88,14 @@ pub fn custom_themes(cx: &App) -> Vec<SharedString> {
 /// Apply theme and fonts. `system_dark` is the window appearance when known.
 pub fn apply(system_dark: Option<bool>, cx: &mut App) {
     let settings = AppSettings::get(cx).clone();
+    l10n::set_language(settings.language.as_deref());
+    // gpui-kit's own few texts (the settings search box) know fewer languages.
+    gpui_kit::component::set_locale(match l10n::language() {
+        "zh-Hans" => "zh-CN",
+        "zh-Hant" => "zh-TW",
+        code @ ("ja" | "pt-BR" | "ru" | "it") => code,
+        _ => "en",
+    });
     let registry = ThemeRegistry::global(cx);
     let (light, dark) = match cx.try_global::<BuiltinThemes>() {
         Some(builtin) => (builtin.light.clone(), builtin.dark.clone()),

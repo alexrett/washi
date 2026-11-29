@@ -15,95 +15,118 @@ use std::time::SystemTime;
 use gpui_kit::*;
 use note_core::keymap::{Overrides, conflicts, pretty};
 
+use l10n::{t, tf};
+
+use crate::APP_NAME;
 use crate::actions::*;
 
-/// A command the user can rebind, with its menu-style label.
+/// A command the user can rebind, with its label's text key (and the
+/// heading level, for "Heading {n}").
 pub struct Command {
     pub action: &'static str,
-    pub label: &'static str,
+    key: &'static str,
+    n: Option<u8>,
+}
+
+impl Command {
+    pub fn label(&self) -> String {
+        match self.n {
+            Some(n) => tf(self.key, &[("n", &n)]),
+            None => t(self.key).to_string(),
+        }
+    }
 }
 
 pub struct Group {
-    pub title: &'static str,
+    title: &'static str,
     pub commands: &'static [Command],
 }
 
+impl Group {
+    pub fn title(&self) -> &'static str {
+        t(self.title)
+    }
+}
+
 macro_rules! cmd {
-    ($action:literal, $label:literal) => {
-        Command { action: $action, label: $label }
+    ($action:literal, $key:literal) => {
+        Command { action: $action, key: $key, n: None }
+    };
+    ($action:literal, $key:literal, $n:literal) => {
+        Command { action: $action, key: $key, n: Some($n) }
     };
 }
 
 /// Everything shown in the shortcut settings, in menu order.
 pub const GROUPS: &[Group] = &[
     Group {
-        title: "Файл",
+        title: "menu.file",
         commands: &[
-            cmd!("note_writer::NewFile", "Новая вкладка"),
-            cmd!("note_writer::Open", "Открыть…"),
-            cmd!("note_writer::OpenFolder", "Открыть папку…"),
-            cmd!("note_writer::Save", "Сохранить"),
-            cmd!("note_writer::SaveAs", "Сохранить как…"),
-            cmd!("note_writer::CloseTab", "Закрыть вкладку"),
-            cmd!("note_writer::ExportHtml", "Экспорт в HTML…"),
-            cmd!("note_writer::ExportDocx", "Экспорт в Word…"),
-            cmd!("note_writer::ExportPdf", "Экспорт в PDF…"),
-            cmd!("note_writer::OpenSettings", "Настройки"),
-            cmd!("note_writer::Quit", "Выйти"),
+            cmd!("note_writer::NewFile", "menu.file.new_tab"),
+            cmd!("note_writer::Open", "menu.file.open"),
+            cmd!("note_writer::OpenFolder", "menu.file.open_folder"),
+            cmd!("note_writer::Save", "menu.file.save"),
+            cmd!("note_writer::SaveAs", "menu.file.save_as"),
+            cmd!("note_writer::CloseTab", "menu.file.close_tab"),
+            cmd!("note_writer::ExportHtml", "command.export_html"),
+            cmd!("note_writer::ExportDocx", "command.export_docx"),
+            cmd!("note_writer::ExportPdf", "command.export_pdf"),
+            cmd!("note_writer::OpenSettings", "command.settings"),
+            cmd!("note_writer::Quit", "command.quit"),
         ],
     },
     Group {
-        title: "Правка",
+        title: "menu.edit",
         commands: &[
-            cmd!("note_writer::Undo", "Отменить"),
-            cmd!("note_writer::Redo", "Повторить"),
-            cmd!("note_writer::Cut", "Вырезать"),
-            cmd!("note_writer::Copy", "Копировать"),
-            cmd!("note_writer::Paste", "Вставить"),
-            cmd!("note_writer::PastePlain", "Вставить без форматирования"),
-            cmd!("note_writer::SelectAll", "Выделить всё"),
+            cmd!("note_writer::Undo", "menu.edit.undo"),
+            cmd!("note_writer::Redo", "menu.edit.redo"),
+            cmd!("note_writer::Cut", "menu.edit.cut"),
+            cmd!("note_writer::Copy", "menu.edit.copy"),
+            cmd!("note_writer::Paste", "menu.edit.paste"),
+            cmd!("note_writer::PastePlain", "menu.edit.paste_plain"),
+            cmd!("note_writer::SelectAll", "menu.edit.select_all"),
         ],
     },
     Group {
-        title: "Формат",
+        title: "menu.format",
         commands: &[
-            cmd!("block_editor::ToggleBold", "Жирный"),
-            cmd!("block_editor::ToggleItalic", "Курсив"),
-            cmd!("note_writer::Strikethrough", "Зачёркнутый"),
-            cmd!("note_writer::Highlight", "Выделение цветом"),
-            cmd!("block_editor::ToggleCode", "Код в строке"),
-            cmd!("block_editor::EditLink", "Ссылка"),
-            cmd!("block_editor::NormalText", "Обычный текст"),
-            cmd!("note_writer::Heading1", "Заголовок 1"),
-            cmd!("note_writer::Heading2", "Заголовок 2"),
-            cmd!("note_writer::Heading3", "Заголовок 3"),
-            cmd!("note_writer::Heading4", "Заголовок 4"),
-            cmd!("note_writer::Heading5", "Заголовок 5"),
-            cmd!("note_writer::Heading6", "Заголовок 6"),
-            cmd!("note_writer::Quote", "Цитата"),
-            cmd!("note_writer::BulletList", "Маркированный список"),
-            cmd!("note_writer::NumberedList", "Нумерованный список"),
-            cmd!("note_writer::TaskList", "Список задач"),
-            cmd!("note_writer::CodeBlock", "Блок кода"),
-            cmd!("note_writer::MathBlock", "Блок формулы"),
-            cmd!("note_writer::InsertTable", "Таблица"),
-            cmd!("note_writer::HorizontalRule", "Горизонтальная линия"),
+            cmd!("block_editor::ToggleBold", "menu.format.bold"),
+            cmd!("block_editor::ToggleItalic", "menu.format.italic"),
+            cmd!("note_writer::Strikethrough", "menu.format.strikethrough"),
+            cmd!("note_writer::Highlight", "menu.format.highlight"),
+            cmd!("block_editor::ToggleCode", "menu.format.inline_code"),
+            cmd!("block_editor::EditLink", "menu.format.link"),
+            cmd!("block_editor::NormalText", "menu.format.paragraph"),
+            cmd!("note_writer::Heading1", "menu.format.heading", 1),
+            cmd!("note_writer::Heading2", "menu.format.heading", 2),
+            cmd!("note_writer::Heading3", "menu.format.heading", 3),
+            cmd!("note_writer::Heading4", "menu.format.heading", 4),
+            cmd!("note_writer::Heading5", "menu.format.heading", 5),
+            cmd!("note_writer::Heading6", "menu.format.heading", 6),
+            cmd!("note_writer::Quote", "menu.format.quote"),
+            cmd!("note_writer::BulletList", "menu.format.bullet_list"),
+            cmd!("note_writer::NumberedList", "menu.format.numbered_list"),
+            cmd!("note_writer::TaskList", "menu.format.task_list"),
+            cmd!("note_writer::CodeBlock", "menu.format.code_block"),
+            cmd!("note_writer::MathBlock", "menu.format.math_block"),
+            cmd!("note_writer::InsertTable", "menu.format.table"),
+            cmd!("note_writer::HorizontalRule", "menu.format.horizontal_rule"),
         ],
     },
     Group {
-        title: "Вид",
+        title: "menu.view",
         commands: &[
-            cmd!("note_writer::ToggleSource", "Режим исходника"),
-            cmd!("note_writer::ToggleTypewriter", "Режим пишущей машинки"),
-            cmd!("note_writer::ToggleSidebar", "Боковая панель"),
-            cmd!("note_writer::ShowFiles", "Файлы"),
-            cmd!("note_writer::ShowOutline", "Оглавление"),
-            cmd!("note_writer::ZoomIn", "Крупнее"),
-            cmd!("note_writer::ZoomOut", "Мельче"),
-            cmd!("note_writer::ZoomReset", "Реальный размер"),
-            cmd!("note_writer::ToggleTheme", "Светлая / тёмная тема"),
-            cmd!("note_writer::NextTab", "Следующая вкладка"),
-            cmd!("note_writer::PrevTab", "Предыдущая вкладка"),
+            cmd!("note_writer::ToggleSource", "menu.view.source_mode"),
+            cmd!("note_writer::ToggleTypewriter", "menu.view.typewriter_mode"),
+            cmd!("note_writer::ToggleSidebar", "menu.view.toggle_sidebar"),
+            cmd!("note_writer::ShowFiles", "menu.view.files"),
+            cmd!("note_writer::ShowOutline", "menu.view.outline"),
+            cmd!("note_writer::ZoomIn", "menu.view.zoom_in"),
+            cmd!("note_writer::ZoomOut", "menu.view.zoom_out"),
+            cmd!("note_writer::ZoomReset", "menu.view.actual_size"),
+            cmd!("note_writer::ToggleTheme", "menu.view.toggle_theme"),
+            cmd!("note_writer::NextTab", "menu.window.next_tab"),
+            cmd!("note_writer::PrevTab", "menu.window.previous_tab"),
         ],
     },
 ];
@@ -112,6 +135,8 @@ pub const GROUPS: &[Group] = &[
 pub fn default_bindings() -> Vec<KeyBinding> {
     vec![
         KeyBinding::new("cmd-q", Quit, None),
+        KeyBinding::new("cmd-h", Hide, None),
+        KeyBinding::new("alt-cmd-h", HideOthers, None),
         KeyBinding::new("cmd-n", NewFile, None),
         KeyBinding::new("cmd-t", NewFile, None),
         KeyBinding::new("cmd-o", Open, None),
@@ -167,96 +192,108 @@ pub fn menus(cx: &App) -> Vec<Menu> {
     let editor_action = |name: &str| -> Box<dyn Action> {
         cx.build_action(name, None).unwrap_or_else(|_| Box::new(NoAction))
     };
-    let item = |label: &str, action: Box<dyn Action>| MenuItem::Action {
-        name: label.to_string().into(),
+    let action = |key: &'static str, action: Box<dyn Action>| MenuItem::Action {
+        name: t(key).into(),
         action,
         os_action: None,
         checked: false,
         disabled: false,
     };
-    let os_item = |label: &str, action: Box<dyn Action>, os: OsAction| MenuItem::Action {
-        name: label.to_string().into(),
+    let os_item = |key: &'static str, action: Box<dyn Action>, os: OsAction| MenuItem::Action {
+        name: t(key).into(),
         action,
         os_action: Some(os),
         checked: false,
         disabled: false,
     };
+    let heading = |n: u8, action: Box<dyn Action>| MenuItem::Action {
+        name: tf("menu.format.heading", &[("n", &n)]).into(),
+        action,
+        os_action: None,
+        checked: false,
+        disabled: false,
+    };
+    let app = &[("app", &APP_NAME as &dyn std::fmt::Display)];
     vec![
-        Menu::new("Note Writer").items([
-            MenuItem::action("Settings…", OpenSettings),
+        Menu::new(APP_NAME).items([
+            action("menu.app.settings", Box::new(OpenSettings)),
             MenuItem::separator(),
-            MenuItem::os_submenu("Services", SystemMenuType::Services),
+            MenuItem::os_submenu(t("menu.app.services"), SystemMenuType::Services),
             MenuItem::separator(),
-            MenuItem::action("Quit Note Writer", Quit),
+            MenuItem::action(tf("menu.app.hide", app), Hide),
+            action("menu.app.hide_others", Box::new(HideOthers)),
+            action("menu.app.show_all", Box::new(ShowAll)),
+            MenuItem::separator(),
+            MenuItem::action(tf("menu.app.quit", app), Quit),
         ]),
-        Menu::new("File").items([
-            MenuItem::action("New Tab", NewFile),
-            MenuItem::action("Open…", Open),
-            MenuItem::action("Open Folder…", OpenFolder),
+        Menu::new(t("menu.file")).items([
+            action("menu.file.new_tab", Box::new(NewFile)),
+            action("menu.file.open", Box::new(Open)),
+            action("menu.file.open_folder", Box::new(OpenFolder)),
             MenuItem::separator(),
-            MenuItem::action("Save", Save),
-            MenuItem::action("Save As…", SaveAs),
-            MenuItem::submenu(Menu::new("Export").items([
-                MenuItem::action("HTML…", ExportHtml),
-                MenuItem::action("Word (.docx)…", ExportDocx),
-                MenuItem::action("PDF…", ExportPdf),
+            action("menu.file.save", Box::new(Save)),
+            action("menu.file.save_as", Box::new(SaveAs)),
+            MenuItem::submenu(Menu::new(t("menu.file.export")).items([
+                action("menu.file.export_html", Box::new(ExportHtml)),
+                action("menu.file.export_docx", Box::new(ExportDocx)),
+                action("menu.file.export_pdf", Box::new(ExportPdf)),
             ])),
             MenuItem::separator(),
-            MenuItem::action("Close Tab", CloseTab),
+            action("menu.file.close_tab", Box::new(CloseTab)),
         ]),
-        Menu::new("Edit").items([
-            os_item("Undo", Box::new(Undo), OsAction::Undo),
-            os_item("Redo", Box::new(Redo), OsAction::Redo),
+        Menu::new(t("menu.edit")).items([
+            os_item("menu.edit.undo", Box::new(Undo), OsAction::Undo),
+            os_item("menu.edit.redo", Box::new(Redo), OsAction::Redo),
             MenuItem::separator(),
-            os_item("Cut", Box::new(Cut), OsAction::Cut),
-            os_item("Copy", Box::new(Copy), OsAction::Copy),
-            os_item("Paste", Box::new(Paste), OsAction::Paste),
-            MenuItem::action("Paste as Plain Text", PastePlain),
-            os_item("Select All", Box::new(SelectAll), OsAction::SelectAll),
+            os_item("menu.edit.cut", Box::new(Cut), OsAction::Cut),
+            os_item("menu.edit.copy", Box::new(Copy), OsAction::Copy),
+            os_item("menu.edit.paste", Box::new(Paste), OsAction::Paste),
+            action("menu.edit.paste_plain", Box::new(PastePlain)),
+            os_item("menu.edit.select_all", Box::new(SelectAll), OsAction::SelectAll),
         ]),
-        Menu::new("Format").items([
-            item("Bold", editor_action("block_editor::ToggleBold")),
-            item("Italic", editor_action("block_editor::ToggleItalic")),
-            MenuItem::action("Strikethrough", Strikethrough),
-            MenuItem::action("Highlight", Highlight),
-            item("Inline Code", editor_action("block_editor::ToggleCode")),
-            item("Link…", editor_action("block_editor::EditLink")),
+        Menu::new(t("menu.format")).items([
+            action("menu.format.bold", editor_action("block_editor::ToggleBold")),
+            action("menu.format.italic", editor_action("block_editor::ToggleItalic")),
+            action("menu.format.strikethrough", Box::new(Strikethrough)),
+            action("menu.format.highlight", Box::new(Highlight)),
+            action("menu.format.inline_code", editor_action("block_editor::ToggleCode")),
+            action("menu.format.link", editor_action("block_editor::EditLink")),
             MenuItem::separator(),
-            item("Paragraph", editor_action("block_editor::NormalText")),
-            MenuItem::action("Heading 1", Heading1),
-            MenuItem::action("Heading 2", Heading2),
-            MenuItem::action("Heading 3", Heading3),
-            MenuItem::action("Heading 4", Heading4),
-            MenuItem::action("Heading 5", Heading5),
-            MenuItem::action("Heading 6", Heading6),
+            action("menu.format.paragraph", editor_action("block_editor::NormalText")),
+            heading(1, Box::new(Heading1)),
+            heading(2, Box::new(Heading2)),
+            heading(3, Box::new(Heading3)),
+            heading(4, Box::new(Heading4)),
+            heading(5, Box::new(Heading5)),
+            heading(6, Box::new(Heading6)),
             MenuItem::separator(),
-            MenuItem::action("Quote", Quote),
-            MenuItem::action("Bulleted List", BulletList),
-            MenuItem::action("Numbered List", NumberedList),
-            MenuItem::action("Task List", TaskList),
+            action("menu.format.quote", Box::new(Quote)),
+            action("menu.format.bullet_list", Box::new(BulletList)),
+            action("menu.format.numbered_list", Box::new(NumberedList)),
+            action("menu.format.task_list", Box::new(TaskList)),
             MenuItem::separator(),
-            MenuItem::action("Code Block", CodeBlock),
-            MenuItem::action("Math Block", MathBlock),
-            MenuItem::action("Table", InsertTable),
-            MenuItem::action("Horizontal Rule", HorizontalRule),
+            action("menu.format.code_block", Box::new(CodeBlock)),
+            action("menu.format.math_block", Box::new(MathBlock)),
+            action("menu.format.table", Box::new(InsertTable)),
+            action("menu.format.horizontal_rule", Box::new(HorizontalRule)),
         ]),
-        Menu::new("View").items([
-            MenuItem::action("Source Mode", ToggleSource),
-            MenuItem::action("Typewriter Mode", ToggleTypewriter),
+        Menu::new(t("menu.view")).items([
+            action("menu.view.source_mode", Box::new(ToggleSource)),
+            action("menu.view.typewriter_mode", Box::new(ToggleTypewriter)),
             MenuItem::separator(),
-            MenuItem::action("Toggle Sidebar", ToggleSidebar),
-            MenuItem::action("Files", ShowFiles),
-            MenuItem::action("Outline", ShowOutline),
+            action("menu.view.toggle_sidebar", Box::new(ToggleSidebar)),
+            action("menu.view.files", Box::new(ShowFiles)),
+            action("menu.view.outline", Box::new(ShowOutline)),
             MenuItem::separator(),
-            MenuItem::action("Zoom In", ZoomIn),
-            MenuItem::action("Zoom Out", ZoomOut),
-            MenuItem::action("Actual Size", ZoomReset),
+            action("menu.view.zoom_in", Box::new(ZoomIn)),
+            action("menu.view.zoom_out", Box::new(ZoomOut)),
+            action("menu.view.actual_size", Box::new(ZoomReset)),
             MenuItem::separator(),
-            MenuItem::action("Toggle Dark Theme", ToggleTheme),
+            action("menu.view.toggle_theme", Box::new(ToggleTheme)),
         ]),
-        Menu::new("Window").items([
-            MenuItem::action("Next Tab", NextTab),
-            MenuItem::action("Previous Tab", PrevTab),
+        Menu::new(t("menu.window")).items([
+            action("menu.window.next_tab", Box::new(NextTab)),
+            action("menu.window.previous_tab", Box::new(PrevTab)),
         ]),
     ]
 }
@@ -325,14 +362,14 @@ impl Keymap {
         let mut errors = Vec::new();
         for (name, binding) in &overrides.0 {
             let Ok(action) = cx.build_action(name, None) else {
-                errors.push(format!("неизвестная команда {name}"));
+                errors.push(tf("keymap.unknown_command", &[("name", name)]));
                 continue;
             };
             let context = contexts.get(name).cloned().flatten();
             for keys in binding.as_ref().map(|b| b.keystrokes()).unwrap_or_default() {
                 match KeyBinding::load(&keys, action.boxed_clone(), context.clone(), false, None, cx) {
                     Ok(b) => bindings.push(b),
-                    Err(_) => errors.push(format!("{name}: не понял сочетание «{keys}»")),
+                    Err(_) => errors.push(tf("keymap.bad_keys", &[("name", name), ("keys", &keys)])),
                 }
             }
         }
@@ -372,7 +409,7 @@ impl Keymap {
         for group in GROUPS {
             for command in group.commands {
                 for keys in Self::shortcuts(command.action, cx) {
-                    pairs.push((command.label.to_string(), keys));
+                    pairs.push((command.label(), keys));
                 }
             }
         }

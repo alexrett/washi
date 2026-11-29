@@ -31,6 +31,12 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "target/$PROFILE/note-writer" "$APP/Contents/MacOS/note-writer"
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# One .lproj per UI language: macOS then offers them (System Settings →
+# Language & Region → Applications) and localizes its own menu items.
+LOCALIZATIONS=""
+for code in $(cargo run -q -p xtask -- lproj "$APP/Contents/Resources"); do
+  LOCALIZATIONS="$LOCALIZATIONS<string>$code</string>"
+done
 
 if [ "$PROFILE" = debug ]; then
   DOCUMENTS=""
@@ -39,7 +45,7 @@ else
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
-      <key>CFBundleTypeName</key><string>Markdown</string>
+      <key>CFBundleTypeName</key><string>Markdown Document</string>
       <key>CFBundleTypeRole</key><string>Editor</string>
       <key>LSHandlerRank</key><string>Default</string>
       <key>CFBundleTypeIconSystemGenerated</key><true/>
@@ -58,7 +64,7 @@ else
   <array>
     <dict>
       <key>UTTypeIdentifier</key><string>net.daringfireball.markdown</string>
-      <key>UTTypeDescription</key><string>Markdown</string>
+      <key>UTTypeDescription</key><string>Markdown Document</string>
       <key>UTTypeConformsTo</key>
       <array><string>public.plain-text</string></array>
       <key>UTTypeTagSpecification</key>
@@ -88,7 +94,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
-  <key>CFBundleDevelopmentRegion</key><string>ru</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array>$LOCALIZATIONS</array>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>

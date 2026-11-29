@@ -169,7 +169,7 @@ fn render_preview(node: &MarkdownNode, _window: &mut Window, cx: &mut App) -> An
                 div()
                     .text_xs()
                     .text_color(colors.muted_foreground)
-                    .child(format!("Не удалось отрисовать: {e}")),
+                    .child(l10n::tf("preview.render_failed", &[("error", &e)])),
             )
             .into_any_element(),
     }
