@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use futures::StreamExt as _;
 use gpui_kit::assets::IconName;
-use gpui_kit::component::{ActiveTheme, Theme, ThemeMode};
+use gpui_kit::component::ActiveTheme;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use markdown_editor::BlockEditor;
@@ -105,10 +105,9 @@ impl Workspace {
                 this.flush(cx);
             }
         }));
-        subscriptions.push(cx.observe_window_appearance(window, |this, window, cx| {
-            if this.ui.dark.is_none() {
-                Theme::sync_system_appearance(Some(window), cx);
-            }
+        subscriptions.push(cx.observe_window_appearance(window, |_, window, cx| {
+            let dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
+            crate::appearance::apply(Some(dark), cx);
         }));
 
         // Closing the window is quitting: hot exit, no questions.
@@ -165,11 +164,8 @@ impl Workspace {
             this.status = format!("Не найдены: {}", missing.join(", ")).into();
         }
 
-        match this.ui.dark {
-            Some(true) => Theme::change(ThemeMode::Dark, Some(window), cx),
-            Some(false) => Theme::change(ThemeMode::Light, Some(window), cx),
-            None => Theme::sync_system_appearance(Some(window), cx),
-        }
+        let dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
+        crate::appearance::apply(Some(dark), cx);
         window.set_rem_size(px(BASE_REM * this.ui.zoom));
 
         cx.spawn_in(window, async move |this, cx| {
@@ -214,12 +210,24 @@ impl Workspace {
         if let Some(e) = error {
             return Err(e);
         }
-        let sub = cx.subscribe(&entity, |this, _, event: &DocumentEvent, cx| {
+        let sub = cx.subscribe_in(&entity, window, |this, doc, event: &DocumentEvent, window, cx| {
             match event {
                 DocumentEvent::Edited => this.schedule_flush(cx),
                 DocumentEvent::StateChanged => {
                     this.update_watches(cx);
                     this.schedule_flush(cx);
+                }
+                DocumentEvent::CaretMoved => {
+                    if this.ui.typewriter && this.active_doc() == Some(doc) {
+                        // The caret's new place is known after the next layout.
+                        let doc = doc.downgrade();
+                        window.on_next_frame(move |_, cx| {
+                            if let Some(doc) = doc.upgrade() {
+                                doc.read(cx).center_caret(cx);
+                            }
+                        });
+                    }
+                    return;
                 }
             }
             cx.notify();
@@ -638,12 +646,33 @@ impl Workspace {
         self.set_zoom(1.0, window, cx);
     }
 
-    fn on_toggle_theme(&mut self, _: &ToggleTheme, window: &mut Window, cx: &mut Context<Self>) {
+    fn on_toggle_theme(&mut self, _: &ToggleTheme, _: &mut Window, cx: &mut Context<Self>) {
         let dark = !cx.theme().mode.is_dark();
-        self.ui.dark = Some(dark);
-        Theme::change(if dark { ThemeMode::Dark } else { ThemeMode::Light }, Some(window), cx);
-        window.refresh();
+        crate::appearance::AppSettings::update(cx, |s| {
+            s.theme = if dark { note_core::settings::THEME_DARK } else { note_core::settings::THEME_LIGHT }.into()
+        });
+    }
+
+    fn on_toggle_source(&mut self, _: &ToggleSource, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(doc) = self.active_doc().cloned() {
+            doc.update(cx, |doc, cx| doc.toggle_source(window, cx));
+            Document::focus(&doc, window, cx);
+        }
+    }
+
+    fn on_toggle_typewriter(&mut self, _: &ToggleTypewriter, window: &mut Window, cx: &mut Context<Self>) {
+        self.ui.typewriter = !self.ui.typewriter;
+        if self.ui.typewriter
+            && let Some(doc) = self.active_doc().map(|d| d.downgrade())
+        {
+            window.on_next_frame(move |_, cx| {
+                if let Some(doc) = doc.upgrade() {
+                    doc.read(cx).center_caret(cx);
+                }
+            });
+        }
         self.schedule_flush(cx);
+        cx.notify();
     }
 
     // ---- rendering --------------------------------------------------------
@@ -983,34 +1012,75 @@ impl Render for Workspace {
         }
 
         let theme = cx.theme().clone();
-        let tabs = self.render_tabs(cx);
+        let settings = crate::appearance::AppSettings::get(cx).clone();
+        let zen = self.ui.typewriter;
+        let tabs = (!zen).then(|| self.render_tabs(cx));
         let conflict = self.render_conflict(cx);
-        let sidebar = self.ui.sidebar_visible.then(|| self.render_sidebar(cx));
+        let sidebar = (self.ui.sidebar_visible && !zen).then(|| self.render_sidebar(cx));
+        let text_size = rems(settings.font_size / 16.);
+        let column = rems(settings.content_width * settings.font_size / 16.);
+        // In typewriter mode the first and last lines can reach mid-screen.
+        let pad_y = if zen {
+            window.viewport_size().height * 0.45
+        } else {
+            px(32.) * self.ui.zoom
+        };
         let editor = self.active_doc().map(|doc| {
             let doc = doc.read(cx);
+            if let Some(view) = &doc.source_view {
+                return div()
+                    .id(SharedString::from(format!("src-{}", doc.id)))
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .justify_center()
+                    .py(rems(1.))
+                    .child(
+                        div().w_full().max_w(column).h_full().px(rems(1.)).child(
+                            gpui_kit::component::input::Editor::new(&view.state)
+                                .h_full()
+                                .bordered(false)
+                                .text_size(text_size * 0.9),
+                        ),
+                    )
+                    .into_any_element();
+            }
+            let mut editor = BlockEditor::new(&doc.editor)
+                .image_source(crate::images::resolver(
+                    doc.path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
+                ))
+                .w_full()
+                .min_h_full()
+                .px(rems(2.))
+                .py(pad_y)
+                .text_size(text_size);
+            if let Some(family) = &settings.font_family {
+                editor = editor.font_family(SharedString::from(family.clone()));
+            }
             div()
                 .id(SharedString::from(format!("doc-{}", doc.id)))
                 .flex_1()
                 .overflow_y_scroll()
                 .track_scroll(&doc.scroll)
                 .child(
-                    div().flex().justify_center().min_h_full().child(
-                        BlockEditor::new(&doc.editor)
-                            .image_source(crate::images::resolver(
-                                doc.path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
-                            ))
-                            .w_full()
-                            .max_w(rems(48.))
-                            .min_h_full()
-                            .px(rems(2.))
-                            .py(rems(2.)),
-                    ),
+                    // The editor applies its own styles inside; the column
+                    // width lives on a wrapper so the column can be centered.
+                    div()
+                        .w_full()
+                        .flex()
+                        .justify_center()
+                        .min_h_full()
+                        .child(div().w_full().max_w(column).min_h_full().child(editor)),
                 )
+                .into_any_element()
         });
         let mut status = match self.active_doc().map(|d| d.read(cx).is_dirty()) {
             Some(true) => "изменён (сохранён в сессии)".to_string(),
             _ => "сохранён".to_string(),
         };
+        if self.active_doc().is_some_and(|d| d.read(cx).is_source_mode()) {
+            status.push_str("  ·  исходник (⌘/)");
+        }
         status.push_str(&format!("  ·  масштаб {:.0}%", self.ui.zoom * 100.));
         if !self.status.is_empty() {
             status.push_str("  ·  ");
@@ -1035,6 +1105,8 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_zoom_out))
             .on_action(cx.listener(Self::on_zoom_reset))
             .on_action(cx.listener(Self::on_toggle_theme))
+            .on_action(cx.listener(Self::on_toggle_source))
+            .on_action(cx.listener(Self::on_toggle_typewriter))
             .size_full()
             .flex()
             .flex_row()
@@ -1048,10 +1120,10 @@ impl Render for Workspace {
                     .flex_1()
                     .min_w_0()
                     .h_full()
-                    .child(tabs)
+                    .children(tabs)
                     .children(conflict)
                     .children(editor)
-                    .child(
+                    .when(!zen, |d| d.child(
                         div()
                             .flex_none()
                             .px(rems(0.75))
@@ -1062,7 +1134,7 @@ impl Render for Workspace {
                             .text_color(theme.muted_foreground)
                             .truncate()
                             .child(status),
-                    ),
+                    )),
             )
     }
 }

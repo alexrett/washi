@@ -587,6 +587,14 @@ impl BlockEditorState {
         Ok(())
     }
 
+    /// Fork: where the caret was drawn in the last frame, in window
+    /// coordinates (for typewriter scrolling). `None` before the first
+    /// layout or when the caret's block is culled.
+    pub fn caret_bounds(&self) -> Option<Bounds<Pixels>> {
+        let caret = self.model.caret()?;
+        self.frame.borrow().caret_bounds(caret, gpui::px(2.))
+    }
+
     /// The document as canonical Markdown.
     pub fn source(&self) -> String {
         self.model.source()

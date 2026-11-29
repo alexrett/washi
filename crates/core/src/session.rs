@@ -51,6 +51,10 @@ pub struct TabRecord {
     pub caret: Option<Caret>,
     #[serde(default)]
     pub scroll_y: f32,
+    /// The tab shows the Markdown source instead of the WYSIWYG editor; its
+    /// buffer then holds that source verbatim.
+    #[serde(default)]
+    pub source_mode: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -73,6 +77,8 @@ pub struct UiState {
     pub sidebar_tab: String,
     pub sidebar_width: f32,
     pub window: Option<WindowRect>,
+    /// Typewriter / zen mode: no chrome, caret line kept centered.
+    pub typewriter: bool,
 }
 
 impl Default for UiState {
@@ -85,6 +91,7 @@ impl Default for UiState {
             sidebar_tab: "files".into(),
             sidebar_width: 240.0,
             window: None,
+            typewriter: false,
         }
     }
 }
@@ -302,6 +309,7 @@ mod tests {
                     path: Some("/tmp/x.md".into()),
                     caret: Some(Caret { leaf: 3, offset: 7 }),
                     scroll_y: 120.0,
+                    source_mode: true,
                 },
                 TabRecord {
                     id: "b".into(),

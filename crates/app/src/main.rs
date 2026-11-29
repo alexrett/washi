@@ -3,9 +3,11 @@
 // GPUI macros expand to `gpui::...` paths; resolve them through the Kit.
 extern crate gpui_kit as gpui;
 
+mod appearance;
 mod document;
 mod filetree;
 mod images;
+mod settings_window;
 mod watch;
 mod workspace;
 
@@ -39,7 +41,10 @@ pub(crate) mod actions {
             ZoomIn,
             ZoomOut,
             ZoomReset,
-            ToggleTheme
+            ToggleTheme,
+            ToggleSource,
+            ToggleTypewriter,
+            OpenSettings
         ]
     );
 }
@@ -47,6 +52,8 @@ pub(crate) mod actions {
 fn menus() -> Vec<Menu> {
     vec![
         Menu::new("Note Writer").items([
+            MenuItem::action("Settings…", OpenSettings),
+            MenuItem::separator(),
             MenuItem::os_submenu("Services", SystemMenuType::Services),
             MenuItem::separator(),
             MenuItem::action("Quit Note Writer", Quit),
@@ -64,6 +71,9 @@ fn menus() -> Vec<Menu> {
         // Edit menu (undo/redo/cut/copy/paste) comes in M5: the editor's
         // actions are private to its crate, so we need our own forwarding ones.
         Menu::new("View").items([
+            MenuItem::action("Source Mode", ToggleSource),
+            MenuItem::action("Typewriter Mode", ToggleTypewriter),
+            MenuItem::separator(),
             MenuItem::action("Toggle Sidebar", ToggleSidebar),
             MenuItem::action("Files", ShowFiles),
             MenuItem::action("Outline", ShowOutline),
@@ -118,9 +128,15 @@ fn main() {
                 KeyBinding::new("cmd--", ZoomOut, None),
                 KeyBinding::new("cmd-0", ZoomReset, None),
                 KeyBinding::new("cmd-shift-l", ToggleTheme, None),
+                KeyBinding::new("cmd-/", ToggleSource, None),
+                KeyBinding::new("f9", ToggleTypewriter, None),
+                KeyBinding::new("cmd-,", OpenSettings, None),
             ]);
             // With no window to ask, quit right away.
             cx.on_action(|_: &Quit, cx| cx.quit());
+            cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
+            let data_dir = session_dir.parent().map(PathBuf::from).unwrap_or_else(|| session_dir.clone());
+            appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
             cx.set_menus(menus());
 
             let window_bounds = match loaded.session.ui.window {

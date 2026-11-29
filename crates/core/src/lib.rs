@@ -5,3 +5,4 @@ pub mod blocks;
 pub mod fsio;
 pub mod preserve;
 pub mod session;
+pub mod settings;

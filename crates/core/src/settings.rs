@@ -1,0 +1,119 @@
+//! User settings, stored as `settings.json` next to the session.
+
+use std::io;
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+use crate::fsio::write_atomic;
+
+/// `theme` values besides custom theme names.
+pub const THEME_SYSTEM: &str = "system";
+pub const THEME_LIGHT: &str = "light";
+pub const THEME_DARK: &str = "dark";
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    /// "system", "light", "dark" or the name of a theme from the themes folder.
+    pub theme: String,
+    /// Text font family; `None` is the system font.
+    pub font_family: Option<String>,
+    /// Font for code; `None` is the system monospace font.
+    pub mono_font_family: Option<String>,
+    /// Text size in points at 100 % zoom.
+    pub font_size: f32,
+    /// Width of the text column in em.
+    pub content_width: f32,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            theme: THEME_SYSTEM.into(),
+            font_family: None,
+            mono_font_family: None,
+            font_size: 16.0,
+            content_width: 48.0,
+        }
+    }
+}
+
+impl Settings {
+    pub const FONT_SIZE_RANGE: (f32, f32) = (10.0, 32.0);
+    pub const WIDTH_RANGE: (f32, f32) = (30.0, 120.0);
+
+    /// `~/Library/Application Support/<app_id>/settings.json` on macOS.
+    pub fn default_path(app_id: &str) -> PathBuf {
+        dirs::data_dir()
+            .unwrap_or_else(std::env::temp_dir)
+            .join(app_id)
+            .join("settings.json")
+    }
+
+    /// Read settings; a missing or broken file gives the defaults (a broken
+    /// one is kept aside as `settings.json.bad`).
+    pub fn load(path: &Path) -> Self {
+        match std::fs::read(path) {
+            Ok(bytes) => match serde_json::from_slice::<Settings>(&bytes) {
+                Ok(settings) => settings.clamped(),
+                Err(_) => {
+                    let _ = std::fs::rename(path, path.with_extension("json.bad"));
+                    Self::default()
+                }
+            },
+            Err(_) => Self::default(),
+        }
+    }
+
+    pub fn save(&self, path: &Path) -> io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let json = serde_json::to_vec_pretty(self).map_err(io::Error::other)?;
+        write_atomic(path, &json)
+    }
+
+    /// Values forced into their sane ranges.
+    pub fn clamped(mut self) -> Self {
+        let (lo, hi) = Self::FONT_SIZE_RANGE;
+        self.font_size = if self.font_size.is_finite() { self.font_size.clamp(lo, hi) } else { 16.0 };
+        let (lo, hi) = Self::WIDTH_RANGE;
+        self.content_width = if self.content_width.is_finite() { self.content_width.clamp(lo, hi) } else { 48.0 };
+        if self.theme.trim().is_empty() {
+            self.theme = THEME_SYSTEM.into();
+        }
+        self.font_family = self.font_family.filter(|f| !f.trim().is_empty());
+        self.mono_font_family = self.mono_font_family.filter(|f| !f.trim().is_empty());
+        self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trip_and_defaults() {
+        let dir = std::env::temp_dir().join(format!("nw-settings-{}", std::process::id()));
+        let path = dir.join("settings.json");
+        assert_eq!(Settings::load(&path), Settings::default());
+        let s = Settings {
+            theme: "Solarized".into(),
+            font_family: Some("Georgia".into()),
+            font_size: 18.0,
+            ..Default::default()
+        };
+        s.save(&path).unwrap();
+        assert_eq!(Settings::load(&path), s);
+        // Unknown and missing fields are fine; bad values are clamped.
+        std::fs::write(&path, br#"{"font_size": 400, "extra": 1}"#).unwrap();
+        let loaded = Settings::load(&path);
+        assert_eq!(loaded.font_size, 32.0);
+        assert_eq!(loaded.theme, THEME_SYSTEM);
+        std::fs::write(&path, b"nonsense").unwrap();
+        assert_eq!(Settings::load(&path), Settings::default());
+        assert!(dir.join("settings.json.bad").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

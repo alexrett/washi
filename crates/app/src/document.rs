@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use gpui_kit::component::input::{EditorState, InputEvent};
 use gpui_kit::*;
 use markdown_editor::{BlockEditorEvent, BlockEditorState, BlockKind, BlockPosition, BlockSelection};
 use note_core::session::{Caret, RestoredText, TabRecord};
@@ -17,6 +18,8 @@ pub enum Conflict {
 pub enum DocumentEvent {
     /// The text changed (typing, undo, reload).
     Edited,
+    /// The caret or selection moved (typewriter scrolling follows it).
+    CaretMoved,
     /// Saved, renamed, reloaded or otherwise changed state the tab shows.
     StateChanged,
 }
@@ -40,6 +43,21 @@ pub struct Document {
     /// Whether `base` is stored next to the session buffer.
     pub base_persisted: bool,
     pub conflict: Option<Conflict>,
+    /// Source mode: the Markdown text in a code editor instead of WYSIWYG.
+    pub source_view: Option<SourceView>,
+    /// The text whose spelling a WYSIWYG save keeps for untouched blocks:
+    /// the file text, or what was last typed in source mode.
+    spelling: String,
+}
+
+/// The Markdown source of a document, edited as plain text.
+pub struct SourceView {
+    pub state: Entity<EditorState>,
+    /// The text when source mode was entered; the WYSIWYG model matches it.
+    entry_text: String,
+    seq: u64,
+    saved_seq: u64,
+    _subscription: Subscription,
 }
 
 impl Document {
@@ -50,12 +68,15 @@ impl Document {
             state.set_scroll_handle(scroll.clone());
             state
         });
-        cx.subscribe(&editor, |this, _, event: &BlockEditorEvent, cx| {
-            if let BlockEditorEvent::Changed { revision, .. } = event {
+        cx.subscribe(&editor, |this, _, event: &BlockEditorEvent, cx| match event {
+            BlockEditorEvent::Changed { revision, .. } => {
                 this.revision = *revision;
                 cx.emit(DocumentEvent::Edited);
+                cx.emit(DocumentEvent::CaretMoved);
                 cx.notify();
             }
+            BlockEditorEvent::SelectionChanged => cx.emit(DocumentEvent::CaretMoved),
+            _ => {}
         })
         .detach();
         Self {
@@ -70,6 +91,8 @@ impl Document {
             persisted_revision: None,
             base_persisted: false,
             conflict: None,
+            source_view: None,
+            spelling: String::new(),
         }
     }
 
@@ -84,6 +107,7 @@ impl Document {
         let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut this = Self::with_editor(id, window, cx);
         this.set_text(&text, cx);
+        this.spelling = text.clone();
         this.base = text;
         this.path = Some(path);
         this.mark_saved();
@@ -102,6 +126,7 @@ impl Document {
         let mut this = Self::with_editor(record.id.clone(), window, cx);
         this.path = record.path.clone();
         let disk = record.path.as_deref().map(std::fs::read_to_string);
+        let restored_source = if record.source_mode { stored.unsaved.clone() } else { None };
         match stored.unsaved {
             Some(unsaved) => {
                 this.set_text(&unsaved, cx);
@@ -138,7 +163,19 @@ impl Document {
                 }
             },
         }
-        this.restore_caret(record, window, cx);
+        this.spelling = this.base.clone();
+        if record.source_mode {
+            // The buffer of a tab in source mode holds its source verbatim.
+            let text = if this.restored_dirty {
+                this.editor.read(cx).source()
+            } else {
+                this.base.clone()
+            };
+            let text = restored_source.unwrap_or(text);
+            this.enter_source(text, window, cx);
+        } else {
+            this.restore_caret(record, window, cx);
+        }
         Ok(this)
     }
 
@@ -150,19 +187,101 @@ impl Document {
     fn mark_saved(&mut self) {
         self.saved_revision = self.revision;
         self.restored_dirty = false;
+        if let Some(view) = self.source_view.as_mut() {
+            view.saved_seq = view.seq;
+        }
     }
 
     pub fn is_dirty(&self) -> bool {
-        self.restored_dirty || self.revision != self.saved_revision
+        self.restored_dirty
+            || self.revision != self.saved_revision
+            || self.source_view.as_ref().is_some_and(|v| v.seq != v.saved_seq)
     }
 
+    /// Changes with every edit in either mode (for session persistence).
     pub fn revision(&self) -> u64 {
-        self.revision
+        let seq = self.source_view.as_ref().map_or(0, |v| v.seq);
+        self.revision.wrapping_mul(1_000_003).wrapping_add(seq)
+    }
+
+    pub fn is_source_mode(&self) -> bool {
+        self.source_view.is_some()
+    }
+
+    // ---- source mode -------------------------------------------------------
+
+    fn enter_source(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        let state = cx.new(|cx| {
+            let mut state = EditorState::new(window, cx)
+                .language("markdown")
+                .line_number(false)
+                .soft_wrap(true);
+            state.set_value(text.clone(), window, cx);
+            state
+        });
+        let subscription = cx.subscribe(&state, |this, _, event: &InputEvent, cx| {
+            if let InputEvent::Change = event
+                && let Some(view) = this.source_view.as_mut()
+            {
+                view.seq += 1;
+                cx.emit(DocumentEvent::Edited);
+                cx.notify();
+            }
+        });
+        self.source_view = Some(SourceView {
+            state,
+            entry_text: text,
+            seq: 0,
+            saved_seq: 0,
+            _subscription: subscription,
+        });
+    }
+
+    /// Switch between WYSIWYG and source. Source shows the text exactly as
+    /// it would be saved; leaving it loads the edited text back.
+    pub fn toggle_source(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.source_view.take() {
+            None => {
+                let text = self.file_text(cx);
+                self.enter_source(text, window, cx);
+            }
+            Some(view) => {
+                let text = view.state.read(cx).value().to_string();
+                if text != view.entry_text {
+                    let unsaved = self.restored_dirty
+                        || self.revision != self.saved_revision
+                        || view.seq != view.saved_seq;
+                    self.set_text(&text, cx);
+                    self.spelling = text;
+                    if unsaved {
+                        self.restored_dirty = true;
+                    } else {
+                        self.saved_revision = self.revision;
+                    }
+                }
+                cx.emit(DocumentEvent::Edited);
+            }
+        }
+        cx.emit(DocumentEvent::StateChanged);
+        cx.notify();
+    }
+
+    /// The text a save writes: the source as typed in source mode, else
+    /// the editor's document merged into the old spelling.
+    pub fn file_text(&self, cx: &App) -> String {
+        match &self.source_view {
+            Some(view) => view.state.read(cx).value().to_string(),
+            None => preserve::merge(
+                &self.spelling,
+                &self.editor.read(cx).source(),
+                &markdown_editor::canonicalize,
+            ),
+        }
     }
 
     /// An untitled document nobody typed into: reused when a file is opened.
     pub fn is_blank(&self, cx: &App) -> bool {
-        self.path.is_none() && !self.is_dirty() && self.editor.read(cx).source().trim().is_empty()
+        self.path.is_none() && !self.is_dirty() && self.source(cx).trim().is_empty()
     }
 
     pub fn title(&self) -> String {
@@ -173,16 +292,20 @@ impl Document {
             .unwrap_or_else(|| "Без имени".into())
     }
 
+    /// The text kept in the session buffer: the source in source mode, the
+    /// editor's serialization otherwise (cheap; the merge waits for a save).
     pub fn source(&self, cx: &App) -> String {
-        self.editor.read(cx).source()
+        match &self.source_view {
+            Some(view) => view.state.read(cx).value().to_string(),
+            None => self.editor.read(cx).source(),
+        }
     }
 
-    /// Write to `path` (merging into the old file text). The caller updates
-    /// the session afterwards.
+    /// Write to `path`. The caller updates the session afterwards.
     pub fn save_to(&mut self, path: PathBuf, cx: &mut Context<Self>) -> Result<(), String> {
-        let edited = self.source(cx);
-        let text = preserve::merge(&self.base, &edited, &markdown_editor::canonicalize);
+        let text = self.file_text(cx);
         fsio::write_atomic(&path, text.as_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+        self.spelling = text.clone();
         self.base = text;
         self.path = Some(path);
         self.mark_saved();
@@ -224,6 +347,11 @@ impl Document {
     fn reload_text(&mut self, disk: String, window: &mut Window, cx: &mut Context<Self>) {
         let caret = self.caret(cx);
         self.set_text(&disk, cx);
+        if let Some(view) = self.source_view.as_mut() {
+            view.state.update(cx, |state, cx| state.set_value(disk.clone(), window, cx));
+            view.entry_text = disk.clone();
+        }
+        self.spelling = disk.clone();
         self.base = disk;
         self.mark_saved();
         self.conflict = None;
@@ -249,6 +377,7 @@ impl Document {
         if let Some(Conflict::Changed(disk)) = self.conflict.take() {
             self.base = disk;
             self.base_persisted = false;
+            // `spelling` stays: it is the text these edits were made in.
         } else {
             self.conflict = None;
         }
@@ -307,6 +436,7 @@ impl Document {
             path: self.path.clone(),
             caret: self.caret(cx),
             scroll_y: -f32::from(self.scroll.offset().y),
+            source_mode: self.source_view.is_some(),
         }
     }
 
@@ -331,7 +461,33 @@ impl Document {
 
     /// Move keyboard focus into this document's editor.
     pub fn focus(doc: &Entity<Self>, window: &mut Window, cx: &mut App) {
+        if let Some(view) = &doc.read(cx).source_view {
+            let handle = view.state.read(cx).focus_handle(cx);
+            window.focus(&handle, cx);
+            return;
+        }
         let editor = doc.read(cx).editor.clone();
         editor.update(cx, |state, cx| state.focus(window, cx));
+    }
+
+    /// In typewriter mode: scroll so the caret line sits mid-viewport.
+    pub fn center_caret(&self, cx: &App) {
+        if self.source_view.is_some() {
+            return;
+        }
+        let Some(caret) = self.editor.read(cx).caret_bounds() else { return };
+        let viewport = self.scroll.bounds();
+        if viewport.size.height <= px(0.) {
+            return;
+        }
+        let target = viewport.origin.y + viewport.size.height / 2.;
+        let delta = caret.center().y - target;
+        if delta.abs() < px(1.) {
+            return;
+        }
+        let offset = self.scroll.offset();
+        let max = self.scroll.max_offset();
+        let y = (offset.y - delta).min(px(0.)).max(-max.y);
+        self.scroll.set_offset(point(offset.x, y));
     }
 }

@@ -11,3 +11,5 @@
   to `$$` fences; inline `$…$` math is drawn in the line.
 - Element ids of extra nodes of one block are unique (a preview node used to
   repeat its code block's id, which GPUI's accessibility tree rejects).
+- `BlockEditorState::caret_bounds` reports where the caret is drawn (for
+  typewriter scrolling).
