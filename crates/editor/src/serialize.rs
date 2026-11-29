@@ -95,6 +95,12 @@ fn block(doc: &EditorDocument, id: BlockId) -> String {
                 .join(if loose { "\n\n" } else { "\n" })
         }
         (BlockKindData::ListItem { .. }, _) => list_item(doc, id, "- "),
+        // Fork: math blocks keep their `$$` fences (preview.rs).
+        (BlockKindData::CodeBlock { lang: Some(lang), .. }, BlockContent::Plain(code))
+            if lang == super::preview::MATH_LANG =>
+        {
+            format!("$$\n{code}\n$$")
+        }
         (BlockKindData::CodeBlock { lang, meta }, BlockContent::Plain(code)) => {
             // The final line ending below terminates the fence body. All
             // line endings already in `code` are semantic content.

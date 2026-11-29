@@ -315,9 +315,23 @@ impl RenderOnce for BlockEditor {
                     _ => node.render(node_ix, flow.last(is_last_node), &node_cx, window, cx),
                 };
                 // Per-block accessibility node around the rendered block.
+                // Fork: a block can render more than one node (a preview after
+                // a code block, a list chunk); each needs its own element id,
+                // or GPUI's accessibility tree rejects the duplicate.
+                let chunk = unit.items.as_ref().map_or(0, |(range, _)| range.start);
+                let element_id: ElementId = if unit.node == 0 && chunk == 0 {
+                    ("block", unit.id.as_u64() as usize).into()
+                } else {
+                    gpui::SharedString::from(format!(
+                        "block-{}-{}-{chunk}",
+                        unit.id.as_u64(),
+                        unit.node
+                    ))
+                    .into()
+                };
                 let element = match block_role(node) {
                     Some((role, level)) => div()
-                        .id(("block", unit.id.as_u64() as usize))
+                        .id(element_id)
                         .role(role)
                         .when_some(level, |this, level| this.aria_level(level))
                         .child(element)

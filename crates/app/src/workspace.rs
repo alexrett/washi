@@ -996,6 +996,9 @@ impl Render for Workspace {
                 .child(
                     div().flex().justify_center().min_h_full().child(
                         BlockEditor::new(&doc.editor)
+                            .image_source(crate::images::resolver(
+                                doc.path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
+                            ))
                             .w_full()
                             .max_w(rems(48.))
                             .min_h_full()

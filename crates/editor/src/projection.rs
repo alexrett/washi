@@ -67,11 +67,21 @@ impl ProjectionCache {
             let revision = doc.block_revision(*id);
             let block = match self.by_id.get(id) {
                 Some(prev) if prev.revision == revision => prev.clone(),
-                _ => Rc::new(ProjectedBlock {
-                    id: *id,
-                    revision,
-                    nodes: self.nodes.node(doc, *id).into_iter().collect(),
-                }),
+                _ => {
+                    let mut nodes: Vec<BlockNode> = self.nodes.node(doc, *id).into_iter().collect();
+                    // Fork: a rendered picture under Mermaid and math blocks.
+                    if let (Some(BlockKindData::CodeBlock { lang, .. }), Some(BlockContent::Plain(code))) =
+                        (doc.kind(*id), doc.get(*id).map(|e| &e.content))
+                        && let Some(preview) = super::preview::preview_node(lang.as_deref(), code)
+                    {
+                        nodes.push(preview);
+                    }
+                    Rc::new(ProjectedBlock {
+                        id: *id,
+                        revision,
+                        nodes,
+                    })
+                }
             };
             by_id.insert(*id, block.clone());
             blocks.push(block);

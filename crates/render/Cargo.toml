@@ -1,0 +1,18 @@
+[package]
+name = "note-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GUI-free rendering of Mermaid diagrams and LaTeX math to SVG."
+
+[lib]
+name = "note_render"
+
+[dependencies]
+# Default features include ELK layout (EPL-2.0) for full diagram coverage.
+merman = "0.11"
+ratex-parser = "0.1"
+ratex-layout = "0.1"
+ratex-types = "0.1"
+# Glyphs as outlines from embedded KaTeX fonts: self-contained SVG.
+ratex-svg = { version = "0.1", features = ["embed-fonts"] }

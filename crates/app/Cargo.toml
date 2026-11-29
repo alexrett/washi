@@ -14,4 +14,5 @@ editor = { path = "../editor" }
 note-core = { path = "../core" }
 anyhow.workspace = true
 futures = "0.3"
+base64 = "0.22"
 notify = "8"

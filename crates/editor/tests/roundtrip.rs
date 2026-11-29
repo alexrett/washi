@@ -102,3 +102,27 @@ fn new_paragraph_at_end_gets_final_newline() {
     assert!(saved.ends_with("новый абзац\n"), "{saved:?}");
     assert!(saved.starts_with("# Plain\n\nNothing special here.\n"), "{saved:?}");
 }
+
+#[test]
+fn math_block_is_editable_and_keeps_dollar_fences() {
+    let original = "Текст\n\n$$\nE = mc^2\n$$\n\nПосле\n";
+    let mut model = open(original);
+    let kinds: Vec<_> = model.document().leaves().map(|l| l.kind()).collect();
+    assert!(
+        kinds.contains(&markdown_editor::BlockKind::CodeBlock),
+        "math is an editable code block: {kinds:?}"
+    );
+    type_after(&mut model, "E = mc^2", " + 1");
+    let saved = save(original, &model);
+    assert_eq!(saved, "Текст\n\n$$\nE = mc^2 + 1\n$$\n\nПосле\n");
+}
+
+#[test]
+fn math_fence_and_inline_math_keep_their_spelling() {
+    let original = "```math\nx^2\n```\n\nСтрока с $a+b$ и ценой \\$5.\n";
+    let mut model = open(original);
+    type_after(&mut model, "x^2", "+1");
+    type_after(&mut model, "Строка", " правка");
+    let saved = save(original, &model);
+    assert_eq!(saved, "```math\nx^2+1\n```\n\nСтрока с $a+b$ и ценой \\$5. правка\n");
+}

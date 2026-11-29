@@ -176,6 +176,14 @@ pub(crate) fn import_block(node: &BlockNode, defs: &Defs, out: &mut Vec<Detached
                 BlockContent::Plain(text),
             )
         }
+        // Fork: a `$$` math block is an editable code block (preview.rs).
+        BlockNode::Custom { node, .. } if node.name() == super::preview::MATH_SOURCE => leaf(
+            BlockKindData::CodeBlock {
+                lang: Some(super::preview::MATH_LANG.into()),
+                meta: None,
+            },
+            BlockContent::Plain(node.as_text().to_string()),
+        ),
         BlockNode::Custom { node, .. } => leaf(
             BlockKindData::Custom,
             BlockContent::Atom(AtomData::Custom(node.clone())),
@@ -365,13 +373,13 @@ pub(crate) fn preserve_source_extensions(extensions: MarkdownExtensions) -> Mark
             };
             let accepts = if self.block {
                 // Fork: front matter and math blocks stay verbatim too.
+                // (Math blocks and inline math are `preview.rs`'s.)
                 matches!(
                     node,
-                    Node::FootnoteDefinition(_) | Node::Yaml(_) | Node::Toml(_) | Node::Math(_)
+                    Node::FootnoteDefinition(_) | Node::Yaml(_) | Node::Toml(_)
                 ) || (matches!(node, Node::Html(_)) && !known_html)
             } else {
-                // Fork: inline math stays verbatim instead of escaped `\$`.
-                matches!(node, Node::FootnoteReference(_) | Node::InlineMath(_))
+                matches!(node, Node::FootnoteReference(_))
                     || (matches!(node, Node::Html(_)) && !known_html)
             };
             if !accepts {

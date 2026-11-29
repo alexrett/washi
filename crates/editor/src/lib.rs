@@ -60,6 +60,7 @@ mod markdown_source;
 mod marks;
 mod order;
 mod position;
+pub mod preview;
 mod projection;
 mod selection;
 mod serialize;
@@ -96,7 +97,7 @@ pub use toolbar::EditorToolbar;
 /// Parser extensions the app uses everywhere (fork): GFM and math, plus
 /// YAML/TOML front matter so it is kept as a verbatim atom.
 pub fn extensions() -> gpui_kit::base::text::MarkdownExtensions {
-    gpui_kit::base::text::MarkdownExtensions::default().frontmatter()
+    preview::extend(gpui_kit::base::text::MarkdownExtensions::default().frontmatter())
 }
 
 /// The model's canonical Markdown for `source` (fork): parse with
