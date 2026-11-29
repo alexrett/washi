@@ -10,6 +10,7 @@ mod images;
 mod instance;
 mod keys;
 mod pasteboard;
+mod rem_scope;
 mod settings_window;
 mod watch;
 mod workspace;
@@ -124,6 +125,7 @@ fn main() {
         // With no window to ask, quit right away.
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
+        appearance::init_zoom_actions(cx);
         let _ = DATA_DIR.set(data_dir.clone());
         appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
         // Snapshot every default binding, apply keymap.json, build menus.

@@ -100,7 +100,49 @@ pub fn apply(system_dark: Option<bool>, cx: &mut App) {
             theme.mono_font_family = family.clone().into();
         }
     }
+    scale_code(cx);
+}
+
+/// Code blocks take the theme's monospace size in pixels, which the
+/// document's rem scope cannot reach: keep it in step with the document's
+/// text size and zoom (13 px at 16 px text, 100%).
+fn scale_code(cx: &mut App) {
+    let size = AppSettings::get(cx).font_size * 13. / 16. * zoom(cx);
+    Theme::global_mut(cx).mono_font_size = px(size);
     Theme::sync_base(cx);
+}
+
+/// Document zoom (⌘+ / ⌘− / ⌘0), 1.0 = actual size. App-wide: the
+/// actions are handled at the app level, so they work from any window.
+pub struct Zoom(f32);
+
+impl Global for Zoom {}
+
+const ZOOM_STEP: f32 = 1.1;
+const ZOOM_MIN: f32 = 0.5;
+const ZOOM_MAX: f32 = 3.0;
+
+pub fn zoom(cx: &App) -> f32 {
+    cx.try_global::<Zoom>().map_or(1., |z| z.0)
+}
+
+/// Handle ⌘+ / ⌘− / ⌘0.
+pub fn init_zoom_actions(cx: &mut App) {
+    use crate::actions::{ZoomIn, ZoomOut, ZoomReset};
+    cx.on_action(|_: &ZoomIn, cx| set_zoom(zoom(cx) * ZOOM_STEP, cx));
+    cx.on_action(|_: &ZoomOut, cx| set_zoom(zoom(cx) / ZOOM_STEP, cx));
+    cx.on_action(|_: &ZoomReset, cx| set_zoom(1., cx));
+}
+
+/// Zoom the documents: the workspace gives the editor area a rem size of
+/// its own (tabs and the sidebar keep theirs). Not `window.set_rem_size`:
+/// the kit's root view resets that from the theme on every frame.
+pub fn set_zoom(zoom: f32, cx: &mut App) {
+    // Snap to whole percents so steps there and back land on 100%.
+    let zoom = (zoom.clamp(ZOOM_MIN, ZOOM_MAX) * 100.).round() / 100.;
+    cx.set_global(Zoom(zoom));
+    scale_code(cx);
+    cx.refresh_windows();
 }
 
 /// Font families installed on this Mac, for the settings dropdowns.

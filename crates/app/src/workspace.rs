@@ -20,10 +20,6 @@ use crate::document::{Conflict, Document, DocumentEvent};
 use crate::filetree::FileTree;
 use crate::watch::Watcher;
 
-const BASE_REM: f32 = 16.;
-const ZOOM_STEP: f32 = 1.1;
-const ZOOM_MIN: f32 = 0.5;
-const ZOOM_MAX: f32 = 3.0;
 const FLUSH_DELAY: Duration = Duration::from_millis(300);
 
 /// The session store shared with background writes. `last` is the number
@@ -167,7 +163,13 @@ impl Workspace {
 
         let dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
         crate::appearance::apply(Some(dark), cx);
-        window.set_rem_size(px(BASE_REM * this.ui.zoom));
+        crate::appearance::set_zoom(this.ui.zoom, cx);
+        // Zoom is app-wide (⌘+ works from any window); keep it in the session.
+        this._subscriptions.push(cx.observe_global::<crate::appearance::Zoom>(|this, cx| {
+            this.ui.zoom = crate::appearance::zoom(cx);
+            this.schedule_flush(cx);
+            cx.notify();
+        }));
 
         cx.spawn_in(window, async move |this, cx| {
             while let Some(first) = changes.next().await {
@@ -645,26 +647,6 @@ impl Workspace {
     fn on_quit(&mut self, _: &Quit, _: &mut Window, cx: &mut Context<Self>) {
         self.flush_blocking(cx);
         cx.quit();
-    }
-
-    fn set_zoom(&mut self, zoom: f32, window: &mut Window, cx: &mut Context<Self>) {
-        self.ui.zoom = zoom.clamp(ZOOM_MIN, ZOOM_MAX);
-        window.set_rem_size(px(BASE_REM * self.ui.zoom));
-        window.refresh();
-        self.schedule_flush(cx);
-        cx.notify();
-    }
-
-    fn on_zoom_in(&mut self, _: &ZoomIn, window: &mut Window, cx: &mut Context<Self>) {
-        self.set_zoom(self.ui.zoom * ZOOM_STEP, window, cx);
-    }
-
-    fn on_zoom_out(&mut self, _: &ZoomOut, window: &mut Window, cx: &mut Context<Self>) {
-        self.set_zoom(self.ui.zoom / ZOOM_STEP, window, cx);
-    }
-
-    fn on_zoom_reset(&mut self, _: &ZoomReset, window: &mut Window, cx: &mut Context<Self>) {
-        self.set_zoom(1.0, window, cx);
     }
 
     fn on_toggle_theme(&mut self, _: &ToggleTheme, _: &mut Window, cx: &mut Context<Self>) {
@@ -1237,13 +1219,16 @@ impl Render for Workspace {
         let tabs = (!zen).then(|| self.render_tabs(cx));
         let conflict = self.render_conflict(cx);
         let sidebar = (self.ui.sidebar_visible && !zen).then(|| self.render_sidebar(cx));
+        // Zoom scales the document only: the editor area gets its own rem
+        // size (see `rem_scope`), the tabs and sidebar keep the window's.
+        let doc_rem = window.rem_size() * self.ui.zoom;
         let text_size = rems(settings.font_size / 16.);
         let column = rems(settings.content_width * settings.font_size / 16.);
         // In typewriter mode the first and last lines can reach mid-screen.
-        let pad_y = if zen {
-            window.viewport_size().height * 0.45
+        let pad_y: DefiniteLength = if zen {
+            (window.viewport_size().height * 0.45).into()
         } else {
-            px(32.) * self.ui.zoom
+            rems(2.).into()
         };
         let editor = self.active_doc().map(|doc| {
             let doc = doc.read(cx);
@@ -1322,9 +1307,6 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_show_files))
             .on_action(cx.listener(Self::on_show_outline))
             .on_action(cx.listener(Self::on_quit))
-            .on_action(cx.listener(Self::on_zoom_in))
-            .on_action(cx.listener(Self::on_zoom_out))
-            .on_action(cx.listener(Self::on_zoom_reset))
             .on_action(cx.listener(Self::on_toggle_theme))
             .on_action(cx.listener(Self::on_toggle_source))
             .on_action(cx.listener(Self::on_toggle_typewriter))
@@ -1343,7 +1325,7 @@ impl Render for Workspace {
                     .h_full()
                     .children(tabs)
                     .children(conflict)
-                    .children(editor)
+                    .children(editor.map(|editor| crate::rem_scope::rem_scope(doc_rem, editor)))
                     .when(!zen, |d| d.child(
                         div()
                             .flex_none()
