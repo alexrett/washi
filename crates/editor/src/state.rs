@@ -306,6 +306,11 @@ pub enum BlockEditorEvent {
         request: PasteRequest,
         item: ClipboardItem,
     },
+    /// Fork: the selection was copied (or cut) to the clipboard as this
+    /// Markdown; the host may add other flavors (HTML) to the same item.
+    Copied {
+        markdown: String,
+    },
 }
 
 /// Which Enter action requests submission. Newline is the document-editor default.
@@ -2326,9 +2331,10 @@ impl BlockEditorState {
             return;
         }
         cx.write_to_clipboard(match kind.tag() {
-            Some(tag) => ClipboardItem::new_string_with_metadata(text, tag.to_string()),
-            None => ClipboardItem::new_string(text),
+            Some(tag) => ClipboardItem::new_string_with_metadata(text.clone(), tag.to_string()),
+            None => ClipboardItem::new_string(text.clone()),
         });
+        cx.emit(BlockEditorEvent::Copied { markdown: text });
     }
     pub(crate) fn on_cut(&mut self, _: &Cut, window: &mut Window, cx: &mut Context<Self>) {
         self.end_composition();
@@ -2416,6 +2422,41 @@ impl BlockEditorState {
         }
         true
     }
+    /// Fork: whether this paste asked for plain text (Paste as Plain Text).
+    pub fn is_plain_paste(request: &PasteRequest) -> bool {
+        request.plain
+    }
+
+    /// Fork: resolve an intercepted paste with Markdown the host made (from
+    /// clipboard HTML), imported as Markdown even when it is one line.
+    /// Returns false when the request is stale.
+    pub fn apply_paste_markdown(
+        &mut self,
+        request: &PasteRequest,
+        markdown: &str,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if !self.is_paste_current(request) {
+            return false;
+        }
+        self.pending_paste = None;
+        let markdown = markdown.trim_end_matches('\n');
+        self.edit(
+            EditOrigin::Paste,
+            |model| {
+                if model.paste_blocks_markdown(markdown)? {
+                    return Ok(());
+                }
+                if model.paste_inline_markdown(markdown)? {
+                    return Ok(());
+                }
+                model.insert_text(markdown, EditOrigin::Paste)
+            },
+            cx,
+        );
+        true
+    }
+
     fn paste_text(&mut self, text: &str, plain: bool, copy: CopyKind, cx: &mut Context<Self>) {
         self.edit(
             EditOrigin::Paste,

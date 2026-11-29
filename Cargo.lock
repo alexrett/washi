@@ -316,6 +316,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "astral-html"
+version = "0.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d050c4dc17bfd8bf50da08bda9ef724b44a1b4ec09a5811f193f978cb6fbadbb"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "async-broadcast"
 version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3513,6 +3522,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "html-escape"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d45ed4d99334da2a2f221504e8ffc8ad09baf2a452b154465a976bfde697b004"
+
+[[package]]
+name = "html-to-markdown-rs"
+version = "3.23.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ad4dec09e3ad41baad5496380d1c6f86c43021dfdf4e4e26e61f4992ae49a98"
+dependencies = [
+ "ahash",
+ "astral-html",
+ "base64 0.23.1",
+ "bitflags 2.13.2",
+ "html-escape",
+ "html5ever 0.40.1",
+ "memchr",
+ "once_cell",
+ "phf 0.14.0",
+ "regex",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "thiserror 2.0.21",
+ "tracing",
+ "url",
+]
+
+[[package]]
 name = "html5ever"
 version = "0.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4871,7 +4910,10 @@ name = "note-core"
 version = "0.1.0"
 dependencies = [
  "dirs 6.0.0",
+ "html-to-markdown-rs",
+ "html5ever 0.27.0",
  "markdown",
+ "markup5ever_rcdom",
  "serde",
  "serde_json",
 ]
@@ -4898,6 +4940,9 @@ dependencies = [
  "gpui-kit",
  "note-core",
  "notify",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
 ]
 
 [[package]]

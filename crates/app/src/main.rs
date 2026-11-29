@@ -8,6 +8,7 @@ mod document;
 mod filetree;
 mod images;
 mod keys;
+mod pasteboard;
 mod settings_window;
 mod watch;
 mod workspace;
@@ -22,6 +23,14 @@ use crate::workspace::Workspace;
 
 /// Bundle id; also names the folder in Application Support.
 pub(crate) const APP_ID: &str = "app.notewriter";
+
+/// Where settings, keymap, themes, the session and loose assets live.
+static DATA_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// The app's data folder (`~/Library/Application Support/app.notewriter`).
+pub(crate) fn data_dir() -> PathBuf {
+    DATA_DIR.get().cloned().unwrap_or_else(std::env::temp_dir)
+}
 
 pub(crate) mod actions {
     gpui_kit::actions!(
@@ -96,6 +105,7 @@ fn main() {
             cx.on_action(|_: &Quit, cx| cx.quit());
             cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
             let data_dir = session_dir.parent().map(PathBuf::from).unwrap_or_else(|| session_dir.clone());
+            let _ = DATA_DIR.set(data_dir.clone());
             appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
             // Snapshot every default binding, apply keymap.json, build menus.
             keys::Keymap::init(data_dir.join("keymap.json"), cx);

@@ -4,7 +4,10 @@ use std::path::{Path, PathBuf};
 
 use gpui_kit::component::input::{EditorState, InputEvent};
 use gpui_kit::*;
-use markdown_editor::{BlockEditorEvent, BlockEditorState, BlockKind, BlockPosition, BlockSelection};
+use markdown_editor::{
+    BlockEditorEvent, BlockEditorState, BlockKind, BlockPosition, BlockSelection, ClipboardPolicy,
+    PasteRequest,
+};
 use note_core::session::{Caret, RestoredText, TabRecord};
 use note_core::{fsio, preserve};
 
@@ -66,6 +69,8 @@ impl Document {
         let editor = cx.new(|cx| {
             let mut state = BlockEditorState::new(window, cx);
             state.set_scroll_handle(scroll.clone());
+            // Pastes come to us first: HTML/RTF → Markdown, images → files.
+            state.set_clipboard_policy(ClipboardPolicy::Host);
             state
         });
         cx.subscribe(&editor, |this, _, event: &BlockEditorEvent, cx| match event {
@@ -76,6 +81,11 @@ impl Document {
                 cx.notify();
             }
             BlockEditorEvent::SelectionChanged => cx.emit(DocumentEvent::CaretMoved),
+            BlockEditorEvent::PasteRequested { request, item } => this.paste(request, item, cx),
+            BlockEditorEvent::Copied { markdown } => {
+                // Other apps get formatting; the plain text stays Markdown.
+                crate::pasteboard::add_html(&note_core::paste::markdown_to_html(markdown));
+            }
             _ => {}
         })
         .detach();
@@ -303,8 +313,25 @@ impl Document {
 
     /// Write to `path`. The caller updates the session afterwards.
     pub fn save_to(&mut self, path: PathBuf, cx: &mut Context<Self>) -> Result<(), String> {
-        let text = self.file_text(cx);
+        let mut text = self.file_text(cx);
+        // Images pasted while the document had no folder live in the app's
+        // assets folder; now they move next to the document.
+        let adopted = adopt_loose_images(&mut text, &path);
         fsio::write_atomic(&path, text.as_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+        if adopted {
+            if let Some(view) = &self.source_view {
+                let state = view.state.clone();
+                let value = text.clone();
+                cx.defer(move |cx| {
+                    if let Some(window) = cx.active_window() {
+                        let _ = window.update(cx, |_, window, cx| {
+                            state.update(cx, |s, cx| s.set_value(value, window, cx))
+                        });
+                    }
+                });
+            }
+            self.set_text(&text, cx);
+        }
         self.spelling = text.clone();
         self.base = text;
         self.path = Some(path);
@@ -384,6 +411,68 @@ impl Document {
         self.restored_dirty = true;
         cx.emit(DocumentEvent::StateChanged);
         cx.notify();
+    }
+
+    // ---- rich paste ---------------------------------------------------------
+
+    /// Resolve a paste the editor handed to us.
+    fn paste(&mut self, request: &PasteRequest, item: &ClipboardItem, cx: &mut Context<Self>) {
+        let editor = self.editor.clone();
+        let text = item.text();
+        let own_copy = item.metadata().is_some();
+        if own_copy || BlockEditorState::is_plain_paste(request) {
+            editor.update(cx, |s, cx| s.apply_paste(request, text.as_deref(), cx));
+            return;
+        }
+        let image = item.entries().iter().find_map(|e| match e {
+            ClipboardEntry::Image(image) => Some(image.clone()),
+            _ => None,
+        });
+        if let Some(image) = image
+            && text.as_deref().is_none_or(|t| t.trim().is_empty())
+        {
+            match self.save_pasted_image(&image) {
+                Ok(link) => {
+                    let markdown = format!("![]({link})");
+                    editor.update(cx, |s, cx| s.apply_paste_markdown(request, &markdown, cx));
+                }
+                Err(e) => {
+                    eprintln!("note-writer: cannot save pasted image: {e}");
+                    editor.update(cx, |s, cx| s.apply_paste(request, None, cx));
+                }
+            }
+            return;
+        }
+        let html = crate::pasteboard::read_html().or_else(crate::pasteboard::read_rtf_as_html);
+        let markdown = html
+            .map(|html| note_core::paste::html_to_markdown(&html))
+            .filter(|md| !md.trim().is_empty());
+        editor.update(cx, |s, cx| match markdown {
+            Some(markdown) => s.apply_paste_markdown(request, &markdown, cx),
+            None => s.apply_paste(request, text.as_deref(), cx),
+        });
+    }
+
+    /// Save a pasted image next to the document, in `assets/`, and return
+    /// the link to put in the Markdown (relative when the document has a
+    /// folder, absolute for an untitled document).
+    fn save_pasted_image(&self, image: &Image) -> std::io::Result<String> {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis());
+        let name = format!("image-{stamp}.{}", image.format.extension());
+        let (dir, relative) = match self.path.as_deref().and_then(Path::parent) {
+            Some(parent) => (parent.join("assets"), true),
+            None => (crate::data_dir().join("assets"), false),
+        };
+        std::fs::create_dir_all(&dir)?;
+        let file = dir.join(&name);
+        fsio::write_atomic(&file, &image.bytes)?;
+        Ok(if relative {
+            format!("assets/{name}")
+        } else {
+            file.to_string_lossy().replace(' ', "%20")
+        })
     }
 
     /// The caret as (leaf index, byte offset), stable across launches.
@@ -489,5 +578,54 @@ impl Document {
         let max = self.scroll.max_offset();
         let y = (offset.y - delta).min(px(0.)).max(-max.y);
         self.scroll.set_offset(point(offset.x, y));
+    }
+}
+
+/// Move images from the app's assets folder (pasted into an untitled
+/// document) into `assets/` next to `path`, rewriting their links to
+/// relative ones. Returns whether anything changed.
+fn adopt_loose_images(text: &mut String, path: &Path) -> bool {
+    let loose = crate::data_dir().join("assets");
+    let prefix = loose.to_string_lossy().replace(' ', "%20");
+    let Some(dir) = path.parent() else { return false };
+    let mut changed = false;
+    while let Some(start) = text.find(&format!("{prefix}/")) {
+        let rest = &text[start + prefix.len() + 1..];
+        let name: String = rest.chars().take_while(|c| !matches!(c, ')' | ' ' | '"' | '>')).collect();
+        let source = loose.join(&name);
+        let target_dir = dir.join("assets");
+        if std::fs::create_dir_all(&target_dir).is_err()
+            || std::fs::copy(&source, target_dir.join(&name)).is_err()
+        {
+            break;
+        }
+        let _ = std::fs::remove_file(&source);
+        text.replace_range(start..start + prefix.len() + 1 + name.len(), &format!("assets/{name}"));
+        changed = true;
+    }
+    changed
+}
+
+#[cfg(test)]
+mod tests {
+    use super::adopt_loose_images;
+
+    #[test]
+    fn loose_images_move_next_to_the_document() {
+        // Without a configured data dir, data_dir() is the temp dir.
+        let loose = crate::data_dir().join("assets");
+        std::fs::create_dir_all(&loose).unwrap();
+        let name = format!("image-test-{}.png", std::process::id());
+        std::fs::write(loose.join(&name), b"png").unwrap();
+        let doc_dir = std::env::temp_dir().join(format!("nw-adopt-{}", std::process::id()));
+        std::fs::create_dir_all(&doc_dir).unwrap();
+        let link = loose.join(&name).to_string_lossy().replace(' ', "%20");
+        let mut text = format!("Текст ![]({link}) и [ссылка](https://e.com)\n");
+        assert!(adopt_loose_images(&mut text, &doc_dir.join("note.md")));
+        assert_eq!(text, format!("Текст ![](assets/{name}) и [ссылка](https://e.com)\n"));
+        assert!(doc_dir.join("assets").join(&name).exists());
+        assert!(!loose.join(&name).exists());
+        assert!(!adopt_loose_images(&mut text, &doc_dir.join("note.md")));
+        std::fs::remove_dir_all(&doc_dir).unwrap();
     }
 }

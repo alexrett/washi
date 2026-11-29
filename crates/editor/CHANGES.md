@@ -13,3 +13,6 @@
   repeat its code block's id, which GPUI's accessibility tree rejects).
 - `BlockEditorState::caret_bounds` reports where the caret is drawn (for
   typewriter scrolling).
+- Rich clipboard hooks: `BlockEditorEvent::Copied` after a copy or cut,
+  and `BlockEditorState::apply_paste_markdown` to resolve an intercepted
+  paste with Markdown converted from clipboard HTML.
