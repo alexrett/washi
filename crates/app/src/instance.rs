@@ -88,18 +88,43 @@ pub fn paths_from_urls(urls: &[String]) -> Batch {
 /// Command-line arguments as absolute paths (the running app has its own
 /// working folder). Skips the `-psn_…` argument old macOS versions add.
 pub fn paths_from_args() -> Batch {
-    std::env::args_os()
-        .skip(1)
-        .filter(|a| !a.to_string_lossy().starts_with("-psn_"))
-        .map(PathBuf::from)
-        .map(|p| std::path::absolute(&p).unwrap_or(p))
-        .collect()
+    paths_in(std::env::args_os().skip(1).map(PathBuf::from))
+}
+
+/// Paths among launch arguments. macOS options come as `-Key value`
+/// (`open --args -AppleLanguages '(de)'`) and `-psn_…`: skipped with
+/// their values. `--` ends options.
+fn paths_in(args: impl IntoIterator<Item = PathBuf>) -> Batch {
+    let mut out = Vec::new();
+    let mut args = args.into_iter();
+    let mut options = true;
+    while let Some(arg) = args.next() {
+        let text = arg.to_string_lossy();
+        if options && text == "--" {
+            options = false;
+        } else if options && text.starts_with("-psn_") {
+        } else if options && text.starts_with('-') && text.len() > 1 {
+            // `-Key value`: a defaults key starts with a capital letter.
+            if text[1..].starts_with(|c: char| c.is_ascii_uppercase()) {
+                args.next();
+            }
+        } else {
+            out.push(std::path::absolute(&arg).unwrap_or(arg));
+        }
+    }
+    out
 }
 
 #[cfg(test)]
 mod tests {
-    use super::paths_from_urls;
+    use super::{paths_from_urls, paths_in};
     use std::path::PathBuf;
+
+    #[test]
+    fn options_are_not_paths() {
+        let args = ["-AppleLanguages", "(de)", "-psn_0_123", "/a.md", "--", "-odd.md"].map(PathBuf::from);
+        assert_eq!(paths_in(args), vec![PathBuf::from("/a.md"), std::path::absolute("-odd.md").unwrap()]);
+    }
 
     #[test]
     fn file_urls_become_paths() {

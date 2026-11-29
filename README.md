@@ -16,6 +16,15 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
   clean Markdown; copy and get formatted text in other apps.
 - **Export** to HTML, Word (.docx) and PDF, with images, math, diagrams,
   footnotes and `[TOC]`.
+- **Assistant** (⌘⇧A). Chat about the document, or one click to improve,
+  fix grammar, simplify, shorten, change the tone, tidy up, summarize,
+  continue or translate the selection or the whole document. Washi uses
+  the AI tool you already have — Claude Code, Codex, Gemini CLI or Ollama —
+  so there are no keys or accounts of its own. Answers appear first; Replace
+  applies them as one undoable step.
+- **Git.** Keep notes in a repository: file states in the sidebar, commit,
+  pull, push and one-button Sync; a stopped rebase offers Continue and Abort.
+- **Share** through AirDrop, Messages, Mail and the rest of the system menu.
 - **Tabs, a folder sidebar and an outline.** Every shortcut can be changed.
 - **Hot exit.** Quit or crash with unsaved tabs; they are all back next time.
 - **34 languages** — every language macOS offers.
@@ -60,6 +69,8 @@ it), leaving your real one alone.
 | `crates/render` | Mermaid (merman) and math (RaTeX) to SVG |
 | `crates/export` | HTML, DOCX, PDF (Typst) |
 | `crates/l10n` | UI texts: one JSON per language |
+| `crates/ai` | runs installed AI command-line tools |
+| `crates/git` | git through the `git` command |
 | `crates/xtask` | icon and language folders for the bundle |
 
 Translations live in `crates/l10n/locales/<lang>.json`; `en.json` is the

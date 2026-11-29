@@ -580,6 +580,20 @@ impl Render for Assistant {
                     }
                     if let Some(error) = &message.error {
                         body = body.child(div().text_color(theme.danger).text_size(px(12.)).child(error.clone()));
+                        // Most failures are fixed there: another assistant or model.
+                        if message.edit.is_some() || message.text.is_empty() {
+                            body = body.child(
+                                div()
+                                    .id(("ai-settings", ix))
+                                    .text_size(px(12.))
+                                    .text_color(theme.link)
+                                    .cursor_pointer()
+                                    .on_click(|_, window, cx| {
+                                        window.dispatch_action(Box::new(crate::actions::OpenSettings), cx)
+                                    })
+                                    .child(t("menu.app.settings")),
+                            );
+                        }
                     }
                     if message.done && message.error.is_none() && !message.text.is_empty() {
                         let mut buttons = div().flex().flex_row().gap(px(6.)).items_center();

@@ -206,10 +206,13 @@ fn button(
         .id(id)
         .flex()
         .flex_row()
+        .flex_1()
+        .min_w_0()
         .items_center()
-        .gap(px(4.))
-        .h(px(24.))
-        .px(px(if label.is_some() { 8. } else { 5. }))
+        .justify_center()
+        .gap(px(5.))
+        .h(px(26.))
+        .px(px(8.))
         .rounded(px(6.))
         .text_size(px(12.))
         .when(primary, |d| d.bg(theme.primary).text_color(theme.primary_foreground))
@@ -218,8 +221,21 @@ fn button(
         .when(!disabled, |d| {
             d.cursor_pointer().hover(move |s| if primary { s.opacity(0.9) } else { s.bg(theme.secondary_hover) })
         })
-        .children(icon.map(|i| Icon::new(i).size(px(13.))))
-        .children(label)
+        .children(icon.map(|i| Icon::new(i).size(px(13.)).flex_none()))
+        .children(label.map(|l| div().min_w_0().truncate().child(l)))
+}
+
+/// A small borderless icon button for the branch line.
+fn icon_button(id: &'static str, icon: IconName, disabled: bool, theme: &gpui_kit::component::Theme) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex_none()
+        .p(px(4.))
+        .rounded(px(6.))
+        .text_color(theme.muted_foreground)
+        .when(disabled, |d| d.opacity(0.5))
+        .when(!disabled, |d| d.cursor_pointer().hover(|s| s.bg(theme.secondary_hover).text_color(theme.foreground)))
+        .child(Icon::new(icon).size(px(13.)))
 }
 
 impl Render for GitPanel {
@@ -242,6 +258,7 @@ impl Render for GitPanel {
             sync_state.push_str(&format!("↓{}", status.behind));
         }
 
+        let remote = status.has_remote && status.operation.is_none();
         let header = div()
             .flex()
             .flex_row()
@@ -250,15 +267,17 @@ impl Render for GitPanel {
             .text_size(px(12.))
             .child(Icon::new(IconName::GitBranch).size(px(13.)).text_color(theme.muted_foreground))
             .child(div().flex_1().min_w_0().truncate().font_weight(FontWeight::MEDIUM).child(branch))
-            .child(div().text_color(theme.muted_foreground).child(sync_state))
-            .when(changes > 0, |d| {
+            .when(!sync_state.is_empty(), |d| {
+                d.child(div().flex_none().text_size(px(11.)).text_color(theme.muted_foreground).child(sync_state))
+            })
+            .when(remote, |d| {
                 d.child(
-                    div()
-                        .px(px(6.))
-                        .rounded(px(8.))
-                        .bg(theme.secondary)
-                        .text_size(px(11.))
-                        .child(tf("git.changes", &[("count", &changes)])),
+                    icon_button("git-pull", IconName::ArrowDown, busy, &theme)
+                        .on_click(cx.listener(|this, _, _, cx| this.run(Op::Pull, cx))),
+                )
+                .child(
+                    icon_button("git-push", IconName::ArrowUp, busy, &theme)
+                        .on_click(cx.listener(|this, _, _, cx| this.run(Op::Push, cx))),
                 )
             });
 
@@ -303,39 +322,55 @@ impl Render for GitPanel {
             if changes > 0 {
                 panel = panel.child(
                     div()
+                        .text_size(px(11.))
+                        .text_color(theme.muted_foreground)
+                        .child(tf("git.changes", &[("count", &changes)])),
+                );
+                // The message box, with the commit button inside it.
+                let commit = div()
+                    .id("git-commit")
+                    .flex_none()
+                    .p(px(4.))
+                    .rounded(px(6.))
+                    .text_color(theme.muted_foreground)
+                    .when(busy, |d| d.opacity(0.5))
+                    .when(!busy, |d| {
+                        d.cursor_pointer().hover(|s| s.bg(theme.secondary_hover).text_color(theme.foreground))
+                    })
+                    .on_click(cx.listener(|this, _, _, cx| this.run(Op::Commit, cx)))
+                    .child(Icon::new(IconName::Check).size(px(14.)));
+                panel = panel.child(
+                    div()
+                        .flex()
+                        .flex_row()
+                        .items_end()
+                        .gap(px(2.))
                         .rounded(px(7.))
                         .border_1()
                         .border_color(theme.border)
                         .bg(theme.background)
-                        .px(px(6.))
+                        .pl(px(6.))
+                        .pr(px(3.))
                         .py(px(2.))
-                        .child(Textarea::new(&self.message).appearance(false).text_size(px(12.))),
-                );
-            }
-            let mut row = div().flex().flex_row().gap(px(5.)).items_center();
-            if changes > 0 {
-                row = row.child(
-                    button("git-commit", Some(IconName::Check), Some(t("git.commit")), false, busy, &theme)
-                        .on_click(cx.listener(|this, _, _, cx| this.run(Op::Commit, cx))),
+                        .child(div().flex_1().min_w_0().child(Textarea::new(&self.message).appearance(false).text_size(px(12.))))
+                        .child(commit),
                 );
             }
             if status.has_remote {
-                row = row
-                    .child(
+                panel = panel.child(
+                    div().flex().child(
                         button("git-sync", Some(IconName::RefreshCw), Some(t("git.sync")), true, busy, &theme)
                             .on_click(cx.listener(|this, _, _, cx| this.run(Op::Sync, cx))),
-                    )
-                    .child(div().flex_1())
-                    .child(
-                        button("git-pull", Some(IconName::ArrowDown), None, false, busy, &theme)
-                            .on_click(cx.listener(|this, _, _, cx| this.run(Op::Pull, cx))),
-                    )
-                    .child(
-                        button("git-push", Some(IconName::ArrowUp), None, false, busy, &theme)
-                            .on_click(cx.listener(|this, _, _, cx| this.run(Op::Push, cx))),
-                    );
+                    ),
+                );
+            } else if changes > 0 {
+                panel = panel.child(
+                    div().flex().child(
+                        button("git-commit-wide", Some(IconName::Check), Some(t("git.commit")), true, busy, &theme)
+                            .on_click(cx.listener(|this, _, _, cx| this.run(Op::Commit, cx))),
+                    ),
+                );
             }
-            panel = panel.child(row);
         }
 
         if let Some(op) = self.busy {
@@ -347,7 +382,7 @@ impl Render for GitPanel {
                 Op::Continue | Op::Abort => "git.busy.other",
             };
             panel = panel.child(div().text_size(px(11.5)).text_color(theme.muted_foreground).child(t(key)));
-        } else if let Some((note, error)) = &self.note {
+        } else if let Some((note, error)) = self.note.as_ref().filter(|_| status.operation.is_none()) {
             panel = panel.child(
                 div()
                     .text_size(px(11.5))
