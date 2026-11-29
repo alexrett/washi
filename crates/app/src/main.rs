@@ -140,6 +140,15 @@ fn main() {
         };
         let options = WindowOptions {
             window_bounds: Some(window_bounds),
+            // No system title bar: the workspace draws its own top bar with
+            // the traffic lights in it, and moves the window itself.
+            titlebar: Some(TitlebarOptions {
+                title: None,
+                appears_transparent: true,
+                traffic_light_position: Some(point(px(14.), px(13.))),
+            }),
+            app_owns_titlebar_drag: true,
+            window_min_size: Some(size(px(480.), px(320.))),
             ..Default::default()
         };
         let (window, workspace) = gpui_kit::open_window(options, cx, |window, cx| {

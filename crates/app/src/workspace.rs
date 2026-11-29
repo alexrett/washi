@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use futures::StreamExt as _;
 use gpui_kit::assets::IconName;
-use gpui_kit::component::ActiveTheme;
+use gpui_kit::component::{ActiveTheme, Icon};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use markdown_editor::BlockEditor;
@@ -21,6 +21,10 @@ use crate::filetree::FileTree;
 use crate::watch::Watcher;
 
 const FLUSH_DELAY: Duration = Duration::from_millis(300);
+/// Height of the window's top bar (traffic lights, tabs, buttons).
+const TITLE_BAR_HEIGHT: Pixels = px(40.);
+/// Room the traffic lights take at the left of the top bar.
+const TRAFFIC_LIGHTS_WIDTH: Pixels = px(84.);
 
 /// The session store shared with background writes. `last` is the number
 /// of the newest job written, so an older job that runs late is skipped.
@@ -83,6 +87,8 @@ pub struct Workspace {
     flush_timer: Option<Task<()>>,
     flush_chain: Option<Task<()>>,
     status: SharedString,
+    /// A press on the top bar's empty space: moving now drags the window.
+    drag_window: bool,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -135,6 +141,7 @@ impl Workspace {
             flush_timer: None,
             flush_chain: None,
             status: SharedString::default(),
+            drag_window: false,
             _subscriptions: subscriptions,
         };
 
@@ -855,28 +862,58 @@ impl Workspace {
 
     // ---- rendering --------------------------------------------------------
 
-    fn render_tabs(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    /// Empty top-bar space that drags the window (the system title bar is
+    /// hidden) and zooms it on double click, as the system one does.
+    fn drag_area(&self, id: &'static str, cx: &mut Context<Self>) -> Stateful<Div> {
+        div()
+            .id(id)
+            .h_full()
+            .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, _| this.drag_window = true))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| this.drag_window = false))
+            .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, window, _| {
+                if event.pressed_button == Some(MouseButton::Left) && this.drag_window {
+                    this.drag_window = false;
+                    window.start_window_move();
+                } else if event.pressed_button != Some(MouseButton::Left) {
+                    this.drag_window = false;
+                }
+            }))
+            .on_click(|event, window, _| {
+                if event.click_count() >= 2 {
+                    window.titlebar_double_click();
+                }
+            })
+    }
+
+    /// The window's top bar: traffic lights, sidebar toggle, tabs, and the
+    /// view buttons on the right.
+    fn render_title_bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
-        let mut bar = div()
+        let lights = if window.is_fullscreen() { px(8.) } else { TRAFFIC_LIGHTS_WIDTH };
+        let source = self.active_doc().is_some_and(|d| d.read(cx).is_source_mode());
+
+        let mut tabs = div()
             .id("tabs")
             .flex()
             .flex_row()
-            .flex_none()
-            .overflow_x_scroll()
-            .bg(theme.tab_bar)
-            .border_b_1()
-            .border_color(theme.border);
+            .items_center()
+            .gap(px(2.))
+            .min_w_0()
+            .overflow_x_scroll();
         for (ix, doc) in self.docs.iter().enumerate() {
             let doc = doc.read(cx);
             let active = ix == self.active;
             let dirty = doc.is_dirty();
+            // Dirty: a dot that turns into the close button on hover.
             let close = div()
                 .id(("close", ix))
-                .size(rems(1.1))
+                .relative()
+                .flex_none()
+                .size(px(16.))
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded_sm()
+                .rounded(px(4.))
                 .text_color(theme.muted_foreground)
                 .hover(|s| s.bg(theme.secondary_hover).text_color(theme.foreground))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -884,29 +921,49 @@ impl Workspace {
                     cx.stop_propagation();
                     this.close_tab_at(ix, window, cx);
                 }))
-                .child(if dirty {
-                    div().size(rems(0.45)).rounded_full().bg(theme.muted_foreground).into_any_element()
-                } else {
-                    div().text_xs().child(IconName::X).into_any_element()
-                });
-            bar = bar.child(
+                .when(dirty, |d| {
+                    d.child(
+                        div()
+                            .size(px(7.))
+                            .rounded_full()
+                            .bg(theme.muted_foreground)
+                            .group_hover("tab", |s| s.invisible()),
+                    )
+                })
+                .child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .when(dirty || !active, |d| d.invisible())
+                        .group_hover("tab", |s| s.visible())
+                        .child(Icon::new(IconName::X).size(px(12.))),
+                );
+            tabs = tabs.child(
                 div()
                     .id(("tab", ix))
                     .group("tab")
                     .flex()
                     .flex_row()
+                    .flex_none()
                     .items_center()
-                    .gap(rems(0.4))
-                    .pl(rems(0.75))
-                    .pr(rems(0.4))
-                    .py(rems(0.35))
-                    .max_w(rems(14.))
-                    .border_r_1()
-                    .border_color(theme.border)
-                    .text_sm()
+                    .gap(px(6.))
+                    .h(px(28.))
+                    .pl(px(11.))
+                    .pr(px(6.))
+                    .max_w(px(220.))
+                    .rounded(px(7.))
+                    .text_size(px(13.))
                     .cursor_pointer()
-                    .when(active, |d| d.bg(theme.tab_active).text_color(theme.tab_active_foreground))
-                    .when(!active, |d| d.text_color(theme.tab_foreground).hover(|s| s.bg(theme.secondary)))
+                    .when(active, |d| {
+                        d.bg(theme.tab_active).text_color(theme.tab_active_foreground).shadow_xs()
+                    })
+                    .when(!active, |d| {
+                        d.text_color(theme.tab_foreground)
+                            .hover(|s| s.bg(theme.secondary).text_color(theme.foreground))
+                    })
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, _, window, cx| this.activate(ix, window, cx)),
@@ -919,19 +976,55 @@ impl Workspace {
                     .child(close),
             );
         }
-        bar.child(
-            div()
-                .id("new-tab")
-                .px(rems(0.6))
-                .flex()
-                .items_center()
-                .text_color(theme.muted_foreground)
-                .cursor_pointer()
-                .hover(|s| s.text_color(theme.foreground))
-                .on_click(cx.listener(|this, _, window, cx| this.new_tab(window, cx)))
-                .child(IconName::Plus),
-        )
-        .into_any_element()
+        tabs = tabs.child(
+            icon_button("new-tab", IconName::Plus, false, &theme)
+                .on_click(cx.listener(|this, _, window, cx| this.new_tab(window, cx))),
+        );
+
+        div()
+            .id("title-bar")
+            .flex()
+            .flex_row()
+            .flex_none()
+            .items_center()
+            .h(TITLE_BAR_HEIGHT)
+            .pr(px(8.))
+            .bg(theme.title_bar)
+            .child(self.drag_area("drag-lights", cx).w(lights).flex_none())
+            .child(
+                icon_button("toggle-sidebar", IconName::PanelLeft, self.ui.sidebar_visible, &theme)
+                    .mr(px(6.))
+                    .on_click(cx.listener(|this, _, window, cx| this.on_toggle_sidebar(&ToggleSidebar, window, cx))),
+            )
+            .child(tabs)
+            .child(self.drag_area("drag-space", cx).flex_1().min_w(px(24.)))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .flex_none()
+                    .items_center()
+                    .gap(px(2.))
+                    .child(
+                        icon_button("toggle-source", IconName::Code, source, &theme)
+                            .on_click(cx.listener(|this, _, window, cx| this.on_toggle_source(&ToggleSource, window, cx))),
+                    )
+                    .child(
+                        icon_button("toggle-typewriter", IconName::Focus, false, &theme).on_click(cx.listener(
+                            |this, _, window, cx| this.on_toggle_typewriter(&ToggleTypewriter, window, cx),
+                        )),
+                    )
+                    .child(
+                        icon_button(
+                            "toggle-theme",
+                            if theme.is_dark() { IconName::Sun } else { IconName::Moon },
+                            false,
+                            &theme,
+                        )
+                        .on_click(cx.listener(|this, _, window, cx| this.on_toggle_theme(&ToggleTheme, window, cx))),
+                    ),
+            )
+            .into_any_element()
     }
 
     fn render_conflict(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -995,22 +1088,24 @@ impl Workspace {
                 .id(id)
                 .flex_1()
                 .text_center()
-                .py(rems(0.2))
-                .rounded_md()
+                .py(px(3.))
+                .rounded(px(6.))
                 .cursor_pointer()
-                .when(on, |d| d.bg(theme.background).text_color(theme.foreground).shadow_xs())
-                .when(!on, |d| d.text_color(theme.muted_foreground))
+                .when(on, |d| d.bg(theme.tab_active).text_color(theme.foreground).shadow_xs())
+                .when(!on, |d| d.text_color(theme.muted_foreground).hover(|s| s.text_color(theme.foreground)))
                 .child(label)
         };
         let header = div()
             .flex()
             .flex_row()
-            .gap(rems(0.25))
-            .m(rems(0.5))
-            .p(rems(0.2))
-            .rounded_lg()
-            .bg(theme.secondary)
-            .text_xs()
+            .gap(px(2.))
+            .mx(px(10.))
+            .mt(px(6.))
+            .mb(px(8.))
+            .p(px(2.))
+            .rounded(px(8.))
+            .bg(theme.tab_bar_segmented)
+            .text_size(px(12.))
             .child(switch("sb-files", "Файлы", tab == SidebarTab::Files).on_click(cx.listener(
                 |this, _, window, cx| this.on_show_files(&ShowFiles, window, cx),
             )))
@@ -1029,8 +1124,6 @@ impl Workspace {
             .h_full()
             .bg(theme.sidebar)
             .text_color(theme.sidebar_foreground)
-            .border_r_1()
-            .border_color(theme.sidebar_border)
             .child(header)
             .child(body)
             .into_any_element()
@@ -1043,14 +1136,15 @@ impl Workspace {
             return div()
                 .id("files")
                 .flex_1()
-                .p(rems(1.))
-                .text_sm()
+                .px(px(18.))
+                .py(px(6.))
+                .text_size(px(13.))
                 .text_color(theme.muted_foreground)
                 .child("Папка не открыта.")
                 .child(
                     div()
                         .id("open-folder")
-                        .mt(rems(0.5))
+                        .mt(px(8.))
                         .text_color(theme.link)
                         .cursor_pointer()
                         .on_click(cx.listener(|this, _, window, cx| this.on_open_folder(&OpenFolder, window, cx)))
@@ -1064,13 +1158,15 @@ impl Workspace {
             .id("files")
             .flex_1()
             .overflow_y_scroll()
-            .pb(rems(1.))
-            .text_sm()
+            .px(px(6.))
+            .pb(px(12.))
+            .text_size(px(13.))
             .child(
                 div()
-                    .px(rems(0.75))
-                    .py(rems(0.25))
-                    .text_xs()
+                    .px(px(8.))
+                    .pt(px(2.))
+                    .pb(px(6.))
+                    .text_size(px(11.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(theme.muted_foreground)
                     .truncate()
@@ -1091,13 +1187,14 @@ impl Workspace {
                     .flex()
                     .flex_row()
                     .items_center()
-                    .gap(rems(0.35))
-                    .pl(rems(0.6 + row.depth as f32 * 0.9))
-                    .pr(rems(0.5))
-                    .py(rems(0.15))
+                    .gap(px(6.))
+                    .h(px(26.))
+                    .pl(px(8. + row.depth as f32 * 14.))
+                    .pr(px(8.))
+                    .rounded(px(6.))
                     .cursor_pointer()
                     .when(selected, |d| d.bg(theme.sidebar_accent).text_color(theme.sidebar_accent_foreground))
-                    .when(!selected, |d| d.hover(|s| s.bg(theme.sidebar_accent.opacity(0.5))))
+                    .when(!selected, |d| d.hover(|s| s.bg(theme.sidebar_accent.opacity(0.6))))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         if is_dir {
                             if let Some(tree) = this.tree.as_mut() {
@@ -1108,7 +1205,7 @@ impl Workspace {
                             this.open_path(path.clone(), window, cx);
                         }
                     }))
-                    .child(div().flex_none().text_color(theme.muted_foreground).child(icon))
+                    .child(Icon::new(icon).size(px(14.)).flex_none().text_color(theme.muted_foreground))
                     .child(div().truncate().child(row.entry.name)),
             );
         }
@@ -1121,12 +1218,19 @@ impl Workspace {
             return div().id("outline").into_any_element();
         };
         let headings = doc.read(cx).headings(cx);
-        let mut list = div().id("outline").flex_1().overflow_y_scroll().pb(rems(1.)).text_sm();
+        let mut list = div()
+            .id("outline")
+            .flex_1()
+            .overflow_y_scroll()
+            .px(px(6.))
+            .pb(px(12.))
+            .text_size(px(13.));
         if headings.is_empty() {
             return list
                 .child(
                     div()
-                        .p(rems(1.))
+                        .px(px(12.))
+                        .py(px(6.))
                         .text_color(theme.muted_foreground)
                         .child("В документе нет заголовков."),
                 )
@@ -1138,24 +1242,45 @@ impl Workspace {
             list = list.child(
                 div()
                     .id(("heading", ix))
-                    .pl(rems(0.75 + (level - min_level) as f32 * 0.9))
-                    .pr(rems(0.5))
-                    .py(rems(0.15))
-                    .truncate()
+                    .flex()
+                    .items_center()
+                    .h(px(26.))
+                    .pl(px(10. + (level - min_level) as f32 * 14.))
+                    .pr(px(8.))
+                    .rounded(px(6.))
                     .cursor_pointer()
                     .when(level == min_level, |d| d.font_weight(FontWeight::MEDIUM))
-                    .hover(|s| s.bg(theme.sidebar_accent.opacity(0.5)))
+                    .when(level != min_level, |d| d.text_color(theme.muted_foreground))
+                    .hover(|s| s.bg(theme.sidebar_accent.opacity(0.6)).text_color(theme.sidebar_accent_foreground))
                     .on_click(cx.listener(move |_, _, window, cx| {
                         doc.update(cx, |doc, cx| {
                             doc.set_caret(note_core::session::Caret { leaf, offset: 0 }, true, window, cx);
                         });
                         Document::focus(&doc, window, cx);
                     }))
-                    .child(if text.is_empty() { "(пусто)".to_string() } else { text }),
+                    .child(div().min_w_0().truncate().child(if text.is_empty() { "(пусто)".to_string() } else { text })),
             );
         }
         list.into_any_element()
     }
+}
+
+/// A square icon button for the top bar; `on` marks a mode that is on.
+fn icon_button(id: &'static str, icon: IconName, on: bool, theme: &gpui_kit::component::Theme) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex_none()
+        .size(px(28.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(7.))
+        .cursor_pointer()
+        .text_color(if on { theme.foreground } else { theme.muted_foreground })
+        .when(on, |d| d.bg(theme.secondary))
+        .hover(|s| s.bg(theme.secondary_hover).text_color(theme.foreground))
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+        .child(Icon::new(icon).size(px(16.)))
 }
 
 #[derive(Clone, Copy)]
@@ -1216,7 +1341,7 @@ impl Render for Workspace {
         let theme = cx.theme().clone();
         let settings = crate::appearance::AppSettings::get(cx).clone();
         let zen = self.ui.typewriter;
-        let tabs = (!zen).then(|| self.render_tabs(cx));
+        let title_bar = (!zen).then(|| self.render_title_bar(window, cx));
         let conflict = self.render_conflict(cx);
         let sidebar = (self.ui.sidebar_visible && !zen).then(|| self.render_sidebar(cx));
         // Zoom scales the document only: the editor area gets its own rem
@@ -1280,17 +1405,56 @@ impl Render for Workspace {
                 .into_any_element()
         });
         let mut status = match self.active_doc().map(|d| d.read(cx).is_dirty()) {
-            Some(true) => "изменён (сохранён в сессии)".to_string(),
+            Some(true) => "изменён · сохранён в сессии".to_string(),
             _ => "сохранён".to_string(),
         };
         if self.active_doc().is_some_and(|d| d.read(cx).is_source_mode()) {
-            status.push_str("  ·  исходник (⌘/)");
+            status.push_str("  ·  исходник");
         }
-        status.push_str(&format!("  ·  масштаб {:.0}%", self.ui.zoom * 100.));
         if !self.status.is_empty() {
             status.push_str("  ·  ");
             status.push_str(&self.status);
         }
+        let zoom_label = ((self.ui.zoom - 1.).abs() > 0.001).then(|| format!("{:.0}%", self.ui.zoom * 100.));
+        let status_bar = (!zen).then(|| {
+            div()
+                .flex()
+                .flex_row()
+                .flex_none()
+                .items_center()
+                .gap(px(12.))
+                .h(px(26.))
+                .px(px(14.))
+                .text_size(px(11.5))
+                .text_color(theme.muted_foreground)
+                .child(div().flex_1().min_w_0().truncate().child(status))
+                .children(zoom_label.map(|z| {
+                    div()
+                        .id("zoom-reset")
+                        .flex_none()
+                        .px(px(6.))
+                        .rounded(px(4.))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(theme.secondary).text_color(theme.foreground))
+                        .on_click(|_, window, cx| window.dispatch_action(Box::new(ZoomReset), cx))
+                        .child(z)
+                }))
+        });
+        let sidebar_shown = sidebar.is_some();
+        // The document sits on the window's frame (the sidebar's color) as
+        // a sheet with a rounded corner.
+        let sheet = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .bg(theme.background)
+            .when(!zen, |d| d.border_t_1().border_color(theme.border))
+            .when(sidebar_shown, |d| d.border_l_1().rounded_tl(px(10.)))
+            .children(conflict)
+            .children(editor.map(|editor| crate::rem_scope::rem_scope(doc_rem, editor)))
+            .children(status_bar);
 
         let root = self.register_format_actions(div(), cx);
         root
@@ -1312,32 +1476,20 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_toggle_typewriter))
             .size_full()
             .flex()
-            .flex_row()
-            .bg(theme.background)
+            .flex_col()
+            .bg(theme.sidebar)
             .text_color(theme.foreground)
-            .children(sidebar)
+            .children(title_bar)
+            // Typewriter mode hides the chrome; keep a strip to drag by.
+            .when(zen, |d| d.child(self.drag_area("drag-zen", cx).w_full().h(px(28.)).flex_none().bg(theme.background)))
             .child(
                 div()
                     .flex()
-                    .flex_col()
+                    .flex_row()
                     .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .children(tabs)
-                    .children(conflict)
-                    .children(editor.map(|editor| crate::rem_scope::rem_scope(doc_rem, editor)))
-                    .when(!zen, |d| d.child(
-                        div()
-                            .flex_none()
-                            .px(rems(0.75))
-                            .py(rems(0.25))
-                            .border_t_1()
-                            .border_color(theme.border)
-                            .text_xs()
-                            .text_color(theme.muted_foreground)
-                            .truncate()
-                            .child(status),
-                    )),
+                    .min_h_0()
+                    .children(sidebar)
+                    .child(sheet),
             )
     }
 }

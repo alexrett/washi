@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use gpui_kit::component::{Theme, ThemeMode, ThemeRegistry};
+use gpui_kit::component::{Theme, ThemeConfig, ThemeMode, ThemeRegistry, ThemeSet};
 use gpui_kit::*;
 use note_core::settings::{Settings, THEME_DARK, THEME_LIGHT, THEME_SYSTEM};
 
@@ -19,6 +19,19 @@ impl AppSettings {
     pub fn init(path: PathBuf, themes_dir: PathBuf, cx: &mut App) {
         let settings = Settings::load(&path);
         cx.set_global(AppSettings { settings, path });
+        // Kept out of the registry: its folder watcher rebuilds the theme
+        // list and would drop them.
+        match serde_json::from_str::<ThemeSet>(BUILTIN_THEMES) {
+            Ok(set) => {
+                let mut themes = set.themes.into_iter().map(Rc::new);
+                let (first, second) = (themes.next(), themes.next());
+                if let (Some(a), Some(b)) = (first, second) {
+                    let (dark, light) = if a.mode.is_dark() { (a, b) } else { (b, a) };
+                    cx.set_global(BuiltinThemes { light, dark });
+                }
+            }
+            Err(e) => eprintln!("note-writer: built-in themes: {e}"),
+        }
         let _ = std::fs::create_dir_all(&themes_dir);
         // Custom themes: JSON theme sets in the folder, reloaded on change.
         let _ = ThemeRegistry::watch_dir(themes_dir, cx, |cx| apply(None, cx));
@@ -42,7 +55,19 @@ impl AppSettings {
     }
 }
 
-/// Names of themes found in the themes folder (not the built-in two).
+/// Our light and dark themes: warm paper and warm graphite.
+const BUILTIN_THEMES: &str = include_str!("../../../assets/themes/note-writer.json");
+const LIGHT_THEME: &str = "Note Writer Light";
+const DARK_THEME: &str = "Note Writer Dark";
+
+struct BuiltinThemes {
+    light: Rc<ThemeConfig>,
+    dark: Rc<ThemeConfig>,
+}
+
+impl Global for BuiltinThemes {}
+
+/// Names of themes found in the themes folder (not the built-in ones).
 pub fn custom_themes(cx: &App) -> Vec<SharedString> {
     let registry = ThemeRegistry::global(cx);
     let defaults: Vec<&SharedString> = registry.default_themes().values().map(|t| &t.name).collect();
@@ -50,7 +75,7 @@ pub fn custom_themes(cx: &App) -> Vec<SharedString> {
         .sorted_themes()
         .into_iter()
         .map(|t| t.name.clone())
-        .filter(|name| !defaults.contains(&name))
+        .filter(|name| !defaults.contains(&name) && name != LIGHT_THEME && name != DARK_THEME)
         .collect()
 }
 
@@ -58,10 +83,10 @@ pub fn custom_themes(cx: &App) -> Vec<SharedString> {
 pub fn apply(system_dark: Option<bool>, cx: &mut App) {
     let settings = AppSettings::get(cx).clone();
     let registry = ThemeRegistry::global(cx);
-    let (light, dark) = (
-        registry.default_light_theme().clone(),
-        registry.default_dark_theme().clone(),
-    );
+    let (light, dark) = match cx.try_global::<BuiltinThemes>() {
+        Some(builtin) => (builtin.light.clone(), builtin.dark.clone()),
+        None => (registry.default_light_theme().clone(), registry.default_dark_theme().clone()),
+    };
     let custom = registry.themes().get(settings.theme.as_str()).cloned();
     let system_dark = system_dark.unwrap_or_else(|| {
         matches!(cx.window_appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark)
