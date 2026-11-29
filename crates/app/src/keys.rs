@@ -71,6 +71,7 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::ExportHtml", "command.export_html"),
             cmd!("washi::ExportDocx", "command.export_docx"),
             cmd!("washi::ExportPdf", "command.export_pdf"),
+            cmd!("washi::Share", "menu.file.share"),
             cmd!("washi::OpenSettings", "command.settings"),
             cmd!("washi::Quit", "command.quit"),
         ],
@@ -118,6 +119,7 @@ pub const GROUPS: &[Group] = &[
         commands: &[
             cmd!("washi::ToggleSource", "menu.view.source_mode"),
             cmd!("washi::ToggleTypewriter", "menu.view.typewriter_mode"),
+            cmd!("washi::ToggleAssistant", "menu.view.assistant"),
             cmd!("washi::ToggleSidebar", "menu.view.toggle_sidebar"),
             cmd!("washi::ShowFiles", "menu.view.files"),
             cmd!("washi::ShowOutline", "menu.view.outline"),
@@ -159,6 +161,7 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("cmd-shift-l", ToggleTheme, None),
         KeyBinding::new("cmd-/", ToggleSource, None),
         KeyBinding::new("f9", ToggleTypewriter, None),
+        KeyBinding::new("cmd-shift-a", ToggleAssistant, None),
         // Edit: the editors' own bindings in their key contexts win; these
         // show the shortcuts in the menu and act where nothing else does.
         KeyBinding::new("cmd-z", Undo, None),
@@ -238,6 +241,7 @@ pub fn menus(cx: &App) -> Vec<Menu> {
                 action("menu.file.export_docx", Box::new(ExportDocx)),
                 action("menu.file.export_pdf", Box::new(ExportPdf)),
             ])),
+            action("menu.file.share", Box::new(Share)),
             MenuItem::separator(),
             action("menu.file.close_tab", Box::new(CloseTab)),
         ]),
@@ -280,6 +284,7 @@ pub fn menus(cx: &App) -> Vec<Menu> {
         Menu::new(t("menu.view")).items([
             action("menu.view.source_mode", Box::new(ToggleSource)),
             action("menu.view.typewriter_mode", Box::new(ToggleTypewriter)),
+            action("menu.view.assistant", Box::new(ToggleAssistant)),
             MenuItem::separator(),
             action("menu.view.toggle_sidebar", Box::new(ToggleSidebar)),
             action("menu.view.files", Box::new(ShowFiles)),

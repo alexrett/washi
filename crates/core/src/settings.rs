@@ -27,6 +27,10 @@ pub struct Settings {
     pub content_width: f32,
     /// UI language code (see `l10n::LANGUAGES`); `None` follows the system.
     pub language: Option<String>,
+    /// The assistant to use (`ai::Provider::id`); `None` picks the first found.
+    pub ai_provider: Option<String>,
+    /// A model per assistant kind ("claude", "codex", …); missing = the CLI's default.
+    pub ai_models: std::collections::BTreeMap<String, String>,
 }
 
 impl Default for Settings {
@@ -38,6 +42,8 @@ impl Default for Settings {
             font_size: 16.0,
             content_width: 48.0,
             language: None,
+            ai_provider: None,
+            ai_models: Default::default(),
         }
     }
 }

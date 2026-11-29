@@ -4,14 +4,17 @@
 extern crate gpui_kit as gpui;
 
 mod appearance;
+mod assistant;
 mod document;
 mod filetree;
+mod git_panel;
 mod images;
 mod instance;
 mod keys;
 mod pasteboard;
 mod rem_scope;
 mod settings_window;
+mod share;
 mod watch;
 mod workspace;
 
@@ -91,7 +94,9 @@ pub(crate) mod actions {
             Highlight,
             ExportHtml,
             ExportDocx,
-            ExportPdf
+            ExportPdf,
+            Share,
+            ToggleAssistant
         ]
     );
 }
@@ -153,6 +158,7 @@ fn main() {
         cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
         cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
         appearance::init_zoom_actions(cx);
+        assistant::init(cx);
         let _ = DATA_DIR.set(data_dir.clone());
         appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
         // Snapshot every default binding, apply keymap.json, build menus.

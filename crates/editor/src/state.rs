@@ -664,6 +664,60 @@ impl BlockEditorState {
         self.after_edit(EditOrigin::Api, cx);
         Ok(())
     }
+    /// Fork: the selection as Markdown (what Copy would put on the
+    /// clipboard as text), or `None` when nothing is selected.
+    pub fn selected_markdown(&self) -> Option<String> {
+        if self.model.selection().is_collapsed() {
+            return None;
+        }
+        let (text, _) = self.selected_text();
+        (!text.is_empty()).then_some(text)
+    }
+
+    /// Fork: replace a captured range with Markdown, parsed into blocks
+    /// like a paste; one undoable step. `Stale` when the document or the
+    /// selection changed since the capture.
+    pub fn replace_captured_markdown(
+        &mut self,
+        range: &super::CapturedRange,
+        markdown: &str,
+        cx: &mut Context<Self>,
+    ) -> Result<(), super::CapturedRangeError> {
+        if self.readonly || self.marked.is_some() || !self.model.is_capture_current(range) {
+            return Err(super::CapturedRangeError::Stale);
+        }
+        self.end_composition();
+        self.paste_markdown_over_selection(markdown, cx);
+        Ok(())
+    }
+
+    /// Fork: replace the whole document with Markdown; one undoable step.
+    pub fn replace_all_markdown(&mut self, markdown: &str, cx: &mut Context<Self>) {
+        if self.readonly {
+            return;
+        }
+        self.end_composition();
+        let _ = self.model.run(EditorCommand::SelectAll);
+        self.paste_markdown_over_selection(markdown, cx);
+    }
+
+    fn paste_markdown_over_selection(&mut self, markdown: &str, cx: &mut Context<Self>) {
+        let markdown = markdown.trim_end_matches('\n').to_string();
+        self.edit(
+            EditOrigin::Paste,
+            |model| {
+                if model.paste_blocks_markdown(&markdown)? {
+                    return Ok(());
+                }
+                if model.paste_inline_markdown(&markdown)? {
+                    return Ok(());
+                }
+                model.insert_text(&markdown, EditOrigin::Paste)
+            },
+            cx,
+        );
+    }
+
     pub fn select_end(&mut self, cx: &mut Context<Self>) -> Result<(), super::SelectionError> {
         self.model.select_end()?;
         self.selection_changed(cx);

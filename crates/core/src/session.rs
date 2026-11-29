@@ -79,6 +79,8 @@ pub struct UiState {
     pub window: Option<WindowRect>,
     /// Typewriter / zen mode: no chrome, caret line kept centered.
     pub typewriter: bool,
+    /// The assistant panel on the right.
+    pub assistant_visible: bool,
 }
 
 impl Default for UiState {
@@ -92,6 +94,7 @@ impl Default for UiState {
             sidebar_width: 240.0,
             window: None,
             typewriter: false,
+            assistant_visible: false,
         }
     }
 }

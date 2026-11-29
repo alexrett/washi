@@ -348,6 +348,52 @@ impl Render for SettingsWindow {
             .description(t("settings.width.description")),
         ]);
 
+        let found: Vec<ai::Provider> = cx
+            .try_global::<crate::assistant::Providers>()
+            .and_then(|p| p.0.clone())
+            .unwrap_or_default();
+        let providers: Vec<(SharedString, SharedString)> =
+            std::iter::once((SharedString::default(), SharedString::from(t("settings.ai_provider.auto"))))
+                .chain(found.iter().map(|p| (p.id().into(), p.label().into())))
+                .collect();
+        let mut ai_items = vec![
+            SettingItem::new(
+                t("settings.ai_provider"),
+                SettingField::dropdown(
+                    providers,
+                    |cx: &App| SharedString::from(AppSettings::get(cx).ai_provider.clone().unwrap_or_default()),
+                    |value: SharedString, cx: &mut App| {
+                        AppSettings::update(cx, |s| s.ai_provider = (!value.is_empty()).then(|| value.to_string()))
+                    },
+                ),
+            )
+            .description(t("settings.ai_provider.description")),
+        ];
+        // The model for the assistant in use (Ollama's models are listed as
+        // assistants of their own).
+        if let Some(provider) = crate::assistant::current_provider(cx).filter(|p| p.kind != ai::Kind::Ollama) {
+            let kind = provider.kind.id();
+            ai_items.push(
+                SettingItem::new(
+                    tf("settings.ai_model", &[("name", &provider.kind.name())]),
+                    SettingField::input(
+                        move |cx: &App| SharedString::from(AppSettings::get(cx).ai_models.get(kind).cloned().unwrap_or_default()),
+                        move |value: SharedString, cx: &mut App| {
+                            AppSettings::update(cx, |s| {
+                                if value.trim().is_empty() {
+                                    s.ai_models.remove(kind);
+                                } else {
+                                    s.ai_models.insert(kind.to_string(), value.trim().to_string());
+                                }
+                            })
+                        },
+                    ),
+                )
+                .description(t("settings.ai_model.description")),
+            );
+        }
+        let assistant = SettingGroup::new().title(t("settings.group.ai")).items(ai_items);
+
         let shortcuts = self.shortcuts_page(cx);
         div()
             .size_full()
@@ -358,7 +404,7 @@ impl Render for SettingsWindow {
                     .page(
                         SettingPage::new(t("settings.page.general"))
                             .default_open(true)
-                            .groups([appearance, text]),
+                            .groups([appearance, text, assistant]),
                     )
                     .page(shortcuts),
             )

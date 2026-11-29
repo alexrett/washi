@@ -1,0 +1,12 @@
+[package]
+name = "washi-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GUI-free AI bridge of Washi: runs installed assistant CLIs (Claude Code, Codex, Gemini, Ollama)."
+
+[lib]
+name = "ai"
+
+[dependencies]
+serde_json = "1"

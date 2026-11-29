@@ -90,6 +90,8 @@ pub struct Workspace {
     status: SharedString,
     /// A press on the top bar's empty space: moving now drags the window.
     drag_window: bool,
+    assistant: Entity<crate::assistant::Assistant>,
+    git: Entity<crate::git_panel::GitPanel>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -107,6 +109,7 @@ impl Workspace {
             if window.is_window_active() {
                 // Pick up keymap.json edited in another app.
                 crate::keys::Keymap::reload_if_changed(cx);
+                this.git.update(cx, |git, cx| git.refresh(cx));
             } else {
                 this.flush(cx);
             }
@@ -127,6 +130,9 @@ impl Workspace {
         });
 
         let Loaded { session, recovered } = loaded;
+        let weak = cx.entity().downgrade();
+        let assistant = cx.new(|cx| crate::assistant::Assistant::new(weak, window, cx));
+        let git = cx.new(|cx| crate::git_panel::GitPanel::new(window, cx));
         let mut this = Self {
             persist: Arc::new(Persist {
                 store,
@@ -143,6 +149,8 @@ impl Workspace {
             flush_chain: None,
             status: SharedString::default(),
             drag_window: false,
+            assistant,
+            git,
             _subscriptions: subscriptions,
         };
 
@@ -198,6 +206,8 @@ impl Workspace {
         .detach();
 
         this.update_watches(cx);
+        let root = this.tree.as_ref().map(|t| t.root.clone());
+        this.git.update(cx, |git, cx| git.set_root(root, cx));
         this.focus_active(window, cx);
         this.flush(cx);
         this
@@ -246,6 +256,34 @@ impl Workspace {
         self._subscriptions.push(sub);
         cx.observe(&entity, |_, _, cx| cx.notify()).detach();
         Ok(entity)
+    }
+
+    /// The active document for the assistant: its text and selection.
+    pub fn assistant_context(&self, cx: &App) -> Option<crate::assistant::DocContext> {
+        let doc = self.active_doc()?.clone();
+        let (source, source_mode, selection) = {
+            let d = doc.read(cx);
+            let editor = d.editor.read(cx);
+            let selection = if d.is_source_mode() {
+                None
+            } else {
+                editor.selected_markdown().zip(editor.capture_selection().ok())
+            };
+            (d.source(cx), d.is_source_mode(), selection)
+        };
+        Some(crate::assistant::DocContext { doc, source, selection, source_mode })
+    }
+
+    fn on_toggle_assistant(&mut self, _: &ToggleAssistant, window: &mut Window, cx: &mut Context<Self>) {
+        self.ui.assistant_visible = !self.ui.assistant_visible;
+        if self.ui.assistant_visible {
+            let input = self.assistant.read(cx).input();
+            input.update(cx, |input, cx| input.focus(window, cx));
+        } else {
+            self.focus_active(window, cx);
+        }
+        self.schedule_flush(cx);
+        cx.notify();
     }
 
     fn active_doc(&self) -> Option<&Entity<Document>> {
@@ -517,6 +555,7 @@ impl Workspace {
             }
             Err(e) => self.status = tf("status.save_failed", &[("error", &e)]).into(),
         }
+        self.git.update(cx, |git, cx| git.refresh(cx));
         self.update_watches(cx);
         self.flush(cx);
         cx.notify();
@@ -528,6 +567,7 @@ impl Workspace {
             tree.reveal(&path);
         }
         self.tree = Some(tree);
+        self.git.update(cx, |git, cx| git.set_root(Some(root.clone()), cx));
         self.ui.sidebar_root = Some(root);
         self.ui.sidebar_visible = true;
         self.ui.sidebar_tab = "files".into();
@@ -551,6 +591,11 @@ impl Workspace {
 
     fn on_fs_changes(&mut self, paths: Vec<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
         let paths: HashSet<PathBuf> = paths.into_iter().collect();
+        if let Some(root) = self.tree.as_ref().map(|t| t.root.clone())
+            && paths.iter().any(|p| p.starts_with(&root))
+        {
+            self.git.update(cx, |git, cx| git.refresh(cx));
+        }
         if let Some(tree) = self.tree.as_mut() {
             for path in &paths {
                 if tree.contains(path) {
@@ -729,6 +774,44 @@ impl Workspace {
         .detach();
     }
 
+    /// Share the document's file (saved first) through the system picker:
+    /// AirDrop, Messages, Mail…. An untitled one goes as a temporary file.
+    fn on_share(&mut self, _: &Share, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        let (path, dirty, source) = {
+            let d = doc.read(cx);
+            (d.path.clone(), d.is_dirty(), d.source(cx))
+        };
+        let file = match path {
+            Some(path) => {
+                if dirty && let Err(e) = doc.update(cx, |d, cx| d.save_to(path.clone(), cx)) {
+                    self.status = tf("status.save_failed", &[("error", &e)]).into();
+                    cx.notify();
+                    return;
+                }
+                path
+            }
+            None => {
+                let dir = std::env::temp_dir().join("washi-share");
+                let file = dir.join(suggested_name(&source));
+                let written = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&file, &source));
+                if let Err(e) = written {
+                    self.status = tf("status.save_failed", &[("error", &e)]).into();
+                    cx.notify();
+                    return;
+                }
+                file
+            }
+        };
+        // Under the share button: first of the five at the top bar's right.
+        let width = window.viewport_size().width;
+        let x = width - px(8.) - px(28.) * 5. - px(2.) * 4.;
+        let anchor = Bounds::new(point(x, px(6.)), size(px(28.), px(28.)));
+        crate::share::share_file(&file, anchor, window);
+        self.flush(cx);
+        cx.notify();
+    }
+
     fn on_export_html(&mut self, _: &ExportHtml, window: &mut Window, cx: &mut Context<Self>) {
         self.export(ExportFormat::Html, window, cx);
     }
@@ -844,6 +927,7 @@ impl Workspace {
             .on_action(cx.listener(Self::on_export_html))
             .on_action(cx.listener(Self::on_export_docx))
             .on_action(cx.listener(Self::on_export_pdf))
+            .on_action(cx.listener(Self::on_share))
     }
 
     fn on_toggle_typewriter(&mut self, _: &ToggleTypewriter, window: &mut Window, cx: &mut Context<Self>) {
@@ -1007,6 +1091,10 @@ impl Workspace {
                     .items_center()
                     .gap(px(2.))
                     .child(
+                        icon_button("share", IconName::Share, false, &theme)
+                            .on_click(cx.listener(|this, _, window, cx| this.on_share(&Share, window, cx))),
+                    )
+                    .child(
                         icon_button("toggle-source", IconName::Code, source, &theme)
                             .on_click(cx.listener(|this, _, window, cx| this.on_toggle_source(&ToggleSource, window, cx))),
                     )
@@ -1023,6 +1111,10 @@ impl Workspace {
                             &theme,
                         )
                         .on_click(cx.listener(|this, _, window, cx| this.on_toggle_theme(&ToggleTheme, window, cx))),
+                    )
+                    .child(
+                        icon_button("toggle-assistant", IconName::Sparkles, self.ui.assistant_visible, &theme)
+                            .on_click(cx.listener(|this, _, window, cx| this.on_toggle_assistant(&ToggleAssistant, window, cx))),
                     ),
             )
             .into_any_element()
@@ -1177,6 +1269,25 @@ impl Workspace {
             let selected = active_path.as_deref() == Some(row.entry.path.as_path());
             let path = row.entry.path.clone();
             let is_dir = row.entry.is_dir;
+            let marker = {
+                let git = self.git.read(cx);
+                if is_dir {
+                    git.dir_has_changes(&path).then(|| {
+                        div().flex_none().size(px(6.)).rounded_full().bg(theme.warning).into_any_element()
+                    })
+                } else {
+                    git.state_of(&path).map(|state| {
+                        let (letter, color) = crate::git_panel::marker(state, &theme);
+                        div()
+                            .flex_none()
+                            .text_size(px(11.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(color)
+                            .child(letter)
+                            .into_any_element()
+                    })
+                }
+            };
             let icon = match (is_dir, row.expanded) {
                 (true, true) => IconName::ChevronDown,
                 (true, false) => IconName::ChevronRight,
@@ -1207,10 +1318,18 @@ impl Workspace {
                         }
                     }))
                     .child(Icon::new(icon).size(px(14.)).flex_none().text_color(theme.muted_foreground))
-                    .child(div().truncate().child(row.entry.name)),
+                    .child(div().flex_1().min_w_0().truncate().child(row.entry.name))
+                    .children(marker),
             );
         }
-        list.into_any_element()
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .child(list)
+            .child(self.git.clone())
+            .into_any_element()
     }
 
     fn render_outline(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -1476,6 +1595,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_toggle_theme))
             .on_action(cx.listener(Self::on_toggle_source))
             .on_action(cx.listener(Self::on_toggle_typewriter))
+            .on_action(cx.listener(Self::on_toggle_assistant))
             .size_full()
             .flex()
             .flex_col()
@@ -1491,7 +1611,8 @@ impl Render for Workspace {
                     .flex_1()
                     .min_h_0()
                     .children(sidebar)
-                    .child(sheet),
+                    .child(sheet)
+                    .when(self.ui.assistant_visible && !zen, |d| d.child(self.assistant.clone())),
             )
     }
 }
