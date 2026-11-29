@@ -3,21 +3,43 @@
 // GPUI macros expand to `gpui::...` paths; resolve them through the Kit.
 extern crate gpui_kit as gpui;
 
+mod document;
+mod filetree;
+mod watch;
 mod workspace;
 
 use std::path::PathBuf;
 
 use gpui_kit::*;
+use note_core::session::SessionStore;
 
 use crate::actions::*;
 use crate::workspace::Workspace;
 
-pub(crate) const SAMPLE: &str = include_str!("sample.md");
+/// Bundle id; also names the folder in Application Support.
+pub(crate) const APP_ID: &str = "app.notewriter";
 
 pub(crate) mod actions {
     gpui_kit::actions!(
         note_writer,
-        [Quit, NewFile, Open, Save, SaveAs, ZoomIn, ZoomOut, ZoomReset, ToggleTheme]
+        [
+            Quit,
+            NewFile,
+            Open,
+            OpenFolder,
+            Save,
+            SaveAs,
+            CloseTab,
+            NextTab,
+            PrevTab,
+            ToggleSidebar,
+            ShowFiles,
+            ShowOutline,
+            ZoomIn,
+            ZoomOut,
+            ZoomReset,
+            ToggleTheme
+        ]
     );
 }
 
@@ -29,26 +51,46 @@ fn menus() -> Vec<Menu> {
             MenuItem::action("Quit Note Writer", Quit),
         ]),
         Menu::new("File").items([
-            MenuItem::action("New", NewFile),
+            MenuItem::action("New Tab", NewFile),
             MenuItem::action("Open…", Open),
+            MenuItem::action("Open Folder…", OpenFolder),
             MenuItem::separator(),
             MenuItem::action("Save", Save),
             MenuItem::action("Save As…", SaveAs),
+            MenuItem::separator(),
+            MenuItem::action("Close Tab", CloseTab),
         ]),
         // Edit menu (undo/redo/cut/copy/paste) comes in M5: the editor's
         // actions are private to its crate, so we need our own forwarding ones.
         Menu::new("View").items([
+            MenuItem::action("Toggle Sidebar", ToggleSidebar),
+            MenuItem::action("Files", ShowFiles),
+            MenuItem::action("Outline", ShowOutline),
+            MenuItem::separator(),
             MenuItem::action("Zoom In", ZoomIn),
             MenuItem::action("Zoom Out", ZoomOut),
             MenuItem::action("Actual Size", ZoomReset),
             MenuItem::separator(),
             MenuItem::action("Toggle Dark Theme", ToggleTheme),
         ]),
+        Menu::new("Window").items([
+            MenuItem::action("Next Tab", NextTab),
+            MenuItem::action("Previous Tab", PrevTab),
+        ]),
     ]
 }
 
 fn main() {
-    let path = std::env::args_os().nth(1).map(PathBuf::from);
+    let open_paths: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
+    let session_dir = std::env::var_os("NOTE_WRITER_SESSION_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| SessionStore::default_dir(APP_ID));
+    let store = SessionStore::open(&session_dir).unwrap_or_else(|e| {
+        eprintln!("note-writer: cannot open session dir {}: {e}", session_dir.display());
+        std::process::exit(1);
+    });
+    let loaded = store.load();
+
     gpui_kit::application()
         .with_assets(gpui_kit::assets::AllAssets)
         .run(move |cx| {
@@ -57,24 +99,42 @@ fn main() {
             cx.bind_keys([
                 KeyBinding::new("cmd-q", Quit, None),
                 KeyBinding::new("cmd-n", NewFile, None),
+                KeyBinding::new("cmd-t", NewFile, None),
                 KeyBinding::new("cmd-o", Open, None),
+                KeyBinding::new("cmd-shift-o", OpenFolder, None),
                 KeyBinding::new("cmd-s", Save, None),
                 KeyBinding::new("cmd-shift-s", SaveAs, None),
+                KeyBinding::new("cmd-w", CloseTab, None),
+                KeyBinding::new("cmd-shift-]", NextTab, None),
+                KeyBinding::new("cmd-shift-[", PrevTab, None),
+                KeyBinding::new("ctrl-tab", NextTab, None),
+                KeyBinding::new("ctrl-shift-tab", PrevTab, None),
+                KeyBinding::new("cmd-\\", ToggleSidebar, None),
+                KeyBinding::new("cmd-shift-1", ShowFiles, None),
+                KeyBinding::new("cmd-shift-2", ShowOutline, None),
                 KeyBinding::new("cmd-=", ZoomIn, None),
                 KeyBinding::new("cmd-+", ZoomIn, None),
                 KeyBinding::new("cmd--", ZoomOut, None),
                 KeyBinding::new("cmd-0", ZoomReset, None),
                 KeyBinding::new("cmd-shift-l", ToggleTheme, None),
             ]);
-            // With no window to ask (all closed), quit right away.
+            // With no window to ask, quit right away.
             cx.on_action(|_: &Quit, cx| cx.quit());
             cx.set_menus(menus());
+
+            let window_bounds = match loaded.session.ui.window {
+                Some(r) if r.width >= 300. && r.height >= 200. => WindowBounds::Windowed(Bounds::new(
+                    point(px(r.x), px(r.y)),
+                    size(px(r.width), px(r.height)),
+                )),
+                _ => WindowBounds::centered(None, size(px(1100.), px(780.)), cx),
+            };
             let options = WindowOptions {
-                window_bounds: Some(WindowBounds::centered(None, size(px(960.), px(760.)), cx)),
+                window_bounds: Some(window_bounds),
                 ..Default::default()
             };
             gpui_kit::open_window(options, cx, |window, cx| {
-                cx.new(|cx| Workspace::new(path, window, cx))
+                cx.new(|cx| Workspace::restore(store, loaded, open_paths, window, cx))
             })
             .expect("failed to open window");
             cx.activate(true);

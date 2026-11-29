@@ -13,3 +13,5 @@ gpui-kit.workspace = true
 editor = { path = "../editor" }
 note-core = { path = "../core" }
 anyhow.workspace = true
+futures = "0.3"
+notify = "8"

@@ -4500,7 +4500,10 @@ dependencies = [
 name = "note-core"
 version = "0.1.0"
 dependencies = [
+ "dirs 6.0.0",
  "markdown",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -4509,8 +4512,10 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "editor",
+ "futures",
  "gpui-kit",
  "note-core",
+ "notify",
 ]
 
 [[package]]
