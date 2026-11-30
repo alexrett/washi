@@ -1,9 +1,13 @@
 #!/bin/sh
 # Build Washi as a macOS app.
 #
-#   scripts/bundle.sh            release: dist/Washi.app and dist/Washi.dmg
-#   scripts/bundle.sh debug      target/debug/WashiDev.app (bundle id dev.malikov.washi.dev,
-#                                no file associations; used by scripts/dev-bundle.sh)
+#   scripts/bundle.sh            release: dist/app.noindex/Washi.app and dist/Washi.dmg
+#   scripts/bundle.sh debug      target/debug/app.noindex/WashiDev.app (bundle id
+#                                dev.malikov.washi.dev, no file associations;
+#                                used by scripts/dev-bundle.sh)
+#
+# The apps go into *.noindex folders: Spotlight skips those, so Launchpad and
+# Spotlight search show only the installed Washi, not every build.
 #
 # Signing: with a "Developer ID Application" certificate in the keychain
 # (WASHI_SIGNING_IDENTITY picks one when there are several) the release is
@@ -20,12 +24,12 @@ VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 
 if [ "$PROFILE" = debug ]; then
   cargo build -p washi 1>&2
-  APP=target/debug/WashiDev.app
+  APP=target/debug/app.noindex/WashiDev.app
   BUNDLE_ID=dev.malikov.washi.dev
   NAME="Washi Dev"
 else
   cargo build --release -p washi 1>&2
-  APP="dist/Washi.app"
+  APP="dist/app.noindex/Washi.app"
   BUNDLE_ID=dev.malikov.washi
   NAME="Washi"
 fi

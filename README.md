@@ -47,7 +47,7 @@ running, files open as tabs and a folder becomes the sidebar's root.
 ## Build
 
 ```sh
-scripts/bundle.sh          # dist/Washi.app and dist/Washi.dmg
+scripts/bundle.sh          # dist/app.noindex/Washi.app and dist/Washi.dmg
 scripts/dev-bundle.sh [file.md]   # debug build as an .app (bundle id dev.malikov.washi.dev)
 cargo test --workspace
 cargo run -p xtask -- icon        # assets/icon.svg → assets/AppIcon.icns
