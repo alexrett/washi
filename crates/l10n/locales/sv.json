@@ -204,5 +204,25 @@
   "git.error.in_progress": "Slutför eller avbryt din rebase eller merge först.",
   "git.error.auth": "Git kunde inte logga in på fjärrförrådet.",
   "git.error.network": "Kan inte nå fjärrförrådet.",
-  "git.error.not_found": "Git är inte installerat. Kör xcode-select --install i Terminal."
+  "git.error.not_found": "Git är inte installerat. Kör xcode-select --install i Terminal.",
+
+  "status.not_text": "Washi öppnar bara textfiler",
+  "status.text_only": "Inte en Markdown-fil: den öppnas bara som källa",
+  "stats.words": "Ord: {count}",
+  "stats.chars": "Tecken: {count}",
+  "stats.sentences": "Meningar: {count}",
+  "stats.reading": "Lästid: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Rensa konversationen",
+  "ai.hide": "Göm assistenten",
+  "ai.choose": "Välj assistent …",
+  "default_app.offer": "Öppna Markdown-filer i Washi som standard?",
+  "default_app.make": "Gör till standard",
+  "default_app.later": "Inte nu",
+  "default_app.failed": "Kunde inte göra Washi till standardapp: {error}",
+  "settings.group.files": "Filer",
+  "settings.default_app": "Markdown-filer",
+  "settings.default_app.yes": "Dubbelklick öppnar dem i Washi.",
+  "settings.default_app.no": "Dubbelklick öppnar dem i en annan app."
 }

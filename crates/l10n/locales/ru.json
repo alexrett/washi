@@ -204,5 +204,25 @@
   "git.error.in_progress": "Сначала завершите или отмените rebase или merge.",
   "git.error.auth": "Git не смог авторизоваться на сервере.",
   "git.error.network": "Сервер недоступен.",
-  "git.error.not_found": "Git не установлен. Выполните xcode-select --install в Терминале."
+  "git.error.not_found": "Git не установлен. Выполните xcode-select --install в Терминале.",
+
+  "status.not_text": "Washi открывает только текстовые файлы",
+  "status.text_only": "Это не Markdown: файл открывается только в режиме исходника",
+  "stats.words": "Слов: {count}",
+  "stats.chars": "Символов: {count}",
+  "stats.sentences": "Предложений: {count}",
+  "stats.reading": "Чтение: ~{count} мин",
+  "git.pull": "Забрать изменения (pull)",
+  "git.push": "Отправить изменения (push)",
+  "ai.clear": "Очистить разговор",
+  "ai.hide": "Скрыть ассистента",
+  "ai.choose": "Выбрать ассистента…",
+  "default_app.offer": "Открывать Markdown-файлы в Washi по умолчанию?",
+  "default_app.make": "Сделать основной",
+  "default_app.later": "Не сейчас",
+  "default_app.failed": "Не удалось сделать Washi основной программой: {error}",
+  "settings.group.files": "Файлы",
+  "settings.default_app": "Файлы Markdown",
+  "settings.default_app.yes": "По двойному клику открываются в Washi.",
+  "settings.default_app.no": "По двойному клику открываются в другой программе."
 }

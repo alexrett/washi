@@ -204,5 +204,25 @@
   "git.error.in_progress": "請先完成或中止重定基底或合併。",
   "git.error.auth": "Git 無法登入遠端。",
   "git.error.network": "無法連線至遠端。",
-  "git.error.not_found": "尚未安裝 Git。請在「終端機」中執行 xcode-select --install。"
+  "git.error.not_found": "尚未安裝 Git。請在「終端機」中執行 xcode-select --install。",
+
+  "status.not_text": "Washi 只能打開文字檔案",
+  "status.text_only": "這不是 Markdown 檔案：只能以原始碼方式打開",
+  "stats.words": "字詞：{count}",
+  "stats.chars": "字元：{count}",
+  "stats.sentences": "句子：{count}",
+  "stats.reading": "閱讀：約 {count} 分鐘",
+  "git.pull": "拉取",
+  "git.push": "推送",
+  "ai.clear": "清除對話",
+  "ai.hide": "隱藏助理",
+  "ai.choose": "選擇助理⋯",
+  "default_app.offer": "預設使用 Washi 打開 Markdown 檔案？",
+  "default_app.make": "設為預設",
+  "default_app.later": "稍後再說",
+  "default_app.failed": "無法將 Washi 設為預設 App：{error}",
+  "settings.group.files": "檔案",
+  "settings.default_app": "Markdown 檔案",
+  "settings.default_app.yes": "按兩下會在 Washi 中打開。",
+  "settings.default_app.no": "按兩下會在其他 App 中打開。"
 }

@@ -218,5 +218,25 @@
   "git.error.in_progress": "Najprije dovršite ili prekinite rebase ili merge.",
   "git.error.auth": "Git se nije mogao prijaviti na udaljeni repozitorij.",
   "git.error.network": "Udaljeni repozitorij nije dostupan.",
-  "git.error.not_found": "Git nije instaliran. Pokrenite xcode-select --install u Terminalu."
+  "git.error.not_found": "Git nije instaliran. Pokrenite xcode-select --install u Terminalu.",
+
+  "status.not_text": "Washi otvara samo tekstne datoteke",
+  "status.text_only": "Nije Markdown datoteka: otvara se samo kao izvor",
+  "stats.words": "Riječi: {count}",
+  "stats.chars": "Znakovi: {count}",
+  "stats.sentences": "Rečenice: {count}",
+  "stats.reading": "Čitanje: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Očisti razgovor",
+  "ai.hide": "Sakrij asistenta",
+  "ai.choose": "Odaberi asistenta…",
+  "default_app.offer": "Otvarati Markdown datoteke u Washiju prema zadanim postavkama?",
+  "default_app.make": "Postavi kao zadano",
+  "default_app.later": "Ne sada",
+  "default_app.failed": "Washi nije moguće postaviti kao zadanu aplikaciju: {error}",
+  "settings.group.files": "Datoteke",
+  "settings.default_app": "Markdown datoteke",
+  "settings.default_app.yes": "Dvostruki klik otvara ih u Washiju.",
+  "settings.default_app.no": "Dvostruki klik otvara ih u drugoj aplikaciji."
 }

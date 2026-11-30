@@ -25,7 +25,12 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
 - **Git.** Keep notes in a repository: file states in the sidebar, commit,
   pull, push and one-button Sync; a stopped rebase offers Continue and Abort.
 - **Share** through AirDrop, Messages, Mail and the rest of the system menu.
-- **Tabs, a folder sidebar and an outline.** Every shortcut can be changed.
+- **Tabs, a folder sidebar and an outline.** Drag the sidebar's edge to
+  resize it. Every shortcut can be changed.
+- **Word count** in the status bar: words, characters, sentences and
+  reading time.
+- **Other text files** (HTML, JSON, code) open in the source view, never
+  rewritten as Markdown. Binary files aren't opened.
 - **Hot exit.** Quit or crash with unsaved tabs; they are all back next time.
 - **34 languages** — every language macOS offers.
 
@@ -38,8 +43,8 @@ brew install --cask alexrett/tap/washi
 Or download `Washi.dmg` from [Releases](https://github.com/alexrett/washi/releases).
 Apple silicon, macOS 13 or later.
 
-To open `.md` files with Washi on double click: Finder → Get Info on any
-`.md` file → Open with → Washi → Change All….
+To open `.md` files with Washi on double click, press Make Default in the
+banner Washi shows on first launch, or in Settings → Files.
 
 From the terminal: `open -a Washi notes.md folder/`. If Washi is already
 running, files open as tabs and a folder becomes the sidebar's root.

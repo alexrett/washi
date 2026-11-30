@@ -218,5 +218,25 @@
   "git.error.in_progress": "Önce rebase veya merge işlemini bitirin ya da iptal edin.",
   "git.error.auth": "Git uzak depoya giriş yapamadı.",
   "git.error.network": "Uzak depoya ulaşılamıyor.",
-  "git.error.not_found": "Git yüklü değil. Terminal'de xcode-select --install komutunu çalıştırın."
+  "git.error.not_found": "Git yüklü değil. Terminal'de xcode-select --install komutunu çalıştırın.",
+
+  "status.not_text": "Washi yalnızca metin dosyalarını açar",
+  "status.text_only": "Markdown dosyası değil: yalnızca kaynak olarak açılır",
+  "stats.words": "Sözcük: {count}",
+  "stats.chars": "Karakter: {count}",
+  "stats.sentences": "Cümle: {count}",
+  "stats.reading": "Okuma: ~{count} dk",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Konuşmayı temizle",
+  "ai.hide": "Asistanı gizle",
+  "ai.choose": "Asistan seç…",
+  "default_app.offer": "Markdown dosyaları varsayılan olarak Washi ile açılsın mı?",
+  "default_app.make": "Varsayılan yap",
+  "default_app.later": "Şimdi değil",
+  "default_app.failed": "Washi varsayılan uygulama yapılamadı: {error}",
+  "settings.group.files": "Dosyalar",
+  "settings.default_app": "Markdown dosyaları",
+  "settings.default_app.yes": "Çift tıklayınca Washi’de açılır.",
+  "settings.default_app.no": "Çift tıklayınca başka bir uygulamada açılır."
 }

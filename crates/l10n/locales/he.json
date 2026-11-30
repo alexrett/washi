@@ -218,5 +218,25 @@
   "git.error.in_progress": "סיים או בטל קודם את ה־rebase או ה־merge.",
   "git.error.auth": "Git לא הצליח להתחבר למאגר המרוחק.",
   "git.error.network": "אין גישה למאגר המרוחק.",
-  "git.error.not_found": "Git לא מותקן. הרץ xcode-select --install במסוף."
+  "git.error.not_found": "Git לא מותקן. הרץ xcode-select --install במסוף.",
+
+  "status.not_text": "Washi פותח קובצי טקסט בלבד",
+  "status.text_only": "זה לא קובץ Markdown: הוא נפתח כמקור בלבד",
+  "stats.words": "מילים: {count}",
+  "stats.chars": "תווים: {count}",
+  "stats.sentences": "משפטים: {count}",
+  "stats.reading": "קריאה: ~{count} דק׳",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "ניקוי השיחה",
+  "ai.hide": "הסתרת העוזר",
+  "ai.choose": "בחירת עוזר…",
+  "default_app.offer": "לפתוח קובצי Markdown ב‑Washi כברירת מחדל?",
+  "default_app.make": "הגדרה כברירת מחדל",
+  "default_app.later": "לא עכשיו",
+  "default_app.failed": "לא ניתן להגדיר את Washi כיישום ברירת המחדל: {error}",
+  "settings.group.files": "קבצים",
+  "settings.default_app": "קובצי Markdown",
+  "settings.default_app.yes": "לחיצה כפולה פותחת אותם ב‑Washi.",
+  "settings.default_app.no": "לחיצה כפולה פותחת אותם ביישום אחר."
 }

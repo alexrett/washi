@@ -15,10 +15,12 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use markdown_editor::BlockEditor;
 use note_core::session::{Loaded, Session, SessionStore, UiState, WindowRect};
+use note_core::stats::TextStats;
 
 use crate::actions::*;
 use crate::document::{Conflict, Document, DocumentEvent};
 use crate::filetree::FileTree;
+use crate::tip::tip;
 use crate::watch::Watcher;
 
 const FLUSH_DELAY: Duration = Duration::from_millis(300);
@@ -26,6 +28,18 @@ const FLUSH_DELAY: Duration = Duration::from_millis(300);
 const TITLE_BAR_HEIGHT: Pixels = px(40.);
 /// Room the traffic lights take at the left of the top bar.
 const TRAFFIC_LIGHTS_WIDTH: Pixels = px(84.);
+/// Panel width limits when dragging their edges, and the widths a double
+/// click on an edge restores.
+const SIDEBAR_MIN: f32 = 160.;
+const SIDEBAR_MAX: f32 = 560.;
+const SIDEBAR_DEFAULT: f32 = 240.;
+const ASSISTANT_MIN: f32 = 280.;
+const ASSISTANT_MAX: f32 = 720.;
+const ASSISTANT_DEFAULT: f32 = 340.;
+/// The document keeps at least this much room next to the sidebar.
+const SHEET_MIN: f32 = 320.;
+/// Typing pauses this long before the word count updates.
+const STATS_DELAY: Duration = Duration::from_millis(250);
 
 /// The session store shared with background writes. `last` is the number
 /// of the newest job written, so an older job that runs late is skipped.
@@ -69,6 +83,13 @@ impl FlushJob {
     }
 }
 
+/// The panel whose edge is being dragged.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Panel {
+    Sidebar,
+    Assistant,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SidebarTab {
     Files,
@@ -90,6 +111,12 @@ pub struct Workspace {
     status: SharedString,
     /// A press on the top bar's empty space: moving now drags the window.
     drag_window: bool,
+    /// A panel's inner edge is being dragged.
+    resizing: Option<Panel>,
+    /// Counts for the status bar: (document id, revision, counts).
+    stats: Option<(String, u64, TextStats)>,
+    stats_pending: Option<(String, u64)>,
+    stats_task: Option<Task<()>>,
     assistant: Entity<crate::assistant::Assistant>,
     git: Entity<crate::git_panel::GitPanel>,
     _subscriptions: Vec<Subscription>,
@@ -110,6 +137,7 @@ impl Workspace {
                 // Pick up keymap.json edited in another app.
                 crate::keys::Keymap::reload_if_changed(cx);
                 this.git.update(cx, |git, cx| git.refresh(cx));
+                crate::default_app::refresh(cx);
             } else {
                 this.flush(cx);
             }
@@ -149,6 +177,10 @@ impl Workspace {
             flush_chain: None,
             status: SharedString::default(),
             drag_window: false,
+            resizing: None,
+            stats: None,
+            stats_pending: None,
+            stats_task: None,
             assistant,
             git,
             _subscriptions: subscriptions,
@@ -320,6 +352,139 @@ impl Workspace {
                 this.flush(cx);
             });
         }));
+    }
+
+    /// Recount the active document when it changed: at once after a tab
+    /// switch, after a pause while typing. Counting runs in the background.
+    fn refresh_stats(&mut self, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        let key = {
+            let doc = doc.read(cx);
+            if doc.text_only.is_some() {
+                return;
+            }
+            (doc.id.clone(), doc.revision())
+        };
+        let counted = self.stats.as_ref().is_some_and(|(id, rev, _)| *id == key.0 && *rev == key.1);
+        if counted || self.stats_pending.as_ref() == Some(&key) {
+            return;
+        }
+        let typing = self.stats.as_ref().is_some_and(|(id, _, _)| *id == key.0);
+        self.stats_pending = Some(key);
+        self.stats_task = Some(cx.spawn(async move |this, cx| {
+            if typing {
+                cx.background_executor().timer(STATS_DELAY).await;
+            }
+            let Ok((key, text)) = this.update(cx, |_, cx| {
+                let doc = doc.read(cx);
+                ((doc.id.clone(), doc.revision()), doc.source(cx))
+            }) else {
+                return;
+            };
+            let stats = cx.background_spawn(async move { TextStats::of_markdown(&text) }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.stats = Some((key.0, key.1, stats));
+                this.stats_pending = None;
+                cx.notify();
+            });
+        }));
+    }
+
+    /// The counts for the status bar, or `None` (empty or not Markdown).
+    fn stats_label(&self, cx: &App) -> Option<String> {
+        let doc = self.active_doc()?.read(cx);
+        if doc.text_only.is_some() {
+            return None;
+        }
+        let (_, _, stats) = self.stats.as_ref().filter(|(id, _, _)| *id == doc.id)?;
+        if stats.words == 0 {
+            return None;
+        }
+        Some(
+            [
+                tf("stats.words", &[("count", &stats.words)]),
+                tf("stats.chars", &[("count", &stats.chars)]),
+                tf("stats.sentences", &[("count", &stats.sentences)]),
+                tf("stats.reading", &[("count", &stats.reading_minutes())]),
+            ]
+            .join("  ·  "),
+        )
+    }
+
+    /// Follow the pointer while a panel's edge is dragged, keeping room for
+    /// the document between the panels.
+    fn resize_panel(&mut self, panel: Panel, x: Pixels, window: &Window, cx: &mut Context<Self>) {
+        let window_width = f32::from(window.viewport_size().width);
+        let x = f32::from(x);
+        let sidebar = if self.ui.sidebar_visible { self.ui.sidebar_width } else { 0. };
+        let assistant = if self.ui.assistant_visible { self.ui.assistant_width } else { 0. };
+        let (width, current) = match panel {
+            Panel::Sidebar => {
+                let room = window_width - assistant - SHEET_MIN;
+                (x.min(room).clamp(SIDEBAR_MIN, SIDEBAR_MAX), &mut self.ui.sidebar_width)
+            }
+            Panel::Assistant => {
+                let room = window_width - sidebar - SHEET_MIN;
+                ((window_width - x).min(room).clamp(ASSISTANT_MIN, ASSISTANT_MAX), &mut self.ui.assistant_width)
+            }
+        };
+        if (width - *current).abs() >= 0.5 {
+            *current = width.round();
+            cx.notify();
+        }
+    }
+
+    /// The panels' widths as drawn: the saved widths, scaled down together
+    /// when the window is too narrow to leave the document its room.
+    fn panel_widths(&self, window_width: f32, zen: bool) -> (f32, f32) {
+        let sidebar = if self.ui.sidebar_visible && !zen { self.ui.sidebar_width } else { 0. };
+        let assistant = if self.ui.assistant_visible && !zen { self.ui.assistant_width } else { 0. };
+        let room = (window_width - SHEET_MIN).max(0.);
+        if sidebar + assistant <= room {
+            return (sidebar, assistant);
+        }
+        let scale = room / (sidebar + assistant);
+        (sidebar * scale, assistant * scale)
+    }
+
+    fn end_resize(&mut self, cx: &mut Context<Self>) {
+        if self.resizing.take().is_some() {
+            self.schedule_flush(cx);
+            cx.notify();
+        }
+    }
+
+    /// A strip on a panel's inner edge: drag to resize, double click to
+    /// restore the default width.
+    fn resize_handle(&self, panel: Panel, cx: &mut Context<Self>) -> Stateful<Div> {
+        let (id, default) = match panel {
+            Panel::Sidebar => ("sidebar-resize", SIDEBAR_DEFAULT),
+            Panel::Assistant => ("assistant-resize", ASSISTANT_DEFAULT),
+        };
+        div()
+            .id(id)
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .w(px(5.))
+            .cursor_col_resize()
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |this, _, _, cx| {
+                    this.resizing = Some(panel);
+                    cx.stop_propagation();
+                }),
+            )
+            .on_click(cx.listener(move |this, event: &ClickEvent, _, cx| {
+                if event.click_count() >= 2 {
+                    match panel {
+                        Panel::Sidebar => this.ui.sidebar_width = default,
+                        Panel::Assistant => this.ui.assistant_width = default,
+                    }
+                    this.schedule_flush(cx);
+                    cx.notify();
+                }
+            }))
     }
 
     fn build_job(&mut self, cx: &mut Context<Self>) -> FlushJob {
@@ -717,6 +882,11 @@ impl Workspace {
 
     fn on_toggle_source(&mut self, _: &ToggleSource, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(doc) = self.active_doc().cloned() {
+            if doc.read(cx).text_only.is_some() {
+                self.status = t("status.text_only").into();
+                cx.notify();
+                return;
+            }
             doc.update(cx, |doc, cx| doc.toggle_source(window, cx));
             Document::focus(&doc, window, cx);
         }
@@ -1008,6 +1178,7 @@ impl Workspace {
                 .text_color(theme.muted_foreground)
                 .hover(|s| s.bg(theme.secondary_hover).text_color(theme.foreground))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .tooltip(tip(t("menu.file.close_tab"), (active).then(|| Box::new(CloseTab) as Box<dyn Action>)))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();
                     this.close_tab_at(ix, window, cx);
@@ -1063,12 +1234,14 @@ impl Workspace {
                         MouseButton::Middle,
                         cx.listener(move |this, _, window, cx| this.close_tab_at(ix, window, cx)),
                     )
+                    .when_some(doc.path.as_deref().map(tilde), |d, path| d.tooltip(tip(path, None)))
                     .child(div().truncate().child(doc.title()))
                     .child(close),
             );
         }
         tabs = tabs.child(
             icon_button("new-tab", IconName::Plus, false, &theme)
+                .tooltip(tip(t("menu.file.new_tab"), Some(Box::new(NewFile))))
                 .on_click(cx.listener(|this, _, window, cx| this.new_tab(window, cx))),
         );
 
@@ -1085,6 +1258,7 @@ impl Workspace {
             .child(
                 icon_button("toggle-sidebar", IconName::PanelLeft, self.ui.sidebar_visible, &theme)
                     .mr(px(6.))
+                    .tooltip(tip(t("menu.view.toggle_sidebar"), Some(Box::new(ToggleSidebar))))
                     .on_click(cx.listener(|this, _, window, cx| this.on_toggle_sidebar(&ToggleSidebar, window, cx))),
             )
             .child(tabs)
@@ -1098,14 +1272,18 @@ impl Workspace {
                     .gap(px(2.))
                     .child(
                         icon_button("share", IconName::Share, false, &theme)
+                            .tooltip(tip(t("menu.file.share"), Some(Box::new(Share))))
                             .on_click(cx.listener(|this, _, window, cx| this.on_share(&Share, window, cx))),
                     )
                     .child(
                         icon_button("toggle-source", IconName::Code, source, &theme)
+                            .tooltip(tip(t("menu.view.source_mode"), Some(Box::new(ToggleSource))))
                             .on_click(cx.listener(|this, _, window, cx| this.on_toggle_source(&ToggleSource, window, cx))),
                     )
                     .child(
-                        icon_button("toggle-typewriter", IconName::Focus, false, &theme).on_click(cx.listener(
+                        icon_button("toggle-typewriter", IconName::Focus, false, &theme)
+                            .tooltip(tip(t("menu.view.typewriter_mode"), Some(Box::new(ToggleTypewriter))))
+                            .on_click(cx.listener(
                             |this, _, window, cx| this.on_toggle_typewriter(&ToggleTypewriter, window, cx),
                         )),
                     )
@@ -1116,10 +1294,12 @@ impl Workspace {
                             false,
                             &theme,
                         )
+                        .tooltip(tip(t("menu.view.toggle_theme"), Some(Box::new(ToggleTheme))))
                         .on_click(cx.listener(|this, _, window, cx| this.on_toggle_theme(&ToggleTheme, window, cx))),
                     )
                     .child(
                         icon_button("toggle-assistant", IconName::Sparkles, self.ui.assistant_visible, &theme)
+                            .tooltip(tip(t("menu.view.assistant"), Some(Box::new(ToggleAssistant))))
                             .on_click(cx.listener(|this, _, window, cx| this.on_toggle_assistant(&ToggleAssistant, window, cx))),
                     ),
             )
@@ -1175,7 +1355,58 @@ impl Workspace {
         )
     }
 
-    fn render_sidebar(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    /// "Make Washi the default app for Markdown files?" until it is, or
+    /// until "Not Now".
+    fn render_default_app_offer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let state = crate::default_app::get(cx);
+        if state.is_default != Some(false) || !crate::appearance::AppSettings::get(cx).offer_default_app {
+            return None;
+        }
+        let theme = cx.theme().clone();
+        let message: String = match &state.error {
+            Some(e) => tf("default_app.failed", &[("error", e)]),
+            None => t("default_app.offer").to_string(),
+        };
+        let busy = state.busy;
+        let button = |id: &'static str, label: &'static str, primary: bool| {
+            div()
+                .id(id)
+                .px(rems(0.6))
+                .py(rems(0.15))
+                .rounded_md()
+                .border_1()
+                .border_color(if primary { theme.primary } else { theme.border })
+                .when(primary, |d| d.bg(theme.primary).text_color(theme.primary_foreground))
+                .when(!primary, |d| d.bg(theme.background))
+                .when(busy, |d| d.opacity(0.5))
+                .when(!busy, |d| d.cursor_pointer().hover(|s| s.opacity(0.85)))
+                .child(label)
+        };
+        Some(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap(rems(0.75))
+                .px(rems(1.))
+                .py(rems(0.4))
+                .text_sm()
+                .bg(theme.secondary)
+                .border_b_1()
+                .border_color(theme.border)
+                .child(div().flex_1().min_w_0().child(message))
+                .child(
+                    button("default-app-make", t("default_app.make"), true)
+                        .on_click(|_, _, cx| crate::default_app::make_default(cx)),
+                )
+                .child(button("default-app-later", t("default_app.later"), false).on_click(|_, _, cx| {
+                    crate::appearance::AppSettings::update(cx, |s| s.offer_default_app = false)
+                }))
+                .into_any_element(),
+        )
+    }
+
+    fn render_sidebar(&mut self, width: f32, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let tab = if self.ui.sidebar_tab == "outline" {
             SidebarTab::Outline
@@ -1215,16 +1446,19 @@ impl Workspace {
             SidebarTab::Files => self.render_files(cx),
             SidebarTab::Outline => self.render_outline(cx),
         };
+        let handle = self.resize_handle(Panel::Sidebar, cx).right_0();
         div()
+            .relative()
             .flex()
             .flex_col()
             .flex_none()
-            .w(px(self.ui.sidebar_width))
+            .w(px(width))
             .h_full()
             .bg(theme.sidebar)
             .text_color(theme.sidebar_foreground)
             .child(header)
             .child(body)
+            .child(handle)
             .into_any_element()
     }
 
@@ -1409,6 +1643,16 @@ fn icon_button(id: &'static str, icon: IconName, on: bool, theme: &gpui_kit::com
         .child(Icon::new(icon).size(px(16.)))
 }
 
+/// `path` with the home folder shown as `~`.
+fn tilde(path: &Path) -> String {
+    match std::env::var_os("HOME").map(PathBuf::from) {
+        Some(home) if path.starts_with(&home) => {
+            format!("~/{}", path.strip_prefix(&home).unwrap_or(path).display())
+        }
+        _ => path.display().to_string(),
+    }
+}
+
 #[derive(Clone, Copy)]
 enum ExportFormat {
     Html,
@@ -1469,7 +1713,9 @@ impl Render for Workspace {
         let zen = self.ui.typewriter;
         let title_bar = (!zen).then(|| self.render_title_bar(window, cx));
         let conflict = self.render_conflict(cx);
-        let sidebar = (self.ui.sidebar_visible && !zen).then(|| self.render_sidebar(cx));
+        let offer = (!zen).then(|| self.render_default_app_offer(cx)).flatten();
+        let (sidebar_width, assistant_width) = self.panel_widths(f32::from(window.viewport_size().width), zen);
+        let sidebar = (self.ui.sidebar_visible && !zen).then(|| self.render_sidebar(sidebar_width, cx));
         // Zoom scales the document only: the editor area gets its own rem
         // size (see `rem_scope`), the tabs and sidebar keep the window's.
         let doc_rem = window.rem_size() * self.ui.zoom;
@@ -1543,6 +1789,8 @@ impl Render for Workspace {
             status.push_str(&self.status);
         }
         let zoom_label = ((self.ui.zoom - 1.).abs() > 0.001).then(|| format!("{:.0}%", self.ui.zoom * 100.));
+        self.refresh_stats(cx);
+        let stats = self.stats_label(cx);
         let status_bar = (!zen).then(|| {
             div()
                 .flex()
@@ -1555,6 +1803,7 @@ impl Render for Workspace {
                 .text_size(px(11.5))
                 .text_color(theme.muted_foreground)
                 .child(div().flex_1().min_w_0().truncate().child(status))
+                .children(stats.map(|s| div().min_w_0().truncate().child(s)))
                 .children(zoom_label.map(|z| {
                     div()
                         .id("zoom-reset")
@@ -1563,11 +1812,22 @@ impl Render for Workspace {
                         .rounded(px(4.))
                         .cursor_pointer()
                         .hover(|s| s.bg(theme.secondary).text_color(theme.foreground))
+                        .tooltip(tip(t("menu.view.actual_size"), Some(Box::new(ZoomReset))))
                         .on_click(|_, window, cx| window.dispatch_action(Box::new(ZoomReset), cx))
                         .child(z)
                 }))
         });
         let sidebar_shown = sidebar.is_some();
+        let assistant_shown = self.ui.assistant_visible && !zen;
+        let assistant = assistant_shown.then(|| {
+            div()
+                .relative()
+                .flex_none()
+                .w(px(assistant_width))
+                .h_full()
+                .child(self.assistant.clone())
+                .child(self.resize_handle(Panel::Assistant, cx).left_0())
+        });
         // The document sits on the window's frame (the sidebar's color) as
         // a sheet with a rounded corner.
         let sheet = div()
@@ -1579,6 +1839,8 @@ impl Render for Workspace {
             .bg(theme.background)
             .when(!zen, |d| d.border_t_1().border_color(theme.border))
             .when(sidebar_shown, |d| d.border_l_1().rounded_tl(px(10.)))
+            .when(assistant_shown, |d| d.border_r_1().rounded_tr(px(10.)))
+            .children(offer)
             .children(conflict)
             .children(editor.map(|editor| crate::rem_scope::rem_scope(doc_rem, editor)))
             .children(status_bar);
@@ -1602,6 +1864,16 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_toggle_source))
             .on_action(cx.listener(Self::on_toggle_typewriter))
             .on_action(cx.listener(Self::on_toggle_assistant))
+            .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, window, cx| {
+                let Some(panel) = this.resizing else { return };
+                if event.pressed_button == Some(MouseButton::Left) {
+                    this.resize_panel(panel, event.position.x, window, cx);
+                } else {
+                    this.end_resize(cx);
+                }
+            }))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, cx| this.end_resize(cx)))
+            .when(self.resizing.is_some(), |d| d.cursor_col_resize())
             .size_full()
             .flex()
             .flex_col()
@@ -1618,7 +1890,7 @@ impl Render for Workspace {
                     .min_h_0()
                     .children(sidebar)
                     .child(sheet)
-                    .when(self.ui.assistant_visible && !zen, |d| d.child(self.assistant.clone())),
+                    .children(assistant),
             )
     }
 }

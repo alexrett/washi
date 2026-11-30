@@ -204,5 +204,25 @@
   "git.error.in_progress": "먼저 리베이스 또는 병합을 완료하거나 중단하십시오.",
   "git.error.auth": "Git이 원격에 로그인할 수 없습니다.",
   "git.error.network": "원격에 연결할 수 없습니다.",
-  "git.error.not_found": "Git이 설치되어 있지 않습니다. 터미널에서 xcode-select --install을 실행하십시오."
+  "git.error.not_found": "Git이 설치되어 있지 않습니다. 터미널에서 xcode-select --install을 실행하십시오.",
+
+  "status.not_text": "Washi는 텍스트 파일만 엽니다",
+  "status.text_only": "Markdown 파일이 아니므로 소스 보기로만 열립니다",
+  "stats.words": "단어: {count}",
+  "stats.chars": "글자: {count}",
+  "stats.sentences": "문장: {count}",
+  "stats.reading": "읽기: 약 {count}분",
+  "git.pull": "풀",
+  "git.push": "푸시",
+  "ai.clear": "대화 지우기",
+  "ai.hide": "어시스턴트 숨기기",
+  "ai.choose": "어시스턴트 선택…",
+  "default_app.offer": "Markdown 파일을 기본적으로 Washi로 열까요?",
+  "default_app.make": "기본 앱으로 설정",
+  "default_app.later": "나중에",
+  "default_app.failed": "Washi를 기본 앱으로 설정할 수 없습니다: {error}",
+  "settings.group.files": "파일",
+  "settings.default_app": "Markdown 파일",
+  "settings.default_app.yes": "이중 클릭하면 Washi에서 열립니다.",
+  "settings.default_app.no": "이중 클릭하면 다른 앱에서 열립니다."
 }

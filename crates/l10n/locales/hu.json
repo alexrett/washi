@@ -204,5 +204,25 @@
   "git.error.in_progress": "Előbb fejezze be vagy szakítsa meg a rebase-t vagy a merge-et.",
   "git.error.auth": "A Git nem tudott bejelentkezni a távoli tárolóba.",
   "git.error.network": "A távoli tároló nem érhető el.",
-  "git.error.not_found": "A Git nincs telepítve. Futtassa a Terminálban: xcode-select --install"
+  "git.error.not_found": "A Git nincs telepítve. Futtassa a Terminálban: xcode-select --install",
+
+  "status.not_text": "A Washi csak szövegfájlokat nyit meg",
+  "status.text_only": "Nem Markdown-fájl: csak forrásként nyílik meg",
+  "stats.words": "Szavak: {count}",
+  "stats.chars": "Karakterek: {count}",
+  "stats.sentences": "Mondatok: {count}",
+  "stats.reading": "Olvasás: ~{count} perc",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Beszélgetés törlése",
+  "ai.hide": "Asszisztens elrejtése",
+  "ai.choose": "Asszisztens kiválasztása…",
+  "default_app.offer": "Alapértelmezés szerint a Washi nyissa meg a Markdown-fájlokat?",
+  "default_app.make": "Legyen alapértelmezett",
+  "default_app.later": "Most nem",
+  "default_app.failed": "A Washi nem lehetett alapértelmezett app: {error}",
+  "settings.group.files": "Fájlok",
+  "settings.default_app": "Markdown-fájlok",
+  "settings.default_app.yes": "Dupla kattintásra a Washiban nyílnak meg.",
+  "settings.default_app.no": "Dupla kattintásra másik appban nyílnak meg."
 }

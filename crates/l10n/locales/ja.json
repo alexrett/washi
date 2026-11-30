@@ -204,5 +204,25 @@
   "git.error.in_progress": "先にリベースまたはマージを完了するか、中止してください。",
   "git.error.auth": "Gitがリモートにサインインできませんでした。",
   "git.error.network": "リモートに接続できません。",
-  "git.error.not_found": "Gitがインストールされていません。ターミナルで xcode-select --install を実行してください。"
+  "git.error.not_found": "Gitがインストールされていません。ターミナルで xcode-select --install を実行してください。",
+
+  "status.not_text": "Washi で開けるのはテキストファイルだけです",
+  "status.text_only": "Markdown ファイルではないため、ソース表示でのみ開きます",
+  "stats.words": "単語：{count}",
+  "stats.chars": "文字：{count}",
+  "stats.sentences": "文：{count}",
+  "stats.reading": "読了：約{count}分",
+  "git.pull": "プル",
+  "git.push": "プッシュ",
+  "ai.clear": "会話を消去",
+  "ai.hide": "アシスタントを隠す",
+  "ai.choose": "アシスタントを選択…",
+  "default_app.offer": "Markdown ファイルをデフォルトで Washi で開きますか？",
+  "default_app.make": "デフォルトにする",
+  "default_app.later": "今はしない",
+  "default_app.failed": "Washi をデフォルトのアプリにできませんでした：{error}",
+  "settings.group.files": "ファイル",
+  "settings.default_app": "Markdown ファイル",
+  "settings.default_app.yes": "ダブルクリックすると Washi で開きます。",
+  "settings.default_app.no": "ダブルクリックすると別のアプリで開きます。"
 }

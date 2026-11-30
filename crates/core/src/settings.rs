@@ -31,6 +31,9 @@ pub struct Settings {
     pub ai_provider: Option<String>,
     /// A model per assistant kind ("claude", "codex", …); missing = the CLI's default.
     pub ai_models: std::collections::BTreeMap<String, String>,
+    /// Offer to make Washi the default app for Markdown files; "Not Now"
+    /// turns it off (Settings still has the button).
+    pub offer_default_app: bool,
 }
 
 impl Default for Settings {
@@ -44,6 +47,7 @@ impl Default for Settings {
             language: None,
             ai_provider: None,
             ai_models: Default::default(),
+            offer_default_app: true,
         }
     }
 }

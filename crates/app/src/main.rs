@@ -5,6 +5,7 @@ extern crate gpui_kit as gpui;
 
 mod appearance;
 mod assistant;
+mod default_app;
 mod document;
 mod filetree;
 mod git_panel;
@@ -15,6 +16,7 @@ mod pasteboard;
 mod rem_scope;
 mod settings_window;
 mod share;
+mod tip;
 mod watch;
 mod workspace;
 
@@ -159,6 +161,7 @@ fn main() {
         cx.on_action(|_: &OpenSettings, cx| settings_window::SettingsWindow::open(cx));
         appearance::init_zoom_actions(cx);
         assistant::init(cx);
+        default_app::init(cx);
         let _ = DATA_DIR.set(data_dir.clone());
         appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
         // Snapshot every default binding, apply keymap.json, build menus.

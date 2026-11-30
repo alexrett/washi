@@ -204,5 +204,25 @@
   "git.error.in_progress": "Viimeistele tai keskeytä rebase tai merge ensin.",
   "git.error.auth": "Git ei voinut kirjautua etärepoon.",
   "git.error.network": "Etärepoon ei saada yhteyttä.",
-  "git.error.not_found": "Gitiä ei ole asennettu. Suorita Päätteessä xcode-select --install."
+  "git.error.not_found": "Gitiä ei ole asennettu. Suorita Päätteessä xcode-select --install.",
+
+  "status.not_text": "Washi avaa vain tekstitiedostoja",
+  "status.text_only": "Ei Markdown-tiedosto: se avautuu vain lähdekoodina",
+  "stats.words": "Sanoja: {count}",
+  "stats.chars": "Merkkejä: {count}",
+  "stats.sentences": "Lauseita: {count}",
+  "stats.reading": "Lukuaika: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Tyhjennä keskustelu",
+  "ai.hide": "Piilota avustaja",
+  "ai.choose": "Valitse avustaja…",
+  "default_app.offer": "Avataanko Markdown-tiedostot oletuksena Washilla?",
+  "default_app.make": "Aseta oletukseksi",
+  "default_app.later": "Ei nyt",
+  "default_app.failed": "Washia ei voitu asettaa oletusapiksi: {error}",
+  "settings.group.files": "Tiedostot",
+  "settings.default_app": "Markdown-tiedostot",
+  "settings.default_app.yes": "Kaksoisosoitus avaa ne Washissa.",
+  "settings.default_app.no": "Kaksoisosoitus avaa ne toisessa apissa."
 }

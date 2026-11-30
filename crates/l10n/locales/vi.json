@@ -204,5 +204,25 @@
   "git.error.in_progress": "Hãy hoàn tất hoặc hủy bỏ rebase hoặc merge trước.",
   "git.error.auth": "Git không thể đăng nhập vào remote.",
   "git.error.network": "Không thể kết nối tới remote.",
-  "git.error.not_found": "Git chưa được cài đặt. Hãy chạy xcode-select --install trong Terminal."
+  "git.error.not_found": "Git chưa được cài đặt. Hãy chạy xcode-select --install trong Terminal.",
+
+  "status.not_text": "Washi chỉ mở tệp văn bản",
+  "status.text_only": "Không phải tệp Markdown: chỉ mở được ở dạng mã nguồn",
+  "stats.words": "Từ: {count}",
+  "stats.chars": "Ký tự: {count}",
+  "stats.sentences": "Câu: {count}",
+  "stats.reading": "Thời gian đọc: ~{count} phút",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Xóa cuộc trò chuyện",
+  "ai.hide": "Ẩn trợ lý",
+  "ai.choose": "Chọn trợ lý…",
+  "default_app.offer": "Mở tệp Markdown bằng Washi theo mặc định?",
+  "default_app.make": "Đặt làm mặc định",
+  "default_app.later": "Để sau",
+  "default_app.failed": "Không thể đặt Washi làm ứng dụng mặc định: {error}",
+  "settings.group.files": "Tệp",
+  "settings.default_app": "Tệp Markdown",
+  "settings.default_app.yes": "Bấm đúp sẽ mở trong Washi.",
+  "settings.default_app.no": "Bấm đúp sẽ mở trong ứng dụng khác."
 }

@@ -204,5 +204,25 @@
   "git.error.in_progress": "Afslut eller afbryd din rebase eller merge først.",
   "git.error.auth": "Git kunne ikke logge ind på fjernlageret.",
   "git.error.network": "Kan ikke få forbindelse til fjernlageret.",
-  "git.error.not_found": "Git er ikke installeret. Kør xcode-select --install i Terminal."
+  "git.error.not_found": "Git er ikke installeret. Kør xcode-select --install i Terminal.",
+
+  "status.not_text": "Washi åbner kun tekstfiler",
+  "status.text_only": "Ikke en Markdown-fil: den åbnes kun som kilde",
+  "stats.words": "Ord: {count}",
+  "stats.chars": "Tegn: {count}",
+  "stats.sentences": "Sætninger: {count}",
+  "stats.reading": "Læsetid: ~{count} min.",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Ryd samtale",
+  "ai.hide": "Skjul assistent",
+  "ai.choose": "Vælg assistent…",
+  "default_app.offer": "Åbn Markdown-filer i Washi som standard?",
+  "default_app.make": "Gør til standard",
+  "default_app.later": "Ikke nu",
+  "default_app.failed": "Kunne ikke gøre Washi til standardapp: {error}",
+  "settings.group.files": "Filer",
+  "settings.default_app": "Markdown-filer",
+  "settings.default_app.yes": "Dobbeltklik åbner dem i Washi.",
+  "settings.default_app.no": "Dobbeltklik åbner dem i en anden app."
 }

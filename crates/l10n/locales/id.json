@@ -204,5 +204,25 @@
   "git.error.in_progress": "Selesaikan atau batalkan rebase atau merge terlebih dahulu.",
   "git.error.auth": "Git tidak dapat masuk ke remote.",
   "git.error.network": "Tidak dapat menjangkau remote.",
-  "git.error.not_found": "Git tidak terinstal. Jalankan xcode-select --install di Terminal."
+  "git.error.not_found": "Git tidak terinstal. Jalankan xcode-select --install di Terminal.",
+
+  "status.not_text": "Washi hanya membuka file teks",
+  "status.text_only": "Bukan file Markdown: hanya dibuka sebagai sumber",
+  "stats.words": "Kata: {count}",
+  "stats.chars": "Karakter: {count}",
+  "stats.sentences": "Kalimat: {count}",
+  "stats.reading": "Waktu baca: ~{count} mnt",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Hapus percakapan",
+  "ai.hide": "Sembunyikan asisten",
+  "ai.choose": "Pilih asisten…",
+  "default_app.offer": "Buka file Markdown dengan Washi secara default?",
+  "default_app.make": "Jadikan default",
+  "default_app.later": "Jangan sekarang",
+  "default_app.failed": "Tidak dapat menjadikan Washi app default: {error}",
+  "settings.group.files": "File",
+  "settings.default_app": "File Markdown",
+  "settings.default_app.yes": "Klik dua kali membukanya di Washi.",
+  "settings.default_app.no": "Klik dua kali membukanya di app lain."
 }

@@ -218,5 +218,25 @@
   "git.error.in_progress": "पहले रीबेस या मर्ज पूरा करें या रद्द करें।",
   "git.error.auth": "Git रिमोट में साइन इन नहीं कर सका।",
   "git.error.network": "रिमोट तक नहीं पहुँचा जा सका।",
-  "git.error.not_found": "Git इंस्टॉल नहीं है। Terminal में xcode-select --install चलाएँ।"
+  "git.error.not_found": "Git इंस्टॉल नहीं है। Terminal में xcode-select --install चलाएँ।",
+
+  "status.not_text": "Washi केवल टेक्स्ट फ़ाइलें खोलता है",
+  "status.text_only": "यह Markdown फ़ाइल नहीं है: यह केवल सोर्स के रूप में खुलती है",
+  "stats.words": "शब्द: {count}",
+  "stats.chars": "अक्षर: {count}",
+  "stats.sentences": "वाक्य: {count}",
+  "stats.reading": "पढ़ने का समय: ~{count} मिनट",
+  "git.pull": "पुल",
+  "git.push": "पुश",
+  "ai.clear": "बातचीत साफ़ करें",
+  "ai.hide": "असिस्टेंट छिपाएँ",
+  "ai.choose": "असिस्टेंट चुनें…",
+  "default_app.offer": "Markdown फ़ाइलें डिफ़ॉल्ट रूप से Washi में खोलें?",
+  "default_app.make": "डिफ़ॉल्ट बनाएँ",
+  "default_app.later": "अभी नहीं",
+  "default_app.failed": "Washi को डिफ़ॉल्ट ऐप नहीं बनाया जा सका: {error}",
+  "settings.group.files": "फ़ाइलें",
+  "settings.default_app": "Markdown फ़ाइलें",
+  "settings.default_app.yes": "डबल क्लिक करने पर Washi में खुलती हैं।",
+  "settings.default_app.no": "डबल क्लिक करने पर किसी दूसरे ऐप में खुलती हैं।"
 }

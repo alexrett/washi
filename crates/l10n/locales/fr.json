@@ -218,5 +218,25 @@
   "git.error.in_progress": "Terminez ou abandonnez d’abord le rebase ou le merge.",
   "git.error.auth": "Git n’a pas pu se connecter au dépôt distant.",
   "git.error.network": "Impossible de joindre le dépôt distant.",
-  "git.error.not_found": "Git n’est pas installé. Exécutez xcode-select --install dans Terminal."
+  "git.error.not_found": "Git n’est pas installé. Exécutez xcode-select --install dans Terminal.",
+
+  "status.not_text": "Washi n’ouvre que les fichiers texte",
+  "status.text_only": "Ce n’est pas un fichier Markdown : il s’ouvre uniquement en mode source",
+  "stats.words": "Mots : {count}",
+  "stats.chars": "Caractères : {count}",
+  "stats.sentences": "Phrases : {count}",
+  "stats.reading": "Lecture : ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Effacer la conversation",
+  "ai.hide": "Masquer l’assistant",
+  "ai.choose": "Choisir l’assistant…",
+  "default_app.offer": "Ouvrir les fichiers Markdown avec Washi par défaut ?",
+  "default_app.make": "Définir par défaut",
+  "default_app.later": "Plus tard",
+  "default_app.failed": "Impossible de définir Washi comme app par défaut : {error}",
+  "settings.group.files": "Fichiers",
+  "settings.default_app": "Fichiers Markdown",
+  "settings.default_app.yes": "Un double-clic les ouvre dans Washi.",
+  "settings.default_app.no": "Un double-clic les ouvre dans une autre app."
 }

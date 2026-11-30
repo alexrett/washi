@@ -157,6 +157,43 @@ fn button(id: impl Into<ElementId>, label: &'static str, theme: &gpui_kit::compo
         .child(label)
 }
 
+/// "Markdown files: [Make Default]", or that Washi already opens them.
+fn default_app_row(cx: &mut App) -> AnyElement {
+    let theme = cx.theme().clone();
+    let state = crate::default_app::get(cx);
+    let (is_default, busy, error) = (state.is_default == Some(true), state.busy, state.error.clone());
+    div()
+        .flex()
+        .items_center()
+        .gap(rems(0.5))
+        .w_full()
+        .text_sm()
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .child(t("settings.default_app"))
+                .child(div().text_xs().text_color(theme.muted_foreground).child(if is_default {
+                    t("settings.default_app.yes").to_string()
+                } else {
+                    t("settings.default_app.no").to_string()
+                }))
+                .when_some(error, |d, e| {
+                    d.child(div().text_xs().text_color(theme.danger).child(tf("default_app.failed", &[("error", &e)])))
+                }),
+        )
+        .when(!is_default, |d| {
+            d.child(
+                button("make-default", t("default_app.make"), &theme)
+                    .when(busy, |b| b.opacity(0.5))
+                    .on_click(|_, _, cx| crate::default_app::make_default(cx)),
+            )
+        })
+        .into_any_element()
+}
+
 fn shortcut_row(
     command: &'static Command,
     this: &WeakEntity<SettingsWindow>,
@@ -394,6 +431,13 @@ impl Render for SettingsWindow {
         }
         let assistant = SettingGroup::new().title(t("settings.group.ai")).items(ai_items);
 
+        let mut groups = vec![appearance, text, assistant];
+        if crate::default_app::get(cx).is_default.is_some() {
+            groups.push(SettingGroup::new().title(t("settings.group.files")).items([SettingItem::render(
+                |_, _, cx| default_app_row(cx),
+            )]));
+        }
+
         let shortcuts = self.shortcuts_page(cx);
         div()
             .size_full()
@@ -404,7 +448,7 @@ impl Render for SettingsWindow {
                     .page(
                         SettingPage::new(t("settings.page.general"))
                             .default_open(true)
-                            .groups([appearance, text, assistant]),
+                            .groups(groups),
                     )
                     .page(shortcuts),
             )

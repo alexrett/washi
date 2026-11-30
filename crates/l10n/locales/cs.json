@@ -204,5 +204,25 @@
   "git.error.in_progress": "Nejprve dokončete nebo přerušte rebase či merge.",
   "git.error.auth": "Git se nemohl přihlásit ke vzdálenému repozitáři.",
   "git.error.network": "Vzdálený repozitář není dostupný.",
-  "git.error.not_found": "Git není nainstalován. Spusťte v Terminálu xcode-select --install."
+  "git.error.not_found": "Git není nainstalován. Spusťte v Terminálu xcode-select --install.",
+
+  "status.not_text": "Washi otevírá jen textové soubory",
+  "status.text_only": "Nejde o soubor Markdown: otevře se jen jako zdroj",
+  "stats.words": "Slova: {count}",
+  "stats.chars": "Znaky: {count}",
+  "stats.sentences": "Věty: {count}",
+  "stats.reading": "Čtení: ~{count} min",
+  "git.pull": "Stáhnout změny (pull)",
+  "git.push": "Odeslat změny (push)",
+  "ai.clear": "Vymazat konverzaci",
+  "ai.hide": "Skrýt asistenta",
+  "ai.choose": "Vybrat asistenta…",
+  "default_app.offer": "Otevírat soubory Markdown ve Washi jako výchozí?",
+  "default_app.make": "Nastavit jako výchozí",
+  "default_app.later": "Teď ne",
+  "default_app.failed": "Washi se nepodařilo nastavit jako výchozí aplikaci: {error}",
+  "settings.group.files": "Soubory",
+  "settings.default_app": "Soubory Markdown",
+  "settings.default_app.yes": "Dvojklik je otevře ve Washi.",
+  "settings.default_app.no": "Dvojklik je otevře v jiné aplikaci."
 }

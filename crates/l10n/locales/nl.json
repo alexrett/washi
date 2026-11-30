@@ -218,5 +218,25 @@
   "git.error.in_progress": "Voltooi de rebase of merge eerst, of breek hem af.",
   "git.error.auth": "Git kon niet inloggen bij de remote.",
   "git.error.network": "Kan de remote niet bereiken.",
-  "git.error.not_found": "Git is niet geïnstalleerd. Voer xcode-select --install uit in Terminal."
+  "git.error.not_found": "Git is niet geïnstalleerd. Voer xcode-select --install uit in Terminal.",
+
+  "status.not_text": "Washi opent alleen tekstbestanden",
+  "status.text_only": "Geen Markdown-bestand: het opent alleen als bron",
+  "stats.words": "Woorden: {count}",
+  "stats.chars": "Tekens: {count}",
+  "stats.sentences": "Zinnen: {count}",
+  "stats.reading": "Leestijd: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Gesprek wissen",
+  "ai.hide": "Assistent verbergen",
+  "ai.choose": "Kies assistent…",
+  "default_app.offer": "Markdown-bestanden standaard openen met Washi?",
+  "default_app.make": "Maak standaard",
+  "default_app.later": "Niet nu",
+  "default_app.failed": "Kan Washi niet de standaardapp maken: {error}",
+  "settings.group.files": "Bestanden",
+  "settings.default_app": "Markdown-bestanden",
+  "settings.default_app.yes": "Dubbelklikken opent ze in Washi.",
+  "settings.default_app.no": "Dubbelklikken opent ze in een andere app."
 }

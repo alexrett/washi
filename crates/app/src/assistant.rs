@@ -472,6 +472,7 @@ impl Render for Assistant {
                     .text_size(px(11.5))
                     .text_color(theme.muted_foreground)
                     .cursor_pointer()
+                    .tooltip(crate::tip::tip(t("ai.choose"), Some(Box::new(crate::actions::OpenSettings))))
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::OpenSettings), cx))
                     .child(provider_label),
             )
@@ -483,6 +484,7 @@ impl Render for Assistant {
                         .rounded(px(6.))
                         .cursor_pointer()
                         .hover(|s| s.bg(theme.secondary_hover))
+                        .tooltip(crate::tip::tip(t("ai.clear"), None))
                         .on_click(cx.listener(|this, _, _, cx| this.clear(cx)))
                         .child(Icon::new(IconName::Trash).size(px(14.)).text_color(theme.muted_foreground)),
                 )
@@ -494,6 +496,7 @@ impl Render for Assistant {
                     .rounded(px(6.))
                     .cursor_pointer()
                     .hover(|s| s.bg(theme.secondary_hover))
+                    .tooltip(crate::tip::tip(t("ai.hide"), Some(Box::new(crate::actions::ToggleAssistant))))
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleAssistant), cx))
                     .child(Icon::new(IconName::X).size(px(14.)).text_color(theme.muted_foreground)),
             );
@@ -675,9 +678,7 @@ impl Render for Assistant {
         div()
             .flex()
             .flex_col()
-            .flex_none()
-            .w(px(340.))
-            .h_full()
+            .size_full()
             .bg(theme.sidebar)
             .text_color(theme.sidebar_foreground)
             .child(header)

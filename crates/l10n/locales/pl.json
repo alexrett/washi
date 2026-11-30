@@ -204,5 +204,25 @@
   "git.error.in_progress": "Najpierw dokończ lub przerwij rebase albo merge.",
   "git.error.auth": "Git nie mógł zalogować się do repozytorium zdalnego.",
   "git.error.network": "Brak połączenia z repozytorium zdalnym.",
-  "git.error.not_found": "Git nie jest zainstalowany. Uruchom xcode-select --install w Terminalu."
+  "git.error.not_found": "Git nie jest zainstalowany. Uruchom xcode-select --install w Terminalu.",
+
+  "status.not_text": "Washi otwiera tylko pliki tekstowe",
+  "status.text_only": "To nie jest plik Markdown: otwiera się tylko jako źródło",
+  "stats.words": "Słowa: {count}",
+  "stats.chars": "Znaki: {count}",
+  "stats.sentences": "Zdania: {count}",
+  "stats.reading": "Czytanie: ~{count} min",
+  "git.pull": "Pobierz zmiany (pull)",
+  "git.push": "Wypchnij zmiany (push)",
+  "ai.clear": "Wyczyść rozmowę",
+  "ai.hide": "Ukryj asystenta",
+  "ai.choose": "Wybierz asystenta…",
+  "default_app.offer": "Otwierać pliki Markdown domyślnie w Washi?",
+  "default_app.make": "Ustaw jako domyślną",
+  "default_app.later": "Nie teraz",
+  "default_app.failed": "Nie udało się ustawić Washi jako domyślnej aplikacji: {error}",
+  "settings.group.files": "Pliki",
+  "settings.default_app": "Pliki Markdown",
+  "settings.default_app.yes": "Dwukrotne kliknięcie otwiera je w Washi.",
+  "settings.default_app.no": "Dwukrotne kliknięcie otwiera je w innej aplikacji."
 }

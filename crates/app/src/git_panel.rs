@@ -273,10 +273,12 @@ impl Render for GitPanel {
             .when(remote, |d| {
                 d.child(
                     icon_button("git-pull", IconName::ArrowDown, busy, &theme)
+                        .tooltip(crate::tip::tip(t("git.pull"), None))
                         .on_click(cx.listener(|this, _, _, cx| this.run(Op::Pull, cx))),
                 )
                 .child(
                     icon_button("git-push", IconName::ArrowUp, busy, &theme)
+                        .tooltip(crate::tip::tip(t("git.push"), None))
                         .on_click(cx.listener(|this, _, _, cx| this.run(Op::Push, cx))),
                 )
             });

@@ -218,5 +218,25 @@
   "git.error.in_progress": "Primer acaba o avorta el rebase o el merge.",
   "git.error.auth": "El Git no ha pogut iniciar la sessió al remot.",
   "git.error.network": "No es pot accedir al remot.",
-  "git.error.not_found": "El Git no està instal·lat. Executa xcode-select --install al Terminal."
+  "git.error.not_found": "El Git no està instal·lat. Executa xcode-select --install al Terminal.",
+
+  "status.not_text": "El Washi només obre fitxers de text",
+  "status.text_only": "No és un fitxer Markdown: només s’obre com a codi font",
+  "stats.words": "Paraules: {count}",
+  "stats.chars": "Caràcters: {count}",
+  "stats.sentences": "Frases: {count}",
+  "stats.reading": "Lectura: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Esborra la conversa",
+  "ai.hide": "Amaga l’assistent",
+  "ai.choose": "Tria l’assistent…",
+  "default_app.offer": "Vols obrir els fitxers Markdown amb el Washi per defecte?",
+  "default_app.make": "Fes-la per defecte",
+  "default_app.later": "Ara no",
+  "default_app.failed": "No s’ha pogut fer del Washi l’app per defecte: {error}",
+  "settings.group.files": "Arxius",
+  "settings.default_app": "Fitxers Markdown",
+  "settings.default_app.yes": "Amb un doble clic s’obren al Washi.",
+  "settings.default_app.no": "Amb un doble clic s’obren en una altra app."
 }

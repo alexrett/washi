@@ -218,5 +218,25 @@
   "git.error.in_progress": "أنهِ عملية rebase أو merge أو ألغِها أولًا.",
   "git.error.auth": "تعذّر على Git تسجيل الدخول إلى المستودع البعيد.",
   "git.error.network": "تعذّر الوصول إلى المستودع البعيد.",
-  "git.error.not_found": "Git غير مثبت. شغّل xcode-select --install في تطبيق Terminal."
+  "git.error.not_found": "Git غير مثبت. شغّل xcode-select --install في تطبيق Terminal.",
+
+  "status.not_text": "يفتح Washi ملفات النص فقط",
+  "status.text_only": "ليس ملف Markdown: يُفتح كمصدر فقط",
+  "stats.words": "الكلمات: {count}",
+  "stats.chars": "الأحرف: {count}",
+  "stats.sentences": "الجمل: {count}",
+  "stats.reading": "القراءة: ~{count} د",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "مسح المحادثة",
+  "ai.hide": "إخفاء المساعد",
+  "ai.choose": "اختيار المساعد…",
+  "default_app.offer": "هل تريد فتح ملفات Markdown في Washi افتراضيًا؟",
+  "default_app.make": "اجعله الافتراضي",
+  "default_app.later": "ليس الآن",
+  "default_app.failed": "تعذّر جعل Washi التطبيق الافتراضي: {error}",
+  "settings.group.files": "الملفات",
+  "settings.default_app": "ملفات Markdown",
+  "settings.default_app.yes": "النقر المزدوج يفتحها في Washi.",
+  "settings.default_app.no": "النقر المزدوج يفتحها في تطبيق آخر."
 }

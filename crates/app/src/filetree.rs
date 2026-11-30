@@ -28,9 +28,7 @@ pub struct FileTree {
 const SKIP: &[&str] = &["node_modules", "target", "__pycache__"];
 
 fn is_note(path: &Path) -> bool {
-    path.extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown" | "mdown" | "txt"))
+    note_core::filekind::is_markdown_path(path)
 }
 
 impl FileTree {

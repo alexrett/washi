@@ -81,6 +81,7 @@ pub struct UiState {
     pub typewriter: bool,
     /// The assistant panel on the right.
     pub assistant_visible: bool,
+    pub assistant_width: f32,
 }
 
 impl Default for UiState {
@@ -95,6 +96,7 @@ impl Default for UiState {
             window: None,
             typewriter: false,
             assistant_visible: false,
+            assistant_width: 340.0,
         }
     }
 }

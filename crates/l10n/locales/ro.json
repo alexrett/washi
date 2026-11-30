@@ -218,5 +218,25 @@
   "git.error.in_progress": "Mai întâi finalizează sau abandonează rebase-ul sau merge-ul.",
   "git.error.auth": "Git nu s-a putut autentifica la depozitul remote.",
   "git.error.network": "Depozitul remote nu poate fi accesat.",
-  "git.error.not_found": "Git nu este instalat. Rulează xcode-select --install în Terminal."
+  "git.error.not_found": "Git nu este instalat. Rulează xcode-select --install în Terminal.",
+
+  "status.not_text": "Washi deschide doar fișiere text",
+  "status.text_only": "Nu e un fișier Markdown: se deschide doar ca sursă",
+  "stats.words": "Cuvinte: {count}",
+  "stats.chars": "Caractere: {count}",
+  "stats.sentences": "Propoziții: {count}",
+  "stats.reading": "Citire: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Șterge conversația",
+  "ai.hide": "Ascunde asistentul",
+  "ai.choose": "Alege asistentul…",
+  "default_app.offer": "Deschizi fișierele Markdown implicit cu Washi?",
+  "default_app.make": "Setează ca implicită",
+  "default_app.later": "Nu acum",
+  "default_app.failed": "Washi nu a putut deveni aplicația implicită: {error}",
+  "settings.group.files": "Fișiere",
+  "settings.default_app": "Fișiere Markdown",
+  "settings.default_app.yes": "Dublu clic le deschide în Washi.",
+  "settings.default_app.no": "Dublu clic le deschide în altă aplicație."
 }

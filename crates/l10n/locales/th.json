@@ -204,5 +204,25 @@
   "git.error.in_progress": "ทำรีเบสหรือเมิร์จให้เสร็จหรือยกเลิกก่อน",
   "git.error.auth": "Git ไม่สามารถลงชื่อเข้ารีโมตได้",
   "git.error.network": "ไม่สามารถเชื่อมต่อรีโมตได้",
-  "git.error.not_found": "ไม่ได้ติดตั้ง Git ให้เรียกใช้ xcode-select --install ในเทอร์มินัล"
+  "git.error.not_found": "ไม่ได้ติดตั้ง Git ให้เรียกใช้ xcode-select --install ในเทอร์มินัล",
+
+  "status.not_text": "Washi เปิดได้เฉพาะไฟล์ข้อความ",
+  "status.text_only": "ไม่ใช่ไฟล์ Markdown: เปิดได้เฉพาะแบบซอร์ส",
+  "stats.words": "คำ: {count}",
+  "stats.chars": "อักขระ: {count}",
+  "stats.sentences": "ประโยค: {count}",
+  "stats.reading": "เวลาอ่าน: ~{count} นาที",
+  "git.pull": "พูล",
+  "git.push": "พุช",
+  "ai.clear": "ล้างการสนทนา",
+  "ai.hide": "ซ่อนผู้ช่วย",
+  "ai.choose": "เลือกผู้ช่วย…",
+  "default_app.offer": "เปิดไฟล์ Markdown ด้วย Washi เป็นค่าเริ่มต้นไหม",
+  "default_app.make": "ตั้งเป็นค่าเริ่มต้น",
+  "default_app.later": "ไม่ใช่ตอนนี้",
+  "default_app.failed": "ตั้ง Washi เป็นแอปเริ่มต้นไม่ได้: {error}",
+  "settings.group.files": "ไฟล์",
+  "settings.default_app": "ไฟล์ Markdown",
+  "settings.default_app.yes": "คลิกสองครั้งจะเปิดใน Washi",
+  "settings.default_app.no": "คลิกสองครั้งจะเปิดในแอปอื่น"
 }

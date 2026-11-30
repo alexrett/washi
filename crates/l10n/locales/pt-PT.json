@@ -218,5 +218,25 @@
   "git.error.in_progress": "Conclua ou aborte primeiro o rebase ou o merge.",
   "git.error.auth": "O Git não conseguiu iniciar sessão no remoto.",
   "git.error.network": "Não é possível contactar o remoto.",
-  "git.error.not_found": "O Git não está instalado. Execute xcode-select --install no Terminal."
+  "git.error.not_found": "O Git não está instalado. Execute xcode-select --install no Terminal.",
+
+  "status.not_text": "O Washi abre apenas ficheiros de texto",
+  "status.text_only": "Não é um ficheiro Markdown: abre apenas como código-fonte",
+  "stats.words": "Palavras: {count}",
+  "stats.chars": "Caracteres: {count}",
+  "stats.sentences": "Frases: {count}",
+  "stats.reading": "Leitura: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Limpar conversa",
+  "ai.hide": "Ocultar assistente",
+  "ai.choose": "Escolher assistente…",
+  "default_app.offer": "Abrir ficheiros Markdown no Washi por omissão?",
+  "default_app.make": "Tornar predefinida",
+  "default_app.later": "Agora não",
+  "default_app.failed": "Não foi possível tornar o Washi a app predefinida: {error}",
+  "settings.group.files": "Ficheiros",
+  "settings.default_app": "Ficheiros Markdown",
+  "settings.default_app.yes": "Um duplo clique abre-os no Washi.",
+  "settings.default_app.no": "Um duplo clique abre-os noutra app."
 }

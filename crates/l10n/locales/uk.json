@@ -218,5 +218,25 @@
   "git.error.in_progress": "Спершу завершіть або перервіть rebase чи merge.",
   "git.error.auth": "Git не вдалося ввійти у віддалений репозиторій.",
   "git.error.network": "Немає зв’язку з віддаленим репозиторієм.",
-  "git.error.not_found": "Git не встановлено. Виконайте xcode-select --install у Терміналі."
+  "git.error.not_found": "Git не встановлено. Виконайте xcode-select --install у Терміналі.",
+
+  "status.not_text": "Washi відкриває лише текстові файли",
+  "status.text_only": "Це не Markdown: файл відкривається лише в режимі коду",
+  "stats.words": "Слів: {count}",
+  "stats.chars": "Символів: {count}",
+  "stats.sentences": "Речень: {count}",
+  "stats.reading": "Читання: ~{count} хв",
+  "git.pull": "Отримати зміни (pull)",
+  "git.push": "Надіслати зміни (push)",
+  "ai.clear": "Очистити розмову",
+  "ai.hide": "Сховати асистента",
+  "ai.choose": "Вибрати асистента…",
+  "default_app.offer": "Відкривати файли Markdown у Washi за замовчуванням?",
+  "default_app.make": "Зробити основною",
+  "default_app.later": "Не зараз",
+  "default_app.failed": "Не вдалося зробити Washi основною програмою: {error}",
+  "settings.group.files": "Файли",
+  "settings.default_app": "Файли Markdown",
+  "settings.default_app.yes": "Подвійний клік відкриває їх у Washi.",
+  "settings.default_app.no": "Подвійний клік відкриває їх в іншій програмі."
 }

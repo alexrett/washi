@@ -9,6 +9,7 @@ use markdown_editor::{
     PasteRequest,
 };
 use note_core::session::{Caret, RestoredText, TabRecord};
+use note_core::filekind::{self, FileKind};
 use note_core::{fsio, preserve};
 
 /// The file changed on disk while this document had unsaved edits.
@@ -48,6 +49,9 @@ pub struct Document {
     pub conflict: Option<Conflict>,
     /// Source mode: the Markdown text in a code editor instead of WYSIWYG.
     pub source_view: Option<SourceView>,
+    /// A text file that isn't Markdown (HTML, JSON, …): shown only in the
+    /// source view, highlighted as this language, never parsed as Markdown.
+    pub text_only: Option<&'static str>,
     /// The text whose spelling a WYSIWYG save keeps for untouched blocks:
     /// the file text, or what was last typed in source mode.
     spelling: String,
@@ -102,6 +106,7 @@ impl Document {
             base_persisted: false,
             conflict: None,
             source_view: None,
+            text_only: None,
             spelling: String::new(),
         }
     }
@@ -114,9 +119,23 @@ impl Document {
     }
 
     pub fn open(id: String, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) -> Result<Self, String> {
-        let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut this = Self::with_editor(id, window, cx);
-        this.set_text(&text, cx);
+        let text = match filekind::classify(&path, bytes) {
+            FileKind::Markdown(text) => {
+                this.set_text(&text, cx);
+                text
+            }
+            FileKind::Text { text, language } => {
+                this.text_only = Some(language);
+                this.enter_source(text.clone(), window, cx);
+                text
+            }
+            FileKind::Binary => {
+                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                return Err(format!("{name}: {}", l10n::t("status.not_text")));
+            }
+        };
         this.spelling = text.clone();
         this.base = text;
         this.path = Some(path);
@@ -135,6 +154,11 @@ impl Document {
     ) -> Result<Self, String> {
         let mut this = Self::with_editor(record.id.clone(), window, cx);
         this.path = record.path.clone();
+        this.text_only = record
+            .path
+            .as_deref()
+            .filter(|p| !filekind::is_markdown_path(p))
+            .map(filekind::language_for);
         let disk = record.path.as_deref().map(std::fs::read_to_string);
         let restored_source = if record.source_mode { stored.unsaved.clone() } else { None };
         match stored.unsaved {
@@ -174,7 +198,7 @@ impl Document {
             },
         }
         this.spelling = this.base.clone();
-        if record.source_mode {
+        if record.source_mode || this.text_only.is_some() {
             // The buffer of a tab in source mode holds its source verbatim.
             let text = if this.restored_dirty {
                 this.editor.read(cx).source()
@@ -223,7 +247,7 @@ impl Document {
     fn enter_source(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) {
         let state = cx.new(|cx| {
             let mut state = EditorState::new(window, cx)
-                .language("markdown")
+                .language(self.text_only.unwrap_or("markdown"))
                 .line_number(false)
                 .soft_wrap(true);
             state.set_value(text.clone(), window, cx);
@@ -250,6 +274,9 @@ impl Document {
     /// Switch between WYSIWYG and source. Source shows the text exactly as
     /// it would be saved; leaving it loads the edited text back.
     pub fn toggle_source(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.text_only.is_some() {
+            return;
+        }
         match self.source_view.take() {
             None => {
                 let text = self.file_text(cx);

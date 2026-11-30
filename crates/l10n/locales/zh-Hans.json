@@ -204,5 +204,25 @@
   "git.error.in_progress": "请先完成或中止变基或合并。",
   "git.error.auth": "Git 无法登录远程仓库。",
   "git.error.network": "无法连接远程仓库。",
-  "git.error.not_found": "未安装 Git。请在“终端”中运行 xcode-select --install。"
+  "git.error.not_found": "未安装 Git。请在“终端”中运行 xcode-select --install。",
+
+  "status.not_text": "Washi 只能打开文本文件",
+  "status.text_only": "这不是 Markdown 文件：只能以源代码方式打开",
+  "stats.words": "字词：{count}",
+  "stats.chars": "字符：{count}",
+  "stats.sentences": "句子：{count}",
+  "stats.reading": "阅读：约 {count} 分钟",
+  "git.pull": "拉取",
+  "git.push": "推送",
+  "ai.clear": "清除对话",
+  "ai.hide": "隐藏助手",
+  "ai.choose": "选择助手…",
+  "default_app.offer": "默认用 Washi 打开 Markdown 文件？",
+  "default_app.make": "设为默认",
+  "default_app.later": "以后再说",
+  "default_app.failed": "无法将 Washi 设为默认应用：{error}",
+  "settings.group.files": "文件",
+  "settings.default_app": "Markdown 文件",
+  "settings.default_app.yes": "连按两次会在 Washi 中打开。",
+  "settings.default_app.no": "连按两次会在其他应用中打开。"
 }

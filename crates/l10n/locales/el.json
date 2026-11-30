@@ -218,5 +218,25 @@
   "git.error.in_progress": "Ολοκληρώστε ή ματαιώστε πρώτα το rebase ή το merge.",
   "git.error.auth": "Το Git δεν μπόρεσε να συνδεθεί στο απομακρυσμένο αποθετήριο.",
   "git.error.network": "Δεν είναι δυνατή η σύνδεση με το απομακρυσμένο αποθετήριο.",
-  "git.error.not_found": "Το Git δεν είναι εγκατεστημένο. Εκτελέστε xcode-select --install στο Τερματικό."
+  "git.error.not_found": "Το Git δεν είναι εγκατεστημένο. Εκτελέστε xcode-select --install στο Τερματικό.",
+
+  "status.not_text": "Το Washi ανοίγει μόνο αρχεία κειμένου",
+  "status.text_only": "Δεν είναι αρχείο Markdown: ανοίγει μόνο ως πηγαίος κώδικας",
+  "stats.words": "Λέξεις: {count}",
+  "stats.chars": "Χαρακτήρες: {count}",
+  "stats.sentences": "Προτάσεις: {count}",
+  "stats.reading": "Ανάγνωση: ~{count} λεπ.",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Διαγραφή συνομιλίας",
+  "ai.hide": "Απόκρυψη βοηθού",
+  "ai.choose": "Επιλογή βοηθού…",
+  "default_app.offer": "Να ανοίγουν τα αρχεία Markdown με το Washi από προεπιλογή;",
+  "default_app.make": "Ορισμός ως προεπιλογής",
+  "default_app.later": "Όχι τώρα",
+  "default_app.failed": "Δεν ήταν δυνατός ο ορισμός του Washi ως προεπιλογής: {error}",
+  "settings.group.files": "Αρχεία",
+  "settings.default_app": "Αρχεία Markdown",
+  "settings.default_app.yes": "Με διπλό κλικ ανοίγουν στο Washi.",
+  "settings.default_app.no": "Με διπλό κλικ ανοίγουν σε άλλη εφαρμογή."
 }

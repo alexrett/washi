@@ -218,5 +218,25 @@
   "git.error.in_progress": "Prima completa o interrompi il rebase o il merge.",
   "git.error.auth": "Git non è riuscito ad accedere al remoto.",
   "git.error.network": "Impossibile raggiungere il remoto.",
-  "git.error.not_found": "Git non è installato. Esegui xcode-select --install in Terminale."
+  "git.error.not_found": "Git non è installato. Esegui xcode-select --install in Terminale.",
+
+  "status.not_text": "Washi apre solo file di testo",
+  "status.text_only": "Non è un file Markdown: si apre solo come sorgente",
+  "stats.words": "Parole: {count}",
+  "stats.chars": "Caratteri: {count}",
+  "stats.sentences": "Frasi: {count}",
+  "stats.reading": "Lettura: ~{count} min",
+  "git.pull": "Pull",
+  "git.push": "Push",
+  "ai.clear": "Cancella conversazione",
+  "ai.hide": "Nascondi assistente",
+  "ai.choose": "Scegli assistente…",
+  "default_app.offer": "Aprire i file Markdown con Washi per impostazione predefinita?",
+  "default_app.make": "Imposta come predefinita",
+  "default_app.later": "Non ora",
+  "default_app.failed": "Impossibile impostare Washi come app predefinita: {error}",
+  "settings.group.files": "File",
+  "settings.default_app": "File Markdown",
+  "settings.default_app.yes": "Con un doppio clic si aprono in Washi.",
+  "settings.default_app.no": "Con un doppio clic si aprono in un’altra app."
 }
