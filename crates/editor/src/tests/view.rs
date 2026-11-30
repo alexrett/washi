@@ -4470,3 +4470,90 @@ fn closing_first_rules_leave_literal_punctuation(cx: &mut TestAppContext) {
     type_chars(cx, "*");
     assert_eq!(source(&editor, cx), "`a *b*`", "inside inline code");
 }
+
+fn typing_on(editor: &Entity<BlockEditorState>, cx: &mut VisualTestContext, quotes: Option<(char, char)>) {
+    editor.update(cx, |e, _| {
+        e.set_typing_options(crate::TypingOptions { auto_pair: true, smart_punctuation: true, quotes, quotes_by_script: true, emoji: true })
+    });
+}
+
+#[gpui::test]
+fn brackets_pair_and_step_over(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "");
+    typing_on(&editor, cx, Some(('«', '»')));
+    type_chars(cx, "f(x)");
+    assert_eq!(source(&editor, cx), "f(x)");
+    type_chars(cx, " [");
+    let text = editor.read_with(cx, |e, _| e.model().document().leaves().next().unwrap().text().unwrap().to_string());
+    assert_eq!(text, "f(x) []");
+    keys(cx, "backspace");
+    assert_eq!(source(&editor, cx), "f(x) ", "backspace takes the empty pair");
+    type_chars(cx, "и \"кот\" и пёс's");
+    assert_eq!(source(&editor, cx), "f(x) и «кот» и пёс’s");
+}
+
+#[gpui::test]
+fn smart_punctuation(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "");
+    typing_on(&editor, cx, Some(('“', '”')));
+    type_chars(cx, "wait... a -- \"b\" :smile: 10:30");
+    assert_eq!(source(&editor, cx), "wait… a — “b” 😄 10:30");
+    keys(cx, "enter");
+    type_chars(cx, "---");
+    keys(cx, "enter");
+    assert!(source(&editor, cx).contains("---"), "a rule still: {}", source(&editor, cx));
+}
+
+#[gpui::test]
+fn selection_is_wrapped(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "word here");
+    typing_on(&editor, cx, None);
+    editor.update(cx, |e, cx| {
+        let id = e.model().document().leaves().next().unwrap().id();
+        e.set_selection(
+            BlockSelection::Text { anchor: BlockPosition::new(id, 0), head: BlockPosition::new(id, 4) },
+            cx,
+        )
+        .unwrap();
+    });
+    type_chars(cx, "(");
+    assert_eq!(source(&editor, cx), "(word) here");
+    type_chars(cx, "*");
+    assert_eq!(source(&editor, cx), "(*word*) here");
+}
+
+#[gpui::test]
+fn typing_help_is_off_by_default(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "");
+    type_chars(cx, "(a -- b...");
+    assert_eq!(source(&editor, cx), "(a -- b...");
+}
+
+#[gpui::test]
+fn superscript_atoms(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "E = mc^2^ and [^1].\n\n[^1]: Note.");
+    let atoms = editor.read_with(cx, |e, _| {
+        let leaf = e.model().document().leaves().next().unwrap();
+        leaf.text().unwrap().matches('\u{FFFC}').count()
+    });
+    assert_eq!(atoms, 2, "^2^ and the footnote mark are atoms");
+    assert_eq!(source(&editor, cx), "E = mc^2^ and [^1].\n\n[^1]: Note.");
+}
+
+#[gpui::test]
+fn superscript_typed(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "");
+    typing_on(&editor, cx, None);
+    type_chars(cx, "x^10^ y");
+    let text = editor.read_with(cx, |e, _| e.model().document().leaves().next().unwrap().text().unwrap().to_string());
+    assert_eq!(text, "x\u{FFFC} y", "typed ^10^ became an atom");
+    assert_eq!(source(&editor, cx), "x^10^ y");
+}
+
+#[gpui::test]
+fn wiki_links_survive_an_edit(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "See [[My note]] and [x] here");
+    caret_at(&editor, cx, 0, 3);
+    type_text(cx, "!");
+    assert_eq!(source(&editor, cx), "See! [[My note]] and \\[x\\] here");
+}

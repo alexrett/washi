@@ -5,20 +5,28 @@ extern crate gpui_kit as gpui;
 
 mod appearance;
 mod assistant;
+mod code_lang;
+mod complete;
 mod default_app;
 mod document;
 mod filetree;
+mod find;
+mod folder_search;
 mod http;
 mod git_panel;
 mod images;
 mod inspector;
 mod instance;
 mod keys;
+mod pandoc_setup;
 mod pasteboard;
 mod presenter;
+mod print;
+mod quick_open;
 mod rem_scope;
 mod settings_window;
 mod share;
+mod spelling;
 mod tip;
 mod watch;
 mod workspace;
@@ -117,9 +125,30 @@ pub(crate) mod actions {
             SlideSection,
             SlideNotes,
             Share,
-            ToggleAssistant
+            ToggleAssistant,
+            // Find and replace in the document, search in the folder.
+            Find,
+            FindReplace,
+            FindNext,
+            FindPrevious,
+            SearchFolder,
+            QuickOpen,
+            ClearRecent,
+            Print,
+            ToggleFocusMode,
+            ExportEpub,
+            ExportLatex,
+            ExportOdt,
+            ExportRtf
         ]
     );
+
+    /// File → Open Recent: a file or a folder.
+    #[derive(Clone, PartialEq, Eq, serde::Deserialize, gpui_kit::Action)]
+    #[action(namespace = washi, no_json)]
+    pub struct OpenRecent {
+        pub path: String,
+    }
 }
 
 /// The app was called Note Writer: take its settings, keymap, themes and
@@ -186,6 +215,7 @@ fn main() {
         default_app::init(cx);
         let _ = DATA_DIR.set(data_dir.clone());
         appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
+        pandoc_setup::register();
         // Snapshot every default binding, apply keymap.json, build menus.
         keys::Keymap::init(data_dir.join("keymap.json"), cx);
 

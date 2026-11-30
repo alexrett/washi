@@ -82,6 +82,50 @@ pub fn is_void(tag: &str) -> bool {
 }
 
 /// Elements laid out as blocks (the rest flow inline).
+/// A YouTube video's id from an embed, watch or short link.
+pub fn youtube_id(url: &str) -> Option<&str> {
+    let rest = url.split("://").nth(1).unwrap_or(url).trim_start_matches("www.").trim_start_matches("m.");
+    let id = if let Some(r) = rest.strip_prefix("youtu.be/") {
+        r
+    } else if let Some(r) = rest
+        .strip_prefix("youtube.com/embed/")
+        .or_else(|| rest.strip_prefix("youtube-nocookie.com/embed/"))
+        .or_else(|| rest.strip_prefix("youtube.com/shorts/"))
+    {
+        r
+    } else if rest.starts_with("youtube.com/watch") {
+        rest.split(['?', '&']).find_map(|kv| kv.strip_prefix("v="))?
+    } else {
+        return None;
+    };
+    let id = id.split(['?', '&', '/', '#']).next()?;
+    (!id.is_empty()).then_some(id)
+}
+
+/// Where a `<video>`, `<audio>`, `<iframe>`, `<embed>` or `<object>` points:
+/// its `src` (`data`), or its first `<source>`'s.
+pub fn media_source(e: &Element) -> Option<String> {
+    e.attr("src").or_else(|| e.attr("data")).map(str::to_string).or_else(|| {
+        e.children.iter().find_map(|n| match n {
+            Node::Element(s) if s.tag == "source" => s.attr("src").map(str::to_string),
+            _ => None,
+        })
+    })
+}
+
+/// The page to open for media at `src`: a YouTube embed as its watch page.
+pub fn media_link(src: &str) -> String {
+    match youtube_id(src) {
+        Some(id) => format!("https://www.youtube.com/watch?v={id}"),
+        None => src.to_string(),
+    }
+}
+
+/// Tags GPUI can't play or show, drawn and exported as a link to the media.
+pub fn is_media(tag: &str) -> bool {
+    matches!(tag, "video" | "audio" | "iframe" | "embed" | "object")
+}
+
 pub fn is_block(tag: &str) -> bool {
     matches!(
         tag,
@@ -441,5 +485,16 @@ mod tests {
         assert_eq!(decode_entities("&lt;a&gt; &#169; &#x41; &bogus; & x"), "<a> © A &bogus; & x");
         let style = parse(r#"<div style="color: red; text-align:right">x</div>"#);
         assert_eq!(el(&style, 0).align(), Some("right"));
+    }
+
+    #[test]
+    fn media_links() {
+        assert_eq!(youtube_id("https://www.youtube.com/embed/dQw4w9WgXcQ?si=x"), Some("dQw4w9WgXcQ"));
+        assert_eq!(youtube_id("https://youtu.be/dQw4w9WgXcQ"), Some("dQw4w9WgXcQ"));
+        assert_eq!(youtube_id("https://www.youtube.com/watch?feature=a&v=abc123"), Some("abc123"));
+        assert_eq!(youtube_id("https://vimeo.com/1"), None);
+        let (video, _) = parse_tag("<video controls><source src=\"a.mp4\"></video>").unwrap();
+        assert!(is_media(&video.tag));
+        assert_eq!(media_link("https://youtu.be/xyz"), "https://www.youtube.com/watch?v=xyz");
     }
 }

@@ -10,12 +10,30 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
   you edit in place, code blocks with highlighting, math (KaTeX syntax) and
   Mermaid diagrams rendered natively, images. Saving keeps your file as you
   wrote it: blocks you didn't touch are written back byte for byte.
-- **Source and typewriter modes**, light and dark themes (or your own JSON
+- **Source, typewriter and focus modes** (focus mode, F8, fades everything
+  but the paragraph you are in), light and dark themes (or your own JSON
   themes), any font, document zoom with ⌘+ / ⌘− / ⌘0.
+- **Typing help.** Brackets and quotes close themselves (and wrap a
+  selection; `*`, `` ` ``, `~` format it). Smart punctuation turns `--` into
+  —, `...` into … and straight quotes into the language's: « » in Cyrillic
+  text, “ ” in Latin, or what you pick in Settings. Never inside code.
+- **Print** (File → Print…): typeset as the PDF export, through the system
+  print panel.
 - **GitHub Markdown.** Alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
   `[!WARNING]`, `[!CAUTION]`) in their colors, and the HTML READMEs use:
   `<p align="center">`, `<img width>`, tables, `<details>`, `<kbd>`, `<b>`,
   links. Exports carry all of it.
+- **Footnotes and contents.** `[^1]` marks are raised and show their note
+  when you hover (a click selects the note); the notes are drawn small, with
+  their formatting, where they are written. A `[TOC]` line becomes a table of
+  contents that follows your headings; click an entry to go there.
+- **Superscript and subscript.** `x^2^` is drawn x²; `H~2~O` as H₂O when
+  you turn it on in Settings (GitHub reads a single `~` as strikethrough).
+- **Code blocks** get a language button in their corner while the caret is
+  in them (pick or type a language), and line numbers if you want them.
+- **Video, audio and embeds.** `<video>`, `<audio>` and `<iframe>` show as
+  cards (a YouTube embed with its picture); a click opens them. In PDF and
+  Word they become links.
 - **Links, pictures and HTML edited in place.** With the caret in a link,
   or a picture or HTML block clicked, a small panel shows its address,
   description or source; ↩ applies. ⌘K opens it, or makes a new link.
@@ -38,6 +56,29 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
 - **Tabs, a folder sidebar and an outline.** Drag the sidebar's edge to
   resize it. Right-click a tab to close the others, the ones to its right or
   left, or all. Every shortcut can be changed.
+- **Find and replace** (⌘F, ⌥⌘F): every match highlighted as you type,
+  ↩ / ⌘G for the next one, Replace and Replace All (one undo step). It
+  finds what you read on the page — or the Markdown in source mode — and
+  keeps bold and links when it replaces.
+- **Search in the folder** (⇧⌘F): every note in the sidebar's folder, results
+  by file with the line around each match; click one to open the note there.
+- **Quick Open** (⌘P): type a few letters of a note's name. File → Open
+  Recent lists the recent files and folders.
+- **Drag and drop.** Drop pictures on the page and they are shown, copied into
+  `assets/` next to the note; other files become links. Drop notes or a folder
+  to open them.
+- **Wiki links.** `[[Plan]]`, `[[Plan#Step 2]]` and `[[Plan|the plan]]` look
+  like links and open the note of that name anywhere in the folder (or make
+  it, next to the current note, when there is none); typing `[[` lists the
+  notes. Exports turn them into ordinary links.
+- **Emoji.** `:smile:` becomes 😄 as you type; `:sm` offers a list.
+- **Spelling.** Misspelled words get red dots, checked with the Mac's own
+  dictionaries (Russian and English mixed in one note too); right-click one
+  for suggestions, Learn or Ignore.
+- **Chemistry** in math: `$\ce{2H2 + O2 -> 2H2O}$`.
+- **More exports through [Pandoc](https://pandoc.org):** EPUB, LaTeX,
+  OpenDocument and RTF. Washi downloads Pandoc for you the first time (or
+  from Settings → Files) — no Homebrew needed.
 - **Links between notes.** ⌘-click a link (or ⌘↩ with the caret on it):
   `[Plan](notes/plan.md#Step-2)` opens that note at its heading, `[Ideas](ideas)`
   finds `ideas.md`, `#Heading` jumps within the document, pictures and PDFs

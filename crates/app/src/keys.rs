@@ -65,6 +65,7 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::NewFile", "menu.file.new_tab"),
             cmd!("washi::NewPresentation", "menu.file.new_presentation"),
             cmd!("washi::Open", "menu.file.open"),
+            cmd!("washi::QuickOpen", "menu.file.quick_open"),
             cmd!("washi::OpenFolder", "menu.file.open_folder"),
             cmd!("washi::CloseFolder", "menu.file.close_folder"),
             cmd!("washi::Save", "menu.file.save"),
@@ -79,6 +80,7 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::ExportPdf", "command.export_pdf"),
             cmd!("washi::ExportSlides", "command.export_slides"),
             cmd!("washi::Share", "menu.file.share"),
+            cmd!("washi::Print", "menu.file.print"),
             cmd!("washi::OpenSettings", "command.settings"),
             cmd!("washi::Quit", "command.quit"),
         ],
@@ -93,6 +95,11 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::Paste", "menu.edit.paste"),
             cmd!("washi::PastePlain", "menu.edit.paste_plain"),
             cmd!("washi::SelectAll", "menu.edit.select_all"),
+            cmd!("washi::Find", "menu.edit.find"),
+            cmd!("washi::FindReplace", "menu.edit.find_replace"),
+            cmd!("washi::FindNext", "menu.edit.find_next"),
+            cmd!("washi::FindPrevious", "menu.edit.find_previous"),
+            cmd!("washi::SearchFolder", "menu.edit.search_folder"),
         ],
     },
     Group {
@@ -134,6 +141,7 @@ pub const GROUPS: &[Group] = &[
         commands: &[
             cmd!("washi::ToggleSource", "menu.view.source_mode"),
             cmd!("washi::ToggleTypewriter", "menu.view.typewriter_mode"),
+            cmd!("washi::ToggleFocusMode", "menu.view.focus_mode"),
             cmd!("washi::ToggleAssistant", "menu.view.assistant"),
             cmd!("washi::Present", "menu.view.present"),
             cmd!("washi::ToggleSidebar", "menu.view.toggle_sidebar"),
@@ -177,6 +185,7 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("cmd-shift-l", ToggleTheme, None),
         KeyBinding::new("cmd-/", ToggleSource, None),
         KeyBinding::new("f9", ToggleTypewriter, None),
+        KeyBinding::new("f8", ToggleFocusMode, None),
         KeyBinding::new("cmd-shift-a", ToggleAssistant, None),
         // Edit: the editors' own bindings in their key contexts win; these
         // show the shortcuts in the menu and act where nothing else does.
@@ -187,6 +196,12 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("cmd-v", Paste, None),
         KeyBinding::new("cmd-shift-v", PastePlain, None),
         KeyBinding::new("cmd-a", SelectAll, None),
+        KeyBinding::new("cmd-f", Find, None),
+        KeyBinding::new("alt-cmd-f", FindReplace, None),
+        KeyBinding::new("cmd-g", FindNext, None),
+        KeyBinding::new("cmd-shift-g", FindPrevious, None),
+        KeyBinding::new("cmd-shift-f", SearchFolder, None),
+        KeyBinding::new("cmd-p", QuickOpen, None),
         // Format, Typora-style.
         KeyBinding::new("cmd-1", Heading1, None),
         KeyBinding::new("cmd-2", Heading2, None),
@@ -252,6 +267,8 @@ pub fn menus(cx: &App) -> Vec<Menu> {
             action("menu.file.new_tab", Box::new(NewFile)),
             action("menu.file.new_presentation", Box::new(NewPresentation)),
             action("menu.file.open", Box::new(Open)),
+            action("menu.file.quick_open", Box::new(QuickOpen)),
+            MenuItem::submenu(Menu::new(t("menu.file.open_recent")).items(recent_items(cx))),
             action("menu.file.open_folder", Box::new(OpenFolder)),
             action("menu.file.close_folder", Box::new(CloseFolder)),
             MenuItem::separator(),
@@ -262,8 +279,14 @@ pub fn menus(cx: &App) -> Vec<Menu> {
                 action("menu.file.export_docx", Box::new(ExportDocx)),
                 action("menu.file.export_pdf", Box::new(ExportPdf)),
                 action("menu.file.export_slides", Box::new(ExportSlides)),
+                MenuItem::separator(),
+                action("menu.file.export_epub", Box::new(ExportEpub)),
+                action("menu.file.export_latex", Box::new(ExportLatex)),
+                action("menu.file.export_odt", Box::new(ExportOdt)),
+                action("menu.file.export_rtf", Box::new(ExportRtf)),
             ])),
             action("menu.file.share", Box::new(Share)),
+            action("menu.file.print", Box::new(Print)),
             MenuItem::separator(),
             action("menu.file.close_tab", Box::new(CloseTab)),
         ]),
@@ -276,6 +299,15 @@ pub fn menus(cx: &App) -> Vec<Menu> {
             os_item("menu.edit.paste", Box::new(Paste), OsAction::Paste),
             action("menu.edit.paste_plain", Box::new(PastePlain)),
             os_item("menu.edit.select_all", Box::new(SelectAll), OsAction::SelectAll),
+            MenuItem::separator(),
+            MenuItem::submenu(Menu::new(t("menu.edit.find_menu")).items([
+                action("menu.edit.find", Box::new(Find)),
+                action("menu.edit.find_replace", Box::new(FindReplace)),
+                action("menu.edit.find_next", Box::new(FindNext)),
+                action("menu.edit.find_previous", Box::new(FindPrevious)),
+                MenuItem::separator(),
+                action("menu.edit.search_folder", Box::new(SearchFolder)),
+            ])),
         ]),
         Menu::new(t("menu.format")).items([
             action("menu.format.bold", editor_action("block_editor::ToggleBold")),
@@ -318,6 +350,7 @@ pub fn menus(cx: &App) -> Vec<Menu> {
         Menu::new(t("menu.view")).items([
             action("menu.view.source_mode", Box::new(ToggleSource)),
             action("menu.view.typewriter_mode", Box::new(ToggleTypewriter)),
+            action("menu.view.focus_mode", Box::new(ToggleFocusMode)),
             action("menu.view.assistant", Box::new(ToggleAssistant)),
             MenuItem::separator(),
             action("menu.view.present", Box::new(Present)),
@@ -342,6 +375,90 @@ pub fn menus(cx: &App) -> Vec<Menu> {
             action("menu.tab.close_all", Box::new(CloseAllTabs)),
         ]),
     ]
+}
+
+/// What File → Open Recent lists; the workspace keeps it current.
+#[derive(Default)]
+pub struct RecentMenu {
+    pub files: Vec<PathBuf>,
+    pub folders: Vec<PathBuf>,
+}
+
+impl Global for RecentMenu {}
+
+impl RecentMenu {
+    /// Store the lists and rebuild the menu bar.
+    pub fn set(files: Vec<PathBuf>, folders: Vec<PathBuf>, cx: &mut App) {
+        let same = cx
+            .try_global::<RecentMenu>()
+            .is_some_and(|m| m.files == files && m.folders == folders);
+        if same {
+            return;
+        }
+        cx.set_global(RecentMenu { files, folders });
+        if cx.try_global::<Keymap>().is_some() {
+            let menus = menus(cx);
+            cx.set_menus(menus);
+        }
+    }
+}
+
+/// `name — ~/folder`, so two `README.md`s tell apart.
+fn recent_label(path: &std::path::Path) -> String {
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let parent = path.parent().map(|p| {
+        let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
+        match p.strip_prefix(&home) {
+            Ok(rest) if !home.as_os_str().is_empty() => format!("~/{}", rest.display()),
+            _ => p.display().to_string(),
+        }
+    });
+    match parent {
+        Some(parent) => format!("{name} — {}", parent.trim_end_matches('/')),
+        None => name,
+    }
+}
+
+fn recent_items(cx: &App) -> Vec<MenuItem> {
+    let Some(recent) = cx.try_global::<RecentMenu>() else {
+        return vec![disabled(t("menu.file.no_recent"))];
+    };
+    let open = |p: &PathBuf| MenuItem::Action {
+        name: recent_label(p).into(),
+        action: Box::new(OpenRecent { path: p.to_string_lossy().into_owned() }),
+        os_action: None,
+        checked: false,
+        disabled: false,
+    };
+    let mut items: Vec<MenuItem> = recent.files.iter().take(15).map(open).collect();
+    if !recent.folders.is_empty() {
+        if !items.is_empty() {
+            items.push(MenuItem::separator());
+        }
+        items.extend(recent.folders.iter().map(open));
+    }
+    if items.is_empty() {
+        return vec![disabled(t("menu.file.no_recent"))];
+    }
+    items.push(MenuItem::separator());
+    items.push(MenuItem::Action {
+        name: t("menu.file.clear_recent").into(),
+        action: Box::new(ClearRecent),
+        os_action: None,
+        checked: false,
+        disabled: false,
+    });
+    items
+}
+
+fn disabled(name: &str) -> MenuItem {
+    MenuItem::Action {
+        name: name.to_string().into(),
+        action: Box::new(NoAction),
+        os_action: None,
+        checked: false,
+        disabled: true,
+    }
 }
 
 pub struct Keymap {

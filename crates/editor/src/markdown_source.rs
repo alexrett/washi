@@ -108,9 +108,19 @@ impl MarkdownSource {
         }
         let mut escaped = String::with_capacity(text.len());
         let mut urls = url_spans(text).into_iter().peekable();
+        // Fork: a `[[wiki link]]` is written as typed; escaped brackets
+        // would turn it into plain text.
+        let mut wikis = note_core::links::wiki_links(text).into_iter().map(|(r, _)| r).peekable();
         let mut prev: Option<char> = None;
         let mut ix = 0;
         while ix < text.len() {
+            if let Some(range) = wikis.next_if(|r| r.start == ix) {
+                escaped.push_str(&text[range.clone()]);
+                prev = Some(']');
+                ix = range.end;
+                continue;
+            }
+            while wikis.next_if(|r| r.start < ix).is_some() {}
             // A bare URL is written as is: the GFM autolink literal it parses
             // back to is the same text, and escapes would be pasted into it.
             if let Some(url) = urls.next_if(|url| url.range.start == ix) {

@@ -52,6 +52,17 @@ impl BlockEditorStyle {
 
     /// Whether no selection colour was set, so the view uses the text
     /// renderer's own (`TextViewStyle::selection`).
+    /// Find's highlight behind every match: amber, see-through, so it
+    /// reads on light and dark pages and the selection shows over it.
+    pub(crate) fn search_match(&self) -> Hsla {
+        gpui::hsla(42. / 360., 0.95, 0.55, 0.38)
+    }
+
+    /// The match find has selected: solid orange.
+    pub(crate) fn search_current(&self) -> Hsla {
+        gpui::hsla(30. / 360., 1., 0.55, 0.85)
+    }
+
     pub(crate) fn selection_is_default(&self) -> bool {
         self.selection.a == 0.
     }

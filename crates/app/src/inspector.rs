@@ -187,12 +187,12 @@ pub fn image_markdown(url: &str, alt: &str, title: Option<&str>) -> String {
     format!("![{}]({}{title})", escape_text(alt), destination(url))
 }
 
-fn escape_text(text: &str) -> String {
+pub(crate) fn escape_text(text: &str) -> String {
     text.replace('\\', "\\\\").replace('[', "\\[").replace(']', "\\]")
 }
 
 /// A link destination: in `<…>` when it has spaces or parentheses.
-fn destination(url: &str) -> String {
+pub(crate) fn destination(url: &str) -> String {
     if url.contains([' ', '(', ')', '<', '>']) {
         format!("<{}>", url.replace('<', "%3C").replace('>', "%3E"))
     } else {

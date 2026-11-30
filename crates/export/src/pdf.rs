@@ -397,7 +397,7 @@ impl<'a> Writer<'a> {
         };
         for node in nodes {
             match node {
-                H::Element(e) if is_block(&e.tag) => {
+                H::Element(e) if is_block(&e.tag) || note_core::html::is_media(&e.tag) => {
                     flush(self, &mut run, &mut parts);
                     let block = self.html_block(e, align);
                     if !block.is_empty() {
@@ -463,6 +463,15 @@ impl<'a> Writer<'a> {
                 format!("#raw(block: true, {});", lit(&text))
             }
             "script" | "style" | "head" | "title" | "template" => String::new(),
+            // Paper can't play it: a link to it.
+            tag if note_core::html::is_media(tag) => match note_core::html::media_source(e) {
+                Some(src) => {
+                    let link = note_core::html::media_link(&src);
+                    let text = lit(&link);
+                    format!("#par[▶ #link({text})[#{text};]];")
+                }
+                None => String::new(),
+            },
             _ => inner(self),
         }
     }

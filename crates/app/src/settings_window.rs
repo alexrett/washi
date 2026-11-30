@@ -194,6 +194,46 @@ fn default_app_row(cx: &mut App) -> AnyElement {
         .into_any_element()
 }
 
+fn pandoc_row(cx: &mut App) -> AnyElement {
+    let theme = cx.theme().clone();
+    let state = crate::pandoc_setup::state(cx);
+    let (busy, mb, error, version) = (state.busy, state.progress_mb, state.error.clone(), state.version.clone().flatten());
+    let line = if busy {
+        tf("status.pandoc_progress", &[("mb", &mb)])
+    } else {
+        match &version {
+            Some(v) => tf("settings.pandoc.installed", &[("version", v)]),
+            None => t("settings.pandoc.missing").to_string(),
+        }
+    };
+    div()
+        .flex()
+        .items_center()
+        .gap(rems(0.5))
+        .w_full()
+        .text_sm()
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .child(t("settings.pandoc"))
+                .child(div().text_xs().text_color(theme.muted_foreground).child(line))
+                .when_some(error, |d, e| {
+                    d.child(div().text_xs().text_color(theme.danger).child(tf("status.pandoc_failed", &[("error", &e)])))
+                }),
+        )
+        .when(version.is_none(), |d| {
+            d.child(
+                button("pandoc-download", t("dialog.pandoc.download"), &theme)
+                    .when(busy, |b| b.opacity(0.5))
+                    .on_click(|_, _, cx| crate::pandoc_setup::install_from_settings(cx)),
+            )
+        })
+        .into_any_element()
+}
+
 fn shortcut_row(
     command: &'static Command,
     this: &WeakEntity<SettingsWindow>,
@@ -497,12 +537,84 @@ impl Render for SettingsWindow {
                 ),
             ]);
 
-        let mut groups = vec![appearance, text, slides, assistant];
+        let typing = SettingGroup::new().title(t("settings.group.typing")).items([
+            SettingItem::new(
+                t("settings.code_line_numbers"),
+                SettingField::switch(
+                    |cx: &App| AppSettings::get(cx).code_line_numbers,
+                    |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.code_line_numbers = value),
+                ),
+            ),
+            SettingItem::new(
+                t("settings.superscript"),
+                SettingField::switch(
+                    |cx: &App| AppSettings::get(cx).superscript,
+                    |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.superscript = value),
+                ),
+            )
+            .description(t("settings.superscript.description")),
+            SettingItem::new(
+                t("settings.subscript"),
+                SettingField::switch(
+                    |cx: &App| AppSettings::get(cx).subscript,
+                    |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.subscript = value),
+                ),
+            )
+            .description(t("settings.subscript.description")),
+            SettingItem::new(
+                t("settings.auto_pair"),
+                SettingField::switch(
+                    |cx: &App| AppSettings::get(cx).auto_pair,
+                    |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.auto_pair = value),
+                ),
+            )
+            .description(t("settings.auto_pair.description")),
+            SettingItem::new(
+                t("settings.smart_punctuation"),
+                SettingField::switch(
+                    |cx: &App| AppSettings::get(cx).smart_punctuation,
+                    |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.smart_punctuation = value),
+                ),
+            )
+            .description(t("settings.smart_punctuation.description")),
+            SettingItem::new(
+                t("settings.emoji_shortcodes"),
+                SettingField::switch(
+                    |cx: &App| AppSettings::get(cx).emoji_shortcodes,
+                    |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.emoji_shortcodes = value),
+                ),
+            )
+            .description(t("settings.emoji_shortcodes.description")),
+            SettingItem::new(
+                t("settings.spell_check"),
+                SettingField::switch(
+                    |cx: &App| AppSettings::get(cx).spell_check,
+                    |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.spell_check = value),
+                ),
+            )
+            .description(t("settings.spell_check.description")),
+            SettingItem::new(
+                t("settings.quotes"),
+                SettingField::dropdown(
+                    vec![
+                        option("auto", t("settings.quotes.auto")),
+                        option("curly", "“ ”"),
+                        option("guillemets", "« »"),
+                        option("low", "„ “"),
+                        option("straight", t("settings.quotes.straight")),
+                    ],
+                    |cx: &App| SharedString::from(AppSettings::get(cx).quotes.clone()),
+                    |value: SharedString, cx: &mut App| AppSettings::update(cx, |s| s.quotes = value.to_string()),
+                ),
+            ),
+        ]);
+
+        let mut groups = vec![appearance, text, typing, slides, assistant];
+        let mut files = vec![SettingItem::render(|_, _, cx| pandoc_row(cx))];
         if crate::default_app::get(cx).is_default.is_some() {
-            groups.push(SettingGroup::new().title(t("settings.group.files")).items([SettingItem::render(
-                |_, _, cx| default_app_row(cx),
-            )]));
+            files.insert(0, SettingItem::render(|_, _, cx| default_app_row(cx)));
         }
+        groups.push(SettingGroup::new().title(t("settings.group.files")).items(files));
 
         let shortcuts = self.shortcuts_page(cx);
         div()

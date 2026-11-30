@@ -209,6 +209,16 @@ impl Writer<'_> {
                 self.paragraph(p);
             }
             Node::Html(html) => {
+                // Video, audio and embedded pages: a link to each.
+                let media = media_links(&note_core::html::parse(&html.value));
+                if !media.is_empty() {
+                    for url in media {
+                        let link = Hyperlink::new(&url, HyperlinkType::External)
+                            .add_run(Run::new().add_text(url.as_str()).color("0563C1").underline("single"));
+                        self.paragraph(Paragraph::new().add_run(Run::new().add_text("▶ ")).add_hyperlink(link));
+                    }
+                    return;
+                }
                 let text = strip_tags(&html.value);
                 if !text.trim().is_empty() {
                     let p = Paragraph::new().add_run(Run::new().add_text(text.trim()));
@@ -505,6 +515,23 @@ fn strip_tags(html: &str) -> String {
             '>' => in_tag = false,
             c if !in_tag => out.push(c),
             _ => {}
+        }
+    }
+    out
+}
+
+/// The pages to open for the media elements in `nodes`, in order.
+fn media_links(nodes: &[note_core::html::Node]) -> Vec<String> {
+    let mut out = Vec::new();
+    for node in nodes {
+        if let note_core::html::Node::Element(e) = node {
+            if note_core::html::is_media(&e.tag) {
+                if let Some(src) = note_core::html::media_source(e) {
+                    out.push(note_core::html::media_link(&src));
+                }
+            } else {
+                out.extend(media_links(&e.children));
+            }
         }
     }
     out

@@ -325,6 +325,26 @@ pub enum BlockEditorEvent {
     Copied {
         markdown: String,
     },
+    /// Fork: a key for the host's completion list, while it is open
+    /// ([`BlockEditorState::set_completion_open`]).
+    CompletionKey(CompletionKey),
+    /// Fork: a right click on a misspelled word; the host shows its menu
+    /// (guesses, Learn) and may call [`BlockEditorState::replace_word`].
+    SpellingMenu {
+        block: BlockId,
+        range: Range<usize>,
+        word: String,
+        at: Point<Pixels>,
+    },
+}
+
+/// Keys a host's completion list takes while it is open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CompletionKey {
+    Up,
+    Down,
+    /// Enter or Tab.
+    Accept,
 }
 
 /// Which Enter action requests submission. Newline is the document-editor default.
@@ -423,6 +443,19 @@ pub struct BlockEditorState {
     pub(crate) table_hover: Vec<(BlockId, crate::TableLine)>,
     /// The pointer is on a table grip (grab cursor).
     pub(crate) grip_hover: bool,
+    /// Find and replace (fork): the query and its matches.
+    pub(crate) search: Option<super::search::Search>,
+    /// Pairs and smart punctuation while typing (fork, `typing.rs`).
+    pub(crate) typing: super::typing::TypingOptions,
+    /// Focus mode (fork): blocks other than the caret's are faded.
+    pub(crate) focus_mode: bool,
+    /// A host completion list is open: Enter, Tab, ↑ and ↓ go to it.
+    pub(crate) completion_open: bool,
+    /// Line numbers beside code blocks (fork, `codeblock.rs`).
+    pub(crate) code_line_numbers: bool,
+    /// Spelling (fork, `spell.rs`).
+    pub(crate) spell_checker: Option<super::spell::SpellChecker>,
+    pub(crate) spell_cache: Rc<RefCell<super::spell::SpellCache>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -491,6 +524,13 @@ impl BlockEditorState {
             table_menu: None,
             table_hover: Vec::new(),
             grip_hover: false,
+            search: None,
+            typing: Default::default(),
+            focus_mode: false,
+            completion_open: false,
+            code_line_numbers: false,
+            spell_checker: None,
+            spell_cache: Default::default(),
             _subscriptions: subscriptions,
         }
     }
@@ -581,7 +621,7 @@ impl BlockEditorState {
         self.model.break_coalescing();
     }
 
-    fn rule_on(&self, kind: super::input_rule::RuleKind) -> bool {
+    pub(crate) fn rule_on(&self, kind: super::input_rule::RuleKind) -> bool {
         self.input_rules.iter().any(|rule| rule.0 == kind)
             && self.input_rule_filter.as_ref().is_none_or(|filter| {
                 filter(
@@ -1002,7 +1042,7 @@ impl BlockEditorState {
         cx.notify();
     }
 
-    fn selection_changed(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn selection_changed(&mut self, cx: &mut Context<Self>) {
         self.reveal.set(true);
         self.pause_blink(cx);
         cx.emit(BlockEditorEvent::SelectionChanged);
@@ -1013,7 +1053,7 @@ impl BlockEditorState {
         self.blink_cursor.update(cx, |b, cx| b.pause(cx));
     }
 
-    fn edit(
+    pub(crate) fn edit(
         &mut self,
         origin: EditOrigin,
         f: impl FnOnce(&mut BlockEditorModel) -> Result<(), CommandError>,
@@ -1033,7 +1073,7 @@ impl BlockEditorState {
         }
     }
 
-    fn end_composition(&mut self) {
+    pub(crate) fn end_composition(&mut self) {
         self.marked = None;
         if std::mem::take(&mut self.composition_open) {
             self.model.history.commit_transaction();
@@ -1582,6 +1622,14 @@ impl BlockEditorState {
             pos
         };
         let inline = self.model.doc.inline(pos.block)?;
+        // Fork: a `[[wiki link]]` is a link to `wiki:<what is inside>`.
+        if let Some((range, _)) = note_core::links::wiki_links(inline.text())
+            .into_iter()
+            .find(|(r, _)| r.start <= pos.offset && pos.offset < r.end)
+        {
+            let url = SharedString::from(format!("wiki:{}", &inline.text()[range.start + 2..range.end - 2]));
+            return Some((pos.block, range, url));
+        }
         let url = inline.mark_after(pos.offset)?.link.as_ref()?.url.clone();
         let range = link_extent(inline, pos.offset, &url)?;
         Some((pos.block, range, url))
@@ -1633,7 +1681,7 @@ impl BlockEditorState {
                 _ => None,
             },
             BlockSelection::Text { anchor, head } if anchor == head => {
-                self.link_at_caret().map(|url| CaretObject::Link { url })
+                self.link_range_at_caret().map(|(_, _, url)| CaretObject::Link { url })
             }
             BlockSelection::Text { anchor, head } if anchor.block == head.block => {
                 let range = anchor.offset.min(head.offset)..anchor.offset.max(head.offset);
@@ -1727,7 +1775,15 @@ impl BlockEditorState {
 
     /// The url of the link at the caret (or the selection start).
     pub fn link_at_caret(&self) -> Option<SharedString> {
-        self.link_range_at_caret().map(|(_, _, url)| url)
+        self.link_range_at_caret().map(|(_, _, url)| url).or_else(|| {
+            // Fork: the `[[wiki link]]` holding the caret.
+            let caret = self.model.caret()?;
+            let text = self.model.doc.inline(caret.block)?.text();
+            let (range, _) = note_core::links::wiki_links(text)
+                .into_iter()
+                .find(|(r, _)| r.start <= caret.offset && caret.offset <= r.end)?;
+            Some(SharedString::from(format!("wiki:{}", &text[range.start + 2..range.end - 2])))
+        })
     }
 
     fn link_range_at_caret(&self) -> Option<(BlockId, Range<usize>, SharedString)> {
@@ -1764,7 +1820,7 @@ impl BlockEditorState {
         if self.readonly {
             return;
         }
-        let url = self.link_at_caret();
+        let url = self.link_range_at_caret().map(|(_, _, url)| url);
         cx.emit(BlockEditorEvent::EditLinkRequested { url });
     }
 
@@ -1885,6 +1941,80 @@ impl BlockEditorState {
             let pos = self.model.doc.clamp(pos);
             self.move_to(pos, extend, cx);
         }
+    }
+
+    /// Fork: the text of footnote `label` (`[^label]: text`), for its mark's
+    /// tooltip.
+    pub(crate) fn footnote_text(&self, label: &str) -> Option<String> {
+        let (_, source) = self.footnote_block(label)?;
+        let (_, text) = super::html::footnote_definition(&source)?;
+        Some(text.to_string())
+    }
+
+    fn footnote_block(&self, label: &str) -> Option<(BlockId, String)> {
+        let doc = &self.model.doc;
+        doc.leaves().iter().find_map(|id| match doc.get(*id).map(|e| &e.content) {
+            Some(super::document::BlockContent::Atom(super::document::AtomData::Custom(node))) => {
+                let source = node.as_text().to_string();
+                super::html::footnote_definition(&source)
+                    .is_some_and(|(l, _)| l == label)
+                    .then_some((*id, source))
+            }
+            _ => None,
+        })
+    }
+
+    /// Fork: select footnote `label`'s text and scroll to it. False when the
+    /// document has no such note.
+    pub fn select_footnote(&mut self, label: &str, cx: &mut Context<Self>) -> bool {
+        let Some((block, _)) = self.footnote_block(label) else { return false };
+        if self.model.set_selection(BlockSelection::Blocks { anchor: block, head: block }).is_err() {
+            return false;
+        }
+        self.selection_changed(cx);
+        true
+    }
+
+    /// Fork: the headings, (level, text), for a `[TOC]` block.
+    pub(crate) fn toc_headings(&self) -> Vec<(u8, String)> {
+        let doc = &self.model.doc;
+        doc.leaves()
+            .iter()
+            .filter_map(|id| match doc.kind(*id) {
+                Some(super::kind::BlockKindData::Heading { level, .. }) => {
+                    let text = doc.leaf_text(*id)?.replace(super::inline::ATOM_CHAR, "");
+                    let text = text.trim();
+                    (!text.is_empty()).then(|| (*level, text.to_string()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Fork: while a completion list is open, Enter, Tab, ↑ and ↓ are
+    /// emitted as [`BlockEditorEvent::CompletionKey`] instead.
+    pub fn set_completion_open(&mut self, open: bool) {
+        self.completion_open = open;
+    }
+
+    /// Fork: focus mode fades every block but the caret's.
+    pub fn set_focus_mode(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.focus_mode != on {
+            self.focus_mode = on;
+            cx.notify();
+        }
+    }
+
+    /// Fork: put the caret at a window point (where files were dropped).
+    /// Returns whether the point is over text.
+    pub fn place_caret_at(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) -> bool {
+        let hit = self.frame.borrow().hit_test(at);
+        let Some(pos) = hit else { return false };
+        self.goal_x = None;
+        self.end_composition();
+        let pos = self.model.doc.clamp(pos);
+        self.move_to(pos, false, cx);
+        true
     }
 
     /// Double-click: the word at the caret; triple-click: the whole block.
@@ -2172,6 +2302,9 @@ impl BlockEditorState {
 
     pub(crate) fn on_backspace(&mut self, _: &Backspace, _: &mut Window, cx: &mut Context<Self>) {
         self.end_composition();
+        if self.backspace_pair(cx) {
+            return;
+        }
         self.edit(EditOrigin::Backspace, |m| m.delete(false), cx);
     }
     pub(crate) fn on_delete(&mut self, _: &Delete, _: &mut Window, cx: &mut Context<Self>) {
@@ -2179,6 +2312,10 @@ impl BlockEditorState {
         self.edit(EditOrigin::DeleteForward, |m| m.delete(true), cx);
     }
     pub(crate) fn on_enter(&mut self, _: &Enter, _: &mut Window, cx: &mut Context<Self>) {
+        if self.completion_open {
+            cx.emit(BlockEditorEvent::CompletionKey(CompletionKey::Accept));
+            return;
+        }
         if self.readonly || self.is_composing() {
             return;
         }
@@ -2324,9 +2461,17 @@ impl BlockEditorState {
         self.horizontal(true, false, cx);
     }
     pub(crate) fn on_move_up(&mut self, _: &MoveUp, _: &mut Window, cx: &mut Context<Self>) {
+        if self.completion_open {
+            cx.emit(BlockEditorEvent::CompletionKey(CompletionKey::Up));
+            return;
+        }
         self.vertical(false, false, cx);
     }
     pub(crate) fn on_move_down(&mut self, _: &MoveDown, _: &mut Window, cx: &mut Context<Self>) {
+        if self.completion_open {
+            cx.emit(BlockEditorEvent::CompletionKey(CompletionKey::Down));
+            return;
+        }
         self.vertical(true, false, cx);
     }
     pub(crate) fn on_move_home(&mut self, _: &MoveHome, _: &mut Window, cx: &mut Context<Self>) {
@@ -2534,6 +2679,10 @@ impl BlockEditorState {
         self.toggle_mark(MarkKind::Code, cx);
     }
     pub(crate) fn on_indent(&mut self, _: &Indent, _: &mut Window, cx: &mut Context<Self>) {
+        if self.completion_open {
+            cx.emit(BlockEditorEvent::CompletionKey(CompletionKey::Accept));
+            return;
+        }
         let _ = self.run(EditorCommand::Indent, cx);
     }
     pub(crate) fn on_outdent(&mut self, _: &Outdent, _: &mut Window, cx: &mut Context<Self>) {
@@ -2694,7 +2843,7 @@ impl BlockEditorState {
     /// and `1. ` at the start of a plain paragraph. The conversion is its own
     /// undo group after the typing, so one undo reverts it and keeps the
     /// typed text.
-    fn apply_input_rule(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_input_rule(&mut self, cx: &mut Context<Self>) {
         use super::kind::BlockKindData;
         let Some(caret) = self.model.caret() else {
             return;
@@ -2795,7 +2944,7 @@ impl BlockEditorState {
 
     /// Link input rule: `[text](url)` typed, on the closing `)`, becomes
     /// `text` with a link mark. One undo group: undo restores the source.
-    fn apply_link_rule(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_link_rule(&mut self, cx: &mut Context<Self>) {
         let Some(caret) = self.model.caret() else {
             return;
         };
@@ -2843,7 +2992,7 @@ impl BlockEditorState {
     /// after an opening one in the same leaf turns the text between into
     /// code, italic, bold or strikethrough and drops the delimiters. One undo
     /// group of its own: undo restores the literal delimiters.
-    fn apply_mark_rule(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn apply_mark_rule(&mut self, cx: &mut Context<Self>) {
         let Some(caret) = self.model.caret() else {
             return;
         };
@@ -3058,6 +3207,11 @@ impl EntityInputHandler for BlockEditorState {
         }
         let composing = self.marked.is_some();
         self.select_marked_or(range16);
+        // Fork: pairs and smart punctuation (typing.rs).
+        if !composing && self.type_char(text, cx) {
+            self.end_composition();
+            return;
+        }
         let origin = if composing {
             EditOrigin::Ime
         } else {

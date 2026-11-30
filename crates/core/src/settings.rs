@@ -36,6 +36,45 @@ pub struct Settings {
     pub offer_default_app: bool,
     /// How slides look unless the document says otherwise.
     pub slides: SlideSettings,
+    /// Typing `(`, `[`, `{` or a quote adds its closing half.
+    pub auto_pair: bool,
+    /// `--` becomes —, `...` becomes …, and quotes curl.
+    pub smart_punctuation: bool,
+    /// The quotes smart punctuation types: "auto" (by language), "curly"
+    /// (“ ”), "guillemets" (« »), "low" („ “) or "straight" (" ").
+    pub quotes: String,
+    /// `:smile:` becomes 😄, and typing `:sm` offers emoji.
+    pub emoji_shortcodes: bool,
+    /// Misspelled words underlined (the system's dictionaries).
+    pub spell_check: bool,
+    /// Line numbers beside code blocks.
+    pub code_line_numbers: bool,
+    /// `^x^` is superscript.
+    pub superscript: bool,
+    /// `~x~` is subscript (GitHub reads it as strikethrough, so off unless
+    /// asked for).
+    pub subscript: bool,
+}
+
+/// The opening and closing quote marks for `style`; `language` decides
+/// "auto". `None`: straight quotes.
+pub fn quote_marks(style: &str, language: &str) -> Option<(char, char)> {
+    let style = if style == "auto" {
+        let lang = language.split(['-', '_']).next().unwrap_or_default();
+        match lang {
+            "ru" | "uk" | "fr" | "es" | "it" | "pt" | "ca" | "el" | "nb" | "be" | "kk" | "ar" | "fa" | "vi" => "guillemets",
+            "de" | "cs" | "sk" | "pl" | "ro" | "hr" | "hu" | "da" | "bg" | "lt" | "nl_be" => "low",
+            _ => "curly",
+        }
+    } else {
+        style
+    };
+    match style {
+        "guillemets" => Some(('«', '»')),
+        "low" => Some(('„', '“')),
+        "straight" => None,
+        _ => Some(('“', '”')),
+    }
 }
 
 /// Defaults for slides; a deck's own directives win.
@@ -85,6 +124,14 @@ impl Default for Settings {
             ai_models: Default::default(),
             offer_default_app: true,
             slides: SlideSettings::default(),
+            auto_pair: true,
+            smart_punctuation: true,
+            quotes: "auto".into(),
+            emoji_shortcodes: true,
+            spell_check: true,
+            code_line_numbers: false,
+            superscript: true,
+            subscript: false,
         }
     }
 }

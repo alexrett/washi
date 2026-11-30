@@ -79,9 +79,27 @@ pub struct UiState {
     pub window: Option<WindowRect>,
     /// Typewriter / zen mode: no chrome, caret line kept centered.
     pub typewriter: bool,
+    /// Focus mode: every block but the caret's faded.
+    pub focus_mode: bool,
     /// The assistant panel on the right.
     pub assistant_visible: bool,
     pub assistant_width: f32,
+    /// File → Open Recent and Quick Open, newest first.
+    pub recent_files: Vec<PathBuf>,
+    pub recent_folders: Vec<PathBuf>,
+}
+
+/// How many recent files and folders are kept.
+pub const RECENT_FILES: usize = 20;
+pub const RECENT_FOLDERS: usize = 10;
+
+impl UiState {
+    /// Put `path` first in `list`, keeping at most `max`.
+    pub fn remember(list: &mut Vec<PathBuf>, path: &std::path::Path, max: usize) {
+        list.retain(|p| p != path);
+        list.insert(0, path.to_path_buf());
+        list.truncate(max);
+    }
 }
 
 impl Default for UiState {
@@ -95,8 +113,11 @@ impl Default for UiState {
             sidebar_width: 240.0,
             window: None,
             typewriter: false,
+            focus_mode: false,
             assistant_visible: false,
             assistant_width: 340.0,
+            recent_files: Vec::new(),
+            recent_folders: Vec::new(),
         }
     }
 }

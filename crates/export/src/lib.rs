@@ -11,6 +11,7 @@
 mod assets;
 mod docx;
 mod html;
+pub mod pandoc;
 pub mod pdf;
 pub mod slides;
 
@@ -330,6 +331,20 @@ mod tests {
         assert_eq!(files.len(), 1);
         assert!(to_pdf(README, &options()).unwrap().starts_with(b"%PDF"));
         assert!(to_docx(README, &options()).is_ok());
+    }
+
+    #[test]
+    fn media_becomes_links_on_paper() {
+        let doc = "# Media\n\n<iframe src=\"https://www.youtube.com/embed/abc123\"></iframe>\n\n<video controls>\n  <source src=\"clip.mp4\">\n</video>\n";
+        let (typst, _) = pdf::to_typst(doc, &options());
+        assert!(typst.contains("https://www.youtube.com/watch?v=abc123"), "{typst}");
+        assert!(typst.contains("clip.mp4"));
+        assert!(to_pdf(doc, &options()).unwrap().starts_with(b"%PDF"));
+        let docx = to_docx(doc, &options()).unwrap();
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(docx)).unwrap();
+        let mut rels = String::new();
+        std::io::Read::read_to_string(&mut zip.by_name("word/_rels/document.xml.rels").unwrap(), &mut rels).unwrap();
+        assert!(rels.contains("watch?v=abc123") && rels.contains("clip.mp4"), "{rels}");
     }
 
     #[test]

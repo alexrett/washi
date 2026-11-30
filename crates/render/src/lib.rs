@@ -180,6 +180,12 @@ mod tests {
     }
 
     #[test]
+    fn renders_chemistry() {
+        let out = math(r"\ce{2H2 + O2 -> 2H2O}", true, "#000");
+        assert!(out.as_ref().as_ref().expect("mhchem").width > 1.);
+    }
+
+    #[test]
     fn bad_math_is_an_error() {
         assert!(math(r"\frac{1}{", true, "#000").as_ref().is_err());
     }

@@ -45,6 +45,8 @@ extern crate gpui_kit as gpui;
 
 pub mod alert;
 pub mod html;
+pub use html::set_scripts;
+mod codeblock;
 mod command;
 mod cull;
 mod direct;
@@ -64,9 +66,11 @@ mod order;
 mod position;
 pub mod preview;
 mod projection;
+mod search;
 mod selection;
 mod serialize;
 mod slice;
+mod spell;
 mod state;
 mod step;
 mod style;
@@ -74,6 +78,7 @@ mod support;
 pub(crate) mod table;
 mod table_ui;
 mod transaction;
+mod typing;
 mod undo;
 
 #[cfg(test)]
@@ -91,7 +96,11 @@ pub use input_rule::InputRule;
 /// Shows or hides the optional toolbar. Unbound by default; bind it in the
 /// `"BlockEditor"` key context, e.g. `KeyBinding::new("cmd-shift-t", ToggleToolbar, Some("BlockEditor"))`.
 pub use state::ToggleToolbar;
-pub use state::{BlockEditorEvent, BlockEditorState, CaretObject, ClipboardPolicy, PasteRequest, SubmitPolicy};
+pub use state::{BlockEditorEvent, BlockEditorState, CaretObject, ClipboardPolicy, CompletionKey, PasteRequest, SubmitPolicy};
+pub use codeblock::CodeBlockAtCaret;
+pub use search::SearchStatus;
+pub use spell::SpellChecker;
+pub use typing::TypingOptions;
 pub use style::BlockEditorStyle;
 pub use table::{TableEdit, TableLine};
 pub use toolbar::EditorToolbar;

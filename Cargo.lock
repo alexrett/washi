@@ -1804,7 +1804,7 @@ dependencies = [
 
 [[package]]
 name = "editor"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "anyhow",
  "gpui-kit",
@@ -1833,6 +1833,15 @@ dependencies = [
  "toml 1.2.3+spec-1.1.0",
  "vswhom",
  "winreg",
+]
+
+[[package]]
+name = "emojis"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "589871e639330783bc20ad89d32ac1b049e02c273d96c907ca27478c8bc674a2"
+dependencies = [
+ "phf 0.13.1",
 ]
 
 [[package]]
@@ -5439,9 +5448,10 @@ dependencies = [
 
 [[package]]
 name = "note-core"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "dirs 6.0.0",
+ "emojis",
  "html-to-markdown-rs",
  "html5ever 0.27.0",
  "markdown",
@@ -5453,7 +5463,7 @@ dependencies = [
 
 [[package]]
 name = "note-export"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "base64 0.22.1",
  "docx-rs",
@@ -5473,7 +5483,7 @@ dependencies = [
 
 [[package]]
 name = "note-l10n"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "core-foundation 0.10.1",
  "serde_json",
@@ -5481,7 +5491,7 @@ dependencies = [
 
 [[package]]
 name = "note-render"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "merman",
  "ratex-layout",
@@ -5924,6 +5934,20 @@ dependencies = [
  "block2 0.6.2",
  "dispatch2",
  "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
+name = "objc2-pdf-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c14ed801ae810c6ba487cedd7616bb48f9a8e37940042f57e862538e2c7db117"
+dependencies = [
+ "bitflags 2.13.2",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
  "objc2-foundation 0.3.2",
 ]
 
@@ -10235,7 +10259,7 @@ dependencies = [
 
 [[package]]
 name = "washi"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -10251,8 +10275,10 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
+ "objc2-pdf-kit",
  "objc2-uniform-type-identifiers",
  "raw-window-handle",
+ "serde",
  "serde_json",
  "ureq",
  "washi-ai",
@@ -10261,14 +10287,14 @@ dependencies = [
 
 [[package]]
 name = "washi-ai"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "washi-git"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "tempfile",
 ]
@@ -11548,7 +11574,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "1.4.2"
+version = "1.5.0"
 dependencies = [
  "resvg 0.45.1",
  "serde_json",

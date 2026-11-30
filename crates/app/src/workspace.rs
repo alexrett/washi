@@ -15,12 +15,15 @@ use gpui_kit::component::{ActiveTheme, Icon};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use markdown_editor::BlockEditor;
-use note_core::session::{Loaded, Session, SessionStore, UiState, WindowRect};
+use note_core::session::{Loaded, RECENT_FILES, RECENT_FOLDERS, Session, SessionStore, UiState, WindowRect};
 use note_core::stats::TextStats;
 
 use crate::actions::*;
 use crate::document::{Conflict, Document, DocumentEvent};
 use crate::filetree::FileTree;
+use crate::find::{FindBar, FindEvent};
+use crate::folder_search::{FolderSearch, FolderSearchEvent};
+use crate::quick_open::{QuickOpen as QuickOpenPalette, QuickOpenEvent};
 use crate::presenter::snippets::Layout;
 use crate::tip::tip;
 use crate::watch::Watcher;
@@ -85,6 +88,16 @@ impl FlushJob {
     }
 }
 
+/// A right-clicked misspelled word and what to offer for it.
+struct SpellMenu {
+    doc: WeakEntity<Document>,
+    block: markdown_editor::BlockId,
+    range: std::ops::Range<usize>,
+    word: String,
+    at: Point<Pixels>,
+    guesses: Vec<String>,
+}
+
 /// The panel whose edge is being dragged.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Panel {
@@ -96,6 +109,7 @@ enum Panel {
 enum SidebarTab {
     Files,
     Outline,
+    Search,
 }
 
 pub struct Workspace {
@@ -123,6 +137,20 @@ pub struct Workspace {
     stats_task: Option<Task<()>>,
     assistant: Entity<crate::assistant::Assistant>,
     git: Entity<crate::git_panel::GitPanel>,
+    /// The find bar over the document (⌘F).
+    find: Option<Entity<FindBar>>,
+    /// The sidebar's Search tab (⇧⌘F).
+    folder_search: Entity<FolderSearch>,
+    /// Quick Open (⌘P), while it shows.
+    quick_open: Option<Entity<QuickOpenPalette>>,
+    /// The completion list at the caret (`[[` notes, `:` emoji).
+    completion: Option<crate::complete::Completion>,
+    /// The open folder's notes, for `[[` completion: (root, notes).
+    notes_cache: Option<(PathBuf, Vec<PathBuf>)>,
+    /// The menu for a misspelled word (right click).
+    spell_menu: Option<SpellMenu>,
+    /// The code block language list, while it shows.
+    lang_picker: Option<Entity<crate::code_lang::LangPicker>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -165,6 +193,11 @@ impl Workspace {
         let weak = cx.entity().downgrade();
         let assistant = cx.new(|cx| crate::assistant::Assistant::new(weak, window, cx));
         let git = cx.new(|cx| crate::git_panel::GitPanel::new(window, cx));
+        let folder_search = cx.new(|cx| FolderSearch::new(window, cx));
+        subscriptions.push(cx.subscribe_in(&folder_search, window, |this, _, event: &FolderSearchEvent, window, cx| {
+            let FolderSearchEvent::Open { path, query, case_sensitive, range } = event;
+            this.open_search_result(path.clone(), query.clone(), *case_sensitive, range.clone(), window, cx);
+        }));
         let mut this = Self {
             persist: Arc::new(Persist {
                 store,
@@ -188,6 +221,13 @@ impl Workspace {
             stats_task: None,
             assistant,
             git,
+            find: None,
+            folder_search,
+            quick_open: None,
+            completion: None,
+            notes_cache: None,
+            spell_menu: None,
+            lang_picker: None,
             _subscriptions: subscriptions,
         };
 
@@ -244,7 +284,9 @@ impl Workspace {
 
         this.update_watches(cx);
         let root = this.tree.as_ref().map(|t| t.root.clone());
-        this.git.update(cx, |git, cx| git.set_root(root, cx));
+        this.git.update(cx, |git, cx| git.set_root(root.clone(), cx));
+        this.folder_search.update(cx, |s, cx| s.set_root(root, cx));
+        this.sync_recent(cx);
         this.focus_active(window, cx);
         this.flush(cx);
         this
@@ -270,17 +312,63 @@ impl Workspace {
         }
         let sub = cx.subscribe_in(&entity, window, |this, doc, event: &DocumentEvent, window, cx| {
             match event {
-                DocumentEvent::Edited => this.schedule_flush(cx),
+                DocumentEvent::Edited => {
+                    this.schedule_flush(cx);
+                    if this.active_doc() == Some(doc) {
+                        this.update_completion(true, cx);
+                    }
+                }
                 DocumentEvent::StateChanged => {
                     this.update_watches(cx);
                     this.schedule_flush(cx);
+                }
+                DocumentEvent::CompletionKey(key) => {
+                    if let Some(completion) = this.completion.as_mut() {
+                        match key {
+                            markdown_editor::CompletionKey::Up => completion.move_selection(-1),
+                            markdown_editor::CompletionKey::Down => completion.move_selection(1),
+                            markdown_editor::CompletionKey::Accept => {
+                                let ix = completion.selected;
+                                this.accept_completion(ix, window, cx);
+                            }
+                        }
+                        cx.notify();
+                    }
+                    return;
+                }
+                DocumentEvent::SpellingMenu(block, range, word, at) => {
+                    let text = doc
+                        .read(cx)
+                        .editor
+                        .read(cx)
+                        .model()
+                        .document()
+                        .leaves()
+                        .find(|l| l.id() == *block)
+                        .and_then(|l| l.text().map(str::to_string))
+                        .unwrap_or_default();
+                    let guesses = crate::spelling::guesses(&text, range.clone());
+                    this.spell_menu = Some(SpellMenu {
+                        doc: doc.downgrade(),
+                        block: *block,
+                        range: range.clone(),
+                        word: word.clone(),
+                        at: *at,
+                        guesses,
+                    });
+                    cx.notify();
+                    return;
                 }
                 DocumentEvent::LinkClicked(url) => {
                     this.follow_link(doc.clone(), url, window, cx);
                     return;
                 }
                 DocumentEvent::LinkHovered(url) => {
-                    let url = url.as_ref().map(|u| u.to_string());
+                    // A wiki link reads as written.
+                    let url = url.as_ref().map(|u| match u.strip_prefix("wiki:") {
+                        Some(inner) => format!("[[{inner}]]"),
+                        None => u.to_string(),
+                    });
                     if this.hovered_link != url {
                         this.hovered_link = url;
                         cx.notify();
@@ -288,6 +376,9 @@ impl Workspace {
                     return;
                 }
                 DocumentEvent::CaretMoved => {
+                    if this.completion.is_some() {
+                        this.update_completion(false, cx);
+                    }
                     if this.ui.typewriter && this.active_doc() == Some(doc) {
                         // The caret's new place is known after the next layout.
                         let doc = doc.downgrade();
@@ -617,6 +708,9 @@ impl Workspace {
                 {
                     tree.reveal(&path);
                 }
+                self.hovered_link = None;
+                UiState::remember(&mut self.ui.recent_files, &path, RECENT_FILES);
+                self.sync_recent(cx);
                 self.status = SharedString::default();
             }
             Err(e) => self.status = tf("status.open_failed", &[("error", &e)]).into(),
@@ -648,6 +742,7 @@ impl Workspace {
     fn activate(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         if ix < self.docs.len() {
             self.active = ix;
+            self.hovered_link = None;
             self.focus_active(window, cx);
             self.schedule_flush(cx);
             cx.notify();
@@ -847,6 +942,9 @@ impl Workspace {
         }
         self.tree = Some(tree);
         self.git.update(cx, |git, cx| git.set_root(Some(root.clone()), cx));
+        self.folder_search.update(cx, |s, cx| s.set_root(Some(root.clone()), cx));
+        UiState::remember(&mut self.ui.recent_folders, &root, RECENT_FOLDERS);
+        self.sync_recent(cx);
         self.ui.sidebar_root = Some(root);
         self.ui.sidebar_visible = true;
         self.ui.sidebar_tab = "files".into();
@@ -862,7 +960,11 @@ impl Workspace {
         }
         self.tree = None;
         self.git.update(cx, |git, cx| git.set_root(None, cx));
+        self.folder_search.update(cx, |s, cx| s.set_root(None, cx));
         self.ui.sidebar_root = None;
+        if self.ui.sidebar_tab == "search" {
+            self.ui.sidebar_tab = "files".into();
+        }
         self.update_watches(cx);
         self.schedule_flush(cx);
         cx.notify();
@@ -1019,8 +1121,353 @@ impl Workspace {
                 return;
             }
             doc.update(cx, |doc, cx| doc.toggle_source(window, cx));
+            // The other view has its own search: run the query there.
+            if let Some(find) = self.find.clone() {
+                find.update(cx, |f, cx| f.search(cx));
+            }
             Document::focus(&doc, window, cx);
         }
+    }
+
+    // ---- find, folder search, quick open, recent ------------------------------
+
+    fn open_find(&mut self, replace: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        // Text selected in the document becomes the query (not the match
+        // the bar itself selected).
+        let text = doc
+            .read(cx)
+            .has_focus(window, cx)
+            .then(|| doc.read(cx).selection_for_find(cx))
+            .flatten();
+        let find = match self.find.clone() {
+            Some(find) => find,
+            None => {
+                let find = cx.new(|cx| FindBar::new(window, cx));
+                self._subscriptions.push(cx.subscribe_in(&find, window, |this, _, event: &FindEvent, window, cx| match event {
+                    FindEvent::Close => this.close_find(window, cx),
+                }));
+                self.find = Some(find.clone());
+                find
+            }
+        };
+        find.update(cx, |f, cx| {
+            f.set_document(&doc, cx);
+            f.show(replace, text, window, cx);
+        });
+        cx.notify();
+    }
+
+    fn close_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(find) = self.find.take() {
+            find.update(cx, |f, cx| f.end(cx));
+        }
+        self.focus_active(window, cx);
+        cx.notify();
+    }
+
+    fn on_find(&mut self, _: &Find, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_find(false, window, cx);
+    }
+
+    fn on_find_replace(&mut self, _: &FindReplace, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_find(true, window, cx);
+    }
+
+    fn on_find_next(&mut self, _: &FindNext, window: &mut Window, cx: &mut Context<Self>) {
+        match self.find.clone() {
+            Some(find) => find.update(cx, |f, cx| f.step(true, cx)),
+            None => self.open_find(false, window, cx),
+        }
+    }
+
+    fn on_find_previous(&mut self, _: &FindPrevious, window: &mut Window, cx: &mut Context<Self>) {
+        match self.find.clone() {
+            Some(find) => find.update(cx, |f, cx| f.step(false, cx)),
+            None => self.open_find(false, window, cx),
+        }
+    }
+
+    /// ⇧⌘F: the sidebar's Search tab, with the selection as the query.
+    fn on_search_folder(&mut self, _: &SearchFolder, window: &mut Window, cx: &mut Context<Self>) {
+        let text = self
+            .active_doc()
+            .filter(|d| d.read(cx).has_focus(window, cx))
+            .and_then(|d| d.read(cx).selection_for_find(cx));
+        self.ui.sidebar_visible = true;
+        self.ui.typewriter = false;
+        self.ui.sidebar_tab = "search".into();
+        self.folder_search.update(cx, |s, cx| s.focus(text, window, cx));
+        self.schedule_flush(cx);
+        cx.notify();
+    }
+
+    /// A folder-search result was clicked: open the note there, with the
+    /// find bar holding the same query.
+    fn open_search_result(&mut self, path: PathBuf, query: String, case_sensitive: bool, range: std::ops::Range<usize>, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_path(path.clone(), window, cx);
+        let Some(doc) = self.active_doc().cloned() else { return };
+        let canonical = std::fs::canonicalize(&path).unwrap_or(path);
+        if doc.read(cx).path.as_deref() != Some(canonical.as_path()) {
+            return;
+        }
+        doc.update(cx, |d, cx| d.reveal_match(&query, case_sensitive, range, cx));
+        if self.find.is_none() {
+            let find = cx.new(|cx| FindBar::new(window, cx));
+            self._subscriptions.push(cx.subscribe_in(&find, window, |this, _, event: &FindEvent, window, cx| match event {
+                FindEvent::Close => this.close_find(window, cx),
+            }));
+            self.find = Some(find);
+        }
+        if let Some(find) = self.find.clone() {
+            find.update(cx, |f, cx| {
+                f.set_document(&doc, cx);
+                f.set_query(&query, case_sensitive, window, cx);
+            });
+        }
+        Document::focus(&doc, window, cx);
+        cx.notify();
+    }
+
+    fn on_quick_open(&mut self, _: &QuickOpen, window: &mut Window, cx: &mut Context<Self>) {
+        if self.quick_open.take().is_some() {
+            self.focus_active(window, cx);
+            cx.notify();
+            return;
+        }
+        let root = self.tree.as_ref().map(|t| t.root.clone());
+        let recent = self.ui.recent_files.clone();
+        let palette = cx.new(|cx| QuickOpenPalette::new(root, recent, window, cx));
+        self._subscriptions.push(cx.subscribe_in(&palette, window, |this, _, event: &QuickOpenEvent, window, cx| {
+            this.quick_open = None;
+            match event {
+                QuickOpenEvent::Open(path) => this.open_paths(vec![path.clone()], window, cx),
+                QuickOpenEvent::Dismiss => this.focus_active(window, cx),
+            }
+            cx.notify();
+        }));
+        self.quick_open = Some(palette);
+        cx.notify();
+    }
+
+    fn on_open_recent(&mut self, action: &OpenRecent, window: &mut Window, cx: &mut Context<Self>) {
+        let path = PathBuf::from(&action.path);
+        if !path.exists() {
+            self.ui.recent_files.retain(|p| *p != path);
+            self.ui.recent_folders.retain(|p| *p != path);
+            self.sync_recent(cx);
+            self.status = tf("status.open_failed", &[("error", &tilde(&path))]).into();
+            cx.notify();
+            return;
+        }
+        self.open_paths(vec![path], window, cx);
+    }
+
+    fn on_clear_recent(&mut self, _: &ClearRecent, _: &mut Window, cx: &mut Context<Self>) {
+        self.ui.recent_files.clear();
+        self.ui.recent_folders.clear();
+        self.sync_recent(cx);
+        self.schedule_flush(cx);
+    }
+
+    /// Files dropped on the window. Notes and folders open; on the page,
+    /// other files go into the document (pictures shown, the rest linked).
+    fn drop_paths(&mut self, paths: Vec<PathBuf>, on_page: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let (open, insert): (Vec<PathBuf>, Vec<PathBuf>) = paths
+            .into_iter()
+            .partition(|p| p.is_dir() || note_core::filekind::is_markdown_path(p));
+        if !insert.is_empty() {
+            match self.active_doc().cloned() {
+                Some(doc) if on_page && doc.read(cx).text_only.is_none() => {
+                    let at = window.mouse_position();
+                    doc.update(cx, |d, cx| d.drop_files(&insert, at, window, cx));
+                    Document::focus(&doc, window, cx);
+                }
+                _ => {
+                    // Off the page: other text files open as tabs.
+                    let texts: Vec<PathBuf> = insert.into_iter().filter(|p| !crate::document::is_picture(p)).collect();
+                    self.open_paths(texts, window, cx);
+                }
+            }
+        }
+        self.open_paths(open, window, cx);
+        cx.notify();
+    }
+
+    /// Offer completions for what is typed before the caret. `typed`: the
+    /// text changed (a list may open); otherwise only one already open
+    /// follows the caret or closes.
+    fn update_completion(&mut self, typed: bool, cx: &mut Context<Self>) {
+        if !typed && self.completion.is_none() {
+            return;
+        }
+        let Some(doc) = self.active_doc().cloned() else { return };
+        let prefix = doc.read(cx).editor.read(cx).caret_prefix().map(str::to_string);
+        let Some(prefix) = prefix.filter(|_| doc.read(cx).source_view.is_none()) else {
+            self.completion = None;
+            cx.notify();
+            return;
+        };
+        let root = self.tree.as_ref().map(|t| t.root.clone());
+        let wiki = crate::complete::wiki_query(&prefix).is_some();
+        if wiki && let Some(root) = &root {
+            // The notes are listed when a `[[` starts, then reused.
+            let stale = self.notes_cache.as_ref().is_none_or(|(r, _)| r != root)
+                || crate::complete::wiki_query(&prefix) == Some("");
+            if stale {
+                self.notes_cache = Some((root.clone(), note_core::search::notes_in(root, 20_000)));
+            }
+        }
+        let notes = match (&self.notes_cache, &root) {
+            (Some((r, notes)), Some(root)) if r == root => notes.clone(),
+            _ => doc
+                .read(cx)
+                .path
+                .as_deref()
+                .and_then(Path::parent)
+                .map(|dir| note_core::search::notes_in(dir, 2_000))
+                .unwrap_or_default(),
+        };
+        let emoji = crate::appearance::AppSettings::get(cx).emoji_shortcodes;
+        let next = crate::complete::complete(&prefix, &notes, root.as_deref(), emoji);
+        // Keep the choice while the same kind of list stays open.
+        self.completion = match (next, self.completion.take()) {
+            (Some(mut next), Some(old)) if old.kind == next.kind => {
+                next.selected = old.selected.min(next.items.len().saturating_sub(1));
+                Some(next)
+            }
+            (next, _) if typed => next,
+            _ => None,
+        };
+        cx.notify();
+    }
+
+    /// Put completion `index` in place of the typed query.
+    fn accept_completion(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(completion) = self.completion.take() else { return };
+        let Some(item) = completion.items.get(index).cloned() else { return };
+        let Some(doc) = self.active_doc().cloned() else { return };
+        let editor = doc.read(cx).editor.clone();
+        editor.update(cx, |state, cx| {
+            let Ok(mut range) = state.capture_suffix(completion.replace) else { return };
+            // A `[[` typed with pairs on already has its `]]`.
+            let closed = state
+                .model()
+                .caret()
+                .and_then(|c| state.model().document().leaves().find(|l| l.id() == c.block).and_then(|l| l.text().map(|t| t[c.offset..].starts_with("]]"))))
+                .unwrap_or(false);
+            let text = match completion.kind {
+                crate::complete::Kind::Wiki if !closed => format!("{}]]", item.insert),
+                _ => item.insert.clone(),
+            };
+            if state.replace_captured(&mut range, &text, cx).is_ok()
+                && completion.kind == crate::complete::Kind::Wiki
+                && closed
+                && let Some(caret) = state.model().caret()
+            {
+                let after = markdown_editor::BlockPosition::new(caret.block, caret.offset + 2);
+                let _ = state.set_selection(markdown_editor::BlockSelection::caret(after), cx);
+            }
+        });
+        Document::focus(&doc, window, cx);
+        cx.notify();
+    }
+
+    /// The spelling menu's choice: a guess replaces the word; otherwise the
+    /// word is learned (`learn`) or ignored for this session.
+    fn fix_spelling(&mut self, guess: Option<String>, learn: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(menu) = self.spell_menu.take() else { return };
+        let Some(doc) = menu.doc.upgrade() else { return };
+        let editor = doc.read(cx).editor.clone();
+        match guess {
+            Some(guess) => editor.update(cx, |e, cx| e.replace_word(menu.block, menu.range.clone(), &guess, cx)),
+            None => {
+                if learn {
+                    crate::spelling::learn(&menu.word);
+                } else {
+                    crate::spelling::ignore(&menu.word);
+                }
+                // Every open document checks again.
+                for doc in &self.docs {
+                    let editor = doc.read(cx).editor.clone();
+                    editor.update(cx, |e, cx| e.recheck_spelling(cx));
+                }
+            }
+        }
+        Document::focus(&doc, window, cx);
+        cx.notify();
+    }
+
+    /// The language button on the code block with the caret, and its list.
+    fn render_code_language(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let Some(doc) = self.active_doc().cloned() else { return Vec::new() };
+        if doc.read(cx).source_view.is_some() {
+            return Vec::new();
+        }
+        let editor = doc.read(cx).editor.clone();
+        let focused = doc.read(cx).has_focus(window, cx) || self.lang_picker.is_some();
+        let Some(block) = editor.read(cx).code_block_at_caret().filter(|_| focused) else {
+            self.lang_picker = None;
+            return Vec::new();
+        };
+        let theme = cx.theme().clone();
+        let label = block.lang.clone().filter(|l| !l.is_empty()).unwrap_or_else(|| t("code.language").to_string());
+        // Over the block's own language label, in its top-right corner.
+        let at = point(block.bounds.right() - px(6.), block.bounds.top() + px(4.));
+        let current = block.lang.clone();
+        let button = div()
+            .id("code-language")
+            .occlude()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap(px(4.))
+            .min_w(px(64.))
+            .justify_end()
+            .px(px(8.))
+            .py(px(2.))
+            .rounded(px(6.))
+            .bg(theme.secondary)
+            .text_size(px(11.5))
+            .text_color(theme.muted_foreground)
+            .cursor_pointer()
+            .hover(|s| s.text_color(theme.foreground).bg(theme.secondary_hover))
+            .tooltip(tip(t("code.choose_language"), None))
+            .on_mouse_down(MouseButton::Left, cx.listener(move |this, _, window, cx| {
+                cx.stop_propagation();
+                if this.lang_picker.take().is_some() {
+                    cx.notify();
+                    return;
+                }
+                let picker = cx.new(|cx| crate::code_lang::LangPicker::new(current.as_deref(), window, cx));
+                this._subscriptions.push(cx.subscribe_in(&picker, window, |this, _, event: &crate::code_lang::LangEvent, window, cx| {
+                    this.lang_picker = None;
+                    if let Some(doc) = this.active_doc().cloned() {
+                        if let crate::code_lang::LangEvent::Pick(lang) = event {
+                            let editor = doc.read(cx).editor.clone();
+                            let lang = lang.clone();
+                            editor.update(cx, |e, cx| e.set_code_language(lang, cx));
+                        }
+                        Document::focus(&doc, window, cx);
+                    }
+                    cx.notify();
+                }));
+                this.lang_picker = Some(picker);
+                cx.notify();
+            }))
+            .child(label)
+            .child(Icon::new(IconName::ChevronDown).size(px(11.)));
+        let mut out = vec![deferred(anchored().anchor(Anchor::TopRight).position(at).child(button)).with_priority(1).into_any_element()];
+        if let Some(picker) = self.lang_picker.clone() {
+            let below = point(block.bounds.right() - px(6.), block.bounds.top() + px(30.));
+            out.push(deferred(anchored().anchor(Anchor::TopRight).position(below).snap_to_window_with_margin(px(8.)).child(picker)).with_priority(2).into_any_element());
+        }
+        out
+    }
+
+    /// File → Open Recent shows what the session remembers.
+    fn sync_recent(&self, cx: &mut Context<Self>) {
+        crate::keys::RecentMenu::set(self.ui.recent_files.clone(), self.ui.recent_folders.clone(), cx);
     }
 
     // ---- links --------------------------------------------------------------
@@ -1031,8 +1478,52 @@ impl Workspace {
     fn follow_link(&mut self, doc: Entity<Document>, url: &str, window: &mut Window, cx: &mut Context<Self>) {
         use note_core::links::{Target, resolve};
         let dir = doc.read(cx).path.as_deref().and_then(Path::parent).map(Path::to_path_buf);
+        // `[[note]]`, `[[note#Heading]]`, `[[note|text]]`.
+        if let Some(inner) = url.strip_prefix("wiki:") {
+            let Some((_, link)) = note_core::links::wiki_links(&format!("[[{inner}]]")).into_iter().next() else { return };
+            if link.target.is_empty() {
+                if let Some(heading) = link.heading {
+                    self.go_to_heading(&doc, &heading, window, cx);
+                }
+                return;
+            }
+            let root = self.tree.as_ref().map(|t| t.root.clone());
+            match note_core::links::find_note(&link.target, dir.as_deref(), root.as_deref()) {
+                Some(path) => {
+                    self.open_path(path, window, cx);
+                    if let (Some(heading), Some(opened)) = (link.heading, self.active_doc().cloned()) {
+                        self.go_to_heading(&opened, &heading, window, cx);
+                    }
+                }
+                // No such note yet: make it next to this one, as wiki apps do.
+                None => match dir.as_deref().map(|d| note_core::links::new_note_path(d, &link.target)) {
+                    Some(Ok(path)) => {
+                        self.open_path(path, window, cx);
+                        self.status = tf("status.wiki_created", &[("name", &link.target)]).into();
+                        cx.notify();
+                    }
+                    Some(Err(e)) => {
+                        self.status = tf("status.open_failed", &[("error", &e)]).into();
+                        cx.notify();
+                    }
+                    None => {
+                        self.status = tf("status.wiki_missing", &[("name", &link.target)]).into();
+                        cx.notify();
+                    }
+                },
+            }
+            return;
+        }
         match resolve(url, dir.as_deref()) {
             Target::Web(url) => cx.open_url(&url),
+            // A footnote mark: its note.
+            Target::Heading(heading) if url.starts_with("#fn-") => {
+                let label = &url["#fn-".len()..];
+                let found = doc.update(cx, |d, cx| d.editor.update(cx, |e, cx| e.select_footnote(label, cx)));
+                if !found {
+                    self.go_to_heading(&doc, &heading, window, cx);
+                }
+            }
             Target::Heading(heading) => self.go_to_heading(&doc, &heading, window, cx),
             Target::File { path, .. } if path.is_relative() => {
                 self.status = tf("status.link_unsaved", &[("url", &url)]).into();
@@ -1114,10 +1605,16 @@ impl Workspace {
             mono_font_family: settings.mono_font_family.clone(),
             slides: settings.slides.clone(),
         };
-        Some((doc.file_text(cx), options))
+        let text = note_core::links::expand_wiki_links(&doc.file_text(cx));
+        let text = note_core::scripts::expand(&text, settings.superscript, settings.subscript);
+        Some((text, options))
     }
 
     fn export(&mut self, format: ExportFormat, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(format, ExportFormat::Pandoc(_)) && note_export::pandoc::find().is_none() {
+            self.offer_pandoc(Some(format), window, cx);
+            return;
+        }
         let Some((markdown, options)) = self.export_input(cx) else { return };
         let title = options.title.clone();
         let dir = options
@@ -1143,6 +1640,7 @@ impl Workspace {
                         ExportFormat::Docx => note_export::to_docx(&markdown, &options),
                         ExportFormat::Pdf => note_export::to_pdf(&markdown, &options),
                         ExportFormat::Slides => note_export::slides::to_pdf(&markdown, &options),
+                        ExportFormat::Pandoc(to) => note_export::pandoc::convert(&markdown, &options, to),
                     }?;
                     note_core::fsio::write_atomic(&target, &bytes).map_err(|e| e.to_string())?;
                     Ok::<PathBuf, String>(target)
@@ -1156,6 +1654,80 @@ impl Workspace {
                     }
                     Err(e) => tf("status.export_failed", &[("error", &e)]).into(),
                 };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// File → Print: the document typeset as for PDF export, then the
+    /// system print panel.
+    fn on_print(&mut self, _: &Print, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((markdown, options)) = self.export_input(cx) else { return };
+        let title = options.title.clone();
+        self.status = t("status.preparing_print").into();
+        cx.notify();
+        cx.spawn_in(window, async move |this, cx| {
+            let pdf = cx
+                .background_spawn(async move { note_export::to_pdf(&markdown, &options) })
+                .await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                let result = pdf.and_then(|pdf| crate::print::print_pdf(&pdf, &title, window));
+                this.status = match result {
+                    Ok(()) => SharedString::default(),
+                    Err(e) => tf("status.print_failed", &[("error", &e)]).into(),
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Pandoc is missing: offer to download it, then go on with `then`.
+    fn offer_pandoc(&mut self, then: Option<ExportFormat>, window: &mut Window, cx: &mut Context<Self>) {
+        let answer = window.prompt(
+            PromptLevel::Info,
+            t("dialog.pandoc"),
+            Some(t("dialog.pandoc.detail")),
+            &[t("dialog.pandoc.download"), t("dialog.cancel")],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            if answer.await != Ok(0) {
+                return;
+            }
+            let _ = this.update_in(cx, |this, window, cx| this.install_pandoc(then, window, cx));
+        })
+        .detach();
+    }
+
+    /// Download Pandoc into the app's folder, showing progress in the status
+    /// bar; then export as `then`, if given.
+    fn install_pandoc(&mut self, then: Option<ExportFormat>, window: &mut Window, cx: &mut Context<Self>) {
+        self.status = t("status.pandoc_downloading").into();
+        cx.notify();
+        let (tx, mut rx) = futures::channel::mpsc::unbounded::<u64>();
+        let task = cx.background_spawn(async move { crate::pandoc_setup::install(move |mb| { let _ = tx.unbounded_send(mb); }) });
+        cx.spawn_in(window, async move |this, cx| {
+            let progress = async {
+                while let Some(mb) = rx.next().await {
+                    let _ = this.update(cx, |this, cx| {
+                        this.status = tf("status.pandoc_progress", &[("mb", &mb)]).into();
+                        cx.notify();
+                    });
+                }
+            };
+            let (result, _) = futures::join!(task, progress);
+            let _ = this.update_in(cx, |this, window, cx| {
+                match result {
+                    Ok(_) => {
+                        this.status = t("status.pandoc_ready").into();
+                        if let Some(format) = then {
+                            this.export(format, window, cx);
+                        }
+                    }
+                    Err(e) => this.status = tf("status.pandoc_failed", &[("error", &e)]).into(),
+                }
                 cx.notify();
             });
         })
@@ -1208,6 +1780,18 @@ impl Workspace {
     }
     fn on_export_pdf(&mut self, _: &ExportPdf, window: &mut Window, cx: &mut Context<Self>) {
         self.export(ExportFormat::Pdf, window, cx);
+    }
+    fn on_export_epub(&mut self, _: &ExportEpub, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Pandoc("epub"), window, cx);
+    }
+    fn on_export_latex(&mut self, _: &ExportLatex, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Pandoc("latex"), window, cx);
+    }
+    fn on_export_odt(&mut self, _: &ExportOdt, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Pandoc("odt"), window, cx);
+    }
+    fn on_export_rtf(&mut self, _: &ExportRtf, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Pandoc("rtf"), window, cx);
     }
     fn on_export_slides(&mut self, _: &ExportSlides, window: &mut Window, cx: &mut Context<Self>) {
         self.export(ExportFormat::Slides, window, cx);
@@ -1411,6 +1995,12 @@ impl Workspace {
                 }
             });
         }
+        self.schedule_flush(cx);
+        cx.notify();
+    }
+
+    fn on_toggle_focus_mode(&mut self, _: &ToggleFocusMode, _: &mut Window, cx: &mut Context<Self>) {
+        self.ui.focus_mode = !self.ui.focus_mode;
         self.schedule_flush(cx);
         cx.notify();
     }
@@ -1713,10 +2303,10 @@ impl Workspace {
 
     fn render_sidebar(&mut self, width: f32, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
-        let tab = if self.ui.sidebar_tab == "outline" {
-            SidebarTab::Outline
-        } else {
-            SidebarTab::Files
+        let tab = match self.ui.sidebar_tab.as_str() {
+            "outline" => SidebarTab::Outline,
+            "search" => SidebarTab::Search,
+            _ => SidebarTab::Files,
         };
         let switch = |id: &'static str, label: &'static str, on: bool| {
             div()
@@ -1746,10 +2336,14 @@ impl Workspace {
             )))
             .child(switch("sb-outline", t("menu.view.outline"), tab == SidebarTab::Outline).on_click(
                 cx.listener(|this, _, window, cx| this.on_show_outline(&ShowOutline, window, cx)),
+            ))
+            .child(switch("sb-search", t("sidebar.search"), tab == SidebarTab::Search).on_click(
+                cx.listener(|this, _, window, cx| this.on_search_folder(&SearchFolder, window, cx)),
             ));
         let body = match tab {
             SidebarTab::Files => self.render_files(cx),
             SidebarTab::Outline => self.render_outline(cx),
+            SidebarTab::Search => self.folder_search.clone().into_any_element(),
         };
         let handle = self.resize_handle(Panel::Sidebar, cx).right_0();
         div()
@@ -2021,6 +2615,8 @@ enum ExportFormat {
     Docx,
     Pdf,
     Slides,
+    /// Through Pandoc: its format name.
+    Pandoc(&'static str),
 }
 
 impl ExportFormat {
@@ -2029,6 +2625,7 @@ impl ExportFormat {
             ExportFormat::Html => "html",
             ExportFormat::Docx => "docx",
             ExportFormat::Pdf | ExportFormat::Slides => "pdf",
+            ExportFormat::Pandoc(to) => note_export::pandoc::FORMATS.iter().find(|(f, _)| *f == to).map_or("txt", |(_, ext)| ext),
         }
     }
     fn label(self) -> &'static str {
@@ -2037,6 +2634,10 @@ impl ExportFormat {
             ExportFormat::Docx => "Word",
             ExportFormat::Pdf => "PDF",
             ExportFormat::Slides => t("present.format"),
+            ExportFormat::Pandoc("epub") => "EPUB",
+            ExportFormat::Pandoc("latex") => "LaTeX",
+            ExportFormat::Pandoc("odt") => "OpenDocument",
+            ExportFormat::Pandoc(_) => "RTF",
         }
     }
 }
@@ -2077,6 +2678,37 @@ impl Render for Workspace {
             window.set_document_path(doc.path.as_deref());
         }
 
+        // The find bar searches whichever tab is active.
+        if let (Some(find), Some(doc)) = (self.find.clone(), self.active_doc().cloned()) {
+            find.update(cx, |f, cx| f.set_document(&doc, cx));
+        }
+        // The active editor types and fades as the settings and View say.
+        if let Some(doc) = self.active_doc().cloned() {
+            let settings = crate::appearance::AppSettings::get(cx);
+            let typing = markdown_editor::TypingOptions {
+                auto_pair: settings.auto_pair,
+                smart_punctuation: settings.smart_punctuation,
+                quotes: note_core::settings::quote_marks(&settings.quotes, l10n::language()),
+                quotes_by_script: settings.quotes == "auto",
+                emoji: settings.emoji_shortcodes,
+            };
+            let focus = self.ui.focus_mode;
+            let spell = settings.spell_check;
+            let line_numbers = settings.code_line_numbers;
+            let completion_open = self.completion.is_some();
+            let editor = doc.read(cx).editor.clone();
+            editor.update(cx, |e, cx| {
+                e.set_typing_options(typing);
+                e.set_focus_mode(focus, cx);
+                e.set_completion_open(completion_open);
+                e.set_code_line_numbers(line_numbers, cx);
+                if e.checks_spelling() != spell {
+                    let checker: Option<markdown_editor::SpellChecker> =
+                        spell.then(|| std::rc::Rc::new(crate::spelling::misspelled) as markdown_editor::SpellChecker);
+                    e.set_spell_checker(checker, cx);
+                }
+            });
+        }
         let theme = cx.theme().clone();
         let settings = crate::appearance::AppSettings::get(cx).clone();
         let zen = self.ui.typewriter;
@@ -2212,8 +2844,20 @@ impl Render for Workspace {
             .when(!zen, |d| d.border_t_1().border_color(theme.border))
             .when(sidebar_shown, |d| d.border_l_1().rounded_tl(px(10.)))
             .when(assistant_shown, |d| d.border_r_1().rounded_tr(px(10.)))
+            // Files dropped on the page: pictures shown, others linked,
+            // notes and folders opened.
+            .id("sheet")
+            .drag_over::<ExternalPaths>({
+                let tint = theme.drop_target;
+                move |style, _, _, _| style.bg(tint)
+            })
+            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
+                cx.stop_propagation();
+                this.drop_paths(paths.paths().to_vec(), true, window, cx);
+            }))
             .children(offer)
             .children(conflict)
+            .children(self.find.clone())
             .children(editor.map(|editor| crate::rem_scope::rem_scope(doc_rem, editor)))
             .children(status_bar)
             // The panel for the link / picture / HTML at the caret, over the
@@ -2223,9 +2867,123 @@ impl Render for Workspace {
                 Some(deferred(anchored().position(at).snap_to_window_with_margin(px(8.)).child(inspector)).with_priority(1))
             }));
 
+        let quick_open = self.quick_open.clone().map(|q| {
+            let x = ((window.viewport_size().width - px(580.)) / 2.).max(px(8.));
+            deferred(anchored().position(point(x, px(64.))).snap_to_window_with_margin(px(8.)).child(q)).with_priority(2)
+        });
+        let completion = self.completion.as_ref().and_then(|completion| {
+            let doc = self.active_doc()?;
+            let caret = doc.read(cx).editor.read(cx).caret_bounds()?;
+            let this = cx.entity().downgrade();
+            let list = completion.render(
+                move |ix, window, cx| {
+                    let _ = this.update(cx, |this, cx| this.accept_completion(ix, window, cx));
+                },
+                cx,
+            );
+            Some(deferred(anchored().position(point(caret.left(), caret.bottom() + px(4.))).snap_to_window_with_margin(px(8.)).child(list)).with_priority(1))
+        });
+        let spell_menu = self.spell_menu.as_ref().map(|menu| {
+            let theme = cx.theme().clone();
+            let row = |id: SharedString, label: String, bold: bool| {
+                div()
+                    .id(id)
+                    .px(px(10.))
+                    .py(px(3.))
+                    .rounded(px(5.))
+                    .cursor_pointer()
+                    .when(bold, |d| d.font_weight(FontWeight::SEMIBOLD))
+                    .hover(|s| s.bg(theme.accent).text_color(theme.accent_foreground))
+                    .child(label)
+            };
+            let mut list = div()
+                .id("spell-menu")
+                .occlude()
+                .min_w(px(180.))
+                .flex()
+                .flex_col()
+                .p(px(4.))
+                .rounded(px(8.))
+                .border_1()
+                .border_color(theme.border)
+                .bg(theme.popover)
+                .text_color(theme.popover_foreground)
+                .text_size(px(13.))
+                .shadow_lg()
+                .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+                    this.spell_menu = None;
+                    cx.notify();
+                }));
+            if menu.guesses.is_empty() {
+                list = list.child(div().px(px(10.)).py(px(3.)).text_color(theme.muted_foreground).child(t("spell.no_guesses")));
+            }
+            for (i, guess) in menu.guesses.iter().enumerate() {
+                let guess_text = guess.clone();
+                list = list.child(row(format!("spell-guess-{i}").into(), guess.clone(), true).on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |this, _, window, cx| {
+                        cx.stop_propagation();
+                        this.fix_spelling(Some(guess_text.clone()), false, window, cx);
+                    }),
+                ));
+            }
+            list = list
+                .child(div().h(px(1.)).my(px(3.)).bg(theme.border))
+                .child(row("spell-learn".into(), t("spell.learn").to_string(), false).on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|this, _, window, cx| {
+                        cx.stop_propagation();
+                        this.fix_spelling(None, true, window, cx);
+                    }),
+                ))
+                .child(row("spell-ignore".into(), t("spell.ignore").to_string(), false).on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|this, _, window, cx| {
+                        cx.stop_propagation();
+                        this.fix_spelling(None, false, window, cx);
+                    }),
+                ));
+            deferred(anchored().position(menu.at).snap_to_window_with_margin(px(8.)).child(list)).with_priority(2)
+        });
+        let code_lang = self.render_code_language(window, cx);
         let root = self.register_format_actions(div(), cx);
         root
             .key_context("Workspace")
+            .children(code_lang)
+            .children(quick_open)
+            .children(completion)
+            .children(spell_menu)
+            .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                // Enter, Tab and arrows come as editor actions
+                // (`CompletionKey`); Esc has no binding there.
+                let _ = window;
+                if this.completion.is_some() && event.keystroke.key == "escape" {
+                    this.completion = None;
+                    cx.stop_propagation();
+                    cx.notify();
+                }
+            }))
+            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
+                this.drop_paths(paths.paths().to_vec(), false, window, cx);
+            }))
+            .on_action(cx.listener(Self::on_print))
+            .on_action(cx.listener(Self::on_export_epub))
+            .on_action(cx.listener(Self::on_export_latex))
+            .on_action(cx.listener(Self::on_export_odt))
+            .on_action(cx.listener(Self::on_export_rtf))
+            .on_action(cx.listener(Self::on_toggle_focus_mode))
+            .on_action(cx.listener(Self::on_find))
+            .on_action(cx.listener(Self::on_find_replace))
+            .on_action(cx.listener(Self::on_find_next))
+            .on_action(cx.listener(Self::on_find_previous))
+            .on_action(cx.listener(Self::on_search_folder))
+            .on_action(cx.listener(Self::on_quick_open))
+            .on_action(cx.listener(Self::on_open_recent))
+            .on_action(cx.listener(Self::on_clear_recent))
+            // ⌘F and ⇧⌘F in a text field (the chat, say) reach us as the
+            // field's own search actions.
+            .on_action(cx.listener(|this, _: &gpui_kit::component::input::Search, window, cx| this.open_find(false, window, cx)))
+            .on_action(cx.listener(|this, _: &gpui_kit::component::input::Replace, window, cx| this.on_search_folder(&SearchFolder, window, cx)))
             .on_action(cx.listener(Self::on_new))
             .on_action(cx.listener(Self::on_open))
             .on_action(cx.listener(Self::on_open_folder))

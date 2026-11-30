@@ -11,6 +11,7 @@ use std::cell::RefCell;
 
 use gpui::{
     AnyElement, App, FontStyle, FontWeight, HighlightStyle, Hsla, ImageSource, InteractiveElement as _,
+    StatefulInteractiveElement as _,
     IntoElement, ObjectFit, ParentElement, SharedString, SharedUri, StrikethroughStyle, Styled,
     StyledImage, StyledText, UnderlineStyle, Window, div, img, px, relative, rems,
 };
@@ -25,6 +26,53 @@ thread_local! {
     static IMAGES: RefCell<Option<ImageResolver>> = const { RefCell::new(None) };
     /// Its text column's width in the last frame: pictures never exceed it.
     static COLUMN: std::cell::Cell<Option<gpui::Pixels>> = const { std::cell::Cell::new(None) };
+    /// The editor being drawn: `[TOC]` lists its headings, footnote marks
+    /// show their text, and clicks on them follow links through it.
+    static EDITOR: RefCell<Option<gpui::WeakEntity<crate::BlockEditorState>>> = const { RefCell::new(None) };
+}
+
+static SUPERSCRIPT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+static SUBSCRIPT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether `^x^` is superscript and `~x~` subscript (read when a document
+/// is parsed; set before opening documents).
+pub fn set_scripts(superscript: bool, subscript: bool) {
+    SUPERSCRIPT.store(superscript, std::sync::atomic::Ordering::Relaxed);
+    SUBSCRIPT.store(subscript, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub(crate) fn scripts() -> (bool, bool) {
+    use std::sync::atomic::Ordering::Relaxed;
+    (SUPERSCRIPT.load(Relaxed), SUBSCRIPT.load(Relaxed))
+}
+
+/// Called by the editor before it draws its blocks.
+pub(crate) fn set_editor(editor: gpui::WeakEntity<crate::BlockEditorState>) {
+    EDITOR.with(|e| *e.borrow_mut() = Some(editor));
+}
+
+fn editor() -> Option<gpui::WeakEntity<crate::BlockEditorState>> {
+    EDITOR.with(|e| e.borrow().clone())
+}
+
+/// Ask the host to follow `url`, as a ⌘-click on a link does.
+fn follow(editor: &Option<gpui::WeakEntity<crate::BlockEditorState>>, url: &str, cx: &mut App) {
+    if let Some(editor) = editor {
+        let url = SharedString::from(url.to_string());
+        let _ = editor.update(cx, |_, cx| cx.emit(crate::BlockEditorEvent::LinkClicked { url }));
+    }
+}
+
+/// `[TOC]` on a line of its own: a contents block (Typora's).
+pub(crate) fn is_toc(source: &str) -> bool {
+    source.trim().eq_ignore_ascii_case("[toc]")
+}
+
+/// `[^label]: text` → (label, text).
+pub(crate) fn footnote_definition(source: &str) -> Option<(&str, &str)> {
+    let rest = source.trim_start().strip_prefix("[^")?;
+    let close = rest.find("]:")?;
+    Some((&rest[..close], rest[close + 2..].trim()))
 }
 
 /// Called by the editor before it draws its blocks.
@@ -283,6 +331,12 @@ impl Look {
 pub(crate) fn render_block(node: &MarkdownNode, _window: &mut Window, cx: &mut App) -> AnyElement {
     let source = node.as_text();
     let palette = Palette::new(cx);
+    if is_toc(source) {
+        return toc(&palette, cx);
+    }
+    if let Some((label, text)) = footnote_definition(source) {
+        return footnote(label, text, &palette);
+    }
     if !source.trim_start().starts_with('<') {
         return div().w_full().text_color(palette.muted).child(source.to_string()).into_any_element();
     }
@@ -305,10 +359,37 @@ pub(crate) fn render_inline(
     cx: &mut App,
 ) -> Option<InlineElement> {
     let source = node.as_text().trim();
+    if let Some(label) = source.strip_prefix("[^").and_then(|s| s.strip_suffix(']')) {
+        return Some(footnote_mark(label, context.font_size(), &Palette::new(cx)));
+    }
+    // `^x^` / `~x~`: small, raised or lowered.
+    for (mark, up) in [('^', true), ('~', false)] {
+        if source.len() > 2 && source.starts_with(mark) && source.ends_with(mark) && !source.starts_with("~~") {
+            let inner = &source[1..source.len() - 1];
+            let size = context.font_size();
+            return Some(InlineElement::new(
+                div().h(size).child(
+                    div()
+                        .relative()
+                        .top(if up { -size * 0.38 } else { size * 0.32 })
+                        .text_size(size * 0.72)
+                        .line_height(size * 0.8)
+                        .child(inner.to_string()),
+                ),
+            ));
+        }
+    }
     if !source.starts_with('<') {
         return None;
     }
     let palette = Palette::new(cx);
+    if let Some((tag, closing)) = html::parse_tag(source)
+        && html::is_media(&tag.tag)
+    {
+        // `<video …></video>` on one line is two inline tags: the card, then
+        // nothing for the closing tag.
+        return Some(InlineElement::new(if closing { div().w(px(1.)).h(px(1.)).into_any_element() } else { media(&tag, &palette) }));
+    }
     if let Some((tag, false)) = html::parse_tag(source)
         && tag.tag == "img"
         && let Some(picture) = image(&tag, &palette, Some(context.font_size()))
@@ -350,7 +431,7 @@ fn blocks(nodes: &[Node], palette: &Palette, look: Look, align: Option<&'static 
     };
     for node in nodes {
         match node {
-            Node::Element(e) if html::is_block(&e.tag) => {
+            Node::Element(e) if html::is_block(&e.tag) || html::is_media(&e.tag) => {
                 flush(&mut run, &mut out);
                 out.push(block(e, palette, look, align));
             }
@@ -467,6 +548,7 @@ fn block(e: &Element, palette: &Palette, look: Look, align: Option<&'static str>
             .text_size(rems(0.85))
             .child(raw_text(&e.children).trim_matches('\n').to_string())
             .into_any_element(),
+        tag if html::is_media(tag) => media(e, palette),
         "script" | "style" | "head" | "title" | "template" => div().into_any_element(),
         _ => column().children(blocks(&e.children, palette, look, align)).into_any_element(),
     }
@@ -697,3 +779,247 @@ fn raw_text(nodes: &[Node]) -> String {
     out
 }
 
+
+/// A footnote mark in the text: its label raised and small, in link color;
+/// hovering shows the note, a click goes to it.
+fn footnote_mark(label: &str, font_size: gpui::Pixels, palette: &Palette) -> InlineElement {
+    let size = font_size * 0.7;
+    let editor = editor();
+    let tip_editor = editor.clone();
+    let tip_label = label.to_string();
+    let anchor = format!("#fn-{label}");
+    // The box keeps the line's height; its text is lifted inside it.
+    let element = div()
+        .id(SharedString::from(format!("fn-ref-{label}")))
+        .h(font_size)
+        .px(px(1.))
+        .cursor_pointer()
+        .tooltip(move |window: &mut Window, cx: &mut App| {
+            let text = tip_editor
+                .as_ref()
+                .and_then(|e| e.upgrade())
+                .and_then(|e| e.read(cx).footnote_text(&tip_label))
+                .map(|text| plain_markdown(&text))
+                .unwrap_or_else(|| l10n::t("preview.footnote_missing").to_string());
+            gpui_kit::component::tooltip::Tooltip::new(text).build(window, cx)
+        })
+        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+        .on_click(move |_, _, cx| follow(&editor, &anchor, cx))
+        .child(
+            div()
+                .relative()
+                .top(-font_size * 0.4)
+                .text_size(size)
+                .line_height(size)
+                .text_color(palette.link)
+                .child(label.to_string()),
+        );
+    InlineElement::new(element)
+}
+
+/// A footnote's text where it is written: number, then the note, small.
+fn footnote(label: &str, text: &str, palette: &Palette) -> AnyElement {
+    div()
+        .id(SharedString::from(format!("fn-{label}")))
+        .w_full()
+        .flex()
+        .flex_row()
+        .gap(rems(0.5))
+        .text_size(rems(0.85))
+        .child(div().flex_none().min_w(rems(1.2)).text_color(palette.link).child(format!("{label}.")))
+        .child(div().flex_1().min_w_0().text_color(palette.muted).child(inline_markdown(text, palette)))
+        .into_any_element()
+}
+
+/// A footnote's Markdown as plain text (for its mark's tooltip).
+fn plain_markdown(text: &str) -> String {
+    let mut out = String::new();
+    md_walk_root(text, &mut out, &mut Vec::new(), None);
+    out.trim().to_string()
+}
+
+/// A footnote's Markdown as styled text: bold, italic, code, struck out
+/// and links (in link color).
+fn inline_markdown(text: &str, palette: &Palette) -> StyledText {
+    let mut out = String::new();
+    let mut runs = Vec::new();
+    md_walk_root(text, &mut out, &mut runs, Some(palette));
+    StyledText::new(out).with_highlights(runs)
+}
+
+type Runs = Vec<(std::ops::Range<usize>, HighlightStyle)>;
+
+fn md_walk_root(text: &str, out: &mut String, runs: &mut Runs, palette: Option<&Palette>) {
+    match ::markdown::to_mdast(text, &::markdown::ParseOptions::gfm()) {
+        Ok(root) => md_walk(&root, HighlightStyle::default(), palette, out, runs),
+        Err(_) => out.push_str(text),
+    }
+}
+
+fn md_walk(node: &::markdown::mdast::Node, look: HighlightStyle, palette: Option<&Palette>, out: &mut String, runs: &mut Runs) {
+    use ::markdown::mdast::Node as M;
+    let mut push = |s: &str, style: HighlightStyle, out: &mut String| {
+        let start = out.len();
+        out.push_str(s);
+        if style != HighlightStyle::default() {
+            runs.push((start..out.len(), style));
+        }
+    };
+    match node {
+        M::Text(t) => push(&t.value, look, out),
+        M::InlineCode(c) => push(&c.value, HighlightStyle { background_color: palette.map(|p| p.code), ..look }, out),
+        M::InlineMath(m) => push(&m.value, look, out),
+        M::Break(_) => out.push(' '),
+        M::Html(_) => {}
+        other => {
+            let look = match other {
+                M::Strong(_) => HighlightStyle { font_weight: Some(FontWeight::BOLD), ..look },
+                M::Emphasis(_) => HighlightStyle { font_style: Some(FontStyle::Italic), ..look },
+                M::Delete(_) => HighlightStyle {
+                    strikethrough: Some(StrikethroughStyle { thickness: px(1.), color: None }),
+                    ..look
+                },
+                M::Link(_) => HighlightStyle { color: palette.map(|p| p.link), ..look },
+                _ => look,
+            };
+            for child in other.children().into_iter().flatten() {
+                md_walk(child, look, palette, out, runs);
+            }
+        }
+    }
+}
+
+/// `[TOC]`: the document's headings, indented by level; a click goes there.
+fn toc(palette: &Palette, cx: &mut App) -> AnyElement {
+    let editor = editor();
+    let headings = editor
+        .as_ref()
+        .and_then(|e| e.upgrade())
+        .map(|e| e.read(cx).toc_headings())
+        .unwrap_or_default();
+    let top = headings.iter().map(|(level, _)| *level).min().unwrap_or(1);
+    let mut list = div()
+        .w_full()
+        .flex()
+        .flex_col()
+        .gap(rems(0.15))
+        .py(rems(0.4))
+        .px(rems(0.8))
+        .border_l_2()
+        .border_color(palette.border)
+        .child(
+            div()
+                .text_size(rems(0.75))
+                .text_color(palette.muted)
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(l10n::t("preview.toc").to_string()),
+        );
+    if headings.is_empty() {
+        list = list.child(div().text_color(palette.muted).child(l10n::t("preview.toc_empty").to_string()));
+    }
+    for (i, (level, text)) in headings.into_iter().enumerate() {
+        let editor = editor.clone();
+        let anchor = format!("#{text}");
+        list = list.child(
+            div()
+                .id(("toc", i))
+                .pl(rems(1.1 * f32::from(level.saturating_sub(top))))
+                .text_color(palette.link)
+                .cursor_pointer()
+                .hover(|s| s.underline())
+                .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .on_click(move |_, _, cx| follow(&editor, &anchor, cx))
+                .child(text),
+        );
+    }
+    list.into_any_element()
+}
+
+/// `<video>`, `<audio>`, `<iframe>`: GPUI plays none of them, so a card that
+/// opens the media (a YouTube video shows its picture). A click opens it.
+fn media(e: &Element, palette: &Palette) -> AnyElement {
+    let src = html::media_source(e).unwrap_or_default();
+    let youtube = html::youtube_id(&src).map(str::to_string);
+    let open = html::media_link(&src);
+    let (icon, kind) = match e.tag.as_str() {
+        "audio" => ("♪", l10n::t("preview.audio")),
+        "video" => ("▶", l10n::t("preview.video")),
+        _ if youtube.is_some() => ("▶", "YouTube"),
+        _ => ("⧉", l10n::t("preview.embed")),
+    };
+    let name = if youtube.is_some() {
+        open.clone()
+    } else {
+        let trimmed = src.trim_end_matches('/');
+        let file = trimmed.rsplit('/').next().unwrap_or(trimmed);
+        if src.contains("://") && e.tag == "iframe" { src.split("://").nth(1).unwrap_or(&src).split('/').next().unwrap_or(&src).to_string() } else { file.to_string() }
+    };
+    let title = e.attr("title").map(str::to_string);
+    let editor = editor();
+    let picture = youtube
+        .as_ref()
+        .map(|id| format!("https://img.youtube.com/vi/{id}/hqdefault.jpg"))
+        .or_else(|| e.attr("poster").map(str::to_string))
+        .and_then(|url| image_source(&url));
+    let width = e
+        .attr("width")
+        .and_then(|w| w.trim_end_matches("px").parse::<f32>().ok())
+        .map(px)
+        .unwrap_or(px(480.));
+    let width = COLUMN.with(|c| c.get()).map_or(width, |column| width.min(column));
+    let caption = div()
+        .flex()
+        .flex_row()
+        .items_center()
+        .gap(rems(0.5))
+        .px(rems(0.7))
+        .py(rems(0.45))
+        .child(div().flex_none().text_color(palette.link).child(icon))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .child(div().truncate().child(title.unwrap_or(name)))
+                .child(div().text_size(rems(0.75)).text_color(palette.muted).truncate().child(format!("{kind} · {}", l10n::t("preview.media_open")))),
+        );
+    div()
+        .id(SharedString::from(format!("media-{src}")))
+        .w(width)
+        .max_w_full()
+        .flex()
+        .flex_col()
+        .rounded(rems(0.4))
+        .border_1()
+        .border_color(palette.border)
+        .bg(palette.code.opacity(0.5))
+        .overflow_hidden()
+        .cursor_pointer()
+        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+        .on_click(move |_, _, cx| follow(&editor, &open, cx))
+        .when_some(picture, |d, picture| {
+            d.child(img(picture).w_full().h(width * 0.5625).object_fit(ObjectFit::Cover))
+        })
+        .child(caption)
+        .into_any_element()
+}
+
+#[cfg(test)]
+mod media_tests {
+    use super::{footnote_definition, is_toc};
+
+    #[test]
+    fn footnotes_and_toc() {
+        assert_eq!(footnote_definition("[^1]: Note *here*."), Some(("1", "Note *here*.")));
+        assert_eq!(footnote_definition("text"), None);
+        assert!(is_toc(" [toc] "));
+    }
+
+    #[test]
+    fn toc_footnotes_and_media_survive_a_save() {
+        let source = "# A\n\n[TOC]\n\nText[^1].\n\n<video controls src=\"a.mp4\"></video>\n\n[^1]: Note.\n";
+        let model = crate::BlockEditorModel::from_markdown(source, crate::extensions()).unwrap();
+        assert_eq!(model.source().trim_end(), source.trim_end());
+    }
+}

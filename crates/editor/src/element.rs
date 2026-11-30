@@ -102,6 +102,8 @@ impl RenderOnce for BlockEditor {
         // Links are followed by the editor itself (Cmd/Ctrl-click); the shared
         // renderer must never open a URL on its own.
         let render_cx = RenderContext::from_app(cx).on_link_click(|_, _, _, _| {});
+        // Fork: `[TOC]` and footnote marks read this editor while drawn.
+        crate::html::set_editor(self.state.downgrade());
         // Fork: pictures in HTML blocks load the way the editor's do.
         crate::html::set_image_resolver(
             match self.state.read(cx).image_policy() {
@@ -143,10 +145,28 @@ impl RenderOnce for BlockEditor {
                         .is_some_and(|caret| handle.bounds().contains(&caret.center()))
                 })
         };
+        // Focus mode: the top-level block holding the caret stays bright.
+        let focused_block = {
+            let state = self.state.read(cx);
+            state.focus_mode.then(|| {
+                let doc = &state.model.doc;
+                let caret = match state.model.selection() {
+                    super::BlockSelection::Text { head, .. } => head.block,
+                    super::BlockSelection::Blocks { head, .. } | super::BlockSelection::Cells { head, .. } => *head,
+                };
+                doc.path(caret).get(1).copied().unwrap_or(caret)
+            })
+        };
         let (focus, snapshot, backgrounds, extensions, keep, list_items) =
             self.state.update(cx, |state, _| {
                 let snapshot = state.snapshot();
                 let mut backgrounds: HashMap<u64, Vec<(Range<usize>, Hsla)>> = HashMap::new();
+                // Find: every match softly, under the selection.
+                let current = state.search_status().current;
+                for (i, m) in state.search_matches().iter().enumerate() {
+                    let color = if current == Some(i) { style.search_current() } else { style.search_match() };
+                    backgrounds.entry(m.block.as_u64()).or_default().push((m.range.clone(), color));
+                }
                 for (block, range) in state.selection_ranges() {
                     // Atoms paint whole (O(1) lookup, not a scan of the leaves).
                     let range = match state.model.doc.get(block).map(|e| &e.content) {
@@ -351,6 +371,12 @@ impl RenderOnce for BlockEditor {
                         .child(element)
                         .into_any_element(),
                     None => element,
+                };
+                let element = match focused_block {
+                    Some(bright) if snapshot.blocks[unit.block].id != bright => {
+                        div().opacity(0.3).child(element).into_any_element()
+                    }
+                    _ => element,
                 };
                 children.push(
                     Measured {
@@ -718,6 +744,38 @@ impl Element for EditorRoot {
 
         let frame = frame.borrow();
         let style = &self.style;
+        // Fork: line numbers beside code blocks (codeblock.rs).
+        if self.state.read(cx).code_line_numbers {
+            let state = self.state.read(cx);
+            let color = style.muted_foreground().opacity(0.6);
+            let font = gpui::font(gpui_kit::base::Theme::global(cx).tokens.typography.mono.clone());
+            let blocks: Vec<(usize, String)> = frame
+                .leaves
+                .iter()
+                .enumerate()
+                .filter_map(|(i, leaf)| {
+                    let code = state.model.doc.plain(leaf.info.block)?;
+                    let is_code = matches!(state.model.doc.kind(leaf.info.block), Some(super::kind::BlockKindData::CodeBlock { .. }));
+                    is_code.then(|| (i, code.to_string()))
+                })
+                .collect();
+            for (i, code) in blocks {
+                super::codeblock::paint_line_numbers(&frame.leaves[i], &code, color, font.clone(), window, cx);
+            }
+        }
+        // Fork: misspelled words, dotted (spell.rs).
+        if self.state.read(cx).spell_checker.is_some() {
+            let red = gpui::hsla(0., 0.85, 0.55, 0.9);
+            let state = self.state.read(cx);
+            for leaf in &frame.leaves {
+                if leaf.info.atomic {
+                    continue;
+                }
+                for range in state.misspelled(leaf.info.block) {
+                    super::spell::paint_dots(leaf, range, red, window);
+                }
+            }
+        }
         // Block handle: a grip in the left edge of the hovered table or code
         // block; clicking the edge node-selects it (`block_handle_at`).
         let mouse = window.mouse_position();
@@ -810,6 +868,22 @@ impl Element for EditorRoot {
         // Mouse: handlers update the entity at event time, never in paint.
         let hitbox = prepaint.hitbox.clone();
         let entity = self.state.clone();
+        // Fork: a right click on a misspelled word asks for its menu.
+        {
+            let hitbox = prepaint.hitbox.clone();
+            let entity = self.state.clone();
+            window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
+                if phase != DispatchPhase::Bubble || event.button != MouseButton::Right || !hitbox.is_hovered(window) {
+                    return;
+                }
+                entity.update(cx, |state, cx| {
+                    if let Some((block, range, word)) = state.misspelled_at(event.position) {
+                        cx.emit(super::BlockEditorEvent::SpellingMenu { block, range, word, at: event.position });
+                        cx.stop_propagation();
+                    }
+                });
+            });
+        }
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
             if phase != DispatchPhase::Bubble
                 || event.button != MouseButton::Left

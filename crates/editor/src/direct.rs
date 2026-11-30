@@ -24,6 +24,8 @@ pub(crate) fn paragraph(inline: &InlineText, id: BlockId, placeholders: bool) ->
     // Fork: open inline HTML tags (`<kbd>`, `<b>`, `<a href>`…) style the
     // text up to their closing tag (html.rs).
     let mut open: Vec<(String, Option<String>)> = Vec::new();
+    // Fork: `[[note]]` wiki links look like links (the text stays as typed).
+    let wikis = if inline.text().contains("[[") { note_core::links::wiki_links(inline.text()) } else { Vec::new() };
     for (range, mark, atom) in inline.pieces() {
         let mark = &with_tags(mark, &open);
         match atom {
@@ -62,11 +64,49 @@ pub(crate) fn paragraph(inline: &InlineText, id: BlockId, placeholders: bool) ->
                 if bold < text.len() {
                     marks.push((bold..text.len(), mark.clone()));
                 }
+                let marks = with_wiki_links(marks, range.start, &wikis);
                 paragraph.push(InlineNode::new(text.to_string()).marks(marks));
             }
         }
     }
     paragraph.with_leaf_key(id.as_u64())
+}
+
+/// `marks` (relative to a piece starting at `start`) with the wiki links
+/// over it marked as links to `wiki:<target>`.
+fn with_wiki_links(
+    marks: Vec<(std::ops::Range<usize>, gpui_kit::base::text::editor_host::TextMark)>,
+    start: usize,
+    wikis: &[(std::ops::Range<usize>, note_core::links::WikiLink)],
+) -> Vec<(std::ops::Range<usize>, gpui_kit::base::text::editor_host::TextMark)> {
+    if wikis.is_empty() {
+        return marks;
+    }
+    let mut out = Vec::new();
+    for (range, mark) in marks {
+        let (lo, hi) = (range.start + start, range.end + start);
+        let mut at = lo;
+        for (wiki, _) in wikis.iter().filter(|(w, _)| w.start < hi && w.end > lo) {
+            let (a, b) = (wiki.start.max(lo), wiki.end.min(hi));
+            if a > at {
+                out.push((at - start..a - start, mark.clone()));
+            }
+            let mut linked = mark.clone();
+            if linked.link.is_none() {
+                linked.link = Some(gpui_kit::base::text::editor_host::LinkMark {
+                    url: "wiki:".into(),
+                    identifier: None,
+                    title: None,
+                });
+            }
+            out.push((a - start..b - start, linked));
+            at = b;
+        }
+        if at < hi {
+            out.push((at - start..hi - start, mark));
+        }
+    }
+    out
 }
 
 /// `mark` with what the open HTML tags add.

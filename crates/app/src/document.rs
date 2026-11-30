@@ -2,11 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
-use gpui_kit::component::input::{EditorState, InputEvent};
+use gpui_kit::component::input::{EditorState, InputEvent, RangeDecoration, RangeDecorationCollection, RangeDecorationStyle};
 use gpui_kit::*;
 use markdown_editor::{
     BlockEditorEvent, BlockEditorState, BlockKind, BlockPosition, BlockSelection, ClipboardPolicy,
-    PasteRequest,
+    PasteRequest, SearchStatus,
 };
 use note_core::session::{Caret, RestoredText, TabRecord};
 use note_core::filekind::{self, FileKind};
@@ -30,6 +30,10 @@ pub enum DocumentEvent {
     LinkClicked(SharedString),
     /// The link under the mouse (`None`: off links).
     LinkHovered(Option<SharedString>),
+    /// A key for the completion list (Enter, Tab, ↑, ↓).
+    CompletionKey(markdown_editor::CompletionKey),
+    /// Right click on a misspelled word: (leaf, range, word, where).
+    SpellingMenu(markdown_editor::BlockId, std::ops::Range<usize>, String, Point<Pixels>),
 }
 
 impl EventEmitter<DocumentEvent> for Document {}
@@ -61,6 +65,18 @@ pub struct Document {
     spelling: String,
     /// The panel editing the link, picture or HTML at the caret.
     pub inspector: Option<Entity<crate::inspector::Inspector>>,
+    /// Find in source mode.
+    source_find: Option<SourceFind>,
+}
+
+/// A search over the source view's text.
+struct SourceFind {
+    query: String,
+    case_sensitive: bool,
+    /// The source view's edit count `matches` were found at.
+    seq: Option<u64>,
+    matches: Vec<std::ops::Range<usize>>,
+    paint: RangeDecorationCollection,
 }
 
 /// The Markdown source of a document, edited as plain text.
@@ -99,6 +115,10 @@ impl Document {
             BlockEditorEvent::EditLinkRequested { .. } => this.sync_inspector(true, window, cx),
             BlockEditorEvent::LinkClicked { url } => cx.emit(DocumentEvent::LinkClicked(url.clone())),
             BlockEditorEvent::LinkHovered { url } => cx.emit(DocumentEvent::LinkHovered(url.clone())),
+            BlockEditorEvent::CompletionKey(key) => cx.emit(DocumentEvent::CompletionKey(*key)),
+            BlockEditorEvent::SpellingMenu { block, range, word, at } => {
+                cx.emit(DocumentEvent::SpellingMenu(*block, range.clone(), word.clone(), *at))
+            }
             BlockEditorEvent::PasteRequested { request, item } => this.paste(request, item, cx),
             BlockEditorEvent::Copied { markdown } => {
                 // Other apps get formatting; the plain text stays Markdown.
@@ -123,6 +143,7 @@ impl Document {
             text_only: None,
             spelling: String::new(),
             inspector: None,
+            source_find: None,
         }
     }
 
@@ -265,6 +286,208 @@ impl Document {
         self.source_view.is_some()
     }
 
+    // ---- find and replace ---------------------------------------------------
+    //
+    // The WYSIWYG view finds in what the reader sees (the editor's search).
+    // Source mode finds in the Markdown here: the code editor's own search
+    // folds only ASCII case, so "Кот" would miss "кот".
+
+    /// Search the text shown: the page in WYSIWYG, the Markdown in source
+    /// mode. An empty query ends the search.
+    pub fn find(&mut self, query: &str, case_sensitive: bool, cx: &mut Context<Self>) -> SearchStatus {
+        let Some(state) = self.source_view.as_ref().map(|v| v.state.clone()) else {
+            return self.editor.update(cx, |state, cx| state.set_search(query, case_sensitive, cx));
+        };
+        if query.is_empty() {
+            self.end_find(cx);
+            return SearchStatus::default();
+        }
+        let find = match self.source_find.take() {
+            Some(find) => find,
+            None => SourceFind {
+                query: String::new(),
+                case_sensitive,
+                seq: None,
+                matches: Vec::new(),
+                paint: state.update(cx, |s, cx| s.create_range_decorations_collection(Vec::new(), cx)),
+            },
+        };
+        self.source_find = Some(SourceFind { query: query.to_string(), case_sensitive, seq: None, ..find });
+        let matches = self.source_matches(cx);
+        let from = state.read(cx).selected_range().start;
+        let index = matches.iter().position(|m| m.start >= from).or((!matches.is_empty()).then_some(0));
+        self.select_source_match(index, cx)
+    }
+
+    /// Where the search stands now (after an edit, say).
+    pub fn find_status(&mut self, cx: &mut Context<Self>) -> SearchStatus {
+        if self.source_view.is_none() {
+            return self.editor.update(cx, |state, _| state.search_status());
+        }
+        let matches = self.source_matches(cx);
+        self.paint_source_matches(cx);
+        SearchStatus { current: self.selected_source_match(&matches, cx), total: matches.len() }
+    }
+
+    pub fn find_step(&mut self, forward: bool, cx: &mut Context<Self>) -> SearchStatus {
+        if self.source_view.is_none() {
+            return self.editor.update(cx, |state, cx| state.search_step(forward, cx));
+        }
+        let matches = self.source_matches(cx);
+        let n = matches.len();
+        if n == 0 {
+            return SearchStatus::default();
+        }
+        let index = match self.selected_source_match(&matches, cx) {
+            Some(i) if forward => (i + 1) % n,
+            Some(i) => (i + n - 1) % n,
+            None => {
+                let sel = self.source_view.as_ref().map_or(0..0, |v| v.state.read(cx).selected_range());
+                if forward {
+                    matches.iter().position(|m| m.start >= sel.end).unwrap_or(0)
+                } else {
+                    matches.iter().rposition(|m| m.end <= sel.start).unwrap_or(n - 1)
+                }
+            }
+        };
+        self.select_source_match(Some(index), cx)
+    }
+
+    /// Replace the current match and go to the next.
+    pub fn replace_match(&mut self, replacement: &str, window: &mut Window, cx: &mut Context<Self>) -> SearchStatus {
+        let Some(state) = self.source_view.as_ref().map(|v| v.state.clone()) else {
+            return self.editor.update(cx, |state, cx| state.search_replace(replacement, cx));
+        };
+        let matches = self.source_matches(cx);
+        if self.selected_source_match(&matches, cx).is_none() {
+            return self.find_step(true, cx);
+        }
+        let replacement = replacement.to_string();
+        state.update(cx, |s, cx| s.replace(replacement, window, cx));
+        if let Some(find) = self.source_find.as_mut() {
+            find.seq = None;
+        }
+        let matches = self.source_matches(cx);
+        let after = state.read(cx).selected_range().end;
+        let next = matches.iter().position(|m| m.start >= after).or((!matches.is_empty()).then_some(0));
+        self.select_source_match(next, cx)
+    }
+
+    /// Replace every match (one undo step); returns how many.
+    pub fn replace_all_matches(&mut self, replacement: &str, window: &mut Window, cx: &mut Context<Self>) -> usize {
+        let Some(state) = self.source_view.as_ref().map(|v| v.state.clone()) else {
+            return self.editor.update(cx, |state, cx| state.search_replace_all(replacement, cx));
+        };
+        let matches = self.source_matches(cx);
+        if matches.is_empty() {
+            return 0;
+        }
+        let mut text = state.read(cx).value().to_string();
+        for m in matches.iter().rev() {
+            text.replace_range(m.clone(), replacement);
+        }
+        state.update(cx, |s, cx| s.replace_all(text, window, cx));
+        if let Some(find) = self.source_find.as_mut() {
+            find.seq = None;
+        }
+        self.find_status(cx);
+        matches.len()
+    }
+
+    /// No more highlights, in either view.
+    pub fn end_find(&mut self, cx: &mut Context<Self>) {
+        if let Some(find) = self.source_find.take() {
+            find.paint.dispose(cx);
+        }
+        self.editor.update(cx, |state, cx| state.clear_search(cx));
+    }
+
+    /// The source-mode matches, found again when the text changed.
+    fn source_matches(&mut self, cx: &mut Context<Self>) -> Vec<std::ops::Range<usize>> {
+        let (Some(view), Some(find)) = (self.source_view.as_ref(), self.source_find.as_mut()) else {
+            return Vec::new();
+        };
+        if find.seq != Some(view.seq) {
+            let text = view.state.read(cx).value().to_string();
+            find.matches = note_core::search::find_all(&text, &find.query, find.case_sensitive);
+            find.seq = Some(view.seq);
+        }
+        find.matches.clone()
+    }
+
+    fn selected_source_match(&self, matches: &[std::ops::Range<usize>], cx: &App) -> Option<usize> {
+        let selected = self.source_view.as_ref()?.state.read(cx).selected_range();
+        matches.iter().position(|m| *m == selected)
+    }
+
+    fn select_source_match(&mut self, index: Option<usize>, cx: &mut Context<Self>) -> SearchStatus {
+        let matches = self.source_matches(cx);
+        if let (Some(m), Some(view)) = (index.and_then(|i| matches.get(i)), self.source_view.as_ref()) {
+            let range = m.clone();
+            view.state.update(cx, |s, cx| s.set_selected_range(range, cx));
+        }
+        self.paint_source_matches(cx);
+        SearchStatus { current: self.selected_source_match(&matches, cx), total: matches.len() }
+    }
+
+    fn paint_source_matches(&mut self, cx: &mut Context<Self>) {
+        let matches = self.source_matches(cx);
+        let current = self.selected_source_match(&matches, cx);
+        let Some(find) = self.source_find.as_ref() else { return };
+        let decorations = matches
+            .iter()
+            .enumerate()
+            .map(|(i, m)| {
+                let color = if Some(i) == current { hsla(30. / 360., 1., 0.55, 0.85) } else { hsla(42. / 360., 0.95, 0.55, 0.38) };
+                RangeDecoration::new(m.clone()).with_style(RangeDecorationStyle::Fill).with_color(color)
+            })
+            .collect();
+        find.paint.set(decorations, cx);
+    }
+
+    /// The selected text when it is short and on one line: what ⌘F
+    /// searches for.
+    pub fn selection_for_find(&self, cx: &App) -> Option<String> {
+        let text = match &self.source_view {
+            Some(view) => view.state.read(cx).selected_value().to_string(),
+            None => {
+                let state = self.editor.read(cx);
+                let BlockSelection::Text { anchor, head } = state.selection() else { return None };
+                if anchor.block != head.block || anchor.offset == head.offset {
+                    return None;
+                }
+                let leaf = state.model().document().leaves().find(|l| l.id() == anchor.block)?;
+                let text = leaf.text()?;
+                let (lo, hi) = (anchor.offset.min(head.offset), anchor.offset.max(head.offset));
+                text.get(lo..hi)?.replace('\u{FFFC}', "")
+            }
+        };
+        (!text.trim().is_empty() && !text.contains('\n') && text.chars().count() <= 200).then_some(text)
+    }
+
+    /// Jump to a folder-search result: the match at byte range `at` of the
+    /// file, found again in the text shown and selected.
+    pub fn reveal_match(&mut self, query: &str, case_sensitive: bool, at: std::ops::Range<usize>, cx: &mut Context<Self>) -> SearchStatus {
+        if self.source_view.is_some() {
+            self.find(query, case_sensitive, cx);
+            let matches = self.source_matches(cx);
+            let index = matches.iter().position(|m| m.start >= at.start);
+            return self.select_source_match(index, cx);
+        }
+        // The offsets are the file's; an edited document is close enough.
+        let text = if self.is_dirty() || self.base.is_empty() { self.source(cx) } else { self.base.clone() };
+        let blocks = note_core::blocks::top_level_blocks(&text);
+        let top = blocks.iter().position(|b| b.end > at.start).unwrap_or(blocks.len().saturating_sub(1));
+        let block_start = blocks.get(top).map_or(0, |b| b.start);
+        let nth = text
+            .get(block_start..at.start)
+            .map_or(0, |before| note_core::search::find_all(before, query, case_sensitive).len());
+        self.editor.update(cx, |state, cx| {
+            state.set_search(query, case_sensitive, cx);
+            state.search_select_in_block(top, nth, cx)
+        })
+    }
+
     // ---- source mode -------------------------------------------------------
 
     /// Show, keep or hide the panel for what is at the caret. `explicit`
@@ -316,6 +539,7 @@ impl Document {
                 cx.notify();
             }
         });
+        self.source_find = None;
         self.source_view = Some(SourceView {
             state,
             entry_text: text,
@@ -331,6 +555,7 @@ impl Document {
         if self.text_only.is_some() {
             return;
         }
+        self.source_find = None;
         match self.source_view.take() {
             None => {
                 let text = self.file_text(cx);
@@ -534,6 +759,76 @@ impl Document {
         });
     }
 
+    /// Files dropped on the page at window point `at`: pictures are shown
+    /// (copied into `assets/` next to the document unless they are already
+    /// in its folder), other files are linked.
+    pub fn drop_files(&mut self, files: &[PathBuf], at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        let dir = self.path.as_deref().and_then(Path::parent).map(Path::to_path_buf);
+        let mut parts = Vec::new();
+        for file in files {
+            let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            if is_picture(file) {
+                match self.adopt_picture(file) {
+                    Ok(link) => {
+                        let alt = file.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                        parts.push(crate::inspector::image_markdown(&link, &alt, None));
+                    }
+                    Err(e) => eprintln!("washi: cannot copy {}: {e}", file.display()),
+                }
+            } else {
+                let link = match &dir {
+                    Some(dir) => relative_link(dir, file),
+                    None => file.to_string_lossy().into_owned(),
+                };
+                parts.push(format!(
+                    "[{}]({})",
+                    crate::inspector::escape_text(&name),
+                    crate::inspector::destination(&link)
+                ));
+            }
+        }
+        if parts.is_empty() {
+            return;
+        }
+        let pictures = files.iter().all(|f| is_picture(f));
+        let markdown = parts.join(if pictures { "\n\n" } else { " " });
+        if let Some(view) = &self.source_view {
+            view.state.update(cx, |state, cx| state.replace(markdown, window, cx));
+            return;
+        }
+        self.editor.update(cx, |state, cx| {
+            state.place_caret_at(at, cx);
+            if let Ok(capture) = state.capture_selection() {
+                let _ = state.replace_captured_markdown(&capture, &markdown, cx);
+            }
+        });
+    }
+
+    /// The link to a dropped picture: as it is when it lies in the
+    /// document's folder, else a copy in `assets/` (the app's for an
+    /// untitled document, moved next to it on save).
+    fn adopt_picture(&self, file: &Path) -> std::io::Result<String> {
+        if let Some(dir) = self.path.as_deref().and_then(Path::parent)
+            && file.starts_with(dir)
+        {
+            return Ok(relative_link(dir, file));
+        }
+        let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "image".into());
+        let (assets, relative) = match self.path.as_deref().and_then(Path::parent) {
+            Some(parent) => (parent.join("assets"), true),
+            None => (crate::data_dir().join("assets"), false),
+        };
+        std::fs::create_dir_all(&assets)?;
+        let target = unique_path(&assets, &name);
+        std::fs::copy(file, &target)?;
+        let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(name);
+        Ok(if relative {
+            format!("assets/{name}")
+        } else {
+            target.to_string_lossy().replace(' ', "%20")
+        })
+    }
+
     /// Save a pasted image next to the document, in `assets/`, and return
     /// the link to put in the Markdown (relative when the document has a
     /// folder, absolute for an untitled document).
@@ -674,6 +969,42 @@ impl Document {
 /// Move images from the app's assets folder (pasted into an untitled
 /// document) into `assets/` next to `path`, rewriting their links to
 /// relative ones. Returns whether anything changed.
+/// Pictures the page can show.
+pub fn is_picture(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .is_some_and(|e| matches!(e.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "bmp" | "tif" | "tiff" | "ico"))
+}
+
+/// `file` relative to the folder `dir` (`../x/y.png`), `/` separated.
+fn relative_link(dir: &Path, file: &Path) -> String {
+    let from: Vec<_> = dir.components().collect();
+    let to: Vec<_> = file.components().collect();
+    let common = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
+    if common == 0 {
+        return file.to_string_lossy().into_owned();
+    }
+    let mut parts: Vec<String> = std::iter::repeat_n("..".to_string(), from.len() - common).collect();
+    parts.extend(to[common..].iter().map(|c| c.as_os_str().to_string_lossy().into_owned()));
+    parts.join("/")
+}
+
+/// `dir/name`, or `dir/name-2.ext` and so on when that is taken.
+fn unique_path(dir: &Path, name: &str) -> PathBuf {
+    let candidate = dir.join(name);
+    if !candidate.exists() {
+        return candidate;
+    }
+    let path = Path::new(name);
+    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+    (2..)
+        .map(|n| dir.join(format!("{stem}-{n}{ext}")))
+        .find(|p| !p.exists())
+        .unwrap_or(candidate)
+}
+
 fn adopt_loose_images(text: &mut String, path: &Path) -> bool {
     let loose = crate::data_dir().join("assets");
     let prefix = loose.to_string_lossy().replace(' ', "%20");
@@ -698,7 +1029,14 @@ fn adopt_loose_images(text: &mut String, path: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::adopt_loose_images;
+    use super::{adopt_loose_images, relative_link};
+    use std::path::Path;
+
+    #[test]
+    fn relative_links() {
+        assert_eq!(relative_link(Path::new("/a/b"), Path::new("/a/b/c/d.png")), "c/d.png");
+        assert_eq!(relative_link(Path::new("/a/b"), Path::new("/a/x/y.pdf")), "../x/y.pdf");
+    }
 
     #[test]
     fn loose_images_move_next_to_the_document() {
@@ -719,3 +1057,4 @@ mod tests {
         std::fs::remove_dir_all(&doc_dir).unwrap();
     }
 }
+

@@ -25,7 +25,7 @@ pub struct FileTree {
     cache: HashMap<PathBuf, Vec<Entry>>,
 }
 
-const SKIP: &[&str] = &["node_modules", "target", "__pycache__"];
+use note_core::search::SKIP_DIRS as SKIP;
 
 fn is_note(path: &Path) -> bool {
     note_core::filekind::is_markdown_path(path)

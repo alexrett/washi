@@ -18,6 +18,7 @@ impl Global for AppSettings {}
 impl AppSettings {
     pub fn init(path: PathBuf, themes_dir: PathBuf, cx: &mut App) {
         let settings = Settings::load(&path);
+        markdown_editor::set_scripts(settings.superscript, settings.subscript);
         cx.set_global(AppSettings { settings, path });
         // Kept out of the registry: its folder watcher rebuilds the theme
         // list and would drop them.
@@ -47,6 +48,7 @@ impl AppSettings {
         let this = cx.global_mut::<AppSettings>();
         let language = this.settings.language.clone();
         change(&mut this.settings);
+        markdown_editor::set_scripts(this.settings.superscript, this.settings.subscript);
         let language_changed = this.settings.language != language;
         this.settings = this.settings.clone().clamped();
         if let Err(e) = this.settings.save(&this.path) {

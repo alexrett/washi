@@ -250,6 +250,10 @@ pub(crate) fn import_inline(paragraph: &Paragraph, defs: &Defs) -> InlineText {
     for node in paragraph.children() {
         out.push(import_inline_node(node));
     }
+    // Fork: `^x^` becomes a superscript atom (html.rs draws it raised).
+    if crate::html::scripts().0 && out.text().contains('^') {
+        superscripts(&mut out);
+    }
     let len = out.len();
     out.map_marks(0..len, |mark| match &mark.link {
         Some(link) if link.url.is_empty() => {
@@ -270,6 +274,20 @@ pub(crate) fn import_inline(paragraph: &Paragraph, defs: &Defs) -> InlineText {
         _ => mark.clone(),
     });
     out
+}
+
+/// `^x^` in `text` (outside code) as atoms holding their source.
+fn superscripts(text: &mut InlineText) {
+    let found = note_core::scripts::find(text.text(), '^');
+    for range in found.into_iter().rev() {
+        if text.mark_after(range.start).is_some_and(|m| m.code) {
+            continue;
+        }
+        let source = text.text()[range.clone()].to_string();
+        let mark = text.mark_after(range.start).cloned().unwrap_or_default();
+        let node = gpui_kit::base::text::MarkdownNode::new("editor-source-inline", ()).text(source.clone()).markdown(source);
+        text.replace(range, InlineText::atom(InlineAtom::Custom(node), mark));
+    }
 }
 
 pub(crate) type Defs = HashMap<SharedString, (SharedString, Option<SharedString>)>;
@@ -394,15 +412,23 @@ pub(crate) fn preserve_source_extensions(extensions: MarkdownExtensions) -> Mark
             } else {
                 false
             };
+            // Fork: Typora's `[TOC]` paragraph becomes a contents block.
+            let toc = matches!(node, Node::Paragraph(p) if matches!(p.children.as_slice(), [Node::Text(t)] if crate::html::is_toc(&t.value)));
             let accepts = if self.block {
                 // Fork: front matter and math blocks stay verbatim too.
                 // (Math blocks and inline math are `preview.rs`'s.)
-                matches!(
+                toc || matches!(
                     node,
                     Node::FootnoteDefinition(_) | Node::Yaml(_) | Node::Toml(_)
                 ) || (matches!(node, Node::Html(_)) && !known_html)
             } else {
-                matches!(node, Node::FootnoteReference(_))
+                // Fork: with subscripts on, a single-tilde `~x~` (which the
+                // parser takes for strikethrough) is a subscript atom.
+                let subscript = matches!(node, Node::Delete(_))
+                    && crate::html::scripts().1
+                    && cx.node_source(node).is_some_and(|s| s.starts_with('~') && !s.starts_with("~~"));
+                subscript
+                    || matches!(node, Node::FootnoteReference(_))
                     || (matches!(node, Node::Html(_)) && !known_html)
             };
             if !accepts {
