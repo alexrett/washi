@@ -691,6 +691,24 @@ impl BlockEditorState {
         Ok(())
     }
 
+    /// Fork: insert Markdown blocks (a slide layout, say) after the block
+    /// holding the caret: the caret moves to the end of that block first,
+    /// so it isn't split. A selection is replaced. One undoable step.
+    pub fn insert_markdown_blocks(&mut self, markdown: &str, cx: &mut Context<Self>) {
+        if self.readonly {
+            return;
+        }
+        self.end_composition();
+        if let super::BlockSelection::Text { anchor, head } = self.model.selection().clone()
+            && anchor == head
+            && let Some(len) = self.model.doc.leaf_len(head.block)
+        {
+            let end = super::BlockSelection::caret(super::BlockPosition::new(head.block, len));
+            let _ = self.model.set_selection(end);
+        }
+        self.paste_markdown_over_selection(markdown, cx);
+    }
+
     /// Fork: replace the whole document with Markdown; one undoable step.
     pub fn replace_all_markdown(&mut self, markdown: &str, cx: &mut Context<Self>) {
         if self.readonly {

@@ -172,9 +172,10 @@ fn data_url(url: &str) -> Option<Vec<u8>> {
     }
 }
 
-/// A Mermaid diagram (light theme: exports are printed on white).
-pub fn mermaid(source: &str) -> Option<Picture> {
-    let result = note_render::mermaid(source, false);
+/// A Mermaid diagram; documents use the light theme (printed on white),
+/// dark slides the dark one.
+pub fn mermaid(source: &str, dark: bool) -> Option<Picture> {
+    let result = note_render::mermaid(source, dark);
     let rendered = result.as_ref().as_ref().ok()?;
     Some(Picture {
         bytes: rendered.svg.as_bytes().to_vec(),
@@ -185,9 +186,12 @@ pub fn mermaid(source: &str) -> Option<Picture> {
     })
 }
 
-/// LaTeX math, black on white; sizes in em.
-pub fn math(tex: &str, display: bool) -> Option<Picture> {
-    let result = note_render::math(tex, display, "#000000");
+/// Black ink for documents.
+pub const BLACK: &str = "#000000";
+
+/// LaTeX math in `color` (`#rrggbb`); sizes in em.
+pub fn math(tex: &str, display: bool, color: &str) -> Option<Picture> {
+    let result = note_render::math(tex, display, color);
     let rendered = result.as_ref().as_ref().ok()?;
     Some(Picture {
         bytes: rendered.svg.as_bytes().to_vec(),

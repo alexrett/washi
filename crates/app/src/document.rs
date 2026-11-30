@@ -112,9 +112,17 @@ impl Document {
     }
 
     pub fn untitled(id: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::untitled_with(id, "", window, cx)
+    }
+
+    /// An untitled document with `text` in it, unsaved (none when empty).
+    pub fn untitled_with(id: String, text: &str, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut this = Self::with_editor(id, window, cx);
         this.set_text("", cx);
         this.mark_saved();
+        if !text.is_empty() {
+            this.set_text(text, cx);
+        }
         this
     }
 

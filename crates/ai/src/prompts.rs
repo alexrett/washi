@@ -26,6 +26,8 @@ pub enum Action {
     Continue,
     /// Target language name in English, e.g. "German".
     Translate(String),
+    /// Turn the text into a slide deck (Marp's Markdown, as Washi plays it).
+    Slides,
     /// The user's own instruction.
     Custom(String),
 }
@@ -72,6 +74,7 @@ impl Action {
                  would write it, keeping the meaning and tone."
             ),
             Action::Custom(instruction) => instruction.trim().to_string(),
+            Action::Slides => SLIDES.into(),
         }
     }
 
@@ -87,6 +90,40 @@ impl Action {
         }
     }
 }
+
+/// How to write a deck Washi can play: Marp's syntax, the subset Washi
+/// supports, and what makes slides good.
+const SLIDES: &str = "Turn the text into a slide deck for a talk, written in Marp's Markdown \
+(the format Washi shows as slides).
+
+Format:
+- Start with this front matter and nothing else in it:
+  ---
+  marp: true
+  ---
+  Don't set a theme, colors, header or footer: they come from the user's settings.
+- Separate slides with a line containing only `---`, with an empty line before and after it.
+- Directives are HTML comments on their own line at the top of a slide:
+  `<!-- _class: lead -->` centers a slide (title, section break, closing slide);
+  `<!-- _class: lead invert -->` makes a centered slide dark (section breaks);
+  `<!-- _class: columns -->` puts the content after the slide title side by side, one column \
+per `###` subheading (use it for comparisons: before/after, pros/cons, options).
+- Any other HTML comment is a speaker note: what the speaker says, not shown on the slide.
+- A picture beside the text: `![bg right:40%](url)` (or `left`); a full-slide picture: `![bg](url)`. \
+Only use images that are in the text; never invent URLs.
+- Tables, code blocks, math ($…$, $$…$$) and ```mermaid diagrams work; keep them small.
+- No other HTML, no <style>, no CSS.
+
+Content:
+- First slide: `<!-- _class: lead -->`, the title as `#` and a one-line subtitle.
+- Then one idea per slide: a short `##` title (a few words) and 3–5 short bullets, at most about 40 \
+words on a slide. Split anything longer over several slides; prefer bullets and tables to prose.
+- Put the detail that doesn't fit on the slides into speaker notes, so nothing important is lost.
+- Section break slides (`lead invert`, a `##` title) only for a long deck, more than about ten \
+slides, between its main parts; a short deck has none.
+- Two short related lists (problems and plans, before and after) share one `columns` slide.
+- End with a closing slide: the key takeaways or a short summary.
+- Keep the facts, numbers, names, links and quotes of the text; don't invent new ones.";
 
 /// Who said a chat message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -345,6 +382,16 @@ mod tests {
         assert!(!Action::Improve.appends());
         let r = transform(&Action::Custom("  Make it rhyme ".into()), "a", "a b");
         assert!(r.prompt.contains("Task, applied to the selected text only: Make it rhyme\n"));
+    }
+
+    #[test]
+    fn slides_prompt_describes_the_syntax() {
+        let r = transform(&Action::Slides, "", "# Report\n\nText.");
+        assert!(r.prompt.contains("marp: true"));
+        assert!(r.prompt.contains("_class: columns"));
+        assert!(r.prompt.contains("speaker note"));
+        assert!(r.system.contains("same language"));
+        assert!(!Action::Slides.appends());
     }
 
     #[test]

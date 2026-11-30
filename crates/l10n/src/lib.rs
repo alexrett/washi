@@ -236,7 +236,7 @@ mod tests {
         let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let prefixes = [
             "menu", "command", "settings", "keymap", "dialog", "status", "conflict", "sidebar",
-            "document", "table", "preview", "image", "plist", "ai", "git", "stats", "default_app",
+            "document", "table", "preview", "image", "plist", "ai", "git", "stats", "default_app", "present",
         ];
         let mut used = BTreeSet::new();
         for krate in ["app", "editor", "xtask"] {

@@ -1,4 +1,5 @@
-//! Export a Markdown document to HTML, Word (DOCX) or PDF.
+//! Export a Markdown document to HTML, Word (DOCX) or PDF, or lay it out
+//! as slides.
 //!
 //! All three walk the same Markdown tree (GFM, math, front matter). Local
 //! images resolve against the document's folder; Mermaid diagrams and math
@@ -11,6 +12,7 @@ mod assets;
 mod docx;
 mod html;
 pub mod pdf;
+pub mod slides;
 
 use std::path::PathBuf;
 
@@ -29,6 +31,8 @@ pub struct Options {
     pub font_family: Option<String>,
     /// Code font family; `None` uses a sensible default.
     pub mono_font_family: Option<String>,
+    /// Slides only: how they look unless the document says otherwise.
+    pub slides: note_core::settings::SlideSettings,
 }
 
 /// Parse with the editor's Markdown flavor.

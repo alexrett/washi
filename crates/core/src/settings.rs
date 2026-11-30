@@ -34,6 +34,42 @@ pub struct Settings {
     /// Offer to make Washi the default app for Markdown files; "Not Now"
     /// turns it off (Settings still has the button).
     pub offer_default_app: bool,
+    /// How slides look unless the document says otherwise.
+    pub slides: SlideSettings,
+}
+
+/// Defaults for slides; a deck's own directives win.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SlideSettings {
+    /// "default", "gaia" or "uncover" (Marp's themes).
+    pub theme: String,
+    /// Dark slides (`invert` then makes a slide light).
+    pub dark: bool,
+    /// "16:9" or "4:3".
+    pub size: String,
+    /// Slide numbers.
+    pub paginate: bool,
+    /// Text on top of every slide; `{title}` is the document's name.
+    pub header: String,
+    /// Text at the bottom of every slide; `{title}` as in the header.
+    pub footer: String,
+    /// Slide font; `None` is the document font.
+    pub font_family: Option<String>,
+}
+
+impl Default for SlideSettings {
+    fn default() -> Self {
+        Self {
+            theme: "default".into(),
+            dark: false,
+            size: "16:9".into(),
+            paginate: true,
+            header: String::new(),
+            footer: String::new(),
+            font_family: None,
+        }
+    }
 }
 
 impl Default for Settings {
@@ -48,6 +84,7 @@ impl Default for Settings {
             ai_provider: None,
             ai_models: Default::default(),
             offer_default_app: true,
+            slides: SlideSettings::default(),
         }
     }
 }
@@ -98,6 +135,7 @@ impl Settings {
         }
         self.font_family = self.font_family.filter(|f| !f.trim().is_empty());
         self.mono_font_family = self.mono_font_family.filter(|f| !f.trim().is_empty());
+        self.slides.font_family = self.slides.font_family.filter(|f| !f.trim().is_empty());
         self
     }
 }

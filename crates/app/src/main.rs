@@ -13,6 +13,7 @@ mod images;
 mod instance;
 mod keys;
 mod pasteboard;
+mod presenter;
 mod rem_scope;
 mod settings_window;
 mod share;
@@ -97,6 +98,16 @@ pub(crate) mod actions {
             ExportHtml,
             ExportDocx,
             ExportPdf,
+            ExportSlides,
+            Present,
+            NewPresentation,
+            SlideTitle,
+            SlideBullets,
+            SlideColumns,
+            SlidePictureLeft,
+            SlidePictureRight,
+            SlideSection,
+            SlideNotes,
             Share,
             ToggleAssistant
         ]

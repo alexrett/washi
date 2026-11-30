@@ -20,6 +20,7 @@ use note_core::stats::TextStats;
 use crate::actions::*;
 use crate::document::{Conflict, Document, DocumentEvent};
 use crate::filetree::FileTree;
+use crate::presenter::snippets::Layout;
 use crate::tip::tip;
 use crate::watch::Watcher;
 
@@ -611,8 +612,14 @@ impl Workspace {
     }
 
     fn new_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.new_tab_with("", window, cx);
+    }
+
+    /// A new untitled tab holding `text` (unsaved), after the active one.
+    pub fn new_tab_with(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
         let id = SessionStore::new_id();
-        if let Ok(doc) = self.new_document(window, cx, move |window, cx| Ok(Document::untitled(id, window, cx))) {
+        let text = text.to_string();
+        if let Ok(doc) = self.new_document(window, cx, move |window, cx| Ok(Document::untitled_with(id, &text, window, cx))) {
             let at = (self.active + 1).min(self.docs.len());
             self.docs.insert(at, doc);
             self.active = at;
@@ -894,31 +901,39 @@ impl Workspace {
 
     // ---- export -------------------------------------------------------------
 
-    fn export(&mut self, format: ExportFormat, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(doc) = self.active_doc().cloned() else { return };
-        let (markdown, path, title) = {
-            let doc = doc.read(cx);
-            let title = doc
-                .path
-                .as_deref()
-                .and_then(Path::file_stem)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_else(|| suggested_name(&doc.source(cx)).trim_end_matches(".md").to_string());
-            (doc.file_text(cx), doc.path.clone(), title)
-        };
-        let settings = crate::appearance::AppSettings::get(cx).clone();
+    /// The active document's Markdown and how to export it.
+    fn export_input(&self, cx: &App) -> Option<(String, note_export::Options)> {
+        let doc = self.active_doc()?.read(cx);
+        let title = doc
+            .path
+            .as_deref()
+            .and_then(Path::file_stem)
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| suggested_name(&doc.source(cx)).trim_end_matches(".md").to_string());
+        let settings = crate::appearance::AppSettings::get(cx);
         let options = note_export::Options {
-            base_dir: path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
-            title: title.clone(),
+            base_dir: doc.path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
+            title,
             font_family: settings.font_family.clone(),
             mono_font_family: settings.mono_font_family.clone(),
+            slides: settings.slides.clone(),
         };
+        Some((doc.file_text(cx), options))
+    }
+
+    fn export(&mut self, format: ExportFormat, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((markdown, options)) = self.export_input(cx) else { return };
+        let title = options.title.clone();
         let dir = options
             .base_dir
             .clone()
             .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
             .unwrap_or_default();
-        let target = cx.prompt_for_new_path(&dir, Some(&format!("{title}.{}", format.extension())));
+        let name = match format {
+            ExportFormat::Slides => format!("{title} ({}).pdf", t("present.file_suffix")),
+            _ => format!("{title}.{}", format.extension()),
+        };
+        let target = cx.prompt_for_new_path(&dir, Some(&name));
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(target))) = target.await else { return };
             let _ = this.update(cx, |this, cx| {
@@ -931,6 +946,7 @@ impl Workspace {
                         ExportFormat::Html => Ok(note_export::to_html(&markdown, &options).into_bytes()),
                         ExportFormat::Docx => note_export::to_docx(&markdown, &options),
                         ExportFormat::Pdf => note_export::to_pdf(&markdown, &options),
+                        ExportFormat::Slides => note_export::slides::to_pdf(&markdown, &options),
                     }?;
                     note_core::fsio::write_atomic(&target, &bytes).map_err(|e| e.to_string())?;
                     Ok::<PathBuf, String>(target)
@@ -996,6 +1012,51 @@ impl Workspace {
     }
     fn on_export_pdf(&mut self, _: &ExportPdf, window: &mut Window, cx: &mut Context<Self>) {
         self.export(ExportFormat::Pdf, window, cx);
+    }
+    fn on_export_slides(&mut self, _: &ExportSlides, window: &mut Window, cx: &mut Context<Self>) {
+        self.export(ExportFormat::Slides, window, cx);
+    }
+
+    fn on_new_presentation(&mut self, _: &NewPresentation, window: &mut Window, cx: &mut Context<Self>) {
+        self.new_tab_with(&crate::presenter::snippets::deck(), window, cx);
+    }
+
+    /// Put a slide layout (or a speaker note) at the caret.
+    fn insert_slide(&mut self, layout: crate::presenter::snippets::Layout, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        if doc.read(cx).is_source_mode() {
+            self.status = t("status.slide_wysiwyg").into();
+            cx.notify();
+            return;
+        }
+        let markdown = layout.markdown();
+        let editor = doc.read(cx).editor.clone();
+        editor.update(cx, |state, cx| state.insert_markdown_blocks(&markdown, cx));
+        Document::focus(&doc, window, cx);
+    }
+
+    /// Show the document as slides, full screen on this window's display.
+    fn on_present(&mut self, _: &Present, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((markdown, options)) = self.export_input(cx) else { return };
+        let display = window.display(cx);
+        self.status = t("status.preparing_slides").into();
+        cx.notify();
+        cx.spawn_in(window, async move |this, cx| {
+            let deck = cx
+                .background_spawn(async move { note_export::slides::compile(&markdown, &options) })
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                match deck {
+                    Ok(deck) => {
+                        this.status = SharedString::default();
+                        crate::presenter::Presenter::open(deck, display, cx);
+                    }
+                    Err(e) => this.status = tf("status.slides_failed", &[("error", &e)]).into(),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     // ---- edit and format -----------------------------------------------------
@@ -1104,6 +1165,16 @@ impl Workspace {
             .on_action(cx.listener(Self::on_export_docx))
             .on_action(cx.listener(Self::on_export_pdf))
             .on_action(cx.listener(Self::on_share))
+            .on_action(cx.listener(Self::on_export_slides))
+            .on_action(cx.listener(Self::on_present))
+            .on_action(cx.listener(Self::on_new_presentation))
+            .on_action(cx.listener(|this, _: &SlideTitle, window, cx| this.insert_slide(Layout::Title, window, cx)))
+            .on_action(cx.listener(|this, _: &SlideBullets, window, cx| this.insert_slide(Layout::Bullets, window, cx)))
+            .on_action(cx.listener(|this, _: &SlideColumns, window, cx| this.insert_slide(Layout::Columns, window, cx)))
+            .on_action(cx.listener(|this, _: &SlidePictureLeft, window, cx| this.insert_slide(Layout::PictureLeft, window, cx)))
+            .on_action(cx.listener(|this, _: &SlidePictureRight, window, cx| this.insert_slide(Layout::PictureRight, window, cx)))
+            .on_action(cx.listener(|this, _: &SlideSection, window, cx| this.insert_slide(Layout::Section, window, cx)))
+            .on_action(cx.listener(|this, _: &SlideNotes, window, cx| this.insert_slide(Layout::Notes, window, cx)))
     }
 
     fn on_toggle_typewriter(&mut self, _: &ToggleTypewriter, window: &mut Window, cx: &mut Context<Self>) {
@@ -1270,6 +1341,11 @@ impl Workspace {
                     .flex_none()
                     .items_center()
                     .gap(px(2.))
+                    .child(
+                        icon_button("present", IconName::Play, false, &theme)
+                            .tooltip(tip(t("menu.view.present"), Some(Box::new(Present))))
+                            .on_click(cx.listener(|this, _, window, cx| this.on_present(&Present, window, cx))),
+                    )
                     .child(
                         icon_button("share", IconName::Share, false, &theme)
                             .tooltip(tip(t("menu.file.share"), Some(Box::new(Share))))
@@ -1658,6 +1734,7 @@ enum ExportFormat {
     Html,
     Docx,
     Pdf,
+    Slides,
 }
 
 impl ExportFormat {
@@ -1665,7 +1742,7 @@ impl ExportFormat {
         match self {
             ExportFormat::Html => "html",
             ExportFormat::Docx => "docx",
-            ExportFormat::Pdf => "pdf",
+            ExportFormat::Pdf | ExportFormat::Slides => "pdf",
         }
     }
     fn label(self) -> &'static str {
@@ -1673,16 +1750,22 @@ impl ExportFormat {
             ExportFormat::Html => "HTML",
             ExportFormat::Docx => "Word",
             ExportFormat::Pdf => "PDF",
+            ExportFormat::Slides => t("present.format"),
         }
     }
 }
 
 /// A file name from the first line of an untitled document.
+/// Skips front matter, slide rules and comments (a deck's directives).
 fn suggested_name(source: &str) -> String {
-    let first = source
+    let body = source
+        .strip_prefix("---\n")
+        .and_then(|rest| rest.split_once("\n---\n").map(|(_, body)| body))
+        .unwrap_or(source);
+    let first = body
         .lines()
         .map(|l| l.trim_start_matches('#').trim())
-        .find(|l| !l.is_empty())
+        .find(|l| !l.is_empty() && !l.chars().all(|c| c == '-') && !(l.starts_with("<!--") && l.ends_with("-->")))
         .unwrap_or(t("document.untitled"));
     let clean: String = first
         .chars()

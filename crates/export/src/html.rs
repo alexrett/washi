@@ -43,15 +43,15 @@ pub fn to_html(markdown: &str, options: &Options) -> String {
     };
     let body = markdown::to_html_with_options(markdown, &md_options).unwrap_or_else(|_| markdown::to_html(markdown));
     let body = replace_blocks(&body, "<pre><code class=\"language-mermaid\">", "</code></pre>", |src| {
-        let svg = assets::mermaid(src)?;
+        let svg = assets::mermaid(src, false)?;
         Some(format!("<figure class=\"diagram\">{}</figure>", img_tag(&svg, None, "diagram")))
     });
     let body = replace_blocks(&body, "<pre><code class=\"language-math math-display\">", "</code></pre>", |src| {
-        let svg = assets::math(src, true)?;
+        let svg = assets::math(src, true, assets::BLACK)?;
         Some(format!("<div class=\"math\">{}</div>", img_tag(&svg, Some(1.21), "math-display")))
     });
     let body = replace_blocks(&body, "<code class=\"language-math math-inline\">", "</code>", |src| {
-        let svg = assets::math(src, false)?;
+        let svg = assets::math(src, false, assets::BLACK)?;
         Some(img_tag(&svg, Some(1.0), "math-inline"))
     });
     let downloads = Downloads::fetch(image_urls(&crate::parse(markdown)));

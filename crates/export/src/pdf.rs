@@ -12,6 +12,7 @@ use std::fmt::Write as _;
 
 use markdown::mdast::{AlignKind, Node};
 use typst_as_lib::TypstEngine;
+use typst_layout::PagedDocument;
 use typst_as_lib::typst_kit_options::TypstKitFontOptions;
 
 use crate::assets::{self, Downloads, Picture};
@@ -20,40 +21,47 @@ use crate::{Options, definitions, footnotes, highlight_spans, image_urls, is_toc
 /// Text width of an A4 page with 2.2 cm side margins, in pt.
 const TEXT_WIDTH_PT: f32 = 470.;
 
-struct Writer<'a> {
-    out: String,
-    files: Vec<(String, Vec<u8>)>,
+/// Markdown nodes to Typst markup; the slides use it too.
+pub(crate) struct Writer<'a> {
+    pub out: String,
+    pub files: Vec<(String, Vec<u8>)>,
     options: &'a Options,
     defs: HashMap<String, (String, Option<String>)>,
     notes: HashMap<String, Vec<Node>>,
     downloads: Downloads,
+    /// Widest a picture may be, in pt.
+    pub text_width: f32,
+    /// Color of formulas.
+    pub ink: String,
+    /// Dark background: Mermaid's dark theme.
+    pub dark: bool,
+    /// Diagrams' size relative to their natural one.
+    pub diagram_scale: f32,
 }
 
 pub fn to_pdf(markdown: &str, options: &Options) -> Result<Vec<u8>, String> {
     let (source, files) = to_typst(markdown, options);
+    pdf(&compile(source, &files)?)
+}
+
+/// Lay out Typst `source` that refers to `files`, with the system's fonts.
+pub(crate) fn compile(source: String, files: &[(String, Vec<u8>)]) -> Result<PagedDocument, String> {
     let engine = TypstEngine::builder()
         .with_static_source_file_resolver([("main.typ", source)])
         .with_static_file_resolver(files.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())))
         .search_fonts_with(TypstKitFontOptions::default().include_system_fonts(true))
         .build();
-    let doc = engine
-        .compile("main.typ")
-        .output
-        .map_err(|e| format!("Typst: {e:?}"))?;
-    typst_pdf::pdf(&doc, &Default::default()).map_err(|e| format!("PDF: {e:?}"))
+    engine.compile("main.typ").output.map_err(|e| format!("Typst: {e:?}"))
+}
+
+pub(crate) fn pdf(doc: &PagedDocument) -> Result<Vec<u8>, String> {
+    typst_pdf::pdf(doc, &Default::default()).map_err(|e| format!("PDF: {e:?}"))
 }
 
 /// The Typst source and the files it refers to (exposed for tests).
 pub fn to_typst(markdown: &str, options: &Options) -> (String, Vec<(String, Vec<u8>)>) {
     let root = parse(markdown);
-    let mut w = Writer {
-        out: String::new(),
-        files: Vec::new(),
-        options,
-        defs: definitions(&root),
-        notes: footnotes(&root),
-        downloads: Downloads::fetch(image_urls(&root)),
-    };
+    let mut w = Writer::new(&root, options);
     w.preamble();
     for node in root.children().into_iter().flatten() {
         w.block(node);
@@ -62,7 +70,7 @@ pub fn to_typst(markdown: &str, options: &Options) -> (String, Vec<(String, Vec<
 }
 
 /// A Typst string literal.
-fn lit(s: &str) -> String {
+pub(crate) fn lit(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
     for c in s.chars() {
@@ -79,13 +87,28 @@ fn lit(s: &str) -> String {
     out
 }
 
-fn font_list(family: Option<&str>, fallbacks: &[&str]) -> String {
+pub(crate) fn font_list(family: Option<&str>, fallbacks: &[&str]) -> String {
     let mut names: Vec<String> = family.map(|f| lit(f)).into_iter().collect();
     names.extend(fallbacks.iter().map(|f| lit(f)));
     format!("({},)", names.join(", "))
 }
 
-impl Writer<'_> {
+impl<'a> Writer<'a> {
+    pub fn new(root: &Node, options: &'a Options) -> Self {
+        Writer {
+            out: String::new(),
+            files: Vec::new(),
+            options,
+            defs: definitions(root),
+            notes: footnotes(root),
+            downloads: Downloads::fetch(image_urls(root)),
+            text_width: TEXT_WIDTH_PT,
+            ink: assets::BLACK.into(),
+            dark: false,
+            diagram_scale: 1.,
+        }
+    }
+
     fn preamble(&mut self) {
         let text = font_list(
             self.options.font_family.as_deref(),
@@ -117,6 +140,12 @@ impl Writer<'_> {
         );
     }
 
+    /// The image at `url` as a virtual file; returns its name.
+    pub fn picture(&mut self, url: &str) -> Option<String> {
+        let picture = assets::load_image(url, self.options.base_dir.as_deref(), &self.downloads)?;
+        Some(self.file(&picture))
+    }
+
     /// Add a picture as a virtual file; returns its name.
     fn file(&mut self, picture: &Picture) -> String {
         let name = format!("img/{}.{}", self.files.len(), picture.kind.extension());
@@ -132,7 +161,7 @@ impl Writer<'_> {
         }
     }
 
-    fn blocks(&mut self, nodes: &[Node]) -> String {
+    pub fn blocks(&mut self, nodes: &[Node]) -> String {
         let parts: Vec<String> = nodes.iter().map(|n| self.block_content(n)).filter(|s| !s.is_empty()).collect();
         parts.join("\n\n")
     }
@@ -175,7 +204,7 @@ impl Writer<'_> {
                 }
             }
             Node::Code(code) => match code.lang.as_deref() {
-                Some("mermaid") => match assets::mermaid(&code.value) {
+                Some("mermaid") => match assets::mermaid(&code.value, self.dark) {
                     Some(picture) => self.block_picture(&picture, None),
                     None => format!("#raw(block: true, {});", lit(&code.value)),
                 },
@@ -231,7 +260,7 @@ impl Writer<'_> {
     }
 
     fn display_math(&mut self, tex: &str) -> String {
-        match assets::math(tex, true) {
+        match assets::math(tex, true, &self.ink.clone()) {
             Some(picture) => {
                 let name = self.file(&picture);
                 format!("#align(center, image({}, height: {:.3}em));", lit(&name), picture.height * 1.1)
@@ -244,7 +273,7 @@ impl Writer<'_> {
     /// wider than the text.
     fn block_picture(&mut self, picture: &Picture, alt: Option<&str>) -> String {
         let name = self.file(picture);
-        let width_pt = (picture.width * 0.75).min(TEXT_WIDTH_PT);
+        let width_pt = (picture.width * 0.75 * self.diagram_scale).min(self.text_width);
         let alt = alt.map(|a| format!(", alt: {}", lit(a))).unwrap_or_default();
         format!("#align(center, image({}, width: {width_pt:.1}pt{alt}));", lit(&name))
     }
@@ -295,7 +324,7 @@ impl Writer<'_> {
                 Some((url, _)) => self.image(&url, &r.alt.clone()),
                 None => format!("#emph[#{};];", lit(&r.alt)),
             },
-            Node::InlineMath(m) => match assets::math(&m.value, false) {
+            Node::InlineMath(m) => match assets::math(&m.value, false, &self.ink.clone()) {
                 Some(picture) => {
                     let name = self.file(&picture);
                     format!(
@@ -332,12 +361,46 @@ impl Writer<'_> {
         match assets::load_image(url, self.options.base_dir.as_deref(), &self.downloads) {
             Some(picture) => {
                 let name = self.file(&picture);
-                let width_pt = (picture.width * 0.75).min(TEXT_WIDTH_PT);
-                format!("#box(image({}, width: {width_pt:.1}pt, alt: {}));", lit(&name), lit(alt))
+                let (alt, size) = image_size(alt);
+                let natural = picture.width * 0.75;
+                let width_pt = match size {
+                    Some(ImageSize::Width(w)) => w,
+                    Some(ImageSize::Height(h)) if picture.height > 0. => h * picture.width / picture.height,
+                    _ => natural,
+                }
+                .min(self.text_width);
+                format!("#box(image({}, width: {width_pt:.1}pt, alt: {}));", lit(&name), lit(&alt))
             }
             None => format!("#emph[#{};];", lit(if alt.is_empty() { url } else { alt })),
         }
     }
+}
+
+enum ImageSize {
+    Width(f32),
+    Height(f32),
+}
+
+/// Marp's size keywords in an image's alt text (`w:300px`, `height:200`),
+/// in pt; returns the alt text without them.
+fn image_size(alt: &str) -> (String, Option<ImageSize>) {
+    let mut size = None;
+    let mut rest = Vec::new();
+    for word in alt.split_whitespace() {
+        let parsed = word.split_once(':').and_then(|(key, value)| {
+            let px: f32 = value.trim_end_matches("px").parse().ok()?;
+            match key {
+                "w" | "width" => Some(ImageSize::Width(px * 0.75)),
+                "h" | "height" => Some(ImageSize::Height(px * 0.75)),
+                _ => None,
+            }
+        });
+        match parsed {
+            Some(s) => size = Some(s),
+            None => rest.push(word),
+        }
+    }
+    (rest.join(" "), size)
 }
 
 /// Typst markup on a highlighter background.

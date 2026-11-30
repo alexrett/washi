@@ -181,7 +181,8 @@ fn merge_blocks(
         }
     }
     let last = *pieces.last().expect("edited has blocks");
-    if last == Piece::Original(orig_ranges.len() - 1) {
+    // (An empty original has no blocks: a new document.)
+    if orig_ranges.len().checked_sub(1).is_some_and(|i| last == Piece::Original(i)) {
         out.push_str(&original[orig_ranges[orig_ranges.len() - 1].end..]);
     } else {
         out.push_str(if crlf { "\r\n" } else { "\n" });
@@ -307,6 +308,12 @@ fn align(orig: &[String], edit: &[&str]) -> Vec<Piece> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_document_has_no_original() {
+        let merged = merge("", "# Title\n\nText\n", &canon);
+        assert_eq!(merged, "# Title\n\nText\n");
+    }
 
     /// A toy canonicalizer with the same habits as the editor's: `*` bullets
     /// become `-`, `_em_` becomes `*em*`, CRLF becomes LF, blocks are

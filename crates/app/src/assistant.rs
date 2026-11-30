@@ -77,6 +77,8 @@ pub struct DocContext {
 enum Target {
     Selection(CapturedRange),
     Document,
+    /// A new untitled tab (slides made from the text).
+    NewTab,
 }
 
 #[derive(Clone)]
@@ -177,6 +179,7 @@ fn action_label(action: &Action) -> String {
             tf("ai.action.translate_to", &[("language", &native)])
         }
         Action::Custom(text) => text.clone(),
+        Action::Slides => t("ai.action.slides").into(),
     }
 }
 
@@ -260,6 +263,8 @@ impl Assistant {
             return;
         }
         let request = ai::prompts::transform(&action, &text, &ctx.source);
+        // Slides go to a tab of their own; the text stays as it is.
+        let target = if action == Action::Slides { Target::NewTab } else { target };
         let edit = Edit {
             doc: ctx.doc.downgrade(),
             target,
@@ -358,9 +363,17 @@ impl Assistant {
     }
 
     /// Put an edit's answer into its document.
-    fn apply(&mut self, ix: usize, cx: &mut Context<Self>) {
+    fn apply(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(message) = self.messages.get(ix) else { return };
         let Some(edit) = message.edit.clone() else { return };
+        if let Target::NewTab = edit.target {
+            let text = message.text.clone();
+            if self.workspace.update(cx, |ws, cx| ws.new_tab_with(&text, window, cx)).is_ok() {
+                self.messages[ix].applied = true;
+            }
+            cx.notify();
+            return;
+        }
         let Some(doc) = edit.doc.upgrade() else { return };
         let text = if edit.appends {
             let joint = if edit.original.contains('\n') { "\n\n" } else { " " };
@@ -377,6 +390,7 @@ impl Assistant {
                 editor.update(cx, |state, cx| state.replace_all_markdown(&text, cx));
                 true
             }
+            Target::NewTab => false,
         };
         if applied {
             self.messages[ix].applied = true;
@@ -512,6 +526,7 @@ impl Render for Assistant {
             Action::Reformat,
             Action::Summarize,
             Action::Continue,
+            Action::Slides,
         ];
         let mut chips = div().flex().flex_row().flex_wrap().gap(px(5.)).px(px(12.)).pb(px(8.)).flex_none();
         for (ix, action) in actions.into_iter().enumerate() {
@@ -601,14 +616,22 @@ impl Render for Assistant {
                     if message.done && message.error.is_none() && !message.text.is_empty() {
                         let mut buttons = div().flex().flex_row().gap(px(6.)).items_center();
                         if message.applied {
+                            let done = match message.edit.as_ref().map(|e| &e.target) {
+                                Some(Target::NewTab) => t("ai.opened_in_tab"),
+                                _ => t("ai.applied"),
+                            };
                             buttons = buttons.child(
-                                div().text_size(px(12.)).text_color(theme.muted_foreground).child(t("ai.applied")),
+                                div().text_size(px(12.)).text_color(theme.muted_foreground).child(done),
                             );
                         } else if let Some(edit) = &message.edit {
-                            let label = if edit.appends { t("ai.insert_after") } else { t("ai.replace") };
+                            let label = match edit.target {
+                                Target::NewTab => t("ai.open_in_tab"),
+                                _ if edit.appends => t("ai.insert_after"),
+                                _ => t("ai.replace"),
+                            };
                             buttons = buttons.child(
                                 small_button(("ai-apply", ix), label, true, &theme)
-                                    .on_click(cx.listener(move |this, _, _, cx| this.apply(ix, cx))),
+                                    .on_click(cx.listener(move |this, _, window, cx| this.apply(ix, window, cx))),
                             );
                         } else {
                             buttons = buttons.child(

@@ -24,6 +24,9 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
   applies them as one undoable step.
 - **Git.** Keep notes in a repository: file states in the sidebar, commit,
   pull, push and one-button Sync; a stopped rebase offers Continue and Abort.
+- **Slides.** Write a deck in [Marp](https://marp.app)'s Markdown, or let the
+  assistant make one from your text; play it full screen (⌥⌘P) or export it
+  to PDF. See [Slides](#slides).
 - **Share** through AirDrop, Messages, Mail and the rest of the system menu.
 - **Tabs, a folder sidebar and an outline.** Drag the sidebar's edge to
   resize it. Every shortcut can be changed.
@@ -49,12 +52,58 @@ banner Washi shows on first launch, or in Settings → Files.
 From the terminal: `open -a Washi notes.md folder/`. If Washi is already
 running, files open as tabs and a folder becomes the sidebar's root.
 
+## Slides
+
+Any document can be played as slides: View → Play Slideshow (⌥⌘P) or the ▶
+button. To start one, File → New Presentation opens a deck showing every
+layout; Format → Slide inserts a layout (title, bullets, two columns, picture
+left or right, section break, speaker note) after the current paragraph. The
+assistant's **To Slides** turns the document (or the selection) into a deck in
+a new tab: one idea per slide, the rest as speaker notes.
+
+Settings → Slides sets the theme, dark slides, the size, the font, slide
+numbers, and a header and footer for every deck (`{title}` is the document's
+name). A deck's own directives win. `---` starts a new slide; a document without one gets a slide per `#`
+and `##` heading. Directives go in the front matter or in comments, as in
+Marp:
+
+```markdown
+---
+theme: gaia          # default, gaia or uncover
+paginate: true
+footer: Q4 review
+---
+
+<!-- _class: lead -->
+# Title slide
+
+---
+
+![bg left:40%](photo.jpg)
+
+## Picture on the left, text on the right
+
+<!-- Any other comment is a speaker note (N during the show). -->
+```
+
+Classes: `lead` (centered), `invert` (dark; light when slides are dark), `columns` (a column per
+subheading, or per block). `<!-- class: … -->` applies to this slide and the
+next ones, `<!-- _class: … -->` to this one only. Also `size: 4:3`,
+`headingDivider`, `header`, `backgroundColor`, `color`, `![bg](…)` with
+`contain`, `cover`, a percentage or `vertical`, and `![w:300](…)`. Too much
+text on a slide is scaled down to fit. File → Export → Slides (PDF) saves the
+same pages.
+
+During the show: → / Space / click for the next slide, ← for the previous,
+N for notes, Esc to end.
+
 ## Build
 
 ```sh
 scripts/bundle.sh          # dist/app.noindex/Washi.app and dist/Washi.dmg
 scripts/dev-bundle.sh [file.md]   # debug build as an .app (bundle id dev.malikov.washi.dev)
 cargo test --workspace
+cargo run -p note-export --example slides -- deck.md out/   # slides as PNGs
 cargo run -p xtask -- icon        # assets/icon.svg → assets/AppIcon.icns
 ```
 

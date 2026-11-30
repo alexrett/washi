@@ -161,11 +161,11 @@ impl Writer<'_> {
             Node::List(_) => self.list(node, 0, quote),
             Node::Code(code) => match code.lang.as_deref() {
                 Some("mermaid") => {
-                    let picture = assets::mermaid(&code.value);
+                    let picture = assets::mermaid(&code.value, false);
                     self.picture_paragraph(picture, &code.value, false);
                 }
                 Some("math") => {
-                    let picture = assets::math(&code.value, true);
+                    let picture = assets::math(&code.value, true, assets::BLACK);
                     self.picture_paragraph(picture, &code.value, true);
                 }
                 _ => {
@@ -181,7 +181,7 @@ impl Writer<'_> {
                 }
             },
             Node::Math(math) => {
-                let picture = assets::math(&math.value, true);
+                let picture = assets::math(&math.value, true, assets::BLACK);
                 self.picture_paragraph(picture, &math.value, true);
             }
             Node::Table(table) => self.table(table),
@@ -409,7 +409,7 @@ impl Writer<'_> {
                 Some((url, _)) => self.image(&url.clone(), &r.alt, fmt, out),
                 None => out.push(Inline::Run(self.run(&r.alt, fmt))),
             },
-            Node::InlineMath(m) => match assets::math(&m.value, false).and_then(|p| self.picture_run(&p, true)) {
+            Node::InlineMath(m) => match assets::math(&m.value, false, assets::BLACK).and_then(|p| self.picture_run(&p, true)) {
                 Some(run) => out.push(Inline::Run(run)),
                 None => out.push(Inline::Run(self.run(&format!("${}$", m.value), Fmt { code: true, ..fmt }))),
             },

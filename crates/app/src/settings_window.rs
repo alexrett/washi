@@ -431,7 +431,73 @@ impl Render for SettingsWindow {
         }
         let assistant = SettingGroup::new().title(t("settings.group.ai")).items(ai_items);
 
-        let mut groups = vec![appearance, text, assistant];
+        let option = |value: &str, label: &'static str| (SharedString::from(value.to_string()), SharedString::from(label));
+        let slides = SettingGroup::new()
+            .title(t("settings.group.slides"))
+            .description(t("settings.slides.description"))
+            .items([
+                SettingItem::new(
+                    t("settings.slides.theme"),
+                    SettingField::dropdown(
+                        vec![
+                            option("default", t("settings.slides.theme.default")),
+                            option("gaia", t("settings.slides.theme.gaia")),
+                            option("uncover", t("settings.slides.theme.uncover")),
+                        ],
+                        |cx: &App| SharedString::from(AppSettings::get(cx).slides.theme.clone()),
+                        |value: SharedString, cx: &mut App| AppSettings::update(cx, |s| s.slides.theme = value.to_string()),
+                    ),
+                ),
+                SettingItem::new(
+                    t("settings.slides.dark"),
+                    SettingField::switch(
+                        |cx: &App| AppSettings::get(cx).slides.dark,
+                        |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.slides.dark = value),
+                    ),
+                ),
+                SettingItem::new(
+                    t("settings.slides.size"),
+                    SettingField::dropdown(
+                        vec![option("16:9", "16:9"), option("4:3", "4:3")],
+                        |cx: &App| SharedString::from(AppSettings::get(cx).slides.size.clone()),
+                        |value: SharedString, cx: &mut App| AppSettings::update(cx, |s| s.slides.size = value.to_string()),
+                    ),
+                ),
+                SettingItem::new(
+                    t("settings.slides.font"),
+                    SettingField::scrollable_dropdown(
+                        self.font_options(t("settings.slides.font.same")),
+                        |cx: &App| SharedString::from(AppSettings::get(cx).slides.font_family.clone().unwrap_or_default()),
+                        |value: SharedString, cx: &mut App| {
+                            AppSettings::update(cx, |s| s.slides.font_family = (!value.is_empty()).then(|| value.to_string()))
+                        },
+                    ),
+                ),
+                SettingItem::new(
+                    t("settings.slides.paginate"),
+                    SettingField::switch(
+                        |cx: &App| AppSettings::get(cx).slides.paginate,
+                        |value: bool, cx: &mut App| AppSettings::update(cx, |s| s.slides.paginate = value),
+                    ),
+                ),
+                SettingItem::new(
+                    t("settings.slides.header"),
+                    SettingField::input(
+                        |cx: &App| SharedString::from(AppSettings::get(cx).slides.header.clone()),
+                        |value: SharedString, cx: &mut App| AppSettings::update(cx, |s| s.slides.header = value.to_string()),
+                    ),
+                )
+                .description(t("settings.slides.header_footer.description")),
+                SettingItem::new(
+                    t("settings.slides.footer"),
+                    SettingField::input(
+                        |cx: &App| SharedString::from(AppSettings::get(cx).slides.footer.clone()),
+                        |value: SharedString, cx: &mut App| AppSettings::update(cx, |s| s.slides.footer = value.to_string()),
+                    ),
+                ),
+            ]);
+
+        let mut groups = vec![appearance, text, slides, assistant];
         if crate::default_app::get(cx).is_default.is_some() {
             groups.push(SettingGroup::new().title(t("settings.group.files")).items([SettingItem::render(
                 |_, _, cx| default_app_row(cx),
