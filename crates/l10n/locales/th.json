@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "ข้อความข้างรูปภาพ แทนที่ picture.jpg ด้วยรูปของคุณ",
   "present.snippet.section": "ส่วนถัดไป",
   "present.snippet.thanks": "ขอบคุณ!",
-  "ai.opened_in_tab": "เปิดในแท็บใหม่แล้ว"
+  "ai.opened_in_tab": "เปิดในแท็บใหม่แล้ว",
+
+  "menu.tab.close_others": "ปิดแท็บอื่น",
+  "menu.tab.close_right": "ปิดแท็บทางขวา",
+  "menu.tab.close_left": "ปิดแท็บทางซ้าย",
+  "menu.tab.close_all": "ปิดแท็บทั้งหมด",
+  "status.link": "⌘-คลิกเพื่อเปิด: {url}",
+  "status.link_unsaved": "บันทึกเอกสารก่อน: {url} อ้างอิงจากโฟลเดอร์ของเอกสาร",
+  "status.link_missing": "ไม่มีไฟล์: {path}",
+  "status.heading_missing": "ไม่มีหัวเรื่อง “{heading}” ในเอกสารนี้",
+  "menu.format.open_link": "เปิดลิงก์",
+  "status.no_link": "ไม่มีลิงก์ที่เคอร์เซอร์",
+  "image.unavailable": "ไม่มีรูปภาพ: {name}"
 }

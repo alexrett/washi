@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Texto junto a la imagen. Sustituye picture.jpg por tu imagen.",
   "present.snippet.section": "Siguiente parte",
   "present.snippet.thanks": "¡Gracias!",
-  "ai.opened_in_tab": "Abierto en una pestaña nueva."
+  "ai.opened_in_tab": "Abierto en una pestaña nueva.",
+
+  "menu.tab.close_others": "Cerrar las demás pestañas",
+  "menu.tab.close_right": "Cerrar pestañas a la derecha",
+  "menu.tab.close_left": "Cerrar pestañas a la izquierda",
+  "menu.tab.close_all": "Cerrar todas las pestañas",
+  "status.link": "⌘-clic para abrir: {url}",
+  "status.link_unsaved": "Guarda primero el documento: {url} es relativo a su carpeta",
+  "status.link_missing": "No existe el archivo: {path}",
+  "status.heading_missing": "No hay ningún encabezado «{heading}» en este documento",
+  "menu.format.open_link": "Abrir enlace",
+  "status.no_link": "No hay ningún enlace en el cursor",
+  "image.unavailable": "Imagen no disponible: {name}"
 }

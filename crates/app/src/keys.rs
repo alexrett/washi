@@ -69,6 +69,10 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::Save", "menu.file.save"),
             cmd!("washi::SaveAs", "menu.file.save_as"),
             cmd!("washi::CloseTab", "menu.file.close_tab"),
+            cmd!("washi::CloseOtherTabs", "menu.tab.close_others"),
+            cmd!("washi::CloseTabsToRight", "menu.tab.close_right"),
+            cmd!("washi::CloseTabsToLeft", "menu.tab.close_left"),
+            cmd!("washi::CloseAllTabs", "menu.tab.close_all"),
             cmd!("washi::ExportHtml", "command.export_html"),
             cmd!("washi::ExportDocx", "command.export_docx"),
             cmd!("washi::ExportPdf", "command.export_pdf"),
@@ -99,6 +103,7 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::Highlight", "menu.format.highlight"),
             cmd!("block_editor::ToggleCode", "menu.format.inline_code"),
             cmd!("block_editor::EditLink", "menu.format.link"),
+            cmd!("washi::OpenLink", "menu.format.open_link"),
             cmd!("block_editor::NormalText", "menu.format.paragraph"),
             cmd!("washi::Heading1", "menu.format.heading", 1),
             cmd!("washi::Heading2", "menu.format.heading", 2),
@@ -199,6 +204,7 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("cmd-shift-h", Highlight, None),
         KeyBinding::new("cmd-shift-e", ExportPdf, None),
         KeyBinding::new("alt-cmd-p", Present, None),
+        KeyBinding::new("cmd-enter", OpenLink, None),
     ]
 }
 
@@ -275,6 +281,7 @@ pub fn menus(cx: &App) -> Vec<Menu> {
             action("menu.format.highlight", Box::new(Highlight)),
             action("menu.format.inline_code", editor_action("block_editor::ToggleCode")),
             action("menu.format.link", editor_action("block_editor::EditLink")),
+            action("menu.format.open_link", Box::new(OpenLink)),
             MenuItem::separator(),
             action("menu.format.paragraph", editor_action("block_editor::NormalText")),
             heading(1, Box::new(Heading1)),
@@ -325,6 +332,11 @@ pub fn menus(cx: &App) -> Vec<Menu> {
         Menu::new(t("menu.window")).items([
             action("menu.window.next_tab", Box::new(NextTab)),
             action("menu.window.previous_tab", Box::new(PrevTab)),
+            MenuItem::separator(),
+            action("menu.tab.close_others", Box::new(CloseOtherTabs)),
+            action("menu.tab.close_right", Box::new(CloseTabsToRight)),
+            action("menu.tab.close_left", Box::new(CloseTabsToLeft)),
+            action("menu.tab.close_all", Box::new(CloseAllTabs)),
         ]),
     ]
 }

@@ -16,7 +16,7 @@ use typst_layout::PagedDocument;
 use typst_as_lib::typst_kit_options::TypstKitFontOptions;
 
 use crate::assets::{self, Downloads, Picture};
-use crate::{Options, definitions, footnotes, highlight_spans, image_urls, is_toc, mark_tag, parse};
+use crate::{Options, definitions, footnotes, highlight_spans, image_urls, is_toc, parse};
 
 /// Text width of an A4 page with 2.2 cm side margins, in pt.
 const TEXT_WIDTH_PT: f32 = 470.;
@@ -122,6 +122,7 @@ impl<'a> Writer<'a> {
 #set text(font: {text}, size: 11pt, fallback: true)
 #set par(leading: 0.7em, spacing: 1.1em)
 #set super(typographic: false, size: 0.7em, baseline: -0.45em)
+#set sub(typographic: false, size: 0.7em, baseline: 0.2em)
 #set footnote.entry(separator: line(length: 30%, stroke: 0.5pt))
 #show heading: set block(above: 1.5em, below: 0.8em)
 #show heading.where(level: 1): set text(size: 20pt)
@@ -180,7 +181,17 @@ impl<'a> Writer<'a> {
                     self.inlines(&p.children)
                 }
             }
-            Node::Blockquote(b) => format!("#quote(block: true)[{}];", self.blocks(&b.children)),
+            Node::Blockquote(b) => match crate::alert(&b.children) {
+                Some((kind, children)) => {
+                    let color = rgb(crate::alert_color(kind));
+                    format!(
+                        "#block(width: 100%, fill: {color}.transparentize(92%), stroke: (left: 3pt + {color}), inset: (x: 10pt, y: 8pt), radius: (right: 4pt))[#text(fill: {color}, weight: \"bold\")[#{};] #parbreak(); {}];",
+                        lit(crate::alert_title(kind)),
+                        self.blocks(&children)
+                    )
+                }
+                None => format!("#quote(block: true)[{}];", self.blocks(&b.children)),
+            },
             Node::List(list) => {
                 let mut items = Vec::new();
                 for item in &list.children {
@@ -245,8 +256,8 @@ impl<'a> Writer<'a> {
             }
             Node::ThematicBreak(_) => "#line(length: 100%, stroke: 0.5pt + rgb(\"#d1d9e0\"));".into(),
             Node::Html(html) => {
-                let text: String = strip_tags(&html.value);
-                if text.trim().is_empty() { String::new() } else { format!("#{};", lit(text.trim())) }
+                let nodes = note_core::html::parse(&html.value);
+                self.html_blocks(&nodes, None)
             }
             Node::Yaml(_) | Node::Toml(_) | Node::Definition(_) | Node::FootnoteDefinition(_) => String::new(),
             other => match other.children() {
@@ -279,30 +290,40 @@ impl<'a> Writer<'a> {
     }
 
     fn inlines(&mut self, nodes: &[Node]) -> String {
+        // Open inline HTML tags (`<mark>`, `<b>`, `<kbd>`, `<sub>`…), each
+        // with the text since it opened; closed, it wraps that text.
+        let mut open: Vec<(String, String)> = Vec::new();
         let mut out = String::new();
-        // Inside a `<mark>…</mark>` written as inline HTML.
-        let mut marked: Option<String> = None;
         for node in nodes {
             if let Node::Html(html) = node
-                && let Some(open) = mark_tag(&html.value)
+                && let Some((element, closing)) = note_core::html::parse_tag(&html.value)
+                && inline_wrapper(&element.tag).is_some()
             {
-                match (open, marked.take()) {
-                    (true, previous) => {
-                        out.push_str(&previous.unwrap_or_default());
-                        marked = Some(String::new());
+                if !closing {
+                    open.push((element.tag, String::new()));
+                } else if let Some(at) = open.iter().rposition(|(tag, _)| *tag == element.tag) {
+                    // Close it (and anything left open inside it).
+                    while open.len() > at {
+                        let (tag, inner) = open.pop().expect("open tag");
+                        let wrapped = inline_wrapper(&tag).map_or(inner.clone(), |wrap| wrap(&inner));
+                        match open.last_mut() {
+                            Some((_, parent)) => parent.push_str(&wrapped),
+                            None => out.push_str(&wrapped),
+                        }
                     }
-                    (false, Some(inner)) => out.push_str(&highlight(&inner)),
-                    (false, None) => {}
                 }
                 continue;
             }
             let piece = self.inline(node);
-            match &mut marked {
-                Some(inner) => inner.push_str(&piece),
+            match open.last_mut() {
+                Some((_, inner)) => inner.push_str(&piece),
                 None => out.push_str(&piece),
             }
         }
-        out.push_str(&marked.unwrap_or_default());
+        // Never closed: the text as it is.
+        for (_, inner) in open {
+            out.push_str(&inner);
+        }
         out
     }
 
@@ -340,13 +361,11 @@ impl<'a> Writer<'a> {
                 let children = self.notes.get(&r.identifier.to_lowercase()).cloned().unwrap_or_default();
                 format!("#footnote[{}];", self.blocks(&children))
             }
-            Node::Html(html) => {
-                if html.value.to_ascii_lowercase().starts_with("<br") {
-                    "#linebreak();".into()
-                } else {
-                    String::new()
-                }
-            }
+            Node::Html(html) => match note_core::html::parse_tag(&html.value) {
+                Some((element, false)) if element.tag == "br" => "#linebreak();".into(),
+                Some((element, false)) if element.tag == "img" => self.html_image(&element),
+                _ => String::new(),
+            },
             other => match other.children() {
                 Some(children) => {
                     let children = children.clone();
@@ -354,6 +373,196 @@ impl<'a> Writer<'a> {
                 }
                 None => String::new(),
             },
+        }
+    }
+
+    /// HTML (a block of it, or an element's children) as Typst blocks.
+    fn html_blocks(&mut self, nodes: &[note_core::html::Node], align: Option<&str>) -> String {
+        use note_core::html::{Node as H, is_block};
+        let mut parts = Vec::new();
+        let mut run: Vec<&H> = Vec::new();
+        let flush = |this: &mut Self, run: &mut Vec<&H>, parts: &mut Vec<String>| {
+            // White space around a line is not part of it.
+            let blank = |n: &&H| matches!(n, H::Text(t) if t.trim().is_empty());
+            let start = run.iter().position(|n| !blank(n)).unwrap_or(run.len());
+            let end = run.iter().rposition(|n| !blank(n)).map_or(start, |e| e + 1);
+            let text = run[start..end].iter().map(|n| this.html_inline(n)).collect::<String>();
+            run.clear();
+            if !text.trim().is_empty() {
+                parts.push(match align {
+                    Some(a @ ("center" | "right")) => format!("#align({a})[{text}];"),
+                    _ => text,
+                });
+            }
+        };
+        for node in nodes {
+            match node {
+                H::Element(e) if is_block(&e.tag) => {
+                    flush(self, &mut run, &mut parts);
+                    let block = self.html_block(e, align);
+                    if !block.is_empty() {
+                        parts.push(block);
+                    }
+                }
+                H::Comment(_) => {}
+                other => run.push(other),
+            }
+        }
+        flush(self, &mut run, &mut parts);
+        parts.join("\n\n")
+    }
+
+    fn html_block(&mut self, e: &note_core::html::Element, align: Option<&str>) -> String {
+        use note_core::html::Node as H;
+        let align = e.align().or(align);
+        let inner = |this: &mut Self| this.html_blocks(&e.children, align);
+        match e.tag.as_str() {
+            "hr" => "#line(length: 100%, stroke: 0.5pt + rgb(\"#d1d9e0\"));".into(),
+            h @ ("h1" | "h2" | "h3" | "h4" | "h5" | "h6") => {
+                let level = h[1..].parse::<u8>().unwrap_or(1);
+                let text = e.children.iter().map(|n| self.html_inline(n)).collect::<String>();
+                let heading = format!("#heading(level: {level})[{}];", text.trim());
+                match align {
+                    Some(a @ ("center" | "right")) => format!("#align({a})[{heading}];"),
+                    _ => heading,
+                }
+            }
+            "ul" | "ol" => {
+                let items: Vec<String> = e
+                    .children
+                    .iter()
+                    .filter_map(|n| match n {
+                        H::Element(li) if li.tag == "li" => Some(format!("[{}]", self.html_blocks(&li.children, None))),
+                        _ => None,
+                    })
+                    .collect();
+                let func = if e.tag == "ol" { "enum" } else { "list" };
+                format!("#{func}({});", items.join(", "))
+            }
+            "table" => self.html_table(e),
+            "details" => {
+                let mut out = String::new();
+                for child in &e.children {
+                    match child {
+                        H::Element(summary) if summary.tag == "summary" => {
+                            let text = summary.children.iter().map(|n| self.html_inline(n)).collect::<String>();
+                            out.push_str(&format!("#strong[{}];\n\n", text.trim()));
+                        }
+                        H::Element(block) if note_core::html::is_block(&block.tag) => {
+                            out.push_str(&self.html_block(block, None));
+                            out.push_str("\n\n");
+                        }
+                        other => out.push_str(&self.html_inline(other)),
+                    }
+                }
+                out
+            }
+            "blockquote" => format!("#quote(block: true)[{}];", inner(self)),
+            "pre" => {
+                let text = e.text();
+                format!("#raw(block: true, {});", lit(&text))
+            }
+            "script" | "style" | "head" | "title" | "template" => String::new(),
+            _ => inner(self),
+        }
+    }
+
+    fn html_table(&mut self, e: &note_core::html::Element) -> String {
+        use note_core::html::Node as H;
+        fn rows<'a>(nodes: &'a [H], out: &mut Vec<&'a note_core::html::Element>) {
+            for node in nodes {
+                if let H::Element(e) = node {
+                    match e.tag.as_str() {
+                        "tr" => out.push(e),
+                        "thead" | "tbody" | "tfoot" => rows(&e.children, out),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        let mut list = Vec::new();
+        rows(&e.children, &mut list);
+        let columns = list
+            .iter()
+            .map(|r| r.children.iter().filter(|n| matches!(n, H::Element(c) if c.tag == "td" || c.tag == "th")).count())
+            .max()
+            .unwrap_or(1)
+            .max(1);
+        let mut cells = Vec::new();
+        for row in list {
+            let mut count = 0;
+            for cell in &row.children {
+                let H::Element(cell) = cell else { continue };
+                if cell.tag != "td" && cell.tag != "th" {
+                    continue;
+                }
+                count += 1;
+                let mut body = self.html_blocks(&cell.children, cell.align());
+                if cell.tag == "th" {
+                    body = format!("#strong[{body}];");
+                }
+                cells.push(format!("[{body}]"));
+            }
+            for _ in count..columns {
+                cells.push("[]".into());
+            }
+        }
+        format!("#table(columns: {columns}, {});", cells.join(", "))
+    }
+
+    fn html_inline(&mut self, node: &note_core::html::Node) -> String {
+        use note_core::html::Node as H;
+        match node {
+            H::Text(text) => {
+                let text = note_core::html::collapse_spaces(text);
+                if text.is_empty() { String::new() } else { format!("#{};", lit(&text)) }
+            }
+            H::Comment(_) => String::new(),
+            H::Element(e) => match e.tag.as_str() {
+                "br" => "#linebreak();".into(),
+                "img" => self.html_image(e),
+                "a" => {
+                    let inner = e.children.iter().map(|n| self.html_inline(n)).collect::<String>();
+                    match e.attr("href") {
+                        Some(href) => format!("#link({})[{inner}];", lit(href)),
+                        None => inner,
+                    }
+                }
+                "script" | "style" | "template" => String::new(),
+                tag => {
+                    let inner = e.children.iter().map(|n| self.html_inline(n)).collect::<String>();
+                    match inline_wrapper(tag) {
+                        Some(wrap) => wrap(&inner),
+                        None => inner,
+                    }
+                }
+            },
+        }
+    }
+
+    /// An `<img>`, at its `width` / `height` (pixels, as in a browser, or
+    /// percent), never wider than the text.
+    fn html_image(&mut self, e: &note_core::html::Element) -> String {
+        let Some(src) = e.attr("src").or_else(|| e.attr("data-src")) else { return String::new() };
+        let alt = e.attr("alt").unwrap_or("");
+        match assets::load_image(src, self.options.base_dir.as_deref(), &self.downloads) {
+            Some(picture) => {
+                let name = self.file(&picture);
+                let size = |value: Option<&str>| -> Option<String> {
+                    let value = value?.trim();
+                    if let Some(p) = value.strip_suffix('%') {
+                        return p.trim().parse::<f32>().ok().map(|p| format!("{p}%"));
+                    }
+                    value.trim_end_matches("px").trim().parse::<f32>().ok().map(|px| format!("{:.1}pt", (px * 0.75).min(self.text_width)))
+                };
+                let dims = match (size(e.attr("width")), size(e.attr("height"))) {
+                    (Some(w), _) => format!("width: {w}"),
+                    (None, Some(h)) => format!("height: {h}"),
+                    (None, None) => format!("width: {:.1}pt", (picture.width * 0.75).min(self.text_width)),
+                };
+                format!("#box(image({}, {dims}, alt: {}));", lit(&name), lit(alt))
+            }
+            None => format!("#emph[#{};];", lit(if alt.is_empty() { src } else { alt })),
         }
     }
 
@@ -403,6 +612,29 @@ fn image_size(alt: &str) -> (String, Option<ImageSize>) {
     (rest.join(" "), size)
 }
 
+fn rgb(hex: &str) -> String {
+    format!("rgb({})", lit(hex))
+}
+
+/// How an inline HTML tag wraps the Typst markup inside it.
+fn inline_wrapper(tag: &str) -> Option<fn(&str) -> String> {
+    Some(match tag {
+        "mark" => highlight,
+        "b" | "strong" => |m| format!("#strong[{m}];"),
+        "i" | "em" | "cite" | "var" => |m| format!("#emph[{m}];"),
+        "u" | "ins" => |m| format!("#underline[{m}];"),
+        "s" | "del" | "strike" => |m| format!("#strike[{m}];"),
+        "sub" => |m| format!("#sub[{m}];"),
+        "sup" => |m| format!("#super[{m}];"),
+        "small" => |m| format!("#text(size: 0.85em)[{m}];"),
+        "kbd" | "code" | "samp" | "tt" => {
+            |m| format!("#box(fill: luma(240), stroke: 0.5pt + luma(200), inset: (x: 3pt), outset: (y: 2pt), radius: 2pt)[{m}];")
+        }
+        "span" | "font" | "abbr" => |m| m.to_string(),
+        _ => return None,
+    })
+}
+
 /// Typst markup on a highlighter background.
 fn highlight(markup: &str) -> String {
     format!("#highlight(fill: rgb(\"#fff3a3\"))[{markup}];")
@@ -418,16 +650,3 @@ fn highlighted(text: &str) -> String {
     out
 }
 
-fn strip_tags(html: &str) -> String {
-    let mut out = String::new();
-    let mut in_tag = false;
-    for c in html.chars() {
-        match c {
-            '<' => in_tag = true,
-            '>' => in_tag = false,
-            c if !in_tag => out.push(c),
-            _ => {}
-        }
-    }
-    out
-}

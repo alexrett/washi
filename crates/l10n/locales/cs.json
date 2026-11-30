@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Text vedle obrázku. Nahraďte picture.jpg svým obrázkem.",
   "present.snippet.section": "Další část",
   "present.snippet.thanks": "Děkuji!",
-  "ai.opened_in_tab": "Otevřeno v nové kartě."
+  "ai.opened_in_tab": "Otevřeno v nové kartě.",
+
+  "menu.tab.close_others": "Zavřít ostatní karty",
+  "menu.tab.close_right": "Zavřít karty vpravo",
+  "menu.tab.close_left": "Zavřít karty vlevo",
+  "menu.tab.close_all": "Zavřít všechny karty",
+  "status.link": "⌘-klik otevře: {url}",
+  "status.link_unsaved": "Nejdřív dokument uložte: {url} je vůči jeho složce",
+  "status.link_missing": "Soubor neexistuje: {path}",
+  "status.heading_missing": "V dokumentu není nadpis „{heading}“",
+  "menu.format.open_link": "Otevřít odkaz",
+  "status.no_link": "Na kurzoru není odkaz",
+  "image.unavailable": "Obrázek není k dispozici: {name}"
 }

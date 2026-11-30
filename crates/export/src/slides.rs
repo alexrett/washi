@@ -429,6 +429,7 @@ fn preamble(w: &mut Writer, options: &Options, global: &Global) {
 #set text(font: {text}, size: 28pt, fallback: true)
 #set par(leading: 0.55em, spacing: 0.85em)
 #set super(typographic: false, size: 0.7em, baseline: -0.45em)
+#set sub(typographic: false, size: 0.7em, baseline: 0.2em)
 #set list(spacing: 0.55em)
 #set enum(spacing: 0.55em)
 #show heading: set block(above: 0.5em, below: 0.6em)

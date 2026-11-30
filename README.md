@@ -12,6 +12,10 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
   wrote it: blocks you didn't touch are written back byte for byte.
 - **Source and typewriter modes**, light and dark themes (or your own JSON
   themes), any font, document zoom with ⌘+ / ⌘− / ⌘0.
+- **GitHub Markdown.** Alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
+  `[!WARNING]`, `[!CAUTION]`) in their colors, and the HTML READMEs use:
+  `<p align="center">`, `<img width>`, tables, `<details>`, `<kbd>`, `<b>`,
+  links. HTML is edited in source mode (⌘/); exports carry all of it.
 - **Rich clipboard.** Paste from Word, Google Docs, Pages or the web and get
   clean Markdown; copy and get formatted text in other apps.
 - **Export** to HTML, Word (.docx) and PDF, with images, math, diagrams,
@@ -29,7 +33,12 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
   to PDF. See [Slides](#slides).
 - **Share** through AirDrop, Messages, Mail and the rest of the system menu.
 - **Tabs, a folder sidebar and an outline.** Drag the sidebar's edge to
-  resize it. Every shortcut can be changed.
+  resize it. Right-click a tab to close the others, the ones to its right or
+  left, or all. Every shortcut can be changed.
+- **Links between notes.** ⌘-click a link (or ⌘↩ with the caret on it):
+  `[Plan](notes/plan.md#Step-2)` opens that note at its heading, `[Ideas](ideas)`
+  finds `ideas.md`, `#Heading` jumps within the document, pictures and PDFs
+  open in their apps, web links in the browser.
 - **Word count** in the status bar: words, characters, sentences and
   reading time.
 - **Other text files** (HTML, JSON, code) open in the source view, never

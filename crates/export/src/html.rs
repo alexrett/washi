@@ -30,6 +30,13 @@ li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.3em; }
 mark { background: #fff3a3; color: inherit; padding: 0 .1em; }
 nav.toc { margin: 0 0 1.5em; }
 nav.toc a { display: block; text-decoration: none; line-height: 1.8; }
+.markdown-alert { padding: .5em 1em; margin: 0 0 1em; border-left: .25em solid var(--c); background: color-mix(in srgb, var(--c) 7%, transparent); border-radius: 0 6px 6px 0; }
+.markdown-alert > :last-child { margin-bottom: 0; }
+.markdown-alert-title { font-weight: 600; color: var(--c); margin: 0 0 .4em; }
+.markdown-alert-note { --c: #0969da; } .markdown-alert-tip { --c: #1a7f37; } .markdown-alert-important { --c: #8250df; }
+.markdown-alert-warning { --c: #9a6700; } .markdown-alert-caution { --c: #cf222e; }
+kbd { font-family: MONO; font-size: .85em; padding: .1em .4em; border: 1px solid #d1d9e0; border-bottom-width: 2px; border-radius: 4px; background: #f6f8fa; }
+details summary { cursor: pointer; font-weight: 600; }
 "#;
 
 pub fn to_html(markdown: &str, options: &Options) -> String {
@@ -57,6 +64,7 @@ pub fn to_html(markdown: &str, options: &Options) -> String {
     let downloads = Downloads::fetch(image_urls(&crate::parse(markdown)));
     let body = embed_images(&body, options, &downloads);
     let body = highlight(&body);
+    let body = alerts(&body);
     let (body, headings) = heading_ids(&body);
     let body = toc(&body, &headings);
 
@@ -186,6 +194,58 @@ fn highlight(html: &str) -> String {
 
 /// Give every `<hN>` an id (a slug of its text, unique) so the table of
 /// contents can link to it; returns the headings as `(level, id, html)`.
+/// GitHub alerts as GitHub draws them: `<blockquote><p>[!NOTE] …` becomes
+/// a titled `markdown-alert` box.
+fn alerts(html: &str) -> String {
+    const OPEN: &str = "<blockquote>\n<p>";
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(at) = rest.find(OPEN) {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + OPEN.len()..];
+        let Some((kind, len)) = note_core::alert::marker(after) else {
+            out.push_str(OPEN);
+            rest = after;
+            continue;
+        };
+        // The matching </blockquote>, past any nested quotes.
+        let mut depth = 1;
+        let mut i = 0;
+        let close = loop {
+            let next_open = after[i..].find("<blockquote>");
+            let Some(next_close) = after[i..].find("</blockquote>") else { break None };
+            match next_open {
+                Some(o) if o < next_close => {
+                    depth += 1;
+                    i += o + 1;
+                }
+                _ => {
+                    depth -= 1;
+                    if depth == 0 {
+                        break Some(i + next_close);
+                    }
+                    i += next_close + 1;
+                }
+            }
+        };
+        let Some(close) = close else {
+            out.push_str(OPEN);
+            rest = after;
+            continue;
+        };
+        let body = after[len..close].trim_start();
+        let body = body.strip_prefix("</p>").map(str::trim_start).map(str::to_string).unwrap_or_else(|| format!("<p>{body}"));
+        out.push_str(&format!(
+            "<div class=\"markdown-alert markdown-alert-{kind}\">\n<p class=\"markdown-alert-title\">{}</p>\n{}</div>",
+            crate::alert_title(kind),
+            body
+        ));
+        rest = &after[close + "</blockquote>".len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
 fn heading_ids(html: &str) -> (String, Vec<(u8, String, String)>) {
     let mut out = String::with_capacity(html.len());
     let mut headings = Vec::new();
@@ -198,7 +258,7 @@ fn heading_ids(html: &str) -> (String, Vec<(u8, String, String)>) {
         let Some(len) = rest[start + open_len..].find(&close) else { break };
         let inner = &rest[start + open_len..start + open_len + len];
         let text = unescape(&strip_tags(inner));
-        let base = slug(&text);
+        let base = note_core::links::slug(&text);
         let mut id = base.clone();
         let mut n = 1;
         while !used.insert(id.clone()) {
@@ -229,18 +289,6 @@ fn find_heading(html: &str) -> Option<usize> {
     None
 }
 
-fn slug(text: &str) -> String {
-    let mut out = String::new();
-    for c in text.trim().chars() {
-        if c.is_alphanumeric() {
-            out.extend(c.to_lowercase());
-        } else if (c.is_whitespace() || c == '-' || c == '_') && !out.ends_with('-') {
-            out.push('-');
-        }
-    }
-    let out = out.trim_matches('-').to_string();
-    if out.is_empty() { "section".into() } else { out }
-}
 
 /// Typora's `[TOC]` paragraph becomes a list of links to the headings.
 fn toc(html: &str, headings: &[(u8, String, String)]) -> String {

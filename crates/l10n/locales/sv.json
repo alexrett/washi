@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Text bredvid bilden. Byt ut picture.jpg mot din egen bild.",
   "present.snippet.section": "Nästa del",
   "present.snippet.thanks": "Tack!",
-  "ai.opened_in_tab": "Öppnad i en ny flik."
+  "ai.opened_in_tab": "Öppnad i en ny flik.",
+
+  "menu.tab.close_others": "Stäng andra flikar",
+  "menu.tab.close_right": "Stäng flikar till höger",
+  "menu.tab.close_left": "Stäng flikar till vänster",
+  "menu.tab.close_all": "Stäng alla flikar",
+  "status.link": "⌘-klicka för att öppna: {url}",
+  "status.link_unsaved": "Spara dokumentet först: {url} utgår från dess mapp",
+  "status.link_missing": "Filen finns inte: {path}",
+  "status.heading_missing": "Ingen rubrik ”{heading}” i dokumentet",
+  "menu.format.open_link": "Öppna länk",
+  "status.no_link": "Ingen länk vid markören",
+  "image.unavailable": "Bilden är inte tillgänglig: {name}"
 }

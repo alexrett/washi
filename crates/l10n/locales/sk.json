@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Text vedľa obrázka. Nahraďte picture.jpg svojím obrázkom.",
   "present.snippet.section": "Ďalšia časť",
   "present.snippet.thanks": "Ďakujem!",
-  "ai.opened_in_tab": "Otvorené na novej karte."
+  "ai.opened_in_tab": "Otvorené na novej karte.",
+
+  "menu.tab.close_others": "Zavrieť ostatné karty",
+  "menu.tab.close_right": "Zavrieť karty vpravo",
+  "menu.tab.close_left": "Zavrieť karty vľavo",
+  "menu.tab.close_all": "Zavrieť všetky karty",
+  "status.link": "⌘-klik otvorí: {url}",
+  "status.link_unsaved": "Najprv dokument uložte: {url} je voči jeho priečinku",
+  "status.link_missing": "Súbor neexistuje: {path}",
+  "status.heading_missing": "V dokumente nie je nadpis „{heading}“",
+  "menu.format.open_link": "Otvoriť odkaz",
+  "status.no_link": "Na kurzore nie je odkaz",
+  "image.unavailable": "Obrázok nie je k dispozícii: {name}"
 }

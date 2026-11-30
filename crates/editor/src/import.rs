@@ -358,6 +358,29 @@ pub(crate) fn preserve_source_extensions(extensions: MarkdownExtensions) -> Mark
         fn is_block(&self) -> bool {
             self.block
         }
+        // Fork: HTML blocks drawn (html.rs); front matter and footnote
+        // definitions stay their source.
+        fn render(&self, node: &MarkdownNode, window: &mut gpui::Window, cx: &mut gpui::App) -> impl gpui::IntoElement {
+            use gpui::IntoElement as _;
+            if self.block {
+                crate::html::render_block(node, window, cx)
+            } else {
+                node.as_text().to_string().into_any_element()
+            }
+        }
+        // Fork: inline HTML drawn (an <img> as a picture), html.rs.
+        fn render_inline(
+            &self,
+            node: &MarkdownNode,
+            context: &gpui_kit::base::text::InlineRenderContext,
+            _window: &mut gpui::Window,
+            cx: &mut gpui::App,
+        ) -> Option<gpui_kit::base::text::InlineElement> {
+            if self.block {
+                return None;
+            }
+            crate::html::render_inline(node, context, cx)
+        }
         fn parse(&self, node: &Node, cx: &MarkdownParseContext<'_>) -> Option<MarkdownNode> {
             let known_html = if let Node::Html(html) = node {
                 let lower = html.value.to_ascii_lowercase();

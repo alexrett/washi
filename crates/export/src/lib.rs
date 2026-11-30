@@ -126,6 +126,49 @@ fn plain_text(nodes: &[markdown::mdast::Node]) -> String {
     out.replace('\n', " ").trim().to_string()
 }
 
+/// A GitHub alert (`> [!NOTE]`): its kind and the quote's blocks without
+/// the marker.
+fn alert(children: &[markdown::mdast::Node]) -> Option<(&'static str, Vec<markdown::mdast::Node>)> {
+    use markdown::mdast::Node;
+    let Some(Node::Paragraph(first)) = children.first() else { return None };
+    let Some(Node::Text(text)) = first.children.first() else { return None };
+    let (kind, len) = note_core::alert::marker(&text.value)?;
+    let mut children = children.to_vec();
+    if let Some(Node::Paragraph(p)) = children.first_mut() {
+        if let Some(Node::Text(t)) = p.children.first_mut() {
+            t.value = t.value[len..].trim_start().to_string();
+            if t.value.is_empty() {
+                p.children.remove(0);
+            }
+        }
+        if p.children.is_empty() {
+            children.remove(0);
+        }
+    }
+    Some((kind, children))
+}
+
+/// GitHub's title and color for an alert kind.
+fn alert_title(kind: &str) -> &'static str {
+    match kind {
+        "note" => "Note",
+        "tip" => "Tip",
+        "important" => "Important",
+        "warning" => "Warning",
+        _ => "Caution",
+    }
+}
+
+fn alert_color(kind: &str) -> &'static str {
+    match kind {
+        "note" => "#0969da",
+        "tip" => "#1a7f37",
+        "important" => "#8250df",
+        "warning" => "#9a6700",
+        _ => "#cf222e",
+    }
+}
+
 /// Footnote definitions by identifier.
 fn footnotes(root: &markdown::mdast::Node) -> std::collections::HashMap<String, Vec<markdown::mdast::Node>> {
     let mut notes = std::collections::HashMap::new();
@@ -258,6 +301,35 @@ mod tests {
         assert!(xml.contains("TOC \\o &quot;1-6&quot; \\h"), "a TOC field");
         assert!(xml.contains("w:anchor=\"_Toc2\"") && xml.contains("w:name=\"_Toc2\""), "linked to bookmarks");
         assert_eq!(xml.matches("<w:highlight w:val=\"yellow\" />").count(), 2, "==важно== and <mark>");
+    }
+
+    const README: &str = "<p align=\"center\">\n  <img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\" width=\"96\">\n</p>\n\n> [!NOTE]\n> Useful *information*.\n\n> [!WARNING]\n>\n> - a list\n\n> Plain quote.\n\nPress <kbd>Ctrl</kbd>, H<sub>2</sub>O, <b>bold</b>.\n\n<table><tr><th>A</th><th align=\"right\">B</th></tr><tr><td>1</td><td>2</td></tr></table>\n\n<details><summary>More</summary>\n\nInside.\n\n</details>\n\n<!-- note -->\n";
+
+    #[test]
+    fn alerts_and_html_in_html_export() {
+        let html = to_html(README, &options());
+        assert!(html.contains("<div class=\"markdown-alert markdown-alert-note\">\n<p class=\"markdown-alert-title\">Note</p>\n<p>Useful <em>information</em>.</p>"), "{html}");
+        assert!(html.contains("markdown-alert-warning"));
+        assert!(html.contains("<blockquote>\n<p>Plain quote.</p>"), "a plain quote stays");
+        assert!(html.contains("<kbd>Ctrl</kbd>") && html.contains("<table>"));
+        assert!(!html.contains("[!NOTE]"));
+    }
+
+    #[test]
+    fn alerts_and_html_in_pdf() {
+        let (typst, files) = pdf::to_typst(README, &options());
+        assert!(typst.contains("\"Note\"") && typst.contains("\"Warning\""), "alert titles");
+        assert!(!typst.contains("[!NOTE]"));
+        assert!(typst.contains("#align(center)[#box(image("), "a centered picture");
+        assert!(typst.contains("width: 72.0pt"), "96 px wide");
+        assert!(typst.contains("#table(columns: 2,"), "the HTML table");
+        assert!(typst.contains("#box(fill: luma(240)"), "<kbd>");
+        assert!(typst.contains("#sub[") && typst.contains("#strong[#\"bold\";]"));
+        assert!(typst.contains("#strong[#\"More\";]"), "<summary>");
+        assert!(!typst.contains("note -->"), "comments aren't printed");
+        assert_eq!(files.len(), 1);
+        assert!(to_pdf(README, &options()).unwrap().starts_with(b"%PDF"));
+        assert!(to_docx(README, &options()).is_ok());
     }
 
     #[test]

@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Текст рядом с картинкой. Замените picture.jpg своим изображением.",
   "present.snippet.section": "Следующая часть",
   "present.snippet.thanks": "Спасибо!",
-  "ai.opened_in_tab": "Открыто в новой вкладке."
+  "ai.opened_in_tab": "Открыто в новой вкладке.",
+
+  "menu.tab.close_others": "Закрыть другие вкладки",
+  "menu.tab.close_right": "Закрыть вкладки справа",
+  "menu.tab.close_left": "Закрыть вкладки слева",
+  "menu.tab.close_all": "Закрыть все вкладки",
+  "status.link": "⌘+клик — открыть: {url}",
+  "status.link_unsaved": "Сначала сохраните документ: путь {url} считается от его папки",
+  "status.link_missing": "Такого файла нет: {path}",
+  "status.heading_missing": "В документе нет заголовка «{heading}»",
+  "menu.format.open_link": "Открыть ссылку",
+  "status.no_link": "Под курсором нет ссылки",
+  "image.unavailable": "Картинка недоступна: {name}"
 }

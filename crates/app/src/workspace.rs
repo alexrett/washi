@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use futures::StreamExt as _;
 use gpui_kit::assets::IconName;
+use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenu, PopupMenuItem};
 use gpui_kit::component::{ActiveTheme, Icon};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -110,6 +111,8 @@ pub struct Workspace {
     flush_timer: Option<Task<()>>,
     flush_chain: Option<Task<()>>,
     status: SharedString,
+    /// The link under the mouse, shown in the status bar.
+    hovered_link: Option<String>,
     /// A press on the top bar's empty space: moving now drags the window.
     drag_window: bool,
     /// A panel's inner edge is being dragged.
@@ -177,6 +180,7 @@ impl Workspace {
             flush_timer: None,
             flush_chain: None,
             status: SharedString::default(),
+            hovered_link: None,
             drag_window: false,
             resizing: None,
             stats: None,
@@ -270,6 +274,18 @@ impl Workspace {
                 DocumentEvent::StateChanged => {
                     this.update_watches(cx);
                     this.schedule_flush(cx);
+                }
+                DocumentEvent::LinkClicked(url) => {
+                    this.follow_link(doc.clone(), url, window, cx);
+                    return;
+                }
+                DocumentEvent::LinkHovered(url) => {
+                    let url = url.as_ref().map(|u| u.to_string());
+                    if this.hovered_link != url {
+                        this.hovered_link = url;
+                        cx.notify();
+                    }
+                    return;
                 }
                 DocumentEvent::CaretMoved => {
                     if this.ui.typewriter && this.active_doc() == Some(doc) {
@@ -668,6 +684,97 @@ impl Workspace {
         .detach();
     }
 
+    /// Which tabs a "close…" command takes, around tab `ix`.
+    fn tabs_to_close(&self, which: CloseWhich, ix: usize) -> Vec<Entity<Document>> {
+        self.docs
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| match which {
+                CloseWhich::Others => *i != ix,
+                CloseWhich::Right => *i > ix,
+                CloseWhich::Left => *i < ix,
+                CloseWhich::All => true,
+            })
+            .map(|(_, d)| d.clone())
+            .collect()
+    }
+
+    /// Close several tabs, like Chrome's tab menu. Saved ones go at once;
+    /// each one with changes is shown and asked about in turn, and Cancel
+    /// stops there. Tab `keep` (if any) becomes the active one.
+    fn close_tabs(&mut self, which: CloseWhich, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let docs = self.tabs_to_close(which, ix);
+        let keep = (which != CloseWhich::All).then(|| self.docs.get(ix).cloned()).flatten();
+        let (dirty, clean): (Vec<_>, Vec<_>) = docs.into_iter().partition(|d| d.read(cx).is_dirty());
+        for doc in clean {
+            if let Some(i) = self.docs.iter().position(|d| d == &doc) {
+                self.remove_tab(i, window, cx);
+            }
+        }
+        if let Some(i) = keep.as_ref().and_then(|k| self.docs.iter().position(|d| d == k)) {
+            self.activate(i, window, cx);
+        }
+        self.close_dirty_in_turn(dirty, keep, window, cx);
+    }
+
+    fn close_dirty_in_turn(
+        &mut self,
+        mut rest: Vec<Entity<Document>>,
+        keep: Option<Entity<Document>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if rest.is_empty() {
+            return;
+        }
+        let doc = rest.remove(0);
+        let Some(ix) = self.docs.iter().position(|d| d == &doc) else {
+            return self.close_dirty_in_turn(rest, keep, window, cx);
+        };
+        self.activate(ix, window, cx);
+        let title = doc.read(cx).title();
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &tf("dialog.save_changes", &[("title", &title)]),
+            Some(t("dialog.save_changes.detail")),
+            &[t("dialog.save"), t("dialog.dont_save"), t("dialog.cancel")],
+            cx,
+        );
+        let doc = doc.downgrade();
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(choice) = answer.await else { return };
+            let _ = this.update_in(cx, |this, window, cx| {
+                if let Some(ix) = doc.upgrade().and_then(|doc| this.docs.iter().position(|d| d == &doc)) {
+                    match choice {
+                        0 => this.save_doc(ix, false, true, window, cx),
+                        1 => this.remove_tab(ix, window, cx),
+                        _ => return,
+                    }
+                }
+                if rest.is_empty()
+                    && let Some(i) = keep.as_ref().and_then(|k| this.docs.iter().position(|d| d == k))
+                {
+                    this.activate(i, window, cx);
+                }
+                this.close_dirty_in_turn(rest, keep, window, cx);
+            });
+        })
+        .detach();
+    }
+
+    fn on_close_other_tabs(&mut self, _: &CloseOtherTabs, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_tabs(CloseWhich::Others, self.active, window, cx);
+    }
+    fn on_close_tabs_right(&mut self, _: &CloseTabsToRight, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_tabs(CloseWhich::Right, self.active, window, cx);
+    }
+    fn on_close_tabs_left(&mut self, _: &CloseTabsToLeft, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_tabs(CloseWhich::Left, self.active, window, cx);
+    }
+    fn on_close_all_tabs(&mut self, _: &CloseAllTabs, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_tabs(CloseWhich::All, self.active, window, cx);
+    }
+
     fn remove_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         let doc = self.docs.remove(ix);
         self.closed.push(doc.read(cx).id.clone());
@@ -897,6 +1004,75 @@ impl Workspace {
             doc.update(cx, |doc, cx| doc.toggle_source(window, cx));
             Document::focus(&doc, window, cx);
         }
+    }
+
+    // ---- links --------------------------------------------------------------
+
+    /// ⌘-click on a link in `doc`: web pages in the browser, other notes as
+    /// tabs (at their `#heading`), other files with their app, folders in
+    /// Finder.
+    fn follow_link(&mut self, doc: Entity<Document>, url: &str, window: &mut Window, cx: &mut Context<Self>) {
+        use note_core::links::{Target, resolve};
+        let dir = doc.read(cx).path.as_deref().and_then(Path::parent).map(Path::to_path_buf);
+        match resolve(url, dir.as_deref()) {
+            Target::Web(url) => cx.open_url(&url),
+            Target::Heading(heading) => self.go_to_heading(&doc, &heading, window, cx),
+            Target::File { path, .. } if path.is_relative() => {
+                self.status = tf("status.link_unsaved", &[("url", &url)]).into();
+            }
+            Target::File { path, .. } if !path.exists() => {
+                self.status = tf("status.link_missing", &[("path", &tilde(&path))]).into();
+            }
+            Target::File { path, .. } if path.is_dir() => cx.open_with_system(&path),
+            Target::File { path, heading } => {
+                let text = std::fs::read(&path)
+                    .map(|bytes| !matches!(note_core::filekind::classify(&path, bytes), note_core::filekind::FileKind::Binary))
+                    .unwrap_or(false);
+                if !text {
+                    cx.open_with_system(&path);
+                } else {
+                    self.open_path(path.clone(), window, cx);
+                    let opened = self.active_doc().filter(|d| d.read(cx).path.as_deref() == std::fs::canonicalize(&path).ok().as_deref()).cloned();
+                    if let (Some(heading), Some(opened)) = (heading, opened) {
+                        // The new tab lays out first.
+                        cx.on_next_frame(window, move |this, window, cx| this.go_to_heading(&opened, &heading, window, cx));
+                    }
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    /// The link at the caret, as ⌘-click would follow it (⌘↩).
+    fn on_open_link(&mut self, _: &OpenLink, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        if doc.read(cx).is_source_mode() {
+            return;
+        }
+        match doc.read(cx).editor.read(cx).link_at_caret() {
+            Some(url) => self.follow_link(doc, &url, window, cx),
+            None => {
+                self.status = t("status.no_link").into();
+                cx.notify();
+            }
+        }
+    }
+
+    /// Put the caret on the heading `#anchor` names.
+    fn go_to_heading(&mut self, doc: &Entity<Document>, anchor: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let found = doc
+            .read(cx)
+            .headings(cx)
+            .into_iter()
+            .find(|(_, _, text)| note_core::links::is_heading(anchor, text));
+        match found {
+            Some((leaf, _, _)) => {
+                doc.update(cx, |doc, cx| doc.set_caret(note_core::session::Caret { leaf, offset: 0 }, true, window, cx));
+                Document::focus(doc, window, cx);
+            }
+            None => self.status = tf("status.heading_missing", &[("heading", &anchor)]).into(),
+        }
+        cx.notify();
     }
 
     // ---- export -------------------------------------------------------------
@@ -1167,6 +1343,11 @@ impl Workspace {
             .on_action(cx.listener(Self::on_share))
             .on_action(cx.listener(Self::on_export_slides))
             .on_action(cx.listener(Self::on_present))
+            .on_action(cx.listener(Self::on_close_other_tabs))
+            .on_action(cx.listener(Self::on_open_link))
+            .on_action(cx.listener(Self::on_close_tabs_right))
+            .on_action(cx.listener(Self::on_close_tabs_left))
+            .on_action(cx.listener(Self::on_close_all_tabs))
             .on_action(cx.listener(Self::on_new_presentation))
             .on_action(cx.listener(|this, _: &SlideTitle, window, cx| this.insert_slide(Layout::Title, window, cx)))
             .on_action(cx.listener(|this, _: &SlideBullets, window, cx| this.insert_slide(Layout::Bullets, window, cx)))
@@ -1232,6 +1413,8 @@ impl Workspace {
             .gap(px(2.))
             .min_w_0()
             .overflow_x_scroll();
+        let this = cx.entity().downgrade();
+        let count = self.docs.len();
         for (ix, doc) in self.docs.iter().enumerate() {
             let doc = doc.read(cx);
             let active = ix == self.active;
@@ -1307,7 +1490,11 @@ impl Workspace {
                     )
                     .when_some(doc.path.as_deref().map(tilde), |d, path| d.tooltip(tip(path, None)))
                     .child(div().truncate().child(doc.title()))
-                    .child(close),
+                    .child(close)
+                    .context_menu({
+                        let this = this.clone();
+                        move |menu, _, _| tab_menu(menu, &this, ix, count)
+                    }),
             );
         }
         tabs = tabs.child(
@@ -1701,6 +1888,34 @@ impl Workspace {
     }
 }
 
+/// Right-click on tab `ix` of `count`: Chrome's close commands.
+fn tab_menu(menu: PopupMenu, this: &WeakEntity<Workspace>, ix: usize, count: usize) -> PopupMenu {
+    let item = |label: &'static str, which: Option<CloseWhich>, enabled: bool| {
+        let this = this.clone();
+        PopupMenuItem::new(t(label)).disabled(!enabled).on_click(move |_, window, cx| {
+            let _ = this.update(cx, |this, cx| match which {
+                Some(which) => this.close_tabs(which, ix, window, cx),
+                None => this.close_tab_at(ix, window, cx),
+            });
+        })
+    };
+    menu.item(item("menu.file.close_tab", None, true))
+        .item(item("menu.tab.close_others", Some(CloseWhich::Others), count > 1))
+        .item(item("menu.tab.close_right", Some(CloseWhich::Right), ix + 1 < count))
+        .item(item("menu.tab.close_left", Some(CloseWhich::Left), ix > 0))
+        .separator()
+        .item(item("menu.tab.close_all", Some(CloseWhich::All), true))
+}
+
+/// The tabs a "close…" command takes, relative to one tab.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum CloseWhich {
+    Others,
+    Right,
+    Left,
+    All,
+}
+
 /// A square icon button for the top bar; `on` marks a mode that is on.
 fn icon_button(id: &'static str, icon: IconName, on: bool, theme: &gpui_kit::component::Theme) -> Stateful<Div> {
     div()
@@ -1870,6 +2085,9 @@ impl Render for Workspace {
         if !self.status.is_empty() {
             status.push_str("  ·  ");
             status.push_str(&self.status);
+        }
+        if let Some(url) = &self.hovered_link {
+            status = tf("status.link", &[("url", url)]);
         }
         let zoom_label = ((self.ui.zoom - 1.).abs() > 0.001).then(|| format!("{:.0}%", self.ui.zoom * 100.));
         self.refresh_stats(cx);

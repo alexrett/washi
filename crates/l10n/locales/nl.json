@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Tekst naast de afbeelding. Vervang picture.jpg door je eigen afbeelding.",
   "present.snippet.section": "Volgend deel",
   "present.snippet.thanks": "Bedankt!",
-  "ai.opened_in_tab": "Geopend in een nieuw tabblad."
+  "ai.opened_in_tab": "Geopend in een nieuw tabblad.",
+
+  "menu.tab.close_others": "Andere tabbladen sluiten",
+  "menu.tab.close_right": "Tabbladen rechts sluiten",
+  "menu.tab.close_left": "Tabbladen links sluiten",
+  "menu.tab.close_all": "Alle tabbladen sluiten",
+  "status.link": "⌘-klik om te openen: {url}",
+  "status.link_unsaved": "Bewaar eerst het document: {url} is relatief aan de map ervan",
+  "status.link_missing": "Bestand bestaat niet: {path}",
+  "status.heading_missing": "Geen kop ‘{heading}’ in dit document",
+  "menu.format.open_link": "Link openen",
+  "status.no_link": "Geen link bij de cursor",
+  "image.unavailable": "Afbeelding niet beschikbaar: {name}"
 }

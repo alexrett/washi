@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Resmin yanındaki metin. picture.jpg dosyasını kendi resminizle değiştirin.",
   "present.snippet.section": "Sonraki bölüm",
   "present.snippet.thanks": "Teşekkürler!",
-  "ai.opened_in_tab": "Yeni sekmede açıldı."
+  "ai.opened_in_tab": "Yeni sekmede açıldı.",
+
+  "menu.tab.close_others": "Diğer sekmeleri kapat",
+  "menu.tab.close_right": "Sağdaki sekmeleri kapat",
+  "menu.tab.close_left": "Soldaki sekmeleri kapat",
+  "menu.tab.close_all": "Tüm sekmeleri kapat",
+  "status.link": "Açmak için ⌘-tıklayın: {url}",
+  "status.link_unsaved": "Önce belgeyi kaydedin: {url} belgenin klasörüne göredir",
+  "status.link_missing": "Böyle bir dosya yok: {path}",
+  "status.heading_missing": "Bu belgede “{heading}” başlığı yok",
+  "menu.format.open_link": "Bağlantıyı Aç",
+  "status.no_link": "İmleçte bağlantı yok",
+  "image.unavailable": "Görsel kullanılamıyor: {name}"
 }

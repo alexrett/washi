@@ -69,10 +69,45 @@ pub(crate) fn preview_node(lang: Option<&str>, code: &str) -> Option<BlockNode> 
 
 /// Register the math parsers and the preview renderers.
 pub(crate) fn extend(extensions: MarkdownExtensions) -> MarkdownExtensions {
-    extensions
+    let mut extensions = extensions
         .plugin(MathBlock)
         .plugin(MathInline)
-        .block_renderer(PREVIEW, render_preview)
+        .plugin(super::html::ImagePlugin)
+        .block_renderer(PREVIEW, render_preview);
+    for kind in super::alert::KINDS {
+        extensions = extensions.block_surface(super::alert::surface_name(kind), move |_, cx| alert_box(kind, cx));
+    }
+    extensions
+}
+
+/// The box of a GitHub alert: GitHub's color for the kind on the left
+/// edge and, faintly, behind the text.
+fn alert_box(kind: &str, cx: &App) -> gpui::Div {
+    let dark = matches!(
+        gpui_kit::base::Theme::global(cx).appearance,
+        gpui_kit::base::ThemeAppearance::Dark
+    );
+    let hex = match (kind, dark) {
+        ("note", false) => 0x0969da,
+        ("note", true) => 0x4493f8,
+        ("tip", false) => 0x1a7f37,
+        ("tip", true) => 0x3fb950,
+        ("important", false) => 0x8250df,
+        ("important", true) => 0xab7df8,
+        ("warning", false) => 0x9a6700,
+        ("warning", true) => 0xd29922,
+        (_, false) => 0xcf222e,
+        (_, true) => 0xf85149,
+    };
+    let color: Hsla = gpui::rgb(hex).into();
+    div()
+        .border_l_4()
+        .border_color(color)
+        .bg(color.opacity(0.08))
+        .rounded_r(rems(0.4))
+        .pl(rems(0.9))
+        .pr(rems(0.75))
+        .py(rems(0.45))
 }
 
 /// `$$` blocks arrive as custom nodes holding the formula; the importer

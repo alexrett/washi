@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Teksti kuvan vieressä. Korvaa picture.jpg omalla kuvallasi.",
   "present.snippet.section": "Seuraava osa",
   "present.snippet.thanks": "Kiitos!",
-  "ai.opened_in_tab": "Avattu uudessa välilehdessä."
+  "ai.opened_in_tab": "Avattu uudessa välilehdessä.",
+
+  "menu.tab.close_others": "Sulje muut välilehdet",
+  "menu.tab.close_right": "Sulje oikeanpuoleiset välilehdet",
+  "menu.tab.close_left": "Sulje vasemmanpuoleiset välilehdet",
+  "menu.tab.close_all": "Sulje kaikki välilehdet",
+  "status.link": "Avaa ⌘-osoituksella: {url}",
+  "status.link_unsaved": "Tallenna dokumentti ensin: {url} on suhteessa sen kansioon",
+  "status.link_missing": "Tiedostoa ei ole: {path}",
+  "status.heading_missing": "Dokumentissa ei ole otsikkoa ”{heading}”",
+  "menu.format.open_link": "Avaa linkki",
+  "status.no_link": "Kohdistimen kohdalla ei ole linkkiä",
+  "image.unavailable": "Kuva ei ole saatavilla: {name}"
 }

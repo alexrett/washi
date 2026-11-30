@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "चित्र के पास का टेक्स्ट। picture.jpg को अपने चित्र से बदलें।",
   "present.snippet.section": "अगला भाग",
   "present.snippet.thanks": "धन्यवाद!",
-  "ai.opened_in_tab": "नए टैब में खुला।"
+  "ai.opened_in_tab": "नए टैब में खुला।",
+
+  "menu.tab.close_others": "अन्य टैब बंद करें",
+  "menu.tab.close_right": "दाईं ओर के टैब बंद करें",
+  "menu.tab.close_left": "बाईं ओर के टैब बंद करें",
+  "menu.tab.close_all": "सभी टैब बंद करें",
+  "status.link": "खोलने के लिए ⌘-क्लिक करें: {url}",
+  "status.link_unsaved": "पहले दस्तावेज़ सहेजें: {url} उसके फ़ोल्डर के सापेक्ष है",
+  "status.link_missing": "ऐसी फ़ाइल नहीं है: {path}",
+  "status.heading_missing": "इस दस्तावेज़ में “{heading}” शीर्षक नहीं है",
+  "menu.format.open_link": "लिंक खोलें",
+  "status.no_link": "कर्सर पर कोई लिंक नहीं",
+  "image.unavailable": "चित्र उपलब्ध नहीं: {name}"
 }

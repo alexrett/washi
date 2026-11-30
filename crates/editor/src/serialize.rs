@@ -56,7 +56,7 @@ fn block(doc: &EditorDocument, id: BlockId) -> String {
                 text.replace('\n', " ")
             )
         }
-        (BlockKindData::Blockquote, _) => join_blocks(doc, children)
+        (BlockKindData::Blockquote, _) => quote_body(doc, children)
             .lines()
             .map(|line| {
                 if line.is_empty() {
@@ -280,6 +280,23 @@ pub(crate) fn inline_markdown(inline: &InlineText) -> String {
         .map(escape_line_start)
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// A blockquote's blocks; a GitHub alert keeps its marker on a line of its
+/// own (fork, `alert.rs`).
+fn quote_body(doc: &EditorDocument, children: &[BlockId]) -> String {
+    let body = join_blocks(doc, children);
+    let marker = children
+        .first()
+        .filter(|first| doc.kind(**first) == Some(&BlockKindData::Paragraph))
+        .and_then(|first| doc.inline(*first))
+        .and_then(|inline| {
+            let text = inline.text();
+            super::alert::marker(text).map(|(_, len)| text[..len].to_string())
+        });
+    marker
+        .and_then(|marker| super::alert::unescape_marker(&body, &marker))
+        .unwrap_or(body)
 }
 
 fn escape_line_start(line: &str) -> String {

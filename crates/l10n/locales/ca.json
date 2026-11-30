@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Text al costat de la imatge. Substitueix picture.jpg per la teva imatge.",
   "present.snippet.section": "Part següent",
   "present.snippet.thanks": "Gràcies!",
-  "ai.opened_in_tab": "S’ha obert en una pestanya nova."
+  "ai.opened_in_tab": "S’ha obert en una pestanya nova.",
+
+  "menu.tab.close_others": "Tanca les altres pestanyes",
+  "menu.tab.close_right": "Tanca les pestanyes de la dreta",
+  "menu.tab.close_left": "Tanca les pestanyes de l’esquerra",
+  "menu.tab.close_all": "Tanca totes les pestanyes",
+  "status.link": "⌘-clic per obrir: {url}",
+  "status.link_unsaved": "Primer desa el document: {url} és relatiu a la seva carpeta",
+  "status.link_missing": "No existeix el fitxer: {path}",
+  "status.heading_missing": "No hi ha cap títol «{heading}» en aquest document",
+  "menu.format.open_link": "Obre l’enllaç",
+  "status.no_link": "No hi ha cap enllaç al cursor",
+  "image.unavailable": "Imatge no disponible: {name}"
 }

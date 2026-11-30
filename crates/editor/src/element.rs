@@ -81,7 +81,7 @@ pub(crate) fn block_role(node: &BlockNode) -> Option<(Role, Option<usize>)> {
     Some(match node {
         BlockNode::Paragraph(_) => (Role::Paragraph, None),
         BlockNode::Heading { level, .. } => (Role::Heading, Some(*level as usize)),
-        BlockNode::Blockquote { .. } => (Role::Blockquote, None),
+        BlockNode::Blockquote { .. } | BlockNode::Surface { .. } => (Role::Blockquote, None),
         BlockNode::List { .. } => (Role::List, None),
         BlockNode::CodeBlock(_) => (Role::Code, None),
         BlockNode::Table(_) => (Role::Table, None),
@@ -102,6 +102,20 @@ impl RenderOnce for BlockEditor {
         // Links are followed by the editor itself (Cmd/Ctrl-click); the shared
         // renderer must never open a URL on its own.
         let render_cx = RenderContext::from_app(cx).on_link_click(|_, _, _, _| {});
+        // Fork: pictures in HTML blocks load the way the editor's do.
+        crate::html::set_image_resolver(
+            match self.state.read(cx).image_policy() {
+                crate::ImagePolicy::Load => self.image_source.clone(),
+                _ => None,
+            },
+            self.state.read(cx).frame.borrow().content.map(|b| b.size.width),
+        );
+        // Pictures that loaded or failed since the last frame change what
+        // their lines show: project again.
+        let urls = self.state.update(cx, |state, _| state.image_urls());
+        if !urls.is_empty() && crate::html::poll_images(&urls, window, cx) {
+            self.state.update(cx, |state, _| state.projection.invalidate());
+        }
         let render_cx = match (self.state.read(cx).image_policy(), self.image_source) {
             (crate::ImagePolicy::Load, Some(resolve)) => {
                 render_cx.with_image_source(move |uri| resolve(uri))

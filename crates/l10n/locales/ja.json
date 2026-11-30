@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "画像の横のテキスト。picture.jpg を自分の画像に置き換えてください。",
   "present.snippet.section": "次のパート",
   "present.snippet.thanks": "ありがとうございました！",
-  "ai.opened_in_tab": "新しいタブで開きました。"
+  "ai.opened_in_tab": "新しいタブで開きました。",
+
+  "menu.tab.close_others": "ほかのタブを閉じる",
+  "menu.tab.close_right": "右側のタブを閉じる",
+  "menu.tab.close_left": "左側のタブを閉じる",
+  "menu.tab.close_all": "すべてのタブを閉じる",
+  "status.link": "⌘-クリックで開く: {url}",
+  "status.link_unsaved": "先に書類を保存してください。{url} は書類のフォルダからの相対パスです",
+  "status.link_missing": "ファイルがありません: {path}",
+  "status.heading_missing": "この書類に見出し「{heading}」はありません",
+  "menu.format.open_link": "リンクを開く",
+  "status.no_link": "カーソル位置にリンクがありません",
+  "image.unavailable": "画像を表示できません: {name}"
 }

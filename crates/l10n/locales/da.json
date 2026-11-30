@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Tekst ved siden af billedet. Erstat picture.jpg med dit eget billede.",
   "present.snippet.section": "Næste del",
   "present.snippet.thanks": "Tak!",
-  "ai.opened_in_tab": "Åbnet i en ny fane."
+  "ai.opened_in_tab": "Åbnet i en ny fane.",
+
+  "menu.tab.close_others": "Luk andre faner",
+  "menu.tab.close_right": "Luk faner til højre",
+  "menu.tab.close_left": "Luk faner til venstre",
+  "menu.tab.close_all": "Luk alle faner",
+  "status.link": "⌘-klik for at åbne: {url}",
+  "status.link_unsaved": "Gem dokumentet først: {url} er relativ til dets mappe",
+  "status.link_missing": "Filen findes ikke: {path}",
+  "status.heading_missing": "Ingen overskrift »{heading}« i dokumentet",
+  "menu.format.open_link": "Åbn link",
+  "status.no_link": "Intet link ved markøren",
+  "image.unavailable": "Billedet er ikke tilgængeligt: {name}"
 }

@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Szöveg a kép mellett. Cseréld a picture.jpg fájlt a saját képedre.",
   "present.snippet.section": "Következő rész",
   "present.snippet.thanks": "Köszönöm!",
-  "ai.opened_in_tab": "Megnyitva új lapon."
+  "ai.opened_in_tab": "Megnyitva új lapon.",
+
+  "menu.tab.close_others": "Többi lap bezárása",
+  "menu.tab.close_right": "Jobbra lévő lapok bezárása",
+  "menu.tab.close_left": "Balra lévő lapok bezárása",
+  "menu.tab.close_all": "Összes lap bezárása",
+  "status.link": "⌘-kattintással megnyitható: {url}",
+  "status.link_unsaved": "Előbb mentsd a dokumentumot: a(z) {url} a mappájához képest értendő",
+  "status.link_missing": "Nincs ilyen fájl: {path}",
+  "status.heading_missing": "Nincs „{heading}” címsor a dokumentumban",
+  "menu.format.open_link": "Hivatkozás megnyitása",
+  "status.no_link": "A kurzornál nincs hivatkozás",
+  "image.unavailable": "A kép nem érhető el: {name}"
 }

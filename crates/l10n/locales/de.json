@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Text neben dem Bild. Ersetze picture.jpg durch dein Bild.",
   "present.snippet.section": "Nächster Teil",
   "present.snippet.thanks": "Danke!",
-  "ai.opened_in_tab": "In neuem Tab geöffnet."
+  "ai.opened_in_tab": "In neuem Tab geöffnet.",
+
+  "menu.tab.close_others": "Andere Tabs schließen",
+  "menu.tab.close_right": "Tabs rechts schließen",
+  "menu.tab.close_left": "Tabs links schließen",
+  "menu.tab.close_all": "Alle Tabs schließen",
+  "status.link": "⌘-Klick öffnet: {url}",
+  "status.link_unsaved": "Sichere das Dokument zuerst: {url} bezieht sich auf seinen Ordner",
+  "status.link_missing": "Datei nicht gefunden: {path}",
+  "status.heading_missing": "Keine Überschrift „{heading}“ in diesem Dokument",
+  "menu.format.open_link": "Link öffnen",
+  "status.no_link": "Am Cursor ist kein Link",
+  "image.unavailable": "Bild nicht verfügbar: {name}"
 }

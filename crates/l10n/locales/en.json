@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Text beside the picture. Replace picture.jpg with your image.",
   "present.snippet.section": "Next part",
   "present.snippet.thanks": "Thank you!",
-  "ai.opened_in_tab": "Opened in a new tab."
+  "ai.opened_in_tab": "Opened in a new tab.",
+
+  "menu.tab.close_others": "Close Other Tabs",
+  "menu.tab.close_right": "Close Tabs to the Right",
+  "menu.tab.close_left": "Close Tabs to the Left",
+  "menu.tab.close_all": "Close All Tabs",
+  "status.link": "⌘-click to open: {url}",
+  "status.link_unsaved": "Save the document first: {url} is relative to its folder",
+  "status.link_missing": "No such file: {path}",
+  "status.heading_missing": "No heading “{heading}” in this document",
+  "menu.format.open_link": "Open Link",
+  "status.no_link": "No link at the caret",
+  "image.unavailable": "Image not available: {name}"
 }

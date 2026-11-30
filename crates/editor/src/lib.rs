@@ -43,6 +43,8 @@
 // Resolve existing GPUI paths and macro expansions through the Kit facade.
 extern crate gpui_kit as gpui;
 
+pub mod alert;
+pub mod html;
 mod command;
 mod cull;
 mod direct;

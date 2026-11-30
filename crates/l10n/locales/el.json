@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Κείμενο δίπλα στην εικόνα. Αντικαταστήστε το picture.jpg με τη δική σας εικόνα.",
   "present.snippet.section": "Επόμενο μέρος",
   "present.snippet.thanks": "Ευχαριστώ!",
-  "ai.opened_in_tab": "Άνοιξε σε νέα καρτέλα."
+  "ai.opened_in_tab": "Άνοιξε σε νέα καρτέλα.",
+
+  "menu.tab.close_others": "Κλείσιμο άλλων καρτελών",
+  "menu.tab.close_right": "Κλείσιμο καρτελών δεξιά",
+  "menu.tab.close_left": "Κλείσιμο καρτελών αριστερά",
+  "menu.tab.close_all": "Κλείσιμο όλων των καρτελών",
+  "status.link": "⌘-κλικ για άνοιγμα: {url}",
+  "status.link_unsaved": "Αποθηκεύστε πρώτα το έγγραφο: το {url} είναι σχετικό με τον φάκελό του",
+  "status.link_missing": "Δεν υπάρχει το αρχείο: {path}",
+  "status.heading_missing": "Δεν υπάρχει επικεφαλίδα «{heading}» στο έγγραφο",
+  "menu.format.open_link": "Άνοιγμα συνδέσμου",
+  "status.no_link": "Δεν υπάρχει σύνδεσμος στον κέρσορα",
+  "image.unavailable": "Η εικόνα δεν είναι διαθέσιμη: {name}"
 }

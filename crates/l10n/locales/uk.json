@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Текст поруч із зображенням. Замініть picture.jpg своїм зображенням.",
   "present.snippet.section": "Наступна частина",
   "present.snippet.thanks": "Дякую!",
-  "ai.opened_in_tab": "Відкрито в новій вкладці."
+  "ai.opened_in_tab": "Відкрито в новій вкладці.",
+
+  "menu.tab.close_others": "Закрити інші вкладки",
+  "menu.tab.close_right": "Закрити вкладки праворуч",
+  "menu.tab.close_left": "Закрити вкладки ліворуч",
+  "menu.tab.close_all": "Закрити всі вкладки",
+  "status.link": "⌘+клік — відкрити: {url}",
+  "status.link_unsaved": "Спершу збережіть документ: шлях {url} рахується від його теки",
+  "status.link_missing": "Такого файлу немає: {path}",
+  "status.heading_missing": "У документі немає заголовка «{heading}»",
+  "menu.format.open_link": "Відкрити посилання",
+  "status.no_link": "Під курсором немає посилання",
+  "image.unavailable": "Зображення недоступне: {name}"
 }

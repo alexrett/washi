@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Teks di samping gambar. Ganti picture.jpg dengan gambar Anda.",
   "present.snippet.section": "Bagian berikutnya",
   "present.snippet.thanks": "Terima kasih!",
-  "ai.opened_in_tab": "Dibuka di tab baru."
+  "ai.opened_in_tab": "Dibuka di tab baru.",
+
+  "menu.tab.close_others": "Tutup Tab Lain",
+  "menu.tab.close_right": "Tutup Tab di Kanan",
+  "menu.tab.close_left": "Tutup Tab di Kiri",
+  "menu.tab.close_all": "Tutup Semua Tab",
+  "status.link": "⌘-klik untuk membuka: {url}",
+  "status.link_unsaved": "Simpan dokumen dulu: {url} relatif terhadap foldernya",
+  "status.link_missing": "File tidak ada: {path}",
+  "status.heading_missing": "Tidak ada judul “{heading}” di dokumen ini",
+  "menu.format.open_link": "Buka Tautan",
+  "status.no_link": "Tidak ada tautan di kursor",
+  "image.unavailable": "Gambar tidak tersedia: {name}"
 }

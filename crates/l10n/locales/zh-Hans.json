@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "图片旁的文字。请将 picture.jpg 换成你的图片。",
   "present.snippet.section": "下一部分",
   "present.snippet.thanks": "谢谢！",
-  "ai.opened_in_tab": "已在新标签页中打开。"
+  "ai.opened_in_tab": "已在新标签页中打开。",
+
+  "menu.tab.close_others": "关闭其他标签页",
+  "menu.tab.close_right": "关闭右侧标签页",
+  "menu.tab.close_left": "关闭左侧标签页",
+  "menu.tab.close_all": "关闭所有标签页",
+  "status.link": "⌘-点按以打开：{url}",
+  "status.link_unsaved": "请先保存文稿：{url} 是相对于其文件夹的路径",
+  "status.link_missing": "没有此文件：{path}",
+  "status.heading_missing": "此文稿中没有标题“{heading}”",
+  "menu.format.open_link": "打开链接",
+  "status.no_link": "光标处没有链接",
+  "image.unavailable": "图像不可用：{name}"
 }

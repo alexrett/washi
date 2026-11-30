@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "نص بجانب الصورة. استبدل picture.jpg بصورتك.",
   "present.snippet.section": "الجزء التالي",
   "present.snippet.thanks": "شكرًا!",
-  "ai.opened_in_tab": "فُتح في علامة تبويب جديدة."
+  "ai.opened_in_tab": "فُتح في علامة تبويب جديدة.",
+
+  "menu.tab.close_others": "إغلاق علامات التبويب الأخرى",
+  "menu.tab.close_right": "إغلاق علامات التبويب إلى اليمين",
+  "menu.tab.close_left": "إغلاق علامات التبويب إلى اليسار",
+  "menu.tab.close_all": "إغلاق كل علامات التبويب",
+  "status.link": "⌘-انقر للفتح: {url}",
+  "status.link_unsaved": "احفظ المستند أولًا: المسار {url} نسبي إلى مجلده",
+  "status.link_missing": "لا يوجد ملف: {path}",
+  "status.heading_missing": "لا يوجد عنوان «{heading}» في هذا المستند",
+  "menu.format.open_link": "فتح الرابط",
+  "status.no_link": "لا يوجد رابط عند المؤشر",
+  "image.unavailable": "الصورة غير متاحة: {name}"
 }

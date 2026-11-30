@@ -373,6 +373,8 @@ pub struct BlockEditorState {
     pub(crate) blink_cursor: Entity<BlinkCursor>,
     pub(crate) style: BlockEditorStyle,
     pub(crate) projection: ProjectionCache,
+    /// `image_urls` and the revision it is of.
+    image_urls: (Option<u64>, Rc<Vec<String>>),
     /// Last complete frame, written by the element after prepaint.
     pub(crate) frame: Rc<RefCell<FrameLayout>>,
     pub(crate) cull: Rc<RefCell<super::cull::CullState>>,
@@ -450,6 +452,7 @@ impl BlockEditorState {
             blink_cursor,
             style: BlockEditorStyle::default(),
             projection: ProjectionCache::default(),
+            image_urls: (None, Rc::new(Vec::new())),
             frame: Rc::default(),
             cull: Rc::default(),
             a11y_value: RefCell::default(),
@@ -906,6 +909,15 @@ impl BlockEditorState {
             .into();
         *self.a11y_value.borrow_mut() = Some((revision, value.clone()));
         value
+    }
+
+    /// The pictures the document shows, worked out once per revision.
+    pub(crate) fn image_urls(&mut self) -> Rc<Vec<String>> {
+        let revision = self.model.revision();
+        if self.image_urls.0 != Some(revision) {
+            self.image_urls = (Some(revision), Rc::new(super::html::image_urls(&self.model.doc)));
+        }
+        self.image_urls.1.clone()
     }
 
     pub(crate) fn snapshot(&mut self) -> Rc<Snapshot> {

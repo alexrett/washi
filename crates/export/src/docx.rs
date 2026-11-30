@@ -153,11 +153,28 @@ impl Writer<'_> {
                 let para = self.inlines_into(base, &p.children);
                 self.paragraph(para);
             }
-            Node::Blockquote(b) => {
-                for child in &b.children {
-                    self.block(child, quote + 1, false);
+            Node::Blockquote(b) => match crate::alert(&b.children) {
+                // A GitHub alert: its title in bold, then its blocks.
+                Some((kind, children)) => {
+                    use markdown::mdast::{Paragraph, Strong, Text};
+                    let title = Node::Paragraph(Paragraph {
+                        children: vec![Node::Strong(Strong {
+                            children: vec![Node::Text(Text { value: crate::alert_title(kind).into(), position: None })],
+                            position: None,
+                        })],
+                        position: None,
+                    });
+                    self.block(&title, quote + 1, false);
+                    for child in &children {
+                        self.block(child, quote + 1, false);
+                    }
                 }
-            }
+                None => {
+                    for child in &b.children {
+                        self.block(child, quote + 1, false);
+                    }
+                }
+            },
             Node::List(_) => self.list(node, 0, quote),
             Node::Code(code) => match code.lang.as_deref() {
                 Some("mermaid") => {

@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "טקסט ליד התמונה. החליפו את picture.jpg בתמונה שלכם.",
   "present.snippet.section": "החלק הבא",
   "present.snippet.thanks": "תודה!",
-  "ai.opened_in_tab": "נפתח בכרטיסייה חדשה."
+  "ai.opened_in_tab": "נפתח בכרטיסייה חדשה.",
+
+  "menu.tab.close_others": "סגירת כרטיסיות אחרות",
+  "menu.tab.close_right": "סגירת כרטיסיות מימין",
+  "menu.tab.close_left": "סגירת כרטיסיות משמאל",
+  "menu.tab.close_all": "סגירת כל הכרטיסיות",
+  "status.link": "⌘-לחיצה לפתיחה: {url}",
+  "status.link_unsaved": "שמרו קודם את המסמך: {url} יחסי לתיקייה שלו",
+  "status.link_missing": "אין קובץ כזה: {path}",
+  "status.heading_missing": "אין כותרת „{heading}” במסמך",
+  "menu.format.open_link": "פתיחת קישור",
+  "status.no_link": "אין קישור בסמן",
+  "image.unavailable": "התמונה אינה זמינה: {name}"
 }

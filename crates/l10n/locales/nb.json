@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Tekst ved siden av bildet. Bytt ut picture.jpg med ditt eget bilde.",
   "present.snippet.section": "Neste del",
   "present.snippet.thanks": "Takk!",
-  "ai.opened_in_tab": "Åpnet i en ny fane."
+  "ai.opened_in_tab": "Åpnet i en ny fane.",
+
+  "menu.tab.close_others": "Lukk andre faner",
+  "menu.tab.close_right": "Lukk faner til høyre",
+  "menu.tab.close_left": "Lukk faner til venstre",
+  "menu.tab.close_all": "Lukk alle faner",
+  "status.link": "⌘-klikk for å åpne: {url}",
+  "status.link_unsaved": "Arkiver dokumentet først: {url} er relativ til mappen dets",
+  "status.link_missing": "Filen finnes ikke: {path}",
+  "status.heading_missing": "Ingen overskrift «{heading}» i dokumentet",
+  "menu.format.open_link": "Åpne lenke",
+  "status.no_link": "Ingen lenke ved markøren",
+  "image.unavailable": "Bildet er ikke tilgjengelig: {name}"
 }

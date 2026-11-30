@@ -290,5 +290,17 @@
   "present.snippet.picture_text": "Tekst pokraj slike. Zamijenite picture.jpg svojom slikom.",
   "present.snippet.section": "Sljedeći dio",
   "present.snippet.thanks": "Hvala!",
-  "ai.opened_in_tab": "Otvoreno u novoj kartici."
+  "ai.opened_in_tab": "Otvoreno u novoj kartici.",
+
+  "menu.tab.close_others": "Zatvori ostale kartice",
+  "menu.tab.close_right": "Zatvori kartice desno",
+  "menu.tab.close_left": "Zatvori kartice lijevo",
+  "menu.tab.close_all": "Zatvori sve kartice",
+  "status.link": "⌘-klik za otvaranje: {url}",
+  "status.link_unsaved": "Najprije spremite dokument: {url} je relativan prema njegovoj mapi",
+  "status.link_missing": "Nema takve datoteke: {path}",
+  "status.heading_missing": "U dokumentu nema naslova „{heading}”",
+  "menu.format.open_link": "Otvori poveznicu",
+  "status.no_link": "Na kursoru nema poveznice",
+  "image.unavailable": "Slika nije dostupna: {name}"
 }

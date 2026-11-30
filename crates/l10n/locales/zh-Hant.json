@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "圖片旁的文字。請把 picture.jpg 換成你的圖片。",
   "present.snippet.section": "下一部分",
   "present.snippet.thanks": "謝謝！",
-  "ai.opened_in_tab": "已在新分頁中打開。"
+  "ai.opened_in_tab": "已在新分頁中打開。",
+
+  "menu.tab.close_others": "關閉其他分頁",
+  "menu.tab.close_right": "關閉右側分頁",
+  "menu.tab.close_left": "關閉左側分頁",
+  "menu.tab.close_all": "關閉所有分頁",
+  "status.link": "⌘-按一下以打開：{url}",
+  "status.link_unsaved": "請先儲存文件：{url} 是相對於其檔案夾的路徑",
+  "status.link_missing": "沒有此檔案：{path}",
+  "status.heading_missing": "此文件中沒有標題「{heading}」",
+  "menu.format.open_link": "打開連結",
+  "status.no_link": "游標處沒有連結",
+  "image.unavailable": "影像無法使用：{name}"
 }

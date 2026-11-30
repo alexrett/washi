@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "이미지 옆 텍스트. picture.jpg를 내 이미지로 바꾸세요.",
   "present.snippet.section": "다음 부분",
   "present.snippet.thanks": "감사합니다!",
-  "ai.opened_in_tab": "새 탭에서 열었습니다."
+  "ai.opened_in_tab": "새 탭에서 열었습니다.",
+
+  "menu.tab.close_others": "다른 탭 닫기",
+  "menu.tab.close_right": "오른쪽 탭 닫기",
+  "menu.tab.close_left": "왼쪽 탭 닫기",
+  "menu.tab.close_all": "모든 탭 닫기",
+  "status.link": "⌘-클릭으로 열기: {url}",
+  "status.link_unsaved": "먼저 문서를 저장하세요. {url}은 문서 폴더 기준 경로입니다",
+  "status.link_missing": "파일이 없습니다: {path}",
+  "status.heading_missing": "이 문서에 “{heading}” 제목이 없습니다",
+  "menu.format.open_link": "링크 열기",
+  "status.no_link": "커서 위치에 링크가 없습니다",
+  "image.unavailable": "이미지를 표시할 수 없음: {name}"
 }

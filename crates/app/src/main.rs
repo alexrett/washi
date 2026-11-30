@@ -8,6 +8,7 @@ mod assistant;
 mod default_app;
 mod document;
 mod filetree;
+mod http;
 mod git_panel;
 mod images;
 mod instance;
@@ -101,6 +102,11 @@ pub(crate) mod actions {
             ExportSlides,
             Present,
             NewPresentation,
+            CloseOtherTabs,
+            OpenLink,
+            CloseTabsToRight,
+            CloseTabsToLeft,
+            CloseAllTabs,
             SlideTitle,
             SlideBullets,
             SlideColumns,
@@ -156,7 +162,10 @@ fn main() {
     if let Some(listener) = listener {
         instance::listen(listener, open_tx.clone());
     }
-    let app = gpui_kit::application().with_assets(gpui_kit::assets::AllAssets);
+    // Web images load through this; without it GPUI refuses every URL.
+    let app = gpui_kit::application()
+        .with_assets(gpui_kit::assets::AllAssets)
+        .with_http_client(http::Client::new());
     app.on_open_urls(move |urls| {
         let _ = open_tx.unbounded_send(instance::paths_from_urls(&urls));
     });

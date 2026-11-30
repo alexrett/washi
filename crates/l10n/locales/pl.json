@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Tekst obok obrazu. Zastąp picture.jpg swoim obrazem.",
   "present.snippet.section": "Następna część",
   "present.snippet.thanks": "Dziękuję!",
-  "ai.opened_in_tab": "Otwarto w nowej karcie."
+  "ai.opened_in_tab": "Otwarto w nowej karcie.",
+
+  "menu.tab.close_others": "Zamknij inne karty",
+  "menu.tab.close_right": "Zamknij karty po prawej",
+  "menu.tab.close_left": "Zamknij karty po lewej",
+  "menu.tab.close_all": "Zamknij wszystkie karty",
+  "status.link": "⌘-kliknij, aby otworzyć: {url}",
+  "status.link_unsaved": "Najpierw zapisz dokument: {url} jest względem jego folderu",
+  "status.link_missing": "Nie ma takiego pliku: {path}",
+  "status.heading_missing": "W dokumencie nie ma nagłówka „{heading}”",
+  "menu.format.open_link": "Otwórz łącze",
+  "status.no_link": "Pod kursorem nie ma łącza",
+  "image.unavailable": "Obraz niedostępny: {name}"
 }

@@ -276,5 +276,17 @@
   "present.snippet.picture_text": "Văn bản bên cạnh ảnh. Thay picture.jpg bằng ảnh của bạn.",
   "present.snippet.section": "Phần tiếp theo",
   "present.snippet.thanks": "Cảm ơn!",
-  "ai.opened_in_tab": "Đã mở trong tab mới."
+  "ai.opened_in_tab": "Đã mở trong tab mới.",
+
+  "menu.tab.close_others": "Đóng các tab khác",
+  "menu.tab.close_right": "Đóng các tab bên phải",
+  "menu.tab.close_left": "Đóng các tab bên trái",
+  "menu.tab.close_all": "Đóng tất cả tab",
+  "status.link": "⌘-bấm để mở: {url}",
+  "status.link_unsaved": "Hãy lưu tài liệu trước: {url} tính từ thư mục của nó",
+  "status.link_missing": "Không có tệp: {path}",
+  "status.heading_missing": "Tài liệu không có tiêu đề “{heading}”",
+  "menu.format.open_link": "Mở liên kết",
+  "status.no_link": "Không có liên kết tại con trỏ",
+  "image.unavailable": "Không có hình ảnh: {name}"
 }

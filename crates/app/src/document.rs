@@ -26,6 +26,10 @@ pub enum DocumentEvent {
     CaretMoved,
     /// Saved, renamed, reloaded or otherwise changed state the tab shows.
     StateChanged,
+    /// ⌘-click on a link.
+    LinkClicked(SharedString),
+    /// The link under the mouse (`None`: off links).
+    LinkHovered(Option<SharedString>),
 }
 
 impl EventEmitter<DocumentEvent> for Document {}
@@ -85,6 +89,8 @@ impl Document {
                 cx.notify();
             }
             BlockEditorEvent::SelectionChanged => cx.emit(DocumentEvent::CaretMoved),
+            BlockEditorEvent::LinkClicked { url } => cx.emit(DocumentEvent::LinkClicked(url.clone())),
+            BlockEditorEvent::LinkHovered { url } => cx.emit(DocumentEvent::LinkHovered(url.clone())),
             BlockEditorEvent::PasteRequested { request, item } => this.paste(request, item, cx),
             BlockEditorEvent::Copied { markdown } => {
                 // Other apps get formatting; the plain text stays Markdown.
