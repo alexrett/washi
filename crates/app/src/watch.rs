@@ -35,9 +35,11 @@ impl Watcher {
         )
     }
 
-    /// Watch exactly these (path, recursive) pairs.
+    /// Watch exactly these (path, recursive) pairs. A path wanted both ways
+    /// is watched recursively: the watcher keeps one mode per path.
     pub fn set(&mut self, wanted: HashSet<(PathBuf, bool)>) {
         let Some(inner) = self.inner.as_mut() else { return };
+        let wanted = one_mode_per_path(wanted);
         for (path, _) in self.watched.difference(&wanted) {
             let _ = inner.unwatch(path);
         }
@@ -50,5 +52,28 @@ impl Watcher {
             let _ = inner.watch(path, mode);
         }
         self.watched = wanted;
+    }
+}
+
+fn one_mode_per_path(wanted: HashSet<(PathBuf, bool)>) -> HashSet<(PathBuf, bool)> {
+    let recursive: HashSet<PathBuf> = wanted.iter().filter(|(_, r)| *r).map(|(p, _)| p.clone()).collect();
+    wanted
+        .into_iter()
+        .filter(|(path, r)| *r || !recursive.contains(path))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::one_mode_per_path;
+    use std::collections::HashSet;
+    use std::path::PathBuf;
+
+    #[test]
+    fn recursive_wins_over_flat() {
+        let wanted: HashSet<(PathBuf, bool)> =
+            [("/a".into(), false), ("/a".into(), true), ("/b".into(), false)].into_iter().collect();
+        let expected: HashSet<(PathBuf, bool)> = [("/a".into(), true), ("/b".into(), false)].into_iter().collect();
+        assert_eq!(one_mode_per_path(wanted), expected);
     }
 }

@@ -577,14 +577,20 @@ impl Workspace {
     }
 
     fn update_watches(&mut self, cx: &App) {
+        let root = self.tree.as_ref().map(|t| t.root.clone());
         let mut wanted: HashSet<(PathBuf, bool)> = HashSet::new();
         for doc in &self.docs {
-            if let Some(dir) = doc.read(cx).path.as_deref().and_then(Path::parent) {
+            if let Some(dir) = doc.read(cx).path.as_deref().and_then(Path::parent)
+                // Inside the sidebar's folder: its recursive watch covers it.
+                // A second, non-recursive watch on the same folder would
+                // replace the recursive one and hide changes in subfolders.
+                && !root.as_deref().is_some_and(|root| dir.starts_with(root))
+            {
                 wanted.insert((dir.to_path_buf(), false));
             }
         }
-        if let Some(tree) = &self.tree {
-            wanted.insert((tree.root.clone(), true));
+        if let Some(root) = root {
+            wanted.insert((root, true));
         }
         self.watcher.set(wanted);
     }
