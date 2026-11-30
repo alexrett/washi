@@ -1062,6 +1062,9 @@ impl Workspace {
 
     /// The link at the caret, as ⌘-click would follow it (⌘↩).
     fn on_open_link(&mut self, _: &OpenLink, window: &mut Window, cx: &mut Context<Self>) {
+        if self.caret_elsewhere(window, cx) {
+            return;
+        }
         let Some(doc) = self.active_doc().cloned() else { return };
         if doc.read(cx).is_source_mode() {
             return;
@@ -1216,6 +1219,9 @@ impl Workspace {
 
     /// Put a slide layout (or a speaker note) at the caret.
     fn insert_slide(&mut self, layout: crate::presenter::snippets::Layout, window: &mut Window, cx: &mut Context<Self>) {
+        if self.caret_elsewhere(window, cx) {
+            return;
+        }
         let Some(doc) = self.active_doc().cloned() else { return };
         if doc.read(cx).is_source_mode() {
             self.status = t("status.slide_wysiwyg").into();
@@ -1254,8 +1260,24 @@ impl Workspace {
 
     // ---- edit and format -----------------------------------------------------
 
+    /// The caret is in a text field other than the document (the
+    /// assistant's chat, the link panel, the commit message…): document
+    /// commands from the menu or a shortcut must leave the document alone.
+    fn caret_elsewhere(&self, window: &Window, cx: &App) -> bool {
+        !self.active_doc().is_some_and(|doc| doc.read(cx).has_focus(window, cx))
+            && window.is_action_available(&gpui_kit::component::input::Paste, cx)
+    }
+
     /// Send an edit command to whichever editor the active tab shows.
+    ///
+    /// Edit commands follow the caret: with it in another text field (the
+    /// assistant's chat, the link panel, the commit message…), `source` (a
+    /// text field's own action) goes there and the document is left alone.
     fn forward(&mut self, wysiwyg: &str, source: Box<dyn Action>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.caret_elsewhere(window, cx) && window.is_action_available(source.as_ref(), cx) {
+            window.dispatch_action(source, cx);
+            return;
+        }
         let Some(doc) = self.active_doc().cloned() else { return };
         Document::focus(&doc, window, cx);
         if doc.read(cx).is_source_mode() {
@@ -1289,6 +1311,9 @@ impl Workspace {
 
     /// Run a formatting command in the active WYSIWYG editor.
     fn format(&mut self, command: markdown_editor::EditorCommand, window: &mut Window, cx: &mut Context<Self>) {
+        if self.caret_elsewhere(window, cx) {
+            return;
+        }
         let Some(doc) = self.active_doc().cloned() else { return };
         if doc.read(cx).is_source_mode() {
             self.status = t("status.format_in_source").into();

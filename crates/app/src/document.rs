@@ -630,6 +630,15 @@ impl Document {
     }
 
     /// Move keyboard focus into this document's editor.
+    /// Whether the caret is in this document (its WYSIWYG editor or its
+    /// source view), not in some other field of the window.
+    pub fn has_focus(&self, window: &Window, cx: &App) -> bool {
+        match &self.source_view {
+            Some(view) => view.state.read(cx).focus_handle(cx).contains_focused(window, cx),
+            None => self.editor.read(cx).focus_handle(cx).contains_focused(window, cx),
+        }
+    }
+
     pub fn focus(doc: &Entity<Self>, window: &mut Window, cx: &mut App) {
         if let Some(view) = &doc.read(cx).source_view {
             let handle = view.state.read(cx).focus_handle(cx);
