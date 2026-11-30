@@ -288,5 +288,18 @@
   "status.heading_missing": "此文件中沒有標題「{heading}」",
   "menu.format.open_link": "打開連結",
   "status.no_link": "游標處沒有連結",
-  "image.unavailable": "影像無法使用：{name}"
+  "image.unavailable": "影像無法使用：{name}",
+
+  "inspector.link": "連結",
+  "inspector.image": "圖片",
+  "inspector.alt": "描述",
+  "inspector.url_placeholder": "https://… 或檔案",
+  "inspector.alt_placeholder": "圖片內容",
+  "inspector.open": "打開",
+  "inspector.remove_link": "移除連結",
+  "inspector.apply": "套用",
+  "inspector.cancel": "取消",
+  "inspector.source": "原始碼",
+  "inspector.source_hint": "⌘↩ 套用，Esc 關閉",
+  "menu.file.close_folder": "關閉檔案夾"
 }

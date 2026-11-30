@@ -302,5 +302,18 @@
   "status.heading_missing": "Nessun titolo «{heading}» in questo documento",
   "menu.format.open_link": "Apri link",
   "status.no_link": "Nessun link al cursore",
-  "image.unavailable": "Immagine non disponibile: {name}"
+  "image.unavailable": "Immagine non disponibile: {name}",
+
+  "inspector.link": "Link",
+  "inspector.image": "Immagine",
+  "inspector.alt": "Descrizione",
+  "inspector.url_placeholder": "https://… o un file",
+  "inspector.alt_placeholder": "Cosa mostra l’immagine",
+  "inspector.open": "Apri",
+  "inspector.remove_link": "Rimuovi link",
+  "inspector.apply": "Applica",
+  "inspector.cancel": "Annulla",
+  "inspector.source": "Sorgente",
+  "inspector.source_hint": "⌘↩ applica, Esc chiude",
+  "menu.file.close_folder": "Chiudi cartella"
 }

@@ -66,6 +66,7 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::NewPresentation", "menu.file.new_presentation"),
             cmd!("washi::Open", "menu.file.open"),
             cmd!("washi::OpenFolder", "menu.file.open_folder"),
+            cmd!("washi::CloseFolder", "menu.file.close_folder"),
             cmd!("washi::Save", "menu.file.save"),
             cmd!("washi::SaveAs", "menu.file.save_as"),
             cmd!("washi::CloseTab", "menu.file.close_tab"),
@@ -204,7 +205,8 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("cmd-shift-h", Highlight, None),
         KeyBinding::new("cmd-shift-e", ExportPdf, None),
         KeyBinding::new("alt-cmd-p", Present, None),
-        KeyBinding::new("cmd-enter", OpenLink, None),
+        // Only in the document: ⌘↩ in a text field is that field's.
+        KeyBinding::new("cmd-enter", OpenLink, Some("BlockEditor")),
     ]
 }
 
@@ -251,6 +253,7 @@ pub fn menus(cx: &App) -> Vec<Menu> {
             action("menu.file.new_presentation", Box::new(NewPresentation)),
             action("menu.file.open", Box::new(Open)),
             action("menu.file.open_folder", Box::new(OpenFolder)),
+            action("menu.file.close_folder", Box::new(CloseFolder)),
             MenuItem::separator(),
             action("menu.file.save", Box::new(Save)),
             action("menu.file.save_as", Box::new(SaveAs)),

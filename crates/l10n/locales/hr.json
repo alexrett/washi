@@ -302,5 +302,18 @@
   "status.heading_missing": "U dokumentu nema naslova „{heading}”",
   "menu.format.open_link": "Otvori poveznicu",
   "status.no_link": "Na kursoru nema poveznice",
-  "image.unavailable": "Slika nije dostupna: {name}"
+  "image.unavailable": "Slika nije dostupna: {name}",
+
+  "inspector.link": "Poveznica",
+  "inspector.image": "Slika",
+  "inspector.alt": "Opis",
+  "inspector.url_placeholder": "https://… ili datoteka",
+  "inspector.alt_placeholder": "Što slika prikazuje",
+  "inspector.open": "Otvori",
+  "inspector.remove_link": "Ukloni poveznicu",
+  "inspector.apply": "Primijeni",
+  "inspector.cancel": "Odustani",
+  "inspector.source": "Izvorni kod",
+  "inspector.source_hint": "⌘↩ primjenjuje, Esc zatvara",
+  "menu.file.close_folder": "Zatvori mapu"
 }

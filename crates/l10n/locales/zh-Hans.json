@@ -288,5 +288,18 @@
   "status.heading_missing": "此文稿中没有标题“{heading}”",
   "menu.format.open_link": "打开链接",
   "status.no_link": "光标处没有链接",
-  "image.unavailable": "图像不可用：{name}"
+  "image.unavailable": "图像不可用：{name}",
+
+  "inspector.link": "链接",
+  "inspector.image": "图片",
+  "inspector.alt": "描述",
+  "inspector.url_placeholder": "https://… 或文件",
+  "inspector.alt_placeholder": "图片内容",
+  "inspector.open": "打开",
+  "inspector.remove_link": "移除链接",
+  "inspector.apply": "应用",
+  "inspector.cancel": "取消",
+  "inspector.source": "源代码",
+  "inspector.source_hint": "⌘↩ 应用，Esc 关闭",
+  "menu.file.close_folder": "关闭文件夹"
 }

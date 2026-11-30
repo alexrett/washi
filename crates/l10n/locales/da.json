@@ -288,5 +288,18 @@
   "status.heading_missing": "Ingen overskrift »{heading}« i dokumentet",
   "menu.format.open_link": "Åbn link",
   "status.no_link": "Intet link ved markøren",
-  "image.unavailable": "Billedet er ikke tilgængeligt: {name}"
+  "image.unavailable": "Billedet er ikke tilgængeligt: {name}",
+
+  "inspector.link": "Link",
+  "inspector.image": "Billede",
+  "inspector.alt": "Beskrivelse",
+  "inspector.url_placeholder": "https://… eller en fil",
+  "inspector.alt_placeholder": "Hvad billedet viser",
+  "inspector.open": "Åbn",
+  "inspector.remove_link": "Fjern link",
+  "inspector.apply": "Anvend",
+  "inspector.cancel": "Annuller",
+  "inspector.source": "Kilde",
+  "inspector.source_hint": "⌘↩ anvender, Esc lukker",
+  "menu.file.close_folder": "Luk mappe"
 }

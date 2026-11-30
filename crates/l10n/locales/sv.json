@@ -288,5 +288,18 @@
   "status.heading_missing": "Ingen rubrik ”{heading}” i dokumentet",
   "menu.format.open_link": "Öppna länk",
   "status.no_link": "Ingen länk vid markören",
-  "image.unavailable": "Bilden är inte tillgänglig: {name}"
+  "image.unavailable": "Bilden är inte tillgänglig: {name}",
+
+  "inspector.link": "Länk",
+  "inspector.image": "Bild",
+  "inspector.alt": "Beskrivning",
+  "inspector.url_placeholder": "https://… eller en fil",
+  "inspector.alt_placeholder": "Vad bilden visar",
+  "inspector.open": "Öppna",
+  "inspector.remove_link": "Ta bort länk",
+  "inspector.apply": "Använd",
+  "inspector.cancel": "Avbryt",
+  "inspector.source": "Källkod",
+  "inspector.source_hint": "⌘↩ använder, Esc stänger",
+  "menu.file.close_folder": "Stäng mapp"
 }

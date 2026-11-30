@@ -51,3 +51,21 @@ mod tests {
         assert!(canonical("> [!nonsense] text").starts_with("> \\[!nonsense\\]"));
     }
 }
+
+#[cfg(test)]
+mod replace_tests {
+    use crate::BlockEditorModel;
+
+    #[test]
+    fn a_block_atom_is_replaced_by_its_new_source() {
+        let mut model = BlockEditorModel::from_markdown("<div>old</div>\n\ntext", crate::extensions()).unwrap();
+        let before = model.source();
+        let first = model.doc.children(model.doc.root)[0];
+        assert!(model.replace_block_markdown(first, "<p align=\"center\">new</p>").unwrap());
+        assert_eq!(model.source(), before.replace("<div>old</div>", "<p align=\"center\">new</p>"));
+        // Markdown in its place is fine too.
+        let first = model.doc.children(model.doc.root)[0];
+        assert!(model.replace_block_markdown(first, "## Heading\n\nmore").unwrap());
+        assert_eq!(model.source(), before.replace("<div>old</div>", "## Heading\n\nmore"));
+    }
+}

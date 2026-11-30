@@ -302,5 +302,18 @@
   "status.heading_missing": "Δεν υπάρχει επικεφαλίδα «{heading}» στο έγγραφο",
   "menu.format.open_link": "Άνοιγμα συνδέσμου",
   "status.no_link": "Δεν υπάρχει σύνδεσμος στον κέρσορα",
-  "image.unavailable": "Η εικόνα δεν είναι διαθέσιμη: {name}"
+  "image.unavailable": "Η εικόνα δεν είναι διαθέσιμη: {name}",
+
+  "inspector.link": "Σύνδεσμος",
+  "inspector.image": "Εικόνα",
+  "inspector.alt": "Περιγραφή",
+  "inspector.url_placeholder": "https://… ή ένα αρχείο",
+  "inspector.alt_placeholder": "Τι δείχνει η εικόνα",
+  "inspector.open": "Άνοιγμα",
+  "inspector.remove_link": "Αφαίρεση συνδέσμου",
+  "inspector.apply": "Εφαρμογή",
+  "inspector.cancel": "Ακύρωση",
+  "inspector.source": "Πηγαίος κώδικας",
+  "inspector.source_hint": "⌘↩ εφαρμόζει, Esc κλείνει",
+  "menu.file.close_folder": "Κλείσιμο φακέλου"
 }

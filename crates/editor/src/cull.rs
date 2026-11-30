@@ -164,6 +164,9 @@ pub(crate) struct CullState {
     pub(crate) visible: Option<(Pixels, Pixels)>,
     /// Blocks measured in the current frame: (id, index, top, bottom).
     pub(crate) measured: Vec<(BlockId, usize, Pixels, Pixels)>,
+    /// Fork: the last finished frame's measurements (window y), so a click
+    /// can find the top-level block under it (HTML blocks have no text).
+    pub(crate) last_measured: Vec<(BlockId, Pixels, Pixels)>,
     /// Editor-local y span that the current frame actually laid out.
     pub(crate) rendered_span: Option<(Pixels, Pixels)>,
     /// Number of top-level blocks laid out in the last render (perf tests).
@@ -224,6 +227,7 @@ impl CullState {
     /// laid-out span (the caller then requests another frame).
     pub(crate) fn finish_frame(&mut self, editor: Bounds<Pixels>, mask: Bounds<Pixels>) -> bool {
         let measured = std::mem::take(&mut self.measured);
+        self.last_measured = measured.iter().map(|(id, _, top, bottom)| (*id, *top, *bottom)).collect();
         for (ix, (id, index, top, bottom)) in measured.iter().enumerate() {
             let height = match measured.get(ix + 1) {
                 Some((_, next_index, next_top, _)) if *next_index == index + 1 => *next_top - *top,

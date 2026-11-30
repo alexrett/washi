@@ -302,5 +302,18 @@
   "status.heading_missing": "Keine Überschrift „{heading}“ in diesem Dokument",
   "menu.format.open_link": "Link öffnen",
   "status.no_link": "Am Cursor ist kein Link",
-  "image.unavailable": "Bild nicht verfügbar: {name}"
+  "image.unavailable": "Bild nicht verfügbar: {name}",
+
+  "inspector.link": "Link",
+  "inspector.image": "Bild",
+  "inspector.alt": "Beschreibung",
+  "inspector.url_placeholder": "https://… oder eine Datei",
+  "inspector.alt_placeholder": "Was das Bild zeigt",
+  "inspector.open": "Öffnen",
+  "inspector.remove_link": "Link entfernen",
+  "inspector.apply": "Anwenden",
+  "inspector.cancel": "Abbrechen",
+  "inspector.source": "Quelltext",
+  "inspector.source_hint": "⌘↩ wendet an, Esc schließt",
+  "menu.file.close_folder": "Ordner schließen"
 }

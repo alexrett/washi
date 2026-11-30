@@ -288,5 +288,18 @@
   "status.heading_missing": "В документе нет заголовка «{heading}»",
   "menu.format.open_link": "Открыть ссылку",
   "status.no_link": "Под курсором нет ссылки",
-  "image.unavailable": "Картинка недоступна: {name}"
+  "image.unavailable": "Картинка недоступна: {name}",
+
+  "inspector.link": "Ссылка",
+  "inspector.image": "Картинка",
+  "inspector.alt": "Описание",
+  "inspector.url_placeholder": "https://… или файл",
+  "inspector.alt_placeholder": "Что на картинке",
+  "inspector.open": "Открыть",
+  "inspector.remove_link": "Убрать ссылку",
+  "inspector.apply": "Применить",
+  "inspector.cancel": "Отмена",
+  "inspector.source": "Исходник",
+  "inspector.source_hint": "⌘↩ — применить, Esc — закрыть",
+  "menu.file.close_folder": "Закрыть папку"
 }

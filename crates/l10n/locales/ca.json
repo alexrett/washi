@@ -302,5 +302,18 @@
   "status.heading_missing": "No hi ha cap títol «{heading}» en aquest document",
   "menu.format.open_link": "Obre l’enllaç",
   "status.no_link": "No hi ha cap enllaç al cursor",
-  "image.unavailable": "Imatge no disponible: {name}"
+  "image.unavailable": "Imatge no disponible: {name}",
+
+  "inspector.link": "Enllaç",
+  "inspector.image": "Imatge",
+  "inspector.alt": "Descripció",
+  "inspector.url_placeholder": "https://… o un fitxer",
+  "inspector.alt_placeholder": "Què mostra la imatge",
+  "inspector.open": "Obre",
+  "inspector.remove_link": "Treu l’enllaç",
+  "inspector.apply": "Aplica",
+  "inspector.cancel": "Cancel·la",
+  "inspector.source": "Codi font",
+  "inspector.source_hint": "⌘↩ aplica, Esc tanca",
+  "menu.file.close_folder": "Tanca la carpeta"
 }

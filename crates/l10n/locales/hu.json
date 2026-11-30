@@ -288,5 +288,18 @@
   "status.heading_missing": "Nincs „{heading}” címsor a dokumentumban",
   "menu.format.open_link": "Hivatkozás megnyitása",
   "status.no_link": "A kurzornál nincs hivatkozás",
-  "image.unavailable": "A kép nem érhető el: {name}"
+  "image.unavailable": "A kép nem érhető el: {name}",
+
+  "inspector.link": "Hivatkozás",
+  "inspector.image": "Kép",
+  "inspector.alt": "Leírás",
+  "inspector.url_placeholder": "https://… vagy egy fájl",
+  "inspector.alt_placeholder": "Mit ábrázol a kép",
+  "inspector.open": "Megnyitás",
+  "inspector.remove_link": "Hivatkozás eltávolítása",
+  "inspector.apply": "Alkalmaz",
+  "inspector.cancel": "Mégsem",
+  "inspector.source": "Forrás",
+  "inspector.source_hint": "⌘↩ alkalmaz, Esc bezár",
+  "menu.file.close_folder": "Mappa bezárása"
 }

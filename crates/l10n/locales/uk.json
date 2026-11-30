@@ -302,5 +302,18 @@
   "status.heading_missing": "У документі немає заголовка «{heading}»",
   "menu.format.open_link": "Відкрити посилання",
   "status.no_link": "Під курсором немає посилання",
-  "image.unavailable": "Зображення недоступне: {name}"
+  "image.unavailable": "Зображення недоступне: {name}",
+
+  "inspector.link": "Посилання",
+  "inspector.image": "Зображення",
+  "inspector.alt": "Опис",
+  "inspector.url_placeholder": "https://… або файл",
+  "inspector.alt_placeholder": "Що на зображенні",
+  "inspector.open": "Відкрити",
+  "inspector.remove_link": "Прибрати посилання",
+  "inspector.apply": "Застосувати",
+  "inspector.cancel": "Скасувати",
+  "inspector.source": "Код",
+  "inspector.source_hint": "⌘↩ — застосувати, Esc — закрити",
+  "menu.file.close_folder": "Закрити теку"
 }

@@ -302,5 +302,18 @@
   "status.heading_missing": "Nu există titlul „{heading}” în acest document",
   "menu.format.open_link": "Deschide linkul",
   "status.no_link": "Niciun link la cursor",
-  "image.unavailable": "Imagine indisponibilă: {name}"
+  "image.unavailable": "Imagine indisponibilă: {name}",
+
+  "inspector.link": "Link",
+  "inspector.image": "Imagine",
+  "inspector.alt": "Descriere",
+  "inspector.url_placeholder": "https://… sau un fișier",
+  "inspector.alt_placeholder": "Ce arată imaginea",
+  "inspector.open": "Deschide",
+  "inspector.remove_link": "Elimină linkul",
+  "inspector.apply": "Aplică",
+  "inspector.cancel": "Anulează",
+  "inspector.source": "Sursă",
+  "inspector.source_hint": "⌘↩ aplică, Esc închide",
+  "menu.file.close_folder": "Închide dosarul"
 }

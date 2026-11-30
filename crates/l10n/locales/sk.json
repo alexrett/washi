@@ -288,5 +288,18 @@
   "status.heading_missing": "V dokumente nie je nadpis „{heading}“",
   "menu.format.open_link": "Otvoriť odkaz",
   "status.no_link": "Na kurzore nie je odkaz",
-  "image.unavailable": "Obrázok nie je k dispozícii: {name}"
+  "image.unavailable": "Obrázok nie je k dispozícii: {name}",
+
+  "inspector.link": "Odkaz",
+  "inspector.image": "Obrázok",
+  "inspector.alt": "Popis",
+  "inspector.url_placeholder": "https://… alebo súbor",
+  "inspector.alt_placeholder": "Čo obrázok zobrazuje",
+  "inspector.open": "Otvoriť",
+  "inspector.remove_link": "Odstrániť odkaz",
+  "inspector.apply": "Použiť",
+  "inspector.cancel": "Zrušiť",
+  "inspector.source": "Zdroj",
+  "inspector.source_hint": "⌘↩ použije, Esc zavrie",
+  "menu.file.close_folder": "Zavrieť priečinok"
 }

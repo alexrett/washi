@@ -288,5 +288,18 @@
   "status.heading_missing": "この書類に見出し「{heading}」はありません",
   "menu.format.open_link": "リンクを開く",
   "status.no_link": "カーソル位置にリンクがありません",
-  "image.unavailable": "画像を表示できません: {name}"
+  "image.unavailable": "画像を表示できません: {name}",
+
+  "inspector.link": "リンク",
+  "inspector.image": "画像",
+  "inspector.alt": "説明",
+  "inspector.url_placeholder": "https://… またはファイル",
+  "inspector.alt_placeholder": "画像の内容",
+  "inspector.open": "開く",
+  "inspector.remove_link": "リンクを削除",
+  "inspector.apply": "適用",
+  "inspector.cancel": "キャンセル",
+  "inspector.source": "ソース",
+  "inspector.source_hint": "⌘↩ で適用、Esc で閉じる",
+  "menu.file.close_folder": "フォルダを閉じる"
 }

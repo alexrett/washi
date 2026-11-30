@@ -59,6 +59,8 @@ pub struct Document {
     /// The text whose spelling a WYSIWYG save keeps for untouched blocks:
     /// the file text, or what was last typed in source mode.
     spelling: String,
+    /// The panel editing the link, picture or HTML at the caret.
+    pub inspector: Option<Entity<crate::inspector::Inspector>>,
 }
 
 /// The Markdown source of a document, edited as plain text.
@@ -81,14 +83,20 @@ impl Document {
             state.set_clipboard_policy(ClipboardPolicy::Host);
             state
         });
-        cx.subscribe(&editor, |this, _, event: &BlockEditorEvent, cx| match event {
+        cx.subscribe_in(&editor, window, |this, _, event: &BlockEditorEvent, window, cx| match event {
             BlockEditorEvent::Changed { revision, .. } => {
                 this.revision = *revision;
                 cx.emit(DocumentEvent::Edited);
                 cx.emit(DocumentEvent::CaretMoved);
+                this.sync_inspector(false, window, cx);
                 cx.notify();
             }
-            BlockEditorEvent::SelectionChanged => cx.emit(DocumentEvent::CaretMoved),
+            BlockEditorEvent::SelectionChanged => {
+                cx.emit(DocumentEvent::CaretMoved);
+                this.sync_inspector(false, window, cx);
+            }
+            // ⌘K: edit the link (or picture, HTML) at the caret, or make one.
+            BlockEditorEvent::EditLinkRequested { .. } => this.sync_inspector(true, window, cx),
             BlockEditorEvent::LinkClicked { url } => cx.emit(DocumentEvent::LinkClicked(url.clone())),
             BlockEditorEvent::LinkHovered { url } => cx.emit(DocumentEvent::LinkHovered(url.clone())),
             BlockEditorEvent::PasteRequested { request, item } => this.paste(request, item, cx),
@@ -114,6 +122,7 @@ impl Document {
             source_view: None,
             text_only: None,
             spelling: String::new(),
+            inspector: None,
         }
     }
 
@@ -258,7 +267,38 @@ impl Document {
 
     // ---- source mode -------------------------------------------------------
 
+    /// Show, keep or hide the panel for what is at the caret. `explicit`
+    /// (⌘K) opens it even with nothing there (a new link) and puts the
+    /// caret in it.
+    fn sync_inspector(&mut self, explicit: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.source_view.is_some() {
+            self.inspector = None;
+            return;
+        }
+        let object = self.editor.read(cx).object_at_caret();
+        let current = self.inspector.as_ref().map(|i| i.read(cx).object.clone());
+        if object.is_none() && !explicit {
+            if current.is_some() {
+                self.inspector = None;
+                cx.notify();
+            }
+            return;
+        }
+        if !explicit && current.as_ref() == Some(&object) {
+            return;
+        }
+        let (doc, editor) = (cx.entity().downgrade(), self.editor.clone());
+        let inspector = cx.new(|cx| crate::inspector::Inspector::new(object, editor, doc, window, cx));
+        if explicit {
+            let field = inspector.read(cx).first_field(cx);
+            window.focus(&field, cx);
+        }
+        self.inspector = Some(inspector);
+        cx.notify();
+    }
+
     fn enter_source(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.inspector = None;
         let state = cx.new(|cx| {
             let mut state = EditorState::new(window, cx)
                 .language(self.text_only.unwrap_or("markdown"))

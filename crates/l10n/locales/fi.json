@@ -288,5 +288,18 @@
   "status.heading_missing": "Dokumentissa ei ole otsikkoa ”{heading}”",
   "menu.format.open_link": "Avaa linkki",
   "status.no_link": "Kohdistimen kohdalla ei ole linkkiä",
-  "image.unavailable": "Kuva ei ole saatavilla: {name}"
+  "image.unavailable": "Kuva ei ole saatavilla: {name}",
+
+  "inspector.link": "Linkki",
+  "inspector.image": "Kuva",
+  "inspector.alt": "Kuvaus",
+  "inspector.url_placeholder": "https://… tai tiedosto",
+  "inspector.alt_placeholder": "Mitä kuvassa on",
+  "inspector.open": "Avaa",
+  "inspector.remove_link": "Poista linkki",
+  "inspector.apply": "Käytä",
+  "inspector.cancel": "Kumoa",
+  "inspector.source": "Lähdekoodi",
+  "inspector.source_hint": "⌘↩ käyttää, Esc sulkee",
+  "menu.file.close_folder": "Sulje kansio"
 }

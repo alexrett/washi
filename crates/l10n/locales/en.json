@@ -288,5 +288,18 @@
   "status.heading_missing": "No heading “{heading}” in this document",
   "menu.format.open_link": "Open Link",
   "status.no_link": "No link at the caret",
-  "image.unavailable": "Image not available: {name}"
+  "image.unavailable": "Image not available: {name}",
+
+  "inspector.link": "Link",
+  "inspector.image": "Picture",
+  "inspector.alt": "Description",
+  "inspector.url_placeholder": "https://… or a file",
+  "inspector.alt_placeholder": "What the picture shows",
+  "inspector.open": "Open",
+  "inspector.remove_link": "Remove Link",
+  "inspector.apply": "Apply",
+  "inspector.cancel": "Cancel",
+  "inspector.source": "Source",
+  "inspector.source_hint": "⌘↩ applies, Esc closes",
+  "menu.file.close_folder": "Close Folder"
 }

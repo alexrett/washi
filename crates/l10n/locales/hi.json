@@ -302,5 +302,18 @@
   "status.heading_missing": "इस दस्तावेज़ में “{heading}” शीर्षक नहीं है",
   "menu.format.open_link": "लिंक खोलें",
   "status.no_link": "कर्सर पर कोई लिंक नहीं",
-  "image.unavailable": "चित्र उपलब्ध नहीं: {name}"
+  "image.unavailable": "चित्र उपलब्ध नहीं: {name}",
+
+  "inspector.link": "लिंक",
+  "inspector.image": "चित्र",
+  "inspector.alt": "विवरण",
+  "inspector.url_placeholder": "https://… या कोई फ़ाइल",
+  "inspector.alt_placeholder": "चित्र में क्या है",
+  "inspector.open": "खोलें",
+  "inspector.remove_link": "लिंक हटाएँ",
+  "inspector.apply": "लागू करें",
+  "inspector.cancel": "रद्द करें",
+  "inspector.source": "स्रोत",
+  "inspector.source_hint": "⌘↩ लागू करता है, Esc बंद करता है",
+  "menu.file.close_folder": "फ़ोल्डर बंद करें"
 }

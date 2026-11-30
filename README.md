@@ -15,7 +15,10 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
 - **GitHub Markdown.** Alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`,
   `[!WARNING]`, `[!CAUTION]`) in their colors, and the HTML READMEs use:
   `<p align="center">`, `<img width>`, tables, `<details>`, `<kbd>`, `<b>`,
-  links. HTML is edited in source mode (⌘/); exports carry all of it.
+  links. Exports carry all of it.
+- **Links, pictures and HTML edited in place.** With the caret in a link,
+  or a picture or HTML block clicked, a small panel shows its address,
+  description or source; ↩ applies. ⌘K opens it, or makes a new link.
 - **Rich clipboard.** Paste from Word, Google Docs, Pages or the web and get
   clean Markdown; copy and get formatted text in other apps.
 - **Export** to HTML, Word (.docx) and PDF, with images, math, diagrams,

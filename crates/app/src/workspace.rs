@@ -855,6 +855,23 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The sidebar goes back to "No folder open"; the tabs stay.
+    fn close_folder(&mut self, cx: &mut Context<Self>) {
+        if self.tree.is_none() {
+            return;
+        }
+        self.tree = None;
+        self.git.update(cx, |git, cx| git.set_root(None, cx));
+        self.ui.sidebar_root = None;
+        self.update_watches(cx);
+        self.schedule_flush(cx);
+        cx.notify();
+    }
+
+    fn on_close_folder(&mut self, _: &CloseFolder, _: &mut Window, cx: &mut Context<Self>) {
+        self.close_folder(cx);
+    }
+
     fn update_watches(&mut self, cx: &App) {
         let root = self.tree.as_ref().map(|t| t.root.clone());
         let mut wanted: HashSet<(PathBuf, bool)> = HashSet::new();
@@ -1759,14 +1776,43 @@ impl Workspace {
             .text_size(px(13.))
             .child(
                 div()
+                    .id("folder-header")
+                    .group("folder-header")
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(4.))
                     .px(px(8.))
                     .pt(px(2.))
                     .pb(px(6.))
-                    .text_size(px(11.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(theme.muted_foreground)
-                    .truncate()
-                    .child(root_name.to_uppercase()),
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_size(px(11.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(theme.muted_foreground)
+                            .truncate()
+                            .child(root_name.to_uppercase()),
+                    )
+                    // Close the folder: shown on hover, like a tab's ×.
+                    .child(
+                        div()
+                            .id("close-folder")
+                            .flex_none()
+                            .size(px(16.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .rounded(px(4.))
+                            .invisible()
+                            .group_hover("folder-header", |s| s.visible())
+                            .text_color(theme.muted_foreground)
+                            .hover(|s| s.bg(theme.secondary_hover).text_color(theme.foreground))
+                            .tooltip(tip(t("menu.file.close_folder"), Some(Box::new(CloseFolder))))
+                            .on_click(cx.listener(|this, _, _, cx| this.close_folder(cx)))
+                            .child(Icon::new(IconName::X).size(px(11.))),
+                    ),
             );
         for (ix, row) in rows.into_iter().enumerate() {
             let selected = active_path.as_deref() == Some(row.entry.path.as_path());
@@ -2144,7 +2190,13 @@ impl Render for Workspace {
             .children(offer)
             .children(conflict)
             .children(editor.map(|editor| crate::rem_scope::rem_scope(doc_rem, editor)))
-            .children(status_bar);
+            .children(status_bar)
+            // The panel for the link / picture / HTML at the caret, over the
+            // text, under the caret.
+            .children(self.active_doc().and_then(|doc| doc.read(cx).inspector.clone()).and_then(|inspector| {
+                let at = inspector.read(cx).anchor(cx)?;
+                Some(deferred(anchored().position(at).snap_to_window_with_margin(px(8.)).child(inspector)).with_priority(1))
+            }));
 
         let root = self.register_format_actions(div(), cx);
         root
@@ -2152,6 +2204,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_new))
             .on_action(cx.listener(Self::on_open))
             .on_action(cx.listener(Self::on_open_folder))
+            .on_action(cx.listener(Self::on_close_folder))
             .on_action(cx.listener(Self::on_save))
             .on_action(cx.listener(Self::on_save_as))
             .on_action(cx.listener(Self::on_close_tab))

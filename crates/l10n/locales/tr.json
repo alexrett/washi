@@ -302,5 +302,18 @@
   "status.heading_missing": "Bu belgede “{heading}” başlığı yok",
   "menu.format.open_link": "Bağlantıyı Aç",
   "status.no_link": "İmleçte bağlantı yok",
-  "image.unavailable": "Görsel kullanılamıyor: {name}"
+  "image.unavailable": "Görsel kullanılamıyor: {name}",
+
+  "inspector.link": "Bağlantı",
+  "inspector.image": "Görsel",
+  "inspector.alt": "Açıklama",
+  "inspector.url_placeholder": "https://… veya bir dosya",
+  "inspector.alt_placeholder": "Görselde ne var",
+  "inspector.open": "Aç",
+  "inspector.remove_link": "Bağlantıyı kaldır",
+  "inspector.apply": "Uygula",
+  "inspector.cancel": "Vazgeç",
+  "inspector.source": "Kaynak",
+  "inspector.source_hint": "⌘↩ uygular, Esc kapatır",
+  "menu.file.close_folder": "Klasörü Kapat"
 }

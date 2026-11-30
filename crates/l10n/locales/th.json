@@ -288,5 +288,18 @@
   "status.heading_missing": "ไม่มีหัวเรื่อง “{heading}” ในเอกสารนี้",
   "menu.format.open_link": "เปิดลิงก์",
   "status.no_link": "ไม่มีลิงก์ที่เคอร์เซอร์",
-  "image.unavailable": "ไม่มีรูปภาพ: {name}"
+  "image.unavailable": "ไม่มีรูปภาพ: {name}",
+
+  "inspector.link": "ลิงก์",
+  "inspector.image": "รูปภาพ",
+  "inspector.alt": "คำอธิบาย",
+  "inspector.url_placeholder": "https://… หรือไฟล์",
+  "inspector.alt_placeholder": "รูปภาพแสดงอะไร",
+  "inspector.open": "เปิด",
+  "inspector.remove_link": "เอาลิงก์ออก",
+  "inspector.apply": "ใช้",
+  "inspector.cancel": "ยกเลิก",
+  "inspector.source": "ซอร์ส",
+  "inspector.source_hint": "⌘↩ ใช้, Esc ปิด",
+  "menu.file.close_folder": "ปิดโฟลเดอร์"
 }

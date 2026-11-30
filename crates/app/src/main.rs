@@ -11,6 +11,7 @@ mod filetree;
 mod http;
 mod git_panel;
 mod images;
+mod inspector;
 mod instance;
 mod keys;
 mod pasteboard;
@@ -104,6 +105,7 @@ pub(crate) mod actions {
             NewPresentation,
             CloseOtherTabs,
             OpenLink,
+            CloseFolder,
             CloseTabsToRight,
             CloseTabsToLeft,
             CloseAllTabs,

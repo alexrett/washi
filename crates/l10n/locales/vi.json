@@ -288,5 +288,18 @@
   "status.heading_missing": "Tài liệu không có tiêu đề “{heading}”",
   "menu.format.open_link": "Mở liên kết",
   "status.no_link": "Không có liên kết tại con trỏ",
-  "image.unavailable": "Không có hình ảnh: {name}"
+  "image.unavailable": "Không có hình ảnh: {name}",
+
+  "inspector.link": "Liên kết",
+  "inspector.image": "Hình ảnh",
+  "inspector.alt": "Mô tả",
+  "inspector.url_placeholder": "https://… hoặc một tệp",
+  "inspector.alt_placeholder": "Hình ảnh cho thấy gì",
+  "inspector.open": "Mở",
+  "inspector.remove_link": "Bỏ liên kết",
+  "inspector.apply": "Áp dụng",
+  "inspector.cancel": "Hủy",
+  "inspector.source": "Mã nguồn",
+  "inspector.source_hint": "⌘↩ áp dụng, Esc đóng",
+  "menu.file.close_folder": "Đóng thư mục"
 }

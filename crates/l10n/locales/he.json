@@ -302,5 +302,18 @@
   "status.heading_missing": "אין כותרת „{heading}” במסמך",
   "menu.format.open_link": "פתיחת קישור",
   "status.no_link": "אין קישור בסמן",
-  "image.unavailable": "התמונה אינה זמינה: {name}"
+  "image.unavailable": "התמונה אינה זמינה: {name}",
+
+  "inspector.link": "קישור",
+  "inspector.image": "תמונה",
+  "inspector.alt": "תיאור",
+  "inspector.url_placeholder": "https://… או קובץ",
+  "inspector.alt_placeholder": "מה מוצג בתמונה",
+  "inspector.open": "פתיחה",
+  "inspector.remove_link": "הסרת קישור",
+  "inspector.apply": "החלה",
+  "inspector.cancel": "ביטול",
+  "inspector.source": "קוד מקור",
+  "inspector.source_hint": "⌘↩ מחיל, Esc סוגר",
+  "menu.file.close_folder": "סגירת תיקייה"
 }

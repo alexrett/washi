@@ -288,5 +288,18 @@
   "status.heading_missing": "이 문서에 “{heading}” 제목이 없습니다",
   "menu.format.open_link": "링크 열기",
   "status.no_link": "커서 위치에 링크가 없습니다",
-  "image.unavailable": "이미지를 표시할 수 없음: {name}"
+  "image.unavailable": "이미지를 표시할 수 없음: {name}",
+
+  "inspector.link": "링크",
+  "inspector.image": "그림",
+  "inspector.alt": "설명",
+  "inspector.url_placeholder": "https://… 또는 파일",
+  "inspector.alt_placeholder": "그림의 내용",
+  "inspector.open": "열기",
+  "inspector.remove_link": "링크 제거",
+  "inspector.apply": "적용",
+  "inspector.cancel": "취소",
+  "inspector.source": "소스",
+  "inspector.source_hint": "⌘↩ 적용, Esc 닫기",
+  "menu.file.close_folder": "폴더 닫기"
 }

@@ -302,5 +302,18 @@
   "status.heading_missing": "لا يوجد عنوان «{heading}» في هذا المستند",
   "menu.format.open_link": "فتح الرابط",
   "status.no_link": "لا يوجد رابط عند المؤشر",
-  "image.unavailable": "الصورة غير متاحة: {name}"
+  "image.unavailable": "الصورة غير متاحة: {name}",
+
+  "inspector.link": "رابط",
+  "inspector.image": "صورة",
+  "inspector.alt": "الوصف",
+  "inspector.url_placeholder": "https://… أو ملف",
+  "inspector.alt_placeholder": "ما تعرضه الصورة",
+  "inspector.open": "فتح",
+  "inspector.remove_link": "إزالة الرابط",
+  "inspector.apply": "تطبيق",
+  "inspector.cancel": "إلغاء",
+  "inspector.source": "المصدر",
+  "inspector.source_hint": "⌘↩ للتطبيق، Esc للإغلاق",
+  "menu.file.close_folder": "إغلاق المجلد"
 }

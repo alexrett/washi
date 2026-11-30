@@ -270,6 +270,20 @@ impl CopyKind {
     }
 }
 
+/// Fork: an object at the caret the host can edit in a popover
+/// ([`BlockEditorState::object_at_caret`]).
+#[derive(Clone, Debug, PartialEq)]
+pub enum CaretObject {
+    /// The caret is inside this link.
+    Link { url: SharedString },
+    /// A selected Markdown image.
+    Image { block: BlockId, range: Range<usize>, url: String, alt: String, title: Option<String> },
+    /// A selected inline atom with source of its own (inline HTML, math).
+    Atom { block: BlockId, range: Range<usize>, source: String },
+    /// A selected block atom: an HTML block, front matter.
+    Block { block: BlockId, source: String },
+}
+
 /// Events emitted by [`BlockEditorState`].
 #[non_exhaustive]
 #[derive(Clone, Debug)]
@@ -1605,6 +1619,112 @@ impl BlockEditorState {
         }
     }
 
+    /// Fork: what the host can edit in a popover: the link the caret is
+    /// in, or a selected image, inline atom or block atom.
+    pub fn object_at_caret(&self) -> Option<CaretObject> {
+        use super::document::{AtomData, BlockContent};
+        use super::inline::{ATOM_LEN, InlineAtom};
+        match &self.model.selection {
+            BlockSelection::Blocks { anchor, head } if anchor == head => match &self.model.doc.get(*anchor)?.content {
+                BlockContent::Atom(AtomData::Custom(node)) => Some(CaretObject::Block {
+                    block: *anchor,
+                    source: super::serialize::custom_markdown(node),
+                }),
+                _ => None,
+            },
+            BlockSelection::Text { anchor, head } if anchor == head => {
+                self.link_at_caret().map(|url| CaretObject::Link { url })
+            }
+            BlockSelection::Text { anchor, head } if anchor.block == head.block => {
+                let range = anchor.offset.min(head.offset)..anchor.offset.max(head.offset);
+                if range.len() != ATOM_LEN {
+                    return None;
+                }
+                let inline = self.model.doc.inline(anchor.block)?;
+                let atom = inline.pieces().find(|(r, _, _)| r.start == range.start).and_then(|(_, _, atom)| atom)?;
+                Some(match atom {
+                    InlineAtom::Image(image) => CaretObject::Image {
+                        block: anchor.block,
+                        range,
+                        url: image.url.to_string(),
+                        alt: image.alt.as_ref().map(|a| a.to_string()).unwrap_or_default(),
+                        title: image.title.as_ref().map(|t| t.to_string()),
+                    },
+                    InlineAtom::Custom(_) => CaretObject::Atom {
+                        block: anchor.block,
+                        range: range.clone(),
+                        source: super::serialize::inline_markdown(&inline.slice(range)),
+                    },
+                })
+            }
+            _ => None,
+        }
+    }
+
+    /// Fork: put `markdown` in place of `object` (from
+    /// [`object_at_caret`](Self::object_at_caret)). One undo step. `false`
+    /// when the document changed meanwhile or for a link (use `set_link`).
+    pub fn replace_object(&mut self, object: &CaretObject, markdown: &str, cx: &mut Context<Self>) -> bool {
+        if self.readonly {
+            return false;
+        }
+        self.end_composition();
+        match object {
+            CaretObject::Image { block, range, .. } | CaretObject::Atom { block, range, .. } => {
+                let selection = BlockSelection::Text {
+                    anchor: BlockPosition::new(*block, range.start),
+                    head: BlockPosition::new(*block, range.end),
+                };
+                if self.model.set_selection(selection).is_err() {
+                    return false;
+                }
+                self.paste_markdown_over_selection(markdown, cx);
+                true
+            }
+            CaretObject::Block { block, .. } => {
+                let (block, markdown) = (*block, markdown.to_string());
+                if self.model.doc.get(block).is_none() {
+                    return false;
+                }
+                self.model.break_coalescing();
+                self.edit(
+                    EditOrigin::Command("replace_block"),
+                    |model| model.replace_block_markdown(block, &markdown).map(|_| ()),
+                    cx,
+                );
+                true
+            }
+            CaretObject::Link { .. } => false,
+        }
+    }
+
+    /// Fork: where a top-level block was drawn in the last frame (window
+    /// y range), and the editor's content box.
+    pub fn block_y_range(&self, block: BlockId) -> Option<(Pixels, Pixels)> {
+        self.cull
+            .borrow()
+            .last_measured
+            .iter()
+            .find(|(id, _, _)| *id == block)
+            .map(|(_, top, bottom)| (*top, *bottom))
+    }
+
+    pub fn content_bounds(&self) -> Option<Bounds<Pixels>> {
+        self.frame.borrow().content
+    }
+
+    /// Fork: the block atom (HTML block, front matter) drawn under `at`.
+    fn block_atom_at(&self, at: Point<Pixels>) -> Option<BlockId> {
+        use super::document::{AtomData, BlockContent};
+        let content = self.frame.borrow().content?;
+        if at.x < content.left() || at.x > content.right() {
+            return None;
+        }
+        let cull = self.cull.borrow();
+        let (id, _, _) = cull.last_measured.iter().find(|(_, top, bottom)| at.y >= *top && at.y < *bottom)?;
+        matches!(self.model.doc.get(*id)?.content, BlockContent::Atom(AtomData::Custom(_))).then_some(*id)
+    }
+
     /// The url of the link at the caret (or the selection start).
     pub fn link_at_caret(&self) -> Option<SharedString> {
         self.link_range_at_caret().map(|(_, _, url)| url)
@@ -1731,6 +1851,16 @@ impl BlockEditorState {
                 anchor: block,
                 head: block,
             });
+            self.dragging = false;
+            self.selection_changed(cx);
+            return;
+        }
+        // Fork: a click on an HTML block (no text to put a caret in)
+        // selects it as a node, so the host can offer to edit it.
+        if !extend && let Some(block) = self.block_atom_at(at) {
+            self.goal_x = None;
+            self.end_composition();
+            let _ = self.model.set_selection(BlockSelection::Blocks { anchor: block, head: block });
             self.dragging = false;
             self.selection_changed(cx);
             return;

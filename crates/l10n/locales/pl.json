@@ -288,5 +288,18 @@
   "status.heading_missing": "W dokumencie nie ma nagłówka „{heading}”",
   "menu.format.open_link": "Otwórz łącze",
   "status.no_link": "Pod kursorem nie ma łącza",
-  "image.unavailable": "Obraz niedostępny: {name}"
+  "image.unavailable": "Obraz niedostępny: {name}",
+
+  "inspector.link": "Łącze",
+  "inspector.image": "Obraz",
+  "inspector.alt": "Opis",
+  "inspector.url_placeholder": "https://… lub plik",
+  "inspector.alt_placeholder": "Co przedstawia obraz",
+  "inspector.open": "Otwórz",
+  "inspector.remove_link": "Usuń łącze",
+  "inspector.apply": "Zastosuj",
+  "inspector.cancel": "Anuluj",
+  "inspector.source": "Źródło",
+  "inspector.source_hint": "⌘↩ stosuje, Esc zamyka",
+  "menu.file.close_folder": "Zamknij folder"
 }

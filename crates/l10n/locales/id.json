@@ -288,5 +288,18 @@
   "status.heading_missing": "Tidak ada judul “{heading}” di dokumen ini",
   "menu.format.open_link": "Buka Tautan",
   "status.no_link": "Tidak ada tautan di kursor",
-  "image.unavailable": "Gambar tidak tersedia: {name}"
+  "image.unavailable": "Gambar tidak tersedia: {name}",
+
+  "inspector.link": "Tautan",
+  "inspector.image": "Gambar",
+  "inspector.alt": "Deskripsi",
+  "inspector.url_placeholder": "https://… atau sebuah file",
+  "inspector.alt_placeholder": "Apa yang ditunjukkan gambar",
+  "inspector.open": "Buka",
+  "inspector.remove_link": "Hapus Tautan",
+  "inspector.apply": "Terapkan",
+  "inspector.cancel": "Batal",
+  "inspector.source": "Sumber",
+  "inspector.source_hint": "⌘↩ menerapkan, Esc menutup",
+  "menu.file.close_folder": "Tutup Folder"
 }

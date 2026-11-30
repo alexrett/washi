@@ -302,5 +302,18 @@
   "status.heading_missing": "Geen kop ‘{heading}’ in dit document",
   "menu.format.open_link": "Link openen",
   "status.no_link": "Geen link bij de cursor",
-  "image.unavailable": "Afbeelding niet beschikbaar: {name}"
+  "image.unavailable": "Afbeelding niet beschikbaar: {name}",
+
+  "inspector.link": "Link",
+  "inspector.image": "Afbeelding",
+  "inspector.alt": "Beschrijving",
+  "inspector.url_placeholder": "https://… of een bestand",
+  "inspector.alt_placeholder": "Wat de afbeelding toont",
+  "inspector.open": "Open",
+  "inspector.remove_link": "Verwijder link",
+  "inspector.apply": "Pas toe",
+  "inspector.cancel": "Annuleer",
+  "inspector.source": "Bron",
+  "inspector.source_hint": "⌘↩ past toe, Esc sluit",
+  "menu.file.close_folder": "Map sluiten"
 }

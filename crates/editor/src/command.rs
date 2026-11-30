@@ -1146,6 +1146,39 @@ impl BlockEditorModel {
         Ok(true)
     }
 
+    /// Fork: replace top-level-or-nested block `id` with the blocks
+    /// `markdown` parses into (an HTML block edited in the host's popover).
+    /// One undo step; a lone atom result stays selected as a node.
+    pub fn replace_block_markdown(&mut self, id: BlockId, markdown: &str) -> Result<bool, CommandError> {
+        let Ok(parsed) = gpui_kit::base::text::editor_host::parse_markdown(markdown, self.doc.extensions.clone()) else {
+            return Ok(false);
+        };
+        let mut defs = super::import::Defs::new();
+        super::import::collect_definitions(&parsed, &mut defs);
+        let mut blocks = Vec::new();
+        for node in parsed.iter() {
+            super::import::import_block(node, &defs, &mut blocks);
+        }
+        if blocks.is_empty() {
+            blocks.push(DetachedBlock::paragraph(InlineText::new()));
+        }
+        let Some((parent, index)) = self.doc.index_in_parent(id) else {
+            return Ok(false);
+        };
+        let first = blocks[0].id;
+        let atom = blocks.len() == 1 && matches!(blocks[0].kind, BlockKindData::Custom);
+        self.transact(EditOrigin::Command("replace_block"), |tx| {
+            tx.remove(parent, index..index + 1)?;
+            tx.insert(parent, index, blocks)?;
+            Ok(if atom {
+                Some(BlockSelection::Blocks { anchor: first, head: first })
+            } else {
+                caret(tx.doc.first_leaf_in(first))
+            })
+        })?;
+        Ok(true)
+    }
+
     /// A `BlockSelection::Blocks` as its parent and child index range.
     pub(crate) fn selected_blocks(&self) -> Option<(BlockId, std::ops::Range<usize>)> {
         let BlockSelection::Blocks { anchor, head } = &self.selection else {
