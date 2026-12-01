@@ -381,7 +381,7 @@
   "settings.superscript": "Superskrip ^x^",
   "settings.superscript.description": "x^2^ dipaparkan sebagai x². Apabila dieksport, ia menjadi <sup>.",
   "settings.subscript": "Subskrip ~x~",
-  "settings.subscript.description": "H~2~O dipaparkan sebagai H₂O. Dimatikan secara lalai: GitHub membaca satu ~ sebagai garis lorek. Terpakai pada nota yang dibuka selepas perubahan.",
+  "settings.subscript.description": "H~2~O dipaparkan sebagai H₂O. Dimatikan secara lalai: GitHub membaca satu ~ sebagai garis lorek.",
   "status.wiki_created": "Nota baharu “{name}” dicipta",
 
   "dialog.pandoc": "Eksport memerlukan Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Tidak dapat mendapatkan Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Dipasang: {version}",
-  "settings.pandoc.missing": "Tidak dipasang. Washi boleh memuat turunnya untuk anda."
+  "settings.pandoc.missing": "Tidak dipasang. Washi boleh memuat turunnya untuk anda.",
+
+  "inspector.size": "Saiz",
+  "inspector.size_original": "Asal",
+  "inspector.save_copy": "Simpan ke assets",
+  "inspector.saving": "Menyimpan…",
+  "inspector.save_copy_hint": "Muat turun gambar ke folder assets di sebelah nota supaya ia berfungsi di luar talian"
 }

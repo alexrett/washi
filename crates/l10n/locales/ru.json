@@ -381,7 +381,7 @@
   "settings.superscript": "Верхний индекс ^x^",
   "settings.superscript.description": "x^2^ показывается как x². В экспорте становится <sup>.",
   "settings.subscript": "Нижний индекс ~x~",
-  "settings.subscript.description": "H~2~O показывается как H₂O. По умолчанию выключено: GitHub читает одну ~ как зачёркивание. Действует для заметок, открытых после изменения.",
+  "settings.subscript.description": "H~2~O показывается как H₂O. По умолчанию выключено: GitHub читает одну ~ как зачёркивание.",
   "status.wiki_created": "Создана заметка «{name}»",
 
   "dialog.pandoc": "Для экспорта нужен Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Не удалось получить Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Установлен: {version}",
-  "settings.pandoc.missing": "Не установлен. Washi может скачать его сам."
+  "settings.pandoc.missing": "Не установлен. Washi может скачать его сам.",
+
+  "inspector.size": "Размер",
+  "inspector.size_original": "Исходный",
+  "inspector.save_copy": "Сохранить в assets",
+  "inspector.saving": "Сохраняю…",
+  "inspector.save_copy_hint": "Скачать картинку в папку assets рядом с заметкой, чтобы она открывалась без интернета"
 }

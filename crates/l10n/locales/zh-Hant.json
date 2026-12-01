@@ -381,7 +381,7 @@
   "settings.superscript": "上標 ^x^",
   "settings.superscript.description": "x^2^ 顯示為 x²。輸出時會變成 <sup>。",
   "settings.subscript": "下標 ~x~",
-  "settings.subscript.description": "H~2~O 顯示為 H₂O。預設關閉：GitHub 會把單一 ~ 視為刪除線。套用於變更後打開的筆記。",
+  "settings.subscript.description": "H~2~O 顯示為 H₂O。預設關閉：GitHub 會把單一 ~ 視為刪除線。",
   "status.wiki_created": "已新增筆記「{name}」",
 
   "dialog.pandoc": "輸出需要 Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "無法取得 Pandoc：{error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "已安裝：{version}",
-  "settings.pandoc.missing": "未安裝。Washi 可以為你下載。"
+  "settings.pandoc.missing": "未安裝。Washi 可以為你下載。",
+
+  "inspector.size": "大小",
+  "inspector.size_original": "原始大小",
+  "inspector.save_copy": "儲存到 assets",
+  "inspector.saving": "正在儲存⋯",
+  "inspector.save_copy_hint": "將圖片下載到筆記旁的 assets 檔案夾，以便離線使用"
 }

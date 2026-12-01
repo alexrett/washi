@@ -395,7 +395,7 @@
   "settings.superscript": "Верхній індекс ^x^",
   "settings.superscript.description": "x^2^ показується як x². В експорті стає <sup>.",
   "settings.subscript": "Нижній індекс ~x~",
-  "settings.subscript.description": "H~2~O показується як H₂O. Типово вимкнено: GitHub читає одну ~ як закреслення. Діє для нотаток, відкритих після зміни.",
+  "settings.subscript.description": "H~2~O показується як H₂O. Типово вимкнено: GitHub читає одну ~ як закреслення.",
   "status.wiki_created": "Створено нотатку «{name}»",
 
   "dialog.pandoc": "Для експорту потрібен Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Не вдалося отримати Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Встановлено: {version}",
-  "settings.pandoc.missing": "Не встановлено. Washi може завантажити його для вас."
+  "settings.pandoc.missing": "Не встановлено. Washi може завантажити його для вас.",
+
+  "inspector.size": "Розмір",
+  "inspector.size_original": "Початковий",
+  "inspector.save_copy": "Зберегти в assets",
+  "inspector.saving": "Зберігаю…",
+  "inspector.save_copy_hint": "Завантажити зображення в теку assets поруч із нотаткою, щоб воно відкривалося без інтернету"
 }

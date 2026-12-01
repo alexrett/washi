@@ -24,6 +24,37 @@ use html5ever::{Attribute, LocalName, QualName, ns, namespace_url, parse_documen
 use markup5ever_rcdom::{Handle, Node, NodeData, RcDom, SerializableHandle};
 
 /// Clipboard HTML as Markdown in the editor's style.
+/// Cells copied from a spreadsheet (Excel, Numbers, Google Sheets: rows of
+/// tab-separated text) as a Markdown table, the first row its header. `None`
+/// unless every line has a tab and there are at least two lines.
+pub fn tsv_to_table(text: &str) -> Option<String> {
+    let text = text.replace("\r\n", "\n");
+    let rows: Vec<Vec<String>> = text
+        .trim_end_matches('\n')
+        .split('\n')
+        .map(|line| line.split('\t').map(|c| c.trim().replace('|', "\\|")).collect())
+        .collect();
+    if rows.len() < 2 || rows.iter().any(|r| r.len() < 2) {
+        return None;
+    }
+    // Lines indented with tabs are code, not cells.
+    if text.lines().any(|l| l.starts_with('\t')) {
+        return None;
+    }
+    // A quoted cell with a line break inside reads as broken rows: leave it.
+    if text.matches('"').count() % 2 == 1 {
+        return None;
+    }
+    let columns = rows.iter().map(Vec::len).max()?;
+    let line = |row: &[String]| {
+        let cells: Vec<String> = (0..columns).map(|i| row.get(i).cloned().unwrap_or_default()).collect();
+        format!("| {} |", cells.join(" | "))
+    };
+    let mut out = vec![line(&rows[0]), format!("|{}", " --- |".repeat(columns))];
+    out.extend(rows[1..].iter().map(|r| line(r)));
+    Some(out.join("\n"))
+}
+
 pub fn html_to_markdown(html: &str) -> String {
     let cleaned = clean_html(html);
     let markdown = match html_to_markdown_rs::convert(&cleaned, None) {
@@ -593,5 +624,16 @@ mod tests {
         assert!(html.contains("<table>"), "{html}");
         assert!(html.contains("checkbox"), "{html}");
     }
-}
 
+    #[test]
+    fn spreadsheet_cells_become_a_table() {
+        let tsv = "Name\tPrice\r\nTea\t3\r\nCake | big\t\r\n";
+        assert_eq!(
+            super::tsv_to_table(tsv).unwrap(),
+            "| Name | Price |\n| --- | --- |\n| Tea | 3 |\n| Cake \\| big |  |"
+        );
+        assert!(super::tsv_to_table("one line\twith tab").is_none());
+        assert!(super::tsv_to_table("plain\ntext").is_none());
+        assert!(super::tsv_to_table("if x {\n\tgo()\n\tstop()\n}").is_none());
+    }
+}

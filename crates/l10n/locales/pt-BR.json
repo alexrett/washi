@@ -395,7 +395,7 @@
   "settings.superscript": "Sobrescrito ^x^",
   "settings.superscript.description": "x^2^ aparece como x². Na exportação, vira <sup>.",
   "settings.subscript": "Subscrito ~x~",
-  "settings.subscript.description": "H~2~O aparece como H₂O. Desativado por padrão: o GitHub lê um único ~ como tachado. Vale para notas abertas depois da mudança.",
+  "settings.subscript.description": "H~2~O aparece como H₂O. Desativado por padrão: o GitHub lê um único ~ como tachado.",
   "status.wiki_created": "Nova nota “{name}” criada",
 
   "dialog.pandoc": "Exportar requer o Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Não foi possível obter o Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Instalado: {version}",
-  "settings.pandoc.missing": "Não instalado. O Washi pode baixá-lo para você."
+  "settings.pandoc.missing": "Não instalado. O Washi pode baixá-lo para você.",
+
+  "inspector.size": "Tamanho",
+  "inspector.size_original": "Original",
+  "inspector.save_copy": "Salvar em assets",
+  "inspector.saving": "Salvando…",
+  "inspector.save_copy_hint": "Baixa a imagem para a pasta assets ao lado da nota, para funcionar offline"
 }

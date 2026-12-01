@@ -381,7 +381,7 @@
   "settings.superscript": "위 첨자 ^x^",
   "settings.superscript.description": "x^2^는 x²로 표시됩니다. 내보내면 <sup>가 됩니다.",
   "settings.subscript": "아래 첨자 ~x~",
-  "settings.subscript.description": "H~2~O는 H₂O로 표시됩니다. 기본적으로 꺼져 있습니다. GitHub는 단독 ~를 취소선으로 읽기 때문입니다. 변경 후에 연 노트에 적용됩니다.",
+  "settings.subscript.description": "H~2~O는 H₂O로 표시됩니다. 기본적으로 꺼져 있습니다. GitHub는 단독 ~를 취소선으로 읽기 때문입니다.",
   "status.wiki_created": "새 노트 ‘{name}’ 만듦",
 
   "dialog.pandoc": "내보내려면 Pandoc이 필요합니다",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Pandoc을 가져올 수 없음: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "설치됨: {version}",
-  "settings.pandoc.missing": "설치되어 있지 않습니다. Washi가 대신 다운로드할 수 있습니다."
+  "settings.pandoc.missing": "설치되어 있지 않습니다. Washi가 대신 다운로드할 수 있습니다.",
+
+  "inspector.size": "크기",
+  "inspector.size_original": "원본",
+  "inspector.save_copy": "assets에 저장",
+  "inspector.saving": "저장하는 중…",
+  "inspector.save_copy_hint": "그림을 노트 옆의 assets 폴더로 다운로드해 오프라인에서도 보이게 합니다"
 }

@@ -151,6 +151,8 @@ pub struct Workspace {
     spell_menu: Option<SpellMenu>,
     /// The code block language list, while it shows.
     lang_picker: Option<Entity<crate::code_lang::LangPicker>>,
+    /// The superscript / subscript settings the open documents were read with.
+    scripts: (bool, bool),
     _subscriptions: Vec<Subscription>,
 }
 
@@ -194,6 +196,22 @@ impl Workspace {
         let assistant = cx.new(|cx| crate::assistant::Assistant::new(weak, window, cx));
         let git = cx.new(|cx| crate::git_panel::GitPanel::new(window, cx));
         let folder_search = cx.new(|cx| FolderSearch::new(window, cx));
+        // Open notes with unsaved edits are searched as they are now.
+        let weak = cx.entity().downgrade();
+        folder_search.update(cx, |s, _| {
+            s.set_open_texts(move |cx| {
+                weak.upgrade()
+                    .map(|ws| {
+                        ws.read(cx)
+                            .docs
+                            .iter()
+                            .filter(|d| d.read(cx).is_dirty())
+                            .filter_map(|d| Some((d.read(cx).path.clone()?, d.read(cx).source(cx))))
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            })
+        });
         subscriptions.push(cx.subscribe_in(&folder_search, window, |this, _, event: &FolderSearchEvent, window, cx| {
             let FolderSearchEvent::Open { path, query, case_sensitive, range } = event;
             this.open_search_result(path.clone(), query.clone(), *case_sensitive, range.clone(), window, cx);
@@ -228,6 +246,10 @@ impl Workspace {
             notes_cache: None,
             spell_menu: None,
             lang_picker: None,
+            scripts: {
+                let s = crate::appearance::AppSettings::get(cx);
+                (s.superscript, s.subscript)
+            },
             _subscriptions: subscriptions,
         };
 
@@ -2681,6 +2703,17 @@ impl Render for Workspace {
         // The find bar searches whichever tab is active.
         if let (Some(find), Some(doc)) = (self.find.clone(), self.active_doc().cloned()) {
             find.update(cx, |f, cx| f.set_document(&doc, cx));
+        }
+        // `^x^` / `~x~` turned on or off: read the open documents again.
+        let scripts = {
+            let s = crate::appearance::AppSettings::get(cx);
+            (s.superscript, s.subscript)
+        };
+        if scripts != self.scripts {
+            self.scripts = scripts;
+            for doc in self.docs.clone() {
+                doc.update(cx, |d, cx| d.reparse(window, cx));
+            }
         }
         // The active editor types and fades as the settings and View say.
         if let Some(doc) = self.active_doc().cloned() {

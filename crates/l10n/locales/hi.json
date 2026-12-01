@@ -395,7 +395,7 @@
   "settings.superscript": "सुपरस्क्रिप्ट ^x^",
   "settings.superscript.description": "x^2^ को x² के रूप में दिखाया जाता है। एक्सपोर्ट में यह <sup> बन जाता है।",
   "settings.subscript": "सबस्क्रिप्ट ~x~",
-  "settings.subscript.description": "H~2~O को H₂O के रूप में दिखाया जाता है। डिफ़ॉल्ट रूप से बंद: GitHub अकेले ~ को स्ट्राइकथ्रू मानता है। बदलाव के बाद खोले गए नोट पर लागू होता है।",
+  "settings.subscript.description": "H~2~O को H₂O के रूप में दिखाया जाता है। डिफ़ॉल्ट रूप से बंद: GitHub अकेले ~ को स्ट्राइकथ्रू मानता है।",
   "status.wiki_created": "नया नोट “{name}” बनाया गया",
 
   "dialog.pandoc": "एक्सपोर्ट के लिए Pandoc ज़रूरी है",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Pandoc नहीं मिल सका: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "इंस्टॉल है: {version}",
-  "settings.pandoc.missing": "इंस्टॉल नहीं है। Washi इसे आपके लिए डाउनलोड कर सकता है।"
+  "settings.pandoc.missing": "इंस्टॉल नहीं है। Washi इसे आपके लिए डाउनलोड कर सकता है।",
+
+  "inspector.size": "आकार",
+  "inspector.size_original": "मूल",
+  "inspector.save_copy": "assets में सहेजें",
+  "inspector.saving": "सहेजा जा रहा है…",
+  "inspector.save_copy_hint": "चित्र को नोट के पास वाले assets फ़ोल्डर में डाउनलोड करें, ताकि यह ऑफ़लाइन भी काम करे"
 }

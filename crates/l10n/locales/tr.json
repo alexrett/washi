@@ -395,7 +395,7 @@
   "settings.superscript": "Üst simge ^x^",
   "settings.superscript.description": "x^2^, x² olarak gösterilir. Dışa aktarımda <sup> olur.",
   "settings.subscript": "Alt simge ~x~",
-  "settings.subscript.description": "H~2~O, H₂O olarak gösterilir. Varsayılan olarak kapalı: GitHub tek bir ~ işaretini üstü çizili olarak okur. Değişiklikten sonra açılan notlar için geçerlidir.",
+  "settings.subscript.description": "H~2~O, H₂O olarak gösterilir. Varsayılan olarak kapalı: GitHub tek bir ~ işaretini üstü çizili olarak okur.",
   "status.wiki_created": "Yeni not “{name}” oluşturuldu",
 
   "dialog.pandoc": "Dışa aktarma için Pandoc gerekli",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Pandoc alınamadı: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Yüklü: {version}",
-  "settings.pandoc.missing": "Yüklü değil. Washi sizin için indirebilir."
+  "settings.pandoc.missing": "Yüklü değil. Washi sizin için indirebilir.",
+
+  "inspector.size": "Boyut",
+  "inspector.size_original": "Orijinal",
+  "inspector.save_copy": "assets klasörüne kaydet",
+  "inspector.saving": "Kaydediliyor…",
+  "inspector.save_copy_hint": "Görseli notun yanındaki assets klasörüne indirir, böylece çevrimdışı da çalışır"
 }

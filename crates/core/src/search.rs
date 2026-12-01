@@ -127,13 +127,16 @@ pub struct FolderResults {
     pub truncated: bool,
 }
 
-/// Search every note under `root`. Gives up early (returning what it has)
-/// when `cancel` is set; lists at most `max_hits` matches.
+/// Search every note under `root`. `open` holds the text of notes open
+/// with unsaved edits, searched instead of their files. Gives up early
+/// (returning what it has) when `cancel` is set; lists at most `max_hits`
+/// matches.
 pub fn search_folder(
     root: &Path,
     query: &str,
     case_sensitive: bool,
     max_hits: usize,
+    open: &std::collections::HashMap<PathBuf, String>,
     cancel: &AtomicBool,
 ) -> FolderResults {
     let mut results = FolderResults::default();
@@ -145,10 +148,16 @@ pub fn search_folder(
         if cancel.load(Ordering::Relaxed) {
             break;
         }
-        if std::fs::metadata(&path).map_or(true, |m| m.len() > MAX_FILE) {
-            continue;
-        }
-        let Ok(text) = std::fs::read_to_string(&path) else { continue };
+        let text = match open.get(&path) {
+            Some(text) => text.clone(),
+            None => {
+                if std::fs::metadata(&path).map_or(true, |m| m.len() > MAX_FILE) {
+                    continue;
+                }
+                let Ok(text) = std::fs::read_to_string(&path) else { continue };
+                text
+            }
+        };
         let ranges = find_all(&text, query, case_sensitive);
         if ranges.is_empty() {
             continue;
@@ -298,11 +307,14 @@ mod tests {
         std::fs::write(dir.join(".git/d.md"), "alpha").unwrap();
         std::fs::write(dir.join("e.rs"), "alpha").unwrap();
         let cancel = AtomicBool::new(false);
-        let found = search_folder(&dir, "alpha", false, 100, &cancel);
+        let none = std::collections::HashMap::new();
+        let found = search_folder(&dir, "alpha", false, 100, &none, &cancel);
         assert_eq!(found.total, 3);
         assert_eq!(found.files.len(), 2);
         assert_eq!(found.files[0].hits.len(), 2);
-        let capped = search_folder(&dir, "alpha", false, 1, &cancel);
+        let capped = search_folder(&dir, "alpha", false, 1, &none, &cancel);
+        let open = std::collections::HashMap::from([(dir.join("sub/b.markdown"), "now alpha".to_string())]);
+        assert_eq!(search_folder(&dir, "alpha", false, 100, &open, &cancel).total, 4, "unsaved text counts");
         assert!(capped.truncated);
         assert_eq!(capped.files.len(), 1);
         assert_eq!(notes_in(&dir, 10).len(), 3);

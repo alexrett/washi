@@ -381,7 +381,7 @@
   "settings.superscript": "Superskrip ^x^",
   "settings.superscript.description": "x^2^ ditampilkan sebagai x². Saat diekspor, menjadi <sup>.",
   "settings.subscript": "Subskrip ~x~",
-  "settings.subscript.description": "H~2~O ditampilkan sebagai H₂O. Nonaktif secara default: GitHub membaca satu ~ sebagai coret. Berlaku untuk catatan yang dibuka setelah perubahan.",
+  "settings.subscript.description": "H~2~O ditampilkan sebagai H₂O. Nonaktif secara default: GitHub membaca satu ~ sebagai coret.",
   "status.wiki_created": "Catatan baru “{name}” dibuat",
 
   "dialog.pandoc": "Ekspor memerlukan Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Tidak dapat memperoleh Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Terinstal: {version}",
-  "settings.pandoc.missing": "Belum terinstal. Washi dapat mengunduhnya untuk Anda."
+  "settings.pandoc.missing": "Belum terinstal. Washi dapat mengunduhnya untuk Anda.",
+
+  "inspector.size": "Ukuran",
+  "inspector.size_original": "Asli",
+  "inspector.save_copy": "Simpan ke assets",
+  "inspector.saving": "Menyimpan…",
+  "inspector.save_copy_hint": "Unduh gambar ke folder assets di samping catatan agar tetap berfungsi saat offline"
 }

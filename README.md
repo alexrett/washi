@@ -31,6 +31,11 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
   you turn it on in Settings (GitHub reads a single `~` as strikethrough).
 - **Code blocks** get a language button in their corner while the caret is
   in them (pick or type a language), and line numbers if you want them.
+- **Pictures**: click one for its panel — size (Original, 25–100% of the
+  column), description, and, for a picture from the web, Save to assets to
+  keep a copy next to the note.
+- **Tables**: Tab and Shift-Tab go from cell to cell (Tab in the last cell adds
+  a row); cells copied from Excel, Numbers or Google Sheets paste as a table.
 - **Video, audio and embeds.** `<video>`, `<audio>` and `<iframe>` show as
   cards (a YouTube embed with its picture); a click opens them. In PDF and
   Word they become links.
@@ -60,8 +65,9 @@ view, no updater, and no lost text: unsaved edits survive even `kill -9`.
   ↩ / ⌘G for the next one, Replace and Replace All (one undo step). It
   finds what you read on the page — or the Markdown in source mode — and
   keeps bold and links when it replaces.
-- **Search in the folder** (⇧⌘F): every note in the sidebar's folder, results
-  by file with the line around each match; click one to open the note there.
+- **Search in the folder** (⇧⌘F): every note in the sidebar's folder (open
+  notes as they are, unsaved edits too), results by file with the line around
+  each match; click one to open the note there.
 - **Quick Open** (⌘P): type a few letters of a note's name. File → Open
   Recent lists the recent files and folders.
 - **Drag and drop.** Drop pictures on the page and they are shown, copied into

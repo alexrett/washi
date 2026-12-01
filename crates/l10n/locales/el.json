@@ -395,7 +395,7 @@
   "settings.superscript": "Εκθέτης ^x^",
   "settings.superscript.description": "Το x^2^ εμφανίζεται ως x². Στην εξαγωγή γίνεται <sup>.",
   "settings.subscript": "Δείκτης ~x~",
-  "settings.subscript.description": "Το H~2~O εμφανίζεται ως H₂O. Απενεργοποιημένο από προεπιλογή: το GitHub διαβάζει ένα μεμονωμένο ~ ως διακριτή διαγραφή. Ισχύει για σημειώσεις που ανοίγουν μετά την αλλαγή.",
+  "settings.subscript.description": "Το H~2~O εμφανίζεται ως H₂O. Απενεργοποιημένο από προεπιλογή: το GitHub διαβάζει ένα μεμονωμένο ~ ως διακριτή διαγραφή.",
   "status.wiki_created": "Δημιουργήθηκε νέα σημείωση «{name}»",
 
   "dialog.pandoc": "Η εξαγωγή χρειάζεται το Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Δεν ήταν δυνατή η λήψη του Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Εγκατεστημένο: {version}",
-  "settings.pandoc.missing": "Δεν είναι εγκατεστημένο. Το Washi μπορεί να το κατεβάσει για εσάς."
+  "settings.pandoc.missing": "Δεν είναι εγκατεστημένο. Το Washi μπορεί να το κατεβάσει για εσάς.",
+
+  "inspector.size": "Μέγεθος",
+  "inspector.size_original": "Αρχικό",
+  "inspector.save_copy": "Αποθήκευση στο assets",
+  "inspector.saving": "Αποθήκευση…",
+  "inspector.save_copy_hint": "Λήψη της εικόνας στον φάκελο assets δίπλα στη σημείωση, ώστε να λειτουργεί χωρίς σύνδεση"
 }

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use gpui_kit::component::input::{EditorState, InputEvent, RangeDecoration, RangeDecorationCollection, RangeDecorationStyle};
 use gpui_kit::*;
 use markdown_editor::{
-    BlockEditorEvent, BlockEditorState, BlockKind, BlockPosition, BlockSelection, ClipboardPolicy,
+    BlockEditorEvent, BlockEditorState, BlockKind, BlockPosition, BlockSelection, CaretObject, ClipboardPolicy,
     PasteRequest, SearchStatus,
 };
 use note_core::session::{Caret, RestoredText, TabRecord};
@@ -262,6 +262,25 @@ impl Document {
         self.revision = self.editor.read(cx).revision();
     }
 
+    /// Read the text again (a setting changed how it parses, `^x^` say).
+    /// A clean document stays clean; the undo history starts over.
+    pub fn reparse(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.source_view.is_some() {
+            return;
+        }
+        let dirty = self.is_dirty();
+        let caret = self.caret(cx);
+        let text = if dirty || self.base.is_empty() { self.editor.read(cx).source() } else { self.base.clone() };
+        self.set_text(&text, cx);
+        if !dirty {
+            self.mark_saved();
+        }
+        if let Some(caret) = caret {
+            self.set_caret(caret, false, window, cx);
+        }
+        cx.notify();
+    }
+
     fn mark_saved(&mut self) {
         self.saved_revision = self.revision;
         self.restored_dirty = false;
@@ -498,7 +517,20 @@ impl Document {
             self.inspector = None;
             return;
         }
-        let object = self.editor.read(cx).object_at_caret();
+        let mut object = self.editor.read(cx).object_at_caret();
+        // HTML and front matter open their source panel on a double click
+        // or ⌘K only; a single click (on a video card, say) leaves it shut.
+        // An inline `<img>` is a picture: its panel opens as a picture's does.
+        if !explicit
+            && match &object {
+                Some(CaretObject::Block { source, .. } | CaretObject::Atom { source, .. }) => {
+                    crate::inspector::lone_img(source).is_none()
+                }
+                _ => false,
+            }
+        {
+            object = None;
+        }
         let current = self.inspector.as_ref().map(|i| i.read(cx).object.clone());
         if object.is_none() && !explicit {
             if current.is_some() {
@@ -749,6 +781,13 @@ impl Document {
             }
             return;
         }
+        // Cells from a spreadsheet (or a Word table) arrive as tab-separated
+        // rows: a table, rather than their HTML's styling.
+        let in_code = matches!(editor.read(cx).block_kind_at_caret(), Some(BlockKind::CodeBlock));
+        if let Some(table) = text.as_deref().filter(|_| !in_code).and_then(note_core::paste::tsv_to_table) {
+            editor.update(cx, |s, cx| s.apply_paste_markdown(request, &table, cx));
+            return;
+        }
         let html = crate::pasteboard::read_html().or_else(crate::pasteboard::read_rtf_as_html);
         let markdown = html
             .map(|html| note_core::paste::html_to_markdown(&html))
@@ -969,6 +1008,53 @@ impl Document {
 /// Move images from the app's assets folder (pasted into an untitled
 /// document) into `assets/` next to `path`, rewriting their links to
 /// relative ones. Returns whether anything changed.
+/// Download the web picture at `url` into `assets/` next to the document
+/// at `doc` (the app's assets folder for an untitled one, moved on save);
+/// returns the link to use instead. Blocks: call off the main thread.
+pub fn save_web_picture(url: &str, doc: Option<&Path>) -> Result<String, String> {
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(std::time::Duration::from_secs(60)))
+        .user_agent(concat!("Washi/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .into();
+    let mut response = agent.get(url).call().map_err(|e| e.to_string())?;
+    let kind = response
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_string();
+    let bytes = response.body_mut().with_config().limit(50 << 20).read_to_vec().map_err(|e| e.to_string())?;
+    // A name from the address, with an extension from the type if it lacks one.
+    let last = url.split(['?', '#']).next().unwrap_or(url).trim_end_matches('/').rsplit('/').next().unwrap_or("picture");
+    let mut name: String = last
+        .chars()
+        .map(|c| if c.is_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '-' })
+        .collect();
+    if name.is_empty() || name.starts_with('.') {
+        name = format!("picture{name}");
+    }
+    if !is_picture(Path::new(&name)) {
+        let ext = match kind.split(';').next().unwrap_or_default().trim() {
+            "image/jpeg" => "jpg",
+            "image/gif" => "gif",
+            "image/webp" => "webp",
+            "image/svg+xml" => "svg",
+            _ => "png",
+        };
+        name = format!("{name}.{ext}");
+    }
+    let (dir, relative) = match doc.and_then(Path::parent) {
+        Some(parent) => (parent.join("assets"), true),
+        None => (crate::data_dir().join("assets"), false),
+    };
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let target = unique_path(&dir, &name);
+    fsio::write_atomic(&target, &bytes).map_err(|e| e.to_string())?;
+    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(name);
+    Ok(if relative { format!("assets/{name}") } else { target.to_string_lossy().replace(' ', "%20") })
+}
+
 /// Pictures the page can show.
 pub fn is_picture(path: &Path) -> bool {
     path.extension()

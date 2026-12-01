@@ -395,7 +395,7 @@
   "settings.superscript": "Exponent ^x^",
   "settings.superscript.description": "x^2^ se afișează ca x². La export devine <sup>.",
   "settings.subscript": "Indice ~x~",
-  "settings.subscript.description": "H~2~O se afișează ca H₂O. Dezactivat implicit: GitHub citește un singur ~ ca tăiat. Se aplică notițelor deschise după modificare.",
+  "settings.subscript.description": "H~2~O se afișează ca H₂O. Dezactivat implicit: GitHub citește un singur ~ ca tăiat.",
   "status.wiki_created": "A fost creată o notiță nouă „{name}”",
 
   "dialog.pandoc": "Exportul necesită Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Pandoc nu a putut fi obținut: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Instalat: {version}",
-  "settings.pandoc.missing": "Nu este instalat. Washi îl poate descărca pentru tine."
+  "settings.pandoc.missing": "Nu este instalat. Washi îl poate descărca pentru tine.",
+
+  "inspector.size": "Dimensiune",
+  "inspector.size_original": "Originală",
+  "inspector.save_copy": "Salvează în assets",
+  "inspector.saving": "Se salvează…",
+  "inspector.save_copy_hint": "Descarcă imaginea în dosarul assets de lângă notiță, ca să funcționeze offline"
 }

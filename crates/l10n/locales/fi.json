@@ -381,7 +381,7 @@
   "settings.superscript": "Yläindeksi ^x^",
   "settings.superscript.description": "x^2^ näytetään muodossa x². Viennissä siitä tulee <sup>.",
   "settings.subscript": "Alaindeksi ~x~",
-  "settings.subscript.description": "H~2~O näytetään muodossa H₂O. Oletuksena pois päältä: GitHub tulkitsee yksittäisen ~-merkin yliviivaukseksi. Koskee muutoksen jälkeen avattuja muistiinpanoja.",
+  "settings.subscript.description": "H~2~O näytetään muodossa H₂O. Oletuksena pois päältä: GitHub tulkitsee yksittäisen ~-merkin yliviivaukseksi.",
   "status.wiki_created": "Luotiin uusi muistiinpano ”{name}”",
 
   "dialog.pandoc": "Vientiin tarvitaan Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Pandocin lataus epäonnistui: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Asennettu: {version}",
-  "settings.pandoc.missing": "Ei asennettu. Washi voi ladata sen puolestasi."
+  "settings.pandoc.missing": "Ei asennettu. Washi voi ladata sen puolestasi.",
+
+  "inspector.size": "Koko",
+  "inspector.size_original": "Alkuperäinen",
+  "inspector.save_copy": "Tallenna assets-kansioon",
+  "inspector.saving": "Tallennetaan…",
+  "inspector.save_copy_hint": "Lataa kuva muistiinpanon viereiseen assets-kansioon, jotta se toimii ilman verkkoyhteyttä"
 }

@@ -99,6 +99,14 @@ pub(crate) enum Load {
 }
 
 static LOADS: std::sync::Mutex<Option<std::collections::HashMap<String, Load>>> = std::sync::Mutex::new(None);
+/// Loaded pictures' own sizes (width, height), for a height that keeps the
+/// proportions when only a width is given.
+static SIZES: std::sync::Mutex<Option<std::collections::HashMap<String, (f32, f32)>>> = std::sync::Mutex::new(None);
+
+fn natural_size(src: &str) -> Option<(f32, f32)> {
+    let key = source_key(&image_source(src)?)?;
+    SIZES.lock().ok()?.as_ref()?.get(&key).copied()
+}
 
 fn source_key(source: &ImageSource) -> Option<String> {
     match source {
@@ -136,7 +144,16 @@ pub(crate) fn poll_images(urls: &[String], window: &mut Window, cx: &mut App) ->
         let ImageSource::Resource(resource) = &source else { continue };
         let state = match window.use_asset::<gpui::ImgResourceLoader>(resource, cx) {
             None => Load::Pending,
-            Some(Ok(_)) => Load::Ready,
+            Some(Ok(image)) => {
+                let size = image.size(0);
+                if let Ok(mut sizes) = SIZES.lock() {
+                    let sizes = sizes.get_or_insert_with(Default::default);
+                    if sizes.insert(key.clone(), (size.width.0 as f32, size.height.0 as f32)).is_none() {
+                        changed = true;
+                    }
+                }
+                Load::Ready
+            }
             Some(Err(_)) => Load::Failed,
         };
         if let Ok(mut loads) = LOADS.lock() {
@@ -196,8 +213,27 @@ pub(crate) fn inline_img_text(source: &str) -> Option<String> {
 /// The pictures a document shows, as it writes them: Markdown images and
 /// inline HTML `<img>`s.
 pub(crate) fn image_urls(doc: &crate::document::EditorDocument) -> Vec<String> {
+    fn imgs(nodes: &[Node], out: &mut Vec<String>) {
+        for node in nodes {
+            if let Node::Element(e) = node {
+                if e.tag == "img"
+                    && let Some(src) = e.attr("src")
+                {
+                    out.push(src.to_string());
+                }
+                imgs(&e.children, out);
+            }
+        }
+    }
     let mut out = Vec::new();
     for leaf in doc.leaves() {
+        // HTML blocks' pictures (`<img width>` on a line of its own).
+        if let Some(crate::document::BlockContent::Atom(crate::document::AtomData::Custom(node))) = doc.get(*leaf).map(|e| &e.content)
+            && node.as_text().contains("<img")
+        {
+            imgs(&html::parse(node.as_text()), &mut out);
+            continue;
+        }
         let Some(inline) = doc.inline(*leaf) else { continue };
         for (_, _, atom) in inline.pieces() {
             match atom {
@@ -738,15 +774,30 @@ fn image(e: &Element, palette: &Palette, line: Option<gpui::Pixels>) -> Option<A
         let label = if alt.is_empty() { src.to_string() } else { alt };
         return Some(div().text_color(palette.muted).child(format!("[{label}]")).into_any_element());
     };
-    let length = |value: Option<&str>| -> Option<gpui::Length> {
+    let column = COLUMN.with(|c| c.get());
+    // A share of the text column, or pixels.
+    let pixels = |value: Option<&str>| -> Option<gpui::Pixels> {
         let value = value?.trim();
         if let Some(percent) = value.strip_suffix('%') {
-            return percent.trim().parse::<f32>().ok().map(|p| relative(p / 100.).into());
+            let p = percent.trim().parse::<f32>().ok()? / 100.;
+            return column.map(|c| c * p);
         }
-        value.trim_end_matches("px").trim().parse::<f32>().ok().map(|p| px(p).into())
+        value.trim_end_matches("px").trim().parse::<f32>().ok().map(px)
     };
-    let width = length(e.attr("width"));
-    let height = length(e.attr("height"));
+    let natural = natural_size(src);
+    let w_px = pixels(e.attr("width")).map(|w| column.map_or(w, |c| w.min(c)));
+    let h_px = pixels(e.attr("height"));
+    // One side given: the other keeps the picture's proportions.
+    let (w_px, h_px) = match (w_px, h_px, natural) {
+        (Some(w), None, Some((nw, nh))) if nw > 0. => (Some(w), Some(w * (nh / nw))),
+        (None, Some(h), Some((nw, nh))) if nh > 0. => (Some(h * (nw / nh)), Some(h)),
+        other => (other.0, other.1),
+    };
+    let width: Option<gpui::Length> = w_px.map(Into::into).or_else(|| {
+        let p = e.attr("width")?.trim().strip_suffix('%')?.trim().parse::<f32>().ok()?;
+        Some(relative(p / 100.).into())
+    });
+    let height: Option<gpui::Length> = h_px.map(Into::into);
     if let ImageSource::Resource(gpui::Resource::Path(path)) = &source
         && !path.exists()
     {

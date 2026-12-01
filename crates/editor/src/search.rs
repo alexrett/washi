@@ -277,3 +277,28 @@ mod tests {
         assert_eq!(m.find("КОТ", true).len(), 0);
     }
 }
+
+#[cfg(test)]
+mod perf {
+    use super::*;
+
+    /// `cargo test -p editor --release perf -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn find_in_a_huge_note() {
+        let mut source = String::new();
+        for i in 0..10_000 {
+            source.push_str(&format!("Абзац номер {i}: кот сидит на окне, **жирный** текст и `код`.\n\n"));
+        }
+        let t = std::time::Instant::now();
+        let model = BlockEditorModel::from_markdown(&source, crate::extensions()).unwrap();
+        eprintln!("parse: {:?}", t.elapsed());
+        let t = std::time::Instant::now();
+        let found = model.find("кот", false);
+        eprintln!("find {} matches: {:?}", found.len(), t.elapsed());
+        let t = std::time::Instant::now();
+        let _ = model.source();
+        eprintln!("serialize: {:?}", t.elapsed());
+        assert_eq!(found.len(), 10_000);
+    }
+}

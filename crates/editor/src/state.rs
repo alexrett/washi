@@ -2683,10 +2683,48 @@ impl BlockEditorState {
             cx.emit(BlockEditorEvent::CompletionKey(CompletionKey::Accept));
             return;
         }
+        if self.tab_in_table(true, cx) {
+            return;
+        }
         let _ = self.run(EditorCommand::Indent, cx);
     }
     pub(crate) fn on_outdent(&mut self, _: &Outdent, _: &mut Window, cx: &mut Context<Self>) {
+        if self.tab_in_table(false, cx) {
+            return;
+        }
         let _ = self.run(EditorCommand::Outdent, cx);
+    }
+
+    /// Fork: Tab / Shift-Tab in a table go to the next / previous cell, its
+    /// text selected; Tab in the last cell adds a row. False outside tables.
+    fn tab_in_table(&mut self, forward: bool, cx: &mut Context<Self>) -> bool {
+        let Some(caret) = self.model.caret() else { return false };
+        let Some(table) = self.model.table_of(caret.block) else { return false };
+        let cells: Vec<BlockId> = super::table::grid(&self.model.doc, table).into_iter().flatten().collect();
+        let Some(ix) = cells.iter().position(|c| *c == caret.block) else { return false };
+        let target = if forward {
+            match cells.get(ix + 1) {
+                Some(next) => Some(*next),
+                None => {
+                    // The last cell: a new row, and its first cell.
+                    let _ = self.run(EditorCommand::EditTable(super::table::TableEdit::AddRowBelow), cx);
+                    let grid = super::table::grid(&self.model.doc, table);
+                    grid.last().and_then(|row| row.first()).copied()
+                }
+            }
+        } else {
+            ix.checked_sub(1).map(|i| cells[i])
+        };
+        let Some(cell) = target else { return true };
+        let len = self.model.doc.leaf_len(cell).unwrap_or(0);
+        let selection = BlockSelection::Text {
+            anchor: BlockPosition::new(cell, 0),
+            head: BlockPosition::new(cell, len),
+        };
+        if self.model.set_selection(selection).is_ok() {
+            self.selection_changed(cx);
+        }
+        true
     }
     pub(crate) fn on_copy(&mut self, _: &Copy, _: &mut Window, cx: &mut Context<Self>) {
         let (text, kind) = self.selected_text();

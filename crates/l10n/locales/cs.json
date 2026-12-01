@@ -381,7 +381,7 @@
   "settings.superscript": "Horní index ^x^",
   "settings.superscript.description": "x^2^ se zobrazí jako x². Při exportu se z něj stane <sup>.",
   "settings.subscript": "Dolní index ~x~",
-  "settings.subscript.description": "H~2~O se zobrazí jako H₂O. Ve výchozím stavu vypnuto: GitHub čte samostatnou ~ jako přeškrtnutí. Platí pro poznámky otevřené po změně.",
+  "settings.subscript.description": "H~2~O se zobrazí jako H₂O. Ve výchozím stavu vypnuto: GitHub čte samostatnou ~ jako přeškrtnutí.",
   "status.wiki_created": "Vytvořena nová poznámka „{name}“",
 
   "dialog.pandoc": "Export vyžaduje Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Pandoc se nepodařilo získat: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Nainstalováno: {version}",
-  "settings.pandoc.missing": "Není nainstalováno. Washi ho může stáhnout za vás."
+  "settings.pandoc.missing": "Není nainstalováno. Washi ho může stáhnout za vás.",
+
+  "inspector.size": "Velikost",
+  "inspector.size_original": "Původní",
+  "inspector.save_copy": "Uložit do assets",
+  "inspector.saving": "Ukládá se…",
+  "inspector.save_copy_hint": "Stáhne obrázek do složky assets vedle poznámky, aby fungoval i offline"
 }

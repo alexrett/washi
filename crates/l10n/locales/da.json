@@ -381,7 +381,7 @@
   "settings.superscript": "Hævet skrift ^x^",
   "settings.superscript.description": "x^2^ vises som x². Ved eksport bliver det til <sup>.",
   "settings.subscript": "Sænket skrift ~x~",
-  "settings.subscript.description": "H~2~O vises som H₂O. Slået fra som standard: GitHub læser en enkelt ~ som gennemstregning. Gælder for noter, der åbnes efter ændringen.",
+  "settings.subscript.description": "H~2~O vises som H₂O. Slået fra som standard: GitHub læser en enkelt ~ som gennemstregning.",
   "status.wiki_created": "Ny note »{name}« oprettet",
 
   "dialog.pandoc": "Eksport kræver Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Kunne ikke hente Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Installeret: {version}",
-  "settings.pandoc.missing": "Ikke installeret. Washi kan hente det for dig."
+  "settings.pandoc.missing": "Ikke installeret. Washi kan hente det for dig.",
+
+  "inspector.size": "Størrelse",
+  "inspector.size_original": "Original",
+  "inspector.save_copy": "Gem i assets",
+  "inspector.saving": "Gemmer…",
+  "inspector.save_copy_hint": "Hent billedet til mappen assets ved siden af noten, så det virker offline"
 }

@@ -381,7 +381,7 @@
   "settings.superscript": "ตัวยก ^x^",
   "settings.superscript.description": "x^2^ จะแสดงเป็น x² เมื่อส่งออกจะกลายเป็น <sup>",
   "settings.subscript": "ตัวห้อย ~x~",
-  "settings.subscript.description": "H~2~O จะแสดงเป็น H₂O ปิดอยู่โดยค่าเริ่มต้น เพราะ GitHub อ่าน ~ ตัวเดียวเป็นขีดทับ มีผลกับโน้ตที่เปิดหลังการเปลี่ยนแปลง",
+  "settings.subscript.description": "H~2~O จะแสดงเป็น H₂O ปิดอยู่โดยค่าเริ่มต้น เพราะ GitHub อ่าน ~ ตัวเดียวเป็นขีดทับ",
   "status.wiki_created": "สร้างโน้ตใหม่ “{name}” แล้ว",
 
   "dialog.pandoc": "การส่งออกต้องใช้ Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "ไม่สามารถรับ Pandoc ได้: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "ติดตั้งแล้ว: {version}",
-  "settings.pandoc.missing": "ยังไม่ได้ติดตั้ง Washi ดาวน์โหลดให้คุณได้"
+  "settings.pandoc.missing": "ยังไม่ได้ติดตั้ง Washi ดาวน์โหลดให้คุณได้",
+
+  "inspector.size": "ขนาด",
+  "inspector.size_original": "ต้นฉบับ",
+  "inspector.save_copy": "บันทึกลง assets",
+  "inspector.saving": "กำลังบันทึก…",
+  "inspector.save_copy_hint": "ดาวน์โหลดรูปภาพไปยังโฟลเดอร์ assets ข้างโน้ต เพื่อให้ใช้งานได้แบบออฟไลน์"
 }

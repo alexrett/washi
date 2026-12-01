@@ -395,7 +395,7 @@
   "settings.superscript": "כתב עילי ^x^",
   "settings.superscript.description": "x^2^ מוצג כ־x². בייצוא הוא הופך ל־<sup>.",
   "settings.subscript": "כתב תחתי ~x~",
-  "settings.subscript.description": "H~2~O מוצג כ־H₂O. כבוי כברירת מחדל: GitHub קורא ~ בודד כקו חוצה. חל על הערות שנפתחות אחרי השינוי.",
+  "settings.subscript.description": "H~2~O מוצג כ־H₂O. כבוי כברירת מחדל: GitHub קורא ~ בודד כקו חוצה.",
   "status.wiki_created": "נוצרה הערה חדשה \"{name}\"",
 
   "dialog.pandoc": "הייצוא דורש את Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "לא ניתן להשיג את Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "מותקן: {version}",
-  "settings.pandoc.missing": "לא מותקן. Washi יכול להוריד אותו בשבילך."
+  "settings.pandoc.missing": "לא מותקן. Washi יכול להוריד אותו בשבילך.",
+
+  "inspector.size": "גודל",
+  "inspector.size_original": "מקורי",
+  "inspector.save_copy": "שמור ב־assets",
+  "inspector.saving": "שומר…",
+  "inspector.save_copy_hint": "הורדת התמונה לתיקייה assets ליד ההערה, כדי שתעבוד גם בלי אינטרנט"
 }

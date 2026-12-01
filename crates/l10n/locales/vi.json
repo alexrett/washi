@@ -381,7 +381,7 @@
   "settings.superscript": "Chỉ số trên ^x^",
   "settings.superscript.description": "x^2^ được hiển thị thành x². Khi xuất, nó trở thành <sup>.",
   "settings.subscript": "Chỉ số dưới ~x~",
-  "settings.subscript.description": "H~2~O được hiển thị thành H₂O. Tắt theo mặc định: GitHub hiểu một dấu ~ đơn lẻ là gạch ngang. Áp dụng cho các ghi chú được mở sau khi thay đổi.",
+  "settings.subscript.description": "H~2~O được hiển thị thành H₂O. Tắt theo mặc định: GitHub hiểu một dấu ~ đơn lẻ là gạch ngang.",
   "status.wiki_created": "Đã tạo ghi chú mới “{name}”",
 
   "dialog.pandoc": "Cần Pandoc để xuất",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Không thể tải Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Đã cài đặt: {version}",
-  "settings.pandoc.missing": "Chưa cài đặt. Washi có thể tải xuống cho bạn."
+  "settings.pandoc.missing": "Chưa cài đặt. Washi có thể tải xuống cho bạn.",
+
+  "inspector.size": "Kích thước",
+  "inspector.size_original": "Gốc",
+  "inspector.save_copy": "Lưu vào assets",
+  "inspector.saving": "Đang lưu…",
+  "inspector.save_copy_hint": "Tải hình ảnh vào thư mục assets cạnh ghi chú để dùng được khi ngoại tuyến"
 }

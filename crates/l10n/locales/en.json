@@ -381,7 +381,7 @@
   "settings.superscript": "Superscript ^x^",
   "settings.superscript.description": "x^2^ is drawn as x². In exports it becomes <sup>.",
   "settings.subscript": "Subscript ~x~",
-  "settings.subscript.description": "H~2~O is drawn as H₂O. Off by default: GitHub reads a single ~ as strikethrough. Applies to notes opened after the change.",
+  "settings.subscript.description": "H~2~O is drawn as H₂O. Off by default: GitHub reads a single ~ as strikethrough.",
   "status.wiki_created": "Made a new note “{name}”",
 
   "dialog.pandoc": "Export needs Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Couldn't get Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Installed: {version}",
-  "settings.pandoc.missing": "Not installed. Washi can download it for you."
+  "settings.pandoc.missing": "Not installed. Washi can download it for you.",
+
+  "inspector.size": "Size",
+  "inspector.size_original": "Original",
+  "inspector.save_copy": "Save to assets",
+  "inspector.saving": "Saving…",
+  "inspector.save_copy_hint": "Download the picture into the assets folder next to the note, so it works offline"
 }

@@ -395,7 +395,7 @@
   "settings.superscript": "Gornji indeks ^x^",
   "settings.superscript.description": "x^2^ prikazuje se kao x². Pri izvozu postaje <sup>.",
   "settings.subscript": "Donji indeks ~x~",
-  "settings.subscript.description": "H~2~O prikazuje se kao H₂O. Zadano isključeno: GitHub jedan ~ čita kao precrtano. Vrijedi za bilješke otvorene nakon promjene.",
+  "settings.subscript.description": "H~2~O prikazuje se kao H₂O. Zadano isključeno: GitHub jedan ~ čita kao precrtano.",
   "status.wiki_created": "Stvorena je nova bilješka „{name}“",
 
   "dialog.pandoc": "Za eksportiranje potreban je Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Pandoc nije moguće preuzeti: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Instalirano: {version}",
-  "settings.pandoc.missing": "Nije instalirano. Washi ga može preuzeti za vas."
+  "settings.pandoc.missing": "Nije instalirano. Washi ga može preuzeti za vas.",
+
+  "inspector.size": "Veličina",
+  "inspector.size_original": "Izvorno",
+  "inspector.save_copy": "Spremi u assets",
+  "inspector.saving": "Spremanje…",
+  "inspector.save_copy_hint": "Preuzmi sliku u mapu assets pokraj bilješke kako bi radila i izvan mreže"
 }

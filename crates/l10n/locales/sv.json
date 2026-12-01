@@ -381,7 +381,7 @@
   "settings.superscript": "Upphöjd ^x^",
   "settings.superscript.description": "x^2^ visas som x². Vid export blir det <sup>.",
   "settings.subscript": "Nedsänkt ~x~",
-  "settings.subscript.description": "H~2~O visas som H₂O. Av som standard: GitHub läser ett enskilt ~ som genomstrykning. Gäller anteckningar som öppnas efter ändringen.",
+  "settings.subscript.description": "H~2~O visas som H₂O. Av som standard: GitHub läser ett enskilt ~ som genomstrykning.",
   "status.wiki_created": "Ny anteckning ”{name}” skapad",
 
   "dialog.pandoc": "Export kräver Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Kunde inte hämta Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Installerat: {version}",
-  "settings.pandoc.missing": "Inte installerat. Washi kan hämta det åt dig."
+  "settings.pandoc.missing": "Inte installerat. Washi kan hämta det åt dig.",
+
+  "inspector.size": "Storlek",
+  "inspector.size_original": "Original",
+  "inspector.save_copy": "Spara i assets",
+  "inspector.saving": "Sparar…",
+  "inspector.save_copy_hint": "Hämta bilden till mappen assets bredvid anteckningen så att den fungerar offline"
 }

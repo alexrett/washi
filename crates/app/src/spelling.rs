@@ -184,4 +184,15 @@ mod tests {
         let g = guesses(text, at..at + "превет".len());
         assert!(!g.is_empty());
     }
+
+    #[test]
+    #[ignore]
+    fn speed() {
+        let text = "Абзац номер 12: кот сидит на окне, жирный текст и код, and some English words too.";
+        let t = std::time::Instant::now();
+        for i in 0..200 {
+            let _ = misspelled(&format!("{text} {i}"));
+        }
+        eprintln!("200 paragraphs: {:?}", t.elapsed());
+    }
 }

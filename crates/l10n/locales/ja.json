@@ -381,7 +381,7 @@
   "settings.superscript": "上付き文字 ^x^",
   "settings.superscript.description": "x^2^ は x² と表示されます。書き出すと <sup> になります。",
   "settings.subscript": "下付き文字 ~x~",
-  "settings.subscript.description": "H~2~O は H₂O と表示されます。デフォルトはオフです（GitHub は単独の ~ を取り消し線として扱うため）。変更後に開いたノートに適用されます。",
+  "settings.subscript.description": "H~2~O は H₂O と表示されます。デフォルトはオフです（GitHub は単独の ~ を取り消し線として扱うため）。",
   "status.wiki_created": "新しいノート「{name}」を作成しました",
 
   "dialog.pandoc": "書き出しには Pandoc が必要です",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Pandoc を取得できませんでした：{error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "インストール済み：{version}",
-  "settings.pandoc.missing": "インストールされていません。Washi がダウンロードできます。"
+  "settings.pandoc.missing": "インストールされていません。Washi がダウンロードできます。",
+
+  "inspector.size": "サイズ",
+  "inspector.size_original": "元のサイズ",
+  "inspector.save_copy": "assets に保存",
+  "inspector.saving": "保存中…",
+  "inspector.save_copy_hint": "画像をノートの隣の assets フォルダにダウンロードして、オフラインでも表示できるようにします"
 }

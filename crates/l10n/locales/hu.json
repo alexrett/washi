@@ -381,7 +381,7 @@
   "settings.superscript": "Felső index ^x^",
   "settings.superscript.description": "Az x^2^ x²-ként jelenik meg. Exportáláskor <sup> lesz belőle.",
   "settings.subscript": "Alsó index ~x~",
-  "settings.subscript.description": "A H~2~O H₂O-ként jelenik meg. Alapértelmezetten ki van kapcsolva: a GitHub az önálló ~ jelet áthúzásnak olvassa. A módosítás után megnyitott jegyzetekre vonatkozik.",
+  "settings.subscript.description": "A H~2~O H₂O-ként jelenik meg. Alapértelmezetten ki van kapcsolva: a GitHub az önálló ~ jelet áthúzásnak olvassa.",
   "status.wiki_created": "Új jegyzet létrehozva: „{name}”",
 
   "dialog.pandoc": "Az exportáláshoz Pandoc szükséges",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Nem sikerült beszerezni a Pandocot: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Telepítve: {version}",
-  "settings.pandoc.missing": "Nincs telepítve. A Washi letöltheti Ön helyett."
+  "settings.pandoc.missing": "Nincs telepítve. A Washi letöltheti Ön helyett.",
+
+  "inspector.size": "Méret",
+  "inspector.size_original": "Eredeti",
+  "inspector.save_copy": "Mentés az assets mappába",
+  "inspector.saving": "Mentés…",
+  "inspector.save_copy_hint": "Letölti a képet a jegyzet melletti assets mappába, hogy offline is működjön"
 }

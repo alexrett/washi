@@ -23,6 +23,9 @@ const MAX_HITS: usize = 2000;
 /// Typing pauses this long before a search starts.
 const DEBOUNCE: Duration = Duration::from_millis(250);
 
+/// The text of open notes with unsaved edits, by path.
+type OpenTexts = Box<dyn Fn(&App) -> std::collections::HashMap<PathBuf, String>>;
+
 pub enum FolderSearchEvent {
     Open {
         path: PathBuf,
@@ -44,6 +47,8 @@ pub struct FolderSearch {
     collapsed: HashSet<PathBuf>,
     cancel: Arc<AtomicBool>,
     task: Option<Task<()>>,
+    /// The text of open notes with unsaved edits, by path (the workspace's).
+    open_texts: Option<OpenTexts>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -64,8 +69,14 @@ impl FolderSearch {
             collapsed: HashSet::new(),
             cancel: Arc::new(AtomicBool::new(false)),
             task: None,
+            open_texts: None,
             _subscriptions: subscriptions,
         }
+    }
+
+    /// Where unsaved edits of open notes come from.
+    pub fn set_open_texts(&mut self, f: impl Fn(&App) -> std::collections::HashMap<PathBuf, String> + 'static) {
+        self.open_texts = Some(Box::new(f));
     }
 
     /// The folder to search; a new one drops the old results.
@@ -112,9 +123,14 @@ impl FolderSearch {
             if delay > Duration::ZERO {
                 cx.background_executor().timer(delay).await;
             }
+            // Read later than now: `run` may be called while the workspace
+            // that knows the open notes is being updated.
+            let open = this
+                .update(cx, |this, cx| this.open_texts.as_ref().map(|f| f(cx)).unwrap_or_default())
+                .unwrap_or_default();
             let q = query.clone();
             let found = cx
-                .background_spawn(async move { search_folder(&root, &q, case, MAX_HITS, &cancel) })
+                .background_spawn(async move { search_folder(&root, &q, case, MAX_HITS, &open, &cancel) })
                 .await;
             let _ = this.update(cx, |this, cx| {
                 this.running = false;

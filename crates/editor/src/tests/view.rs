@@ -4557,3 +4557,18 @@ fn wiki_links_survive_an_edit(cx: &mut TestAppContext) {
     type_text(cx, "!");
     assert_eq!(source(&editor, cx), "See! [[My note]] and \\[x\\] here");
 }
+
+#[gpui::test]
+fn tab_moves_between_cells(cx: &mut TestAppContext) {
+    let (editor, cx) = open(cx, "| a | b |\n|---|---|\n| c | d |");
+    caret_at(&editor, cx, 0, 1);
+    keys(cx, "tab");
+    type_text(cx, "B");
+    keys(cx, "tab");
+    type_text(cx, "C");
+    keys(cx, "shift-tab");
+    type_text(cx, "B2");
+    keys(cx, "tab tab tab");
+    type_text(cx, "new");
+    assert_eq!(source(&editor, cx), "| a | B2 |\n| --- | --- |\n| C | d |\n| new |  |");
+}

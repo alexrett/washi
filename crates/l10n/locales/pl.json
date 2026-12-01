@@ -381,7 +381,7 @@
   "settings.superscript": "Indeks górny ^x^",
   "settings.superscript.description": "x^2^ wyświetla się jako x². W eksporcie staje się <sup>.",
   "settings.subscript": "Indeks dolny ~x~",
-  "settings.subscript.description": "H~2~O wyświetla się jako H₂O. Domyślnie wyłączone: GitHub odczytuje pojedynczą ~ jako przekreślenie. Dotyczy notatek otwartych po zmianie.",
+  "settings.subscript.description": "H~2~O wyświetla się jako H₂O. Domyślnie wyłączone: GitHub odczytuje pojedynczą ~ jako przekreślenie.",
   "status.wiki_created": "Utworzono nową notatkę „{name}”",
 
   "dialog.pandoc": "Eksport wymaga programu Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Nie udało się pobrać programu Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Zainstalowano: {version}",
-  "settings.pandoc.missing": "Nie zainstalowano. Washi może go pobrać za ciebie."
+  "settings.pandoc.missing": "Nie zainstalowano. Washi może go pobrać za ciebie.",
+
+  "inspector.size": "Rozmiar",
+  "inspector.size_original": "Oryginalny",
+  "inspector.save_copy": "Zachowaj w assets",
+  "inspector.saving": "Zachowywanie…",
+  "inspector.save_copy_hint": "Pobierz obraz do folderu assets obok notatki, aby działał offline"
 }

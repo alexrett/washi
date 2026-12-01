@@ -395,7 +395,7 @@
   "settings.superscript": "Hochgestellt ^x^",
   "settings.superscript.description": "x^2^ wird als x² dargestellt. Beim Export wird daraus <sup>.",
   "settings.subscript": "Tiefgestellt ~x~",
-  "settings.subscript.description": "H~2~O wird als H₂O dargestellt. Standardmäßig aus: GitHub liest ein einzelnes ~ als Durchstreichung. Gilt für Notizen, die nach der Änderung geöffnet werden.",
+  "settings.subscript.description": "H~2~O wird als H₂O dargestellt. Standardmäßig aus: GitHub liest ein einzelnes ~ als Durchstreichung.",
   "status.wiki_created": "Neue Notiz „{name}“ erstellt",
 
   "dialog.pandoc": "Für den Export wird Pandoc benötigt",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Pandoc konnte nicht geladen werden: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Installiert: {version}",
-  "settings.pandoc.missing": "Nicht installiert. Washi kann Pandoc für dich herunterladen."
+  "settings.pandoc.missing": "Nicht installiert. Washi kann Pandoc für dich herunterladen.",
+
+  "inspector.size": "Größe",
+  "inspector.size_original": "Original",
+  "inspector.save_copy": "In assets sichern",
+  "inspector.saving": "Wird gesichert …",
+  "inspector.save_copy_hint": "Lädt das Bild in den Ordner assets neben der Notiz, damit es auch offline funktioniert"
 }

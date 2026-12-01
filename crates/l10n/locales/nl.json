@@ -395,7 +395,7 @@
   "settings.superscript": "Superscript ^x^",
   "settings.superscript.description": "x^2^ wordt weergegeven als x². Bij exporteren wordt het <sup>.",
   "settings.subscript": "Subscript ~x~",
-  "settings.subscript.description": "H~2~O wordt weergegeven als H₂O. Standaard uit: GitHub leest een losse ~ als doorhaling. Geldt voor notities die na de wijziging worden geopend.",
+  "settings.subscript.description": "H~2~O wordt weergegeven als H₂O. Standaard uit: GitHub leest een losse ~ als doorhaling.",
   "status.wiki_created": "Nieuwe notitie ‘{name}’ gemaakt",
 
   "dialog.pandoc": "Voor exporteren is Pandoc nodig",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Kan Pandoc niet ophalen: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Geïnstalleerd: {version}",
-  "settings.pandoc.missing": "Niet geïnstalleerd. Washi kan het voor je downloaden."
+  "settings.pandoc.missing": "Niet geïnstalleerd. Washi kan het voor je downloaden.",
+
+  "inspector.size": "Grootte",
+  "inspector.size_original": "Origineel",
+  "inspector.save_copy": "Bewaar in assets",
+  "inspector.saving": "Bewaren…",
+  "inspector.save_copy_hint": "Download de afbeelding naar de map assets naast de notitie, zodat ze ook offline werkt"
 }

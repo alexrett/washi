@@ -395,7 +395,7 @@
   "settings.superscript": "Apice ^x^",
   "settings.superscript.description": "x^2^ viene mostrato come x². Nelle esportazioni diventa <sup>.",
   "settings.subscript": "Pedice ~x~",
-  "settings.subscript.description": "H~2~O viene mostrato come H₂O. Disattivato per impostazione predefinita: GitHub legge una singola ~ come barrato. Vale per le note aperte dopo la modifica.",
+  "settings.subscript.description": "H~2~O viene mostrato come H₂O. Disattivato per impostazione predefinita: GitHub legge una singola ~ come barrato.",
   "status.wiki_created": "Creata una nuova nota “{name}”",
 
   "dialog.pandoc": "Per esportare serve Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "Impossibile ottenere Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Installato: {version}",
-  "settings.pandoc.missing": "Non installato. Washi può scaricarlo per te."
+  "settings.pandoc.missing": "Non installato. Washi può scaricarlo per te.",
+
+  "inspector.size": "Dimensione",
+  "inspector.size_original": "Originale",
+  "inspector.save_copy": "Salva in assets",
+  "inspector.saving": "Salvataggio…",
+  "inspector.save_copy_hint": "Scarica l’immagine nella cartella assets accanto alla nota, così funziona anche offline"
 }

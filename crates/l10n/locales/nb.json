@@ -381,7 +381,7 @@
   "settings.superscript": "Hevet skrift ^x^",
   "settings.superscript.description": "x^2^ vises som x². Ved eksport blir det <sup>.",
   "settings.subscript": "Senket skrift ~x~",
-  "settings.subscript.description": "H~2~O vises som H₂O. Av som standard: GitHub leser én enkelt ~ som gjennomstreking. Gjelder notater som åpnes etter endringen.",
+  "settings.subscript.description": "H~2~O vises som H₂O. Av som standard: GitHub leser én enkelt ~ som gjennomstreking.",
   "status.wiki_created": "Nytt notat «{name}» opprettet",
 
   "dialog.pandoc": "Eksport krever Pandoc",
@@ -393,5 +393,11 @@
   "status.pandoc_failed": "Kunne ikke hente Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "Installert: {version}",
-  "settings.pandoc.missing": "Ikke installert. Washi kan laste det ned for deg."
+  "settings.pandoc.missing": "Ikke installert. Washi kan laste det ned for deg.",
+
+  "inspector.size": "Størrelse",
+  "inspector.size_original": "Original",
+  "inspector.save_copy": "Lagre i assets",
+  "inspector.saving": "Lagrer…",
+  "inspector.save_copy_hint": "Last ned bildet til assets-mappen ved siden av notatet, så det fungerer uten nett"
 }

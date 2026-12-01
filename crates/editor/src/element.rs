@@ -929,6 +929,14 @@ impl Element for EditorRoot {
                 }
                 state.mouse_at(event.position, event.modifiers.shift, cx);
                 if !event.modifiers.shift && event.click_count >= 2 {
+                    // Fork: a double click on HTML or a front matter asks
+                    // the host for its source panel.
+                    if event.click_count == 2
+                        && matches!(state.object_at_caret(), Some(super::CaretObject::Atom { .. } | super::CaretObject::Block { .. }))
+                    {
+                        state.request_link_edit(cx);
+                        return;
+                    }
                     state.select_unit(event.click_count >= 3, cx);
                 }
             });

@@ -395,7 +395,7 @@
   "settings.superscript": "نص مرتفع ^x^",
   "settings.superscript.description": "يُعرض x^2^ على شكل x². وفي التصدير يصبح <sup>.",
   "settings.subscript": "نص منخفض ~x~",
-  "settings.subscript.description": "يُعرض H~2~O على شكل H₂O. معطّل افتراضيًا: يقرأ GitHub علامة ~ المفردة كنص يتوسطه خط. ينطبق على الملاحظات التي تُفتح بعد التغيير.",
+  "settings.subscript.description": "يُعرض H~2~O على شكل H₂O. معطّل افتراضيًا: يقرأ GitHub علامة ~ المفردة كنص يتوسطه خط.",
   "status.wiki_created": "أُنشئت ملاحظة جديدة «{name}»",
 
   "dialog.pandoc": "يتطلب التصدير Pandoc",
@@ -407,5 +407,11 @@
   "status.pandoc_failed": "تعذّر الحصول على Pandoc: {error}",
   "settings.pandoc": "Pandoc (EPUB, LaTeX, OpenDocument, RTF)",
   "settings.pandoc.installed": "مثبّت: {version}",
-  "settings.pandoc.missing": "غير مثبّت. يمكن لـ Washi تنزيله لك."
+  "settings.pandoc.missing": "غير مثبّت. يمكن لـ Washi تنزيله لك.",
+
+  "inspector.size": "الحجم",
+  "inspector.size_original": "الأصلي",
+  "inspector.save_copy": "حفظ في assets",
+  "inspector.saving": "جارٍ الحفظ…",
+  "inspector.save_copy_hint": "تنزيل الصورة إلى مجلد assets بجوار الملاحظة لتعمل دون اتصال"
 }

@@ -25,6 +25,13 @@ pub struct Inspector {
     url: Entity<InputState>,
     alt: Entity<InputState>,
     source: Entity<TextareaState>,
+    /// An inline `<img>` tag: edited as a picture, not as HTML source.
+    img_tag: bool,
+    /// The picture's `width` (`50%`, `320`), if it has one.
+    width: Option<String>,
+    /// A web picture is being downloaded into `assets/`.
+    saving: bool,
+    error: Option<String>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -36,13 +43,24 @@ impl Inspector {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let (url, alt, source) = match &object {
-            Some(CaretObject::Link { url }) => (url.to_string(), String::new(), String::new()),
-            Some(CaretObject::Image { url, alt, .. }) => (url.clone(), alt.clone(), String::new()),
-            Some(CaretObject::Atom { source, .. } | CaretObject::Block { source, .. }) => {
+        // An inline `<img>`: its address, description and width.
+        let img = match &object {
+            Some(CaretObject::Atom { source, .. } | CaretObject::Block { source, .. }) => lone_img(source),
+            _ => None,
+        };
+        let width = img.as_ref().and_then(|t| t.attr("width").map(str::to_string));
+        let (url, alt, source) = match (&object, &img) {
+            (_, Some(tag)) => (
+                tag.attr("src").unwrap_or_default().to_string(),
+                tag.attr("alt").unwrap_or_default().to_string(),
+                String::new(),
+            ),
+            (Some(CaretObject::Link { url }), _) => (url.to_string(), String::new(), String::new()),
+            (Some(CaretObject::Image { url, alt, .. }), _) => (url.clone(), alt.clone(), String::new()),
+            (Some(CaretObject::Atom { source, .. } | CaretObject::Block { source, .. }), _) => {
                 (String::new(), String::new(), source.clone())
             }
-            None => Default::default(),
+            (None, _) => Default::default(),
         };
         let url_input = cx.new(|cx| {
             InputState::new(window, cx)
@@ -80,12 +98,30 @@ impl Inspector {
             url: url_input,
             alt: alt_input,
             source: source_input,
+            img_tag: img.is_some(),
+            width,
+            saving: false,
+            error: None,
             _subscriptions: subscriptions,
         }
     }
 
+    /// A picture: Markdown `![]()` or an inline `<img>`.
+    fn is_picture(&self) -> bool {
+        self.img_tag || matches!(self.object, Some(CaretObject::Image { .. }))
+    }
+
+    /// Set the picture's width (`None`: its own size) and apply.
+    fn set_width(&mut self, width: Option<&str>, window: &mut Window, cx: &mut Context<Self>) {
+        self.width = width.map(str::to_string);
+        self.apply(window, cx);
+    }
+
     /// The panel's first field, to put the caret in (⌘K).
     pub fn first_field(&self, cx: &App) -> FocusHandle {
+        if self.img_tag {
+            return self.url.read(cx).focus_handle(cx);
+        }
         match &self.object {
             Some(CaretObject::Atom { .. } | CaretObject::Block { .. }) => self.source.read(cx).focus_handle(cx),
             _ => self.url.read(cx).focus_handle(cx),
@@ -111,6 +147,22 @@ impl Inspector {
     fn apply(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let url = self.url.read(cx).value().trim().to_string();
         let editor = self.editor.clone();
+        if self.is_picture()
+            && let Some(object) = self.object.clone()
+        {
+            let alt = self.alt.read(cx).value().trim().to_string();
+            let title = match &object {
+                CaretObject::Image { title, .. } => title.clone(),
+                _ => None,
+            };
+            let markdown = match &self.width {
+                Some(width) => img_tag(&url, &alt, width),
+                None => image_markdown(&url, &alt, title.as_deref()),
+            };
+            editor.update(cx, |state, cx| state.replace_object(&object, &markdown, cx));
+            self.close(window, cx);
+            return;
+        }
         match self.object.clone() {
             Some(CaretObject::Link { .. }) => {
                 editor.update(cx, |state, cx| state.set_link(Some(&url).filter(|u| !u.is_empty()).map(|u| u.as_str()), cx));
@@ -154,7 +206,38 @@ impl Inspector {
         self.close(window, cx);
     }
 
+    /// A web picture: download it into `assets/` and point at the copy.
+    fn save_locally(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let url = self.url.read(cx).value().trim().to_string();
+        let doc = self.doc.upgrade().and_then(|d| d.read(cx).path.clone());
+        self.saving = true;
+        cx.notify();
+        let task = cx.background_spawn(async move { crate::document::save_web_picture(&url, doc.as_deref()) });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = task.await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.saving = false;
+                match result {
+                    Ok(link) => {
+                        this.url.update(cx, |u, cx| u.set_value(link, window, cx));
+                        this.apply(window, cx);
+                    }
+                    Err(e) => {
+                        this.error = Some(e);
+                        cx.notify();
+                    }
+                }
+            });
+        })
+        .detach();
+    }
+
     fn open(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        if self.img_tag {
+            let url = SharedString::from(self.url.read(cx).value().to_string());
+            let _ = self.doc.update(cx, |_, cx| cx.emit(DocumentEvent::LinkClicked(url)));
+            return;
+        }
         let url = match &self.object {
             Some(CaretObject::Link { url }) => url.clone(),
             Some(CaretObject::Image { url, .. }) => url.clone().into(),
@@ -176,6 +259,21 @@ impl Inspector {
             }
         });
     }
+}
+
+/// The `<img>` tag `source` is made of, if that is all it is.
+pub fn lone_img(source: &str) -> Option<note_core::html::Element> {
+    let source = source.trim();
+    if !source.to_ascii_lowercase().starts_with("<img") || source[1..].contains('<') {
+        return None;
+    }
+    note_core::html::parse_tag(source).filter(|(tag, closing)| tag.tag == "img" && !closing).map(|(tag, _)| tag)
+}
+
+/// `<img src alt width>`: a picture with a size (as GitHub reads it).
+pub fn img_tag(url: &str, alt: &str, width: &str) -> String {
+    let attr = |v: &str| v.replace('&', "&amp;").replace('"', "&quot;");
+    format!("<img src=\"{}\" alt=\"{}\" width=\"{}\">", attr(url), attr(alt), attr(width))
 }
 
 /// `![alt](url "title")`, with what Markdown needs escaped.
@@ -264,8 +362,30 @@ impl Render for Inspector {
                         }),
                 );
             }
-            Some(CaretObject::Image { .. }) => {
+            _ if self.is_picture() => {
+                let current = self.width.clone();
+                let web = {
+                    let url = self.url.read(cx).value().trim().to_ascii_lowercase();
+                    url.starts_with("http://") || url.starts_with("https://")
+                };
+                let size = |id: &'static str, label: &'static str, value: Option<&'static str>| {
+                    let on = current.as_deref() == value;
+                    button(id, label, on, cx).on_click(cx.listener(move |this, _, window, cx| this.set_width(value, window, cx)))
+                };
                 card = card
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap(px(6.))
+                            .child(label(t("inspector.size")))
+                            .child(size("size-own", t("inspector.size_original"), None))
+                            .child(size("size-25", "25%", Some("25%")))
+                            .child(size("size-50", "50%", Some("50%")))
+                            .child(size("size-75", "75%", Some("75%")))
+                            .child(size("size-100", "100%", Some("100%"))),
+                    )
                     .child(div().flex().flex_row().items_center().gap(px(6.)).child(label(t("inspector.image"))).child(field(&self.url)))
                     .child(div().flex().flex_row().items_center().gap(px(6.)).child(label(t("inspector.alt"))).child(field(&self.alt)))
                     .child(
@@ -274,10 +394,25 @@ impl Render for Inspector {
                             .flex_row()
                             .justify_end()
                             .gap(px(6.))
+                            .children(self.error.clone().map(|e| {
+                                div().flex_1().min_w_0().truncate().text_size(px(11.)).text_color(theme.danger).child(e)
+                            }))
+                            .when(web, |d| {
+                                d.child(
+                                    button("inspector-save-copy", if self.saving { t("inspector.saving") } else { t("inspector.save_copy") }, false, cx)
+                                        .tooltip(crate::tip::tip(t("inspector.save_copy_hint"), None))
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            if !this.saving {
+                                                this.save_locally(window, cx);
+                                            }
+                                        })),
+                                )
+                            })
                             .child(button("inspector-open", t("inspector.open"), false, cx).on_click(cx.listener(|this, _, window, cx| this.open(window, cx))))
                             .child(button("inspector-apply", t("inspector.apply"), true, cx).on_click(cx.listener(|this, _, window, cx| this.apply(window, cx)))),
                     );
             }
+            Some(CaretObject::Image { .. }) => {}
             Some(CaretObject::Atom { .. } | CaretObject::Block { .. }) => {
                 card = card
                     .w(px(560.))
