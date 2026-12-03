@@ -242,7 +242,7 @@ impl<'a> Writer<'a> {
                         .children
                         .iter()
                         .map(|cell| match cell {
-                            Node::TableCell(cell) => format!("[{}]", self.inlines(&cell.children)),
+                            Node::TableCell(cell) => format!("[{}]", self.inlines(&breakable(&cell.children))),
                             _ => "[]".into(),
                         })
                         .collect();
@@ -506,7 +506,7 @@ impl<'a> Writer<'a> {
                     continue;
                 }
                 count += 1;
-                let mut body = self.html_blocks(&cell.children, cell.align());
+                let mut body = self.html_blocks(&html_breakable(&cell.children), cell.align());
                 if cell.tag == "th" {
                     body = format!("#strong[{body}];");
                 }
@@ -659,3 +659,61 @@ fn highlighted(text: &str) -> String {
     out
 }
 
+/// Table cell content with places to break long words: an address or a
+/// path has no spaces, and Typst would let it run over the next column.
+/// A zero-width space goes after `@ . / _ -` in words of 16 letters or more.
+fn breakable(nodes: &[Node]) -> Vec<Node> {
+    nodes
+        .iter()
+        .map(|node| {
+            let mut node = node.clone();
+            match &mut node {
+                Node::Text(t) => t.value = break_long_words(&t.value),
+                Node::InlineCode(c) => c.value = break_long_words(&c.value),
+                other => {
+                    if let Some(children) = other.children_mut() {
+                        *children = breakable(children);
+                    }
+                }
+            }
+            node
+        })
+        .collect()
+}
+
+fn break_long_words(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for (i, word) in text.split(' ').enumerate() {
+        if i > 0 {
+            out.push(' ');
+        }
+        if word.chars().count() < 16 {
+            out.push_str(word);
+            continue;
+        }
+        for c in word.chars() {
+            out.push(c);
+            if matches!(c, '@' | '.' | '/' | '_' | '-' | '?' | '&' | '=') {
+                out.push('\u{200B}');
+            }
+        }
+    }
+    out
+}
+
+/// [`breakable`] for the cells of an HTML table.
+fn html_breakable(nodes: &[note_core::html::Node]) -> Vec<note_core::html::Node> {
+    use note_core::html::Node as H;
+    nodes
+        .iter()
+        .map(|node| match node {
+            H::Text(text) => H::Text(break_long_words(text)),
+            H::Element(e) => {
+                let mut e = e.clone();
+                e.children = html_breakable(&e.children);
+                H::Element(e)
+            }
+            other => other.clone(),
+        })
+        .collect()
+}

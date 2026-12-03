@@ -207,6 +207,28 @@ impl RenderOnce for BlockEditor {
         // before deriving body-relative node metrics and culling geometry.
         let mut typography = window.text_style();
         typography.refine(&self.style.text);
+        // Fork: tables measure their columns while this renders, with
+        // `window.text_style()`; the editor's own font and size only apply
+        // when it lays out. Hand them to the table style, or with a zoom or
+        // a text size other than the window's the columns come out narrower
+        // than their text, which then wraps mid-word.
+        let render_cx = {
+            let font_size = typography.font_size.to_pixels(window.rem_size());
+            let mut table = render_cx.style().table().clone();
+            table.text.font_size = Some(font_size.into());
+            table.text.font_family = Some(typography.font_family.clone());
+            // The cell padding (`px_3`, rem based) is measured as a fixed
+            // 24 px unless the style names it: at any other rem size the
+            // text got a few pixels less than its width, and its last
+            // letter wrapped. Naming it makes the measure use it.
+            let mut cell = render_cx.style().table_cell().clone();
+            if cell.padding.left.is_none() && cell.padding.right.is_none() {
+                cell.padding.left = Some(gpui::rems(0.75).into());
+                cell.padding.right = Some(gpui::rems(0.75).into());
+            }
+            let style = render_cx.style().clone().with_table(table).with_table_cell(cell);
+            render_cx.with_style(style)
+        };
         let node_cx = render_cx
             .with_markdown_extensions(extensions)
             .with_body_font_size(typography.font_size.to_pixels(window.rem_size()));

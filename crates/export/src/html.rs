@@ -19,7 +19,7 @@ pre { background: #f6f8fa; padding: .9em 1em; border-radius: 6px; overflow-x: au
 pre code { background: none; padding: 0; }
 blockquote { margin-left: 0; padding: 0 1em; color: #59636e; border-left: .25em solid #d1d9e0; }
 table { border-collapse: collapse; }
-th, td { border: 1px solid #d1d9e0; padding: .4em .8em; }
+th, td { border: 1px solid #d1d9e0; padding: .4em .8em; overflow-wrap: anywhere; }
 th { background: #f6f8fa; }
 img { max-width: 100%; }
 hr { border: 0; border-top: 1px solid #d1d9e0; margin: 2em 0; }

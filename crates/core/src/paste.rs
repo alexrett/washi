@@ -45,7 +45,13 @@ pub fn tsv_to_table(text: &str) -> Option<String> {
     if text.matches('"').count() % 2 == 1 {
         return None;
     }
-    let columns = rows.iter().map(Vec::len).max()?;
+    // Rows copied from a browser or a sheet often end in a tab: no column.
+    let columns = (1..=rows.iter().map(Vec::len).max()?)
+        .rev()
+        .find(|&n| rows.iter().any(|r| r.get(n - 1).is_some_and(|c| !c.is_empty())))?;
+    if columns < 2 {
+        return None;
+    }
     let line = |row: &[String]| {
         let cells: Vec<String> = (0..columns).map(|i| row.get(i).cloned().unwrap_or_default()).collect();
         format!("| {} |", cells.join(" | "))
@@ -633,6 +639,11 @@ mod tests {
             "| Name | Price |\n| --- | --- |\n| Tea | 3 |\n| Cake \\| big |  |"
         );
         assert!(super::tsv_to_table("one line\twith tab").is_none());
+        assert_eq!(
+            super::tsv_to_table("a\tb\t\nc\td\t\n").unwrap(),
+            "| a | b |\n| --- | --- |\n| c | d |",
+            "a trailing tab makes no column"
+        );
         assert!(super::tsv_to_table("plain\ntext").is_none());
         assert!(super::tsv_to_table("if x {\n\tgo()\n\tstop()\n}").is_none());
     }

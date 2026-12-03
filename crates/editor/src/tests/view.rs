@@ -3733,10 +3733,12 @@ fn d20_caret_x_follows_cell_alignment(cx: &mut TestAppContext) {
     );
     // Right: the text ends at its element's right edge, against the cell's
     // right side, with the slack on its left.
+    // Column widths are rounded up to device pixels, whole ones in a test
+    // window: up to a pixel more than the text.
     let (b, x0, x1r) = cell_carets(&editor, cx, 6);
     assert!(
-        (x1r - b.right()).abs() < px(0.6),
-        "right end at the right edge"
+        (x1r - b.right()).abs() < px(1.0),
+        "right end at the right edge: {x1r:?} vs {b:?}"
     );
     let cell = cell_box(6);
     assert!(
@@ -4571,4 +4573,25 @@ fn tab_moves_between_cells(cx: &mut TestAppContext) {
     keys(cx, "tab tab tab");
     type_text(cx, "new");
     assert_eq!(source(&editor, cx), "| a | B2 |\n| --- | --- |\n| C | d |\n| new |  |");
+}
+
+/// A table's short cells stay on one line at any rem size (zoom): the
+/// columns are measured with the editor's text size and cell padding.
+#[gpui::test]
+fn table_cells_do_not_wrap_when_zoomed(cx: &mut TestAppContext) {
+    for rem in [16., 19.36, 24.] {
+        let (editor, cx) = open(cx, "| Quarter | Amount |\n|---|---|\n| Q 1 | 1000000000 |\n| Longword | 123456789012 |");
+        cx.update(|window, _| window.set_rem_size(gpui::px(rem)));
+        draw(cx);
+        draw(cx);
+        editor.read_with(cx, |e, _| {
+            let frame = e.frame.borrow();
+            for leaf in e.model().document().leaves() {
+                let Some(text) = leaf.text() else { continue };
+                let geom = frame.leaf(leaf.id()).expect("laid out");
+                let (start, end) = (geom.caret_point(0), geom.caret_point(text.len()));
+                assert_eq!(start.y, end.y, "{text:?} wraps at rem {rem}");
+            }
+        });
+    }
 }

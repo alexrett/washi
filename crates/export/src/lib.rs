@@ -348,6 +348,17 @@ mod tests {
     }
 
     #[test]
+    fn long_words_in_table_cells_can_break() {
+        let doc = "| User | Plan |\n|---|---|\n| [ivan.subbotin.online@gmail.com](mailto:x@y.z) | PRO |\n| short@a.b | PRO |\n";
+        let (typst, _) = pdf::to_typst(doc, &options());
+        assert!(typst.contains("ivan.\u{200B}subbotin.\u{200B}online@\u{200B}gmail.\u{200B}com"), "{typst}");
+        assert!(typst.contains("short@a.b"), "short words are left alone");
+        assert!(to_pdf(doc, &options()).unwrap().starts_with(b"%PDF"));
+        let html = to_html(doc, &options());
+        assert!(html.contains("overflow-wrap: anywhere"));
+    }
+
+    #[test]
     fn pdf_compiles_with_typst_special_characters() {
         let (source, files) = pdf::to_typst(DOC, &options());
         assert!(source.contains("#outline("), "[TOC] becomes an outline");
