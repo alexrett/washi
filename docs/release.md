@@ -40,6 +40,11 @@ Only a `v*` tag starts the workflow, and it builds and ships without running the
 ## What stays manual
 
 - **GitHub release:** check the draft and publish it. Until then, `releases/latest/download/Washi.dmg` (the link on the site) still serves the previous release.
+- **Homebrew:** in `alexrett/homebrew-tap`, `Casks/washi.rb` names the version and the DMG's SHA-256. Bump both:
+  ```sh
+  curl -sL https://github.com/alexrett/washi/releases/download/v<version>/Washi.dmg | shasum -a 256
+  ```
+- **Site:** once a store page or a download is live, set its `LIVE` entry in `site/build.py` to `True`. Until then, its button reads "Coming soon".
 - **App Store:** CI waits up to 30 minutes for the build to be processed, then, with `store/tools/app_store.py version`, attaches it to the editable App Store version. That version's number is set from `Cargo.toml`, and its copyright is set as well. What's left in App Store Connect → Washi — Markdown Notes:
   1. if the run timed out waiting, attach the build yourself: `store/tools/app_store.py version`;
   2. update "What's New" and the rest of the listing: `store/tools/app_store.py listing`, from the Mac, since the screenshots are not in git;
