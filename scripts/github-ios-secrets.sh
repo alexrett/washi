@@ -6,7 +6,7 @@
 #
 # The folder holds the Apple Distribution key and certificate
 # (distribution.key, distribution.cer) and the App Store profile
-# (Washi_AppStore.mobileprovision); see docs/ios-release.md. The key and
+# (Washi_AppStore.mobileprovision); see docs/releasing.md. The key and
 # certificate are packed into a .p12 under a fresh random password. Sets
 # IOS_DIST_P12, IOS_DIST_P12_PASSWORD and IOS_PROFILE (all base64 or plain
 # text). Nothing is printed: the values go straight to `gh secret set`.

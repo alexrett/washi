@@ -7,3 +7,4 @@
 /crates/android/build/
 /store/out
 __pycache__/
+/.claude/

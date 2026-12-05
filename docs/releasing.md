@@ -1,0 +1,138 @@
+# Releasing
+
+A release is one run of the **Build** workflow
+(`.github/workflows/build.yml`), started on `main`. It tags the commit,
+builds every app, publishes the desktop files and the Android APK to a
+draft GitHub release, and uploads the mobile apps to TestFlight and Google
+Play testing.
+
+## Steps
+
+1. **Set the version** in `[workspace.package] version` in `Cargo.toml`. All
+   apps take it from there, Gradle included. Refresh `Cargo.lock`, because
+   CI builds with `--locked`:
+
+   ```sh
+   cargo update -w
+   ```
+
+2. **Update the store texts** in `store/content/<lang>/store.json` if the
+   release needs a new "What's new" (see [Store listings](store-listings.md)).
+
+3. **Run the tests** (see [Building](building.md#tests)), commit and push to
+   `main`.
+
+4. **Start the release:**
+
+   ```sh
+   gh workflow run build.yml -R alexrett/washi -r main -f release=true
+   ```
+
+   Or Actions → Build → Run workflow on `main` with **release** ticked. Add
+   `-f suffix=rc1` for a pre-release tagged `v<version>-rc1`.
+
+5. **Watch it** with `gh run watch -R alexrett/washi`.
+
+The first job tags the commit `v<version>`. If that tag already points to
+another commit, the run stops without building: bump the version, use a
+suffix, or delete the old tag. A release run does not run the tests.
+
+Releases start on `main` because only runs on `main` save the Rust and
+Gradle caches. A release from `main` reuses the previous release's caches,
+which saves 5 to 10 minutes per build job. Pushing a `v*` tag by hand also
+releases, but it saves no caches.
+
+## What a release builds
+
+| App | Runner | Result |
+|---|---|---|
+| macOS | macos-15 | Signed with Developer ID, notarized: `Washi.dmg` |
+| Windows x64 | windows-2022 | `Washi-windows-x64.zip` |
+| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-linux-<arch>.tar.gz` |
+| iPhone, iPad | macos-26 | Uploaded to TestFlight and attached to the App Store version being prepared |
+| Android | ubuntu-24.04 | `.aab` to Google Play internal testing; `Washi-android.apk` |
+
+Release files have no version in their names, so the website's
+`releases/latest/download/…` links always get the newest release. The
+GitHub release is created as a draft.
+
+iOS build numbers are the UTC time (`YYYYMMDDHHMM`). The Android
+`versionCode` is `(major·10000 + minor·100 + patch)·1000` plus the CI run
+number modulo 1000.
+
+## Test builds
+
+Run the workflow without **release** to build without publishing. Such a
+run creates no tag and uploads nothing; it runs the tests unless
+`-f tests=false` is given. `-f tests_only=true` runs only the tests.
+
+```sh
+gh workflow run build.yml -R alexrett/washi -r <branch>
+```
+
+## After the run
+
+- **GitHub:** review the draft release and publish it.
+- **Homebrew:** in `alexrett/homebrew-tap`, update the version and SHA-256 in
+  `Casks/washi.rb`:
+
+  ```sh
+  curl -sL https://github.com/alexrett/washi/releases/download/v<version>/Washi.dmg | shasum -a 256
+  ```
+
+- **Website:** when a store page goes live, set its entry in `LIVE` in
+  `site/build.py` to `True`.
+- **App Store:** update the listing with `store/tools/app_store.py listing`,
+  then submit for review in App Store Connect or with
+  `store/tools/app_store.py submit`.
+- **Google Play:** roll out the internal testing draft (in Play Console, or
+  `store/tools/play.py rollout internal`), then promote it to production in
+  Play Console.
+
+> [!WARNING]
+> While managed publishing is off in Play Console, every API commit (the CI
+> upload, `play.py rollout`, `play.py listing`) also sends all pending
+> Console changes for review. Submit or discard unfinished Console changes
+> before a release, or turn managed publishing on.
+
+## Secrets
+
+The workflow reads these repository secrets. The scripts set them from local
+files with `gh secret set` and print no values.
+
+| Secrets | Contents | Set by |
+|---|---|---|
+| `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD` | Developer ID Application certificate | `scripts/github-signing-secrets.sh` |
+| `MACOS_NOTARY_KEY`, `WB_NOTARY_KEY_ID`, `WB_NOTARY_ISSUER_ID` | App Store Connect API key (App Manager), for notarization and TestFlight | `scripts/github-signing-secrets.sh` |
+| `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROFILE` | Apple Distribution certificate and the App Store provisioning profile | `scripts/github-ios-secrets.sh` |
+| `ANDROID_UPLOAD_KEYSTORE_B64`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | Google Play upload key | `scripts/github-android-secrets.sh` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Google Cloud service account with "Release apps to testing tracks" | `gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json` |
+
+Repository variables:
+
+- `PLAY_RELEASE_STATUS`: `draft` (default) leaves the internal testing
+  release as a draft; `completed` rolls it out at once.
+- `MAS_ENABLED`: leave unset. The `mas` job is a placeholder for a Mac App
+  Store build, which is not planned.
+
+When a certificate or profile expires, create a new one and run the
+matching script again.
+
+### Android upload key
+
+Google Play signs the app with its own key; builds are signed with an
+upload key. `scripts/android.sh --release` reads it from
+`ANDROID_UPLOAD_KEYSTORE` and `ANDROID_UPLOAD_KEYSTORE_PASSWORD` (see the
+script for the defaults). Because Play re-signs its copy, the APK from
+GitHub and the app from Google Play cannot update each other.
+
+The first `.aab` of an app must be uploaded by hand in Play Console; after
+that, CI uploads through the API.
+
+## Mac App Store
+
+The Mac app is distributed as a notarized DMG and through Homebrew, not
+through the Mac App Store. A store build would need the App Sandbox, which
+rules out running the `git` and AI command-line tools, downloading Pandoc,
+and saving next to a file opened on its own. In App Store Connect, the iPad
+app is not offered on Apple silicon Macs.

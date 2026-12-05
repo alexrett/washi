@@ -349,9 +349,9 @@ mod tests {
 
     #[test]
     fn long_words_in_table_cells_can_break() {
-        let doc = "| User | Plan |\n|---|---|\n| [ivan.subbotin.online@gmail.com](mailto:x@y.z) | PRO |\n| short@a.b | PRO |\n";
+        let doc = "| User | Plan |\n|---|---|\n| [jane.doe.longname@example.com](mailto:x@y.z) | PRO |\n| short@a.b | PRO |\n";
         let (typst, _) = pdf::to_typst(doc, &options());
-        assert!(typst.contains("ivan.\u{200B}subbotin.\u{200B}online@\u{200B}gmail.\u{200B}com"), "{typst}");
+        assert!(typst.contains("jane.\u{200B}doe.\u{200B}longname@\u{200B}example.\u{200B}com"), "{typst}");
         assert!(typst.contains("short@a.b"), "short words are left alone");
         assert!(to_pdf(doc, &options()).unwrap().starts_with(b"%PDF"));
         let html = to_html(doc, &options());
