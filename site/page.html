@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{meta_title}}</title>
+<meta name="description" content="{{meta_description}}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#5d66f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111226" media="(prefers-color-scheme: dark)">
+{{head}}
+{{styles}}
+{{os_detect}}
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{home}}"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="30" height="30"><span>Washi</span></a>
+    <nav class="links">
+      <a href="{{home}}#features">{{nav_features}}</a>
+      <a href="{{home}}#download">{{nav_download}}</a>
+      <a href="{{repo}}">{{nav_source}}</a>
+    </nav>
+    <details class="langs">
+      <summary>{{icon_globe}}<span class="sr-only">{{nav_language}}: </span><span>{{current_language}}</span></summary>
+      <ul>{{languages}}</ul>
+    </details>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero sub-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="{{home}}">Washi</a> <span aria-hidden="true">/</span> <span aria-current="page">{{crumb}}</span></nav>
+      <h1>{{h1}}</h1>
+      <p class="lead">{{lead}}</p>
+      <div class="buttons{{pick}}">{{buttons}}</div>
+      <p class="free"><span>{{free_line}}</span> <a href="{{home}}#download">{{hero_all}}</a> <a href="{{repo}}">{{icon_github}}GitHub</a></p>
+      {{hero_art}}
+    </div>
+  </section>
+
+  {{body}}
+
+  <section class="faq">
+    <div class="wrap narrow">
+      <h2>{{faq_title}}</h2>
+      {{faq}}
+    </div>
+  </section>
+
+  <section class="more">
+    <div class="wrap">
+      <h2>{{more_title}}</h2>
+      <ul class="more-links">{{more}}</ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <ul class="foot-langs">{{languages}}</ul>
+    <ul class="fine"><li class="fine-brand"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="20" height="20" loading="lazy"> Washi</li><li><a href="{{license_url}}">{{footer_license}}</a></li><li><a href="{{prefix}}privacy/">{{footer_privacy}}</a></li><li><a href="{{repo}}">GitHub</a></li></ul>
+    <ul class="fine foot-pages">{{page_links}}</ul>
+  </div>
+</footer>
+<script src="{{prefix}}menu.js" defer></script>
+</body>
+</html>

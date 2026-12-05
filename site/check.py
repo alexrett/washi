@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Check the landing's translations.
+"""Check the site's translations: the landing (`content/<lang>.json`) and the
+other pages (`content/pages/<lang>.json`).
 
     site/check.py [LANG…]
 
 Every language must have exactly the keys of `en.json`, none empty, and no
-text left in English (the same as `en.json`) unless it is only names.
+text left in English (the same as `en.json`) unless it is only names. Titles
+and descriptions for search results must fit: 60 and 160 characters.
 """
 
 import json
@@ -21,37 +23,19 @@ SAME_WORDS = {"Open source", "Download", "Questions", "Computer"}
 # A name may also appear in its local spelling.
 ALSO = {"Markdown": ["마크다운"], ".md": ["md"]}
 KEEP = ["Washi", "Markdown", "iCloud", "GitHub", "Apache 2.0", "Rust", "Homebrew", "Pandoc", "Ollama", "Mermaid", "LaTeX", ".md",
-        "Claude Code", "Codex", "Gemini CLI", "Excel", "Google Sheets", "JSON", "YouTube", "EPUB", "SSH"]
+        "Claude Code", "Codex", "Gemini CLI", "Excel", "Google Sheets", "JSON", "YouTube", "EPUB", "SSH",
+        "Typora", "Obsidian", "Electron", "DirectX", "Vulkan", "OpenGL", "Hunspell", "Wayland", "X11", "AirDrop",
+        "Windows", "Linux", "washi.exe", "glibc", "xdg-desktop-portal"]
+TITLE_MAX, DESCRIPTION_MAX = 60, 160
 
 
 def main():
-    en = json.loads((CONTENT / "en.json").read_text("utf-8"))
     langs = sys.argv[1:] or sorted(p.stem for p in CONTENT.glob("*.json") if p.stem != "en")
     bad = 0
     for lang in langs:
-        try:
-            t = json.loads((CONTENT / f"{lang}.json").read_text("utf-8"))
-        except FileNotFoundError:
-            print(f"{lang}: missing"); bad += 1; continue
         problems = []
-        if missing := [k for k in en if k not in t]:
-            problems.append(f"missing keys {missing}")
-        if extra := [k for k in t if k not in en]:
-            problems.append(f"unknown keys {extra}")
-        for k, v in t.items():
-            if k not in en:
-                continue
-            if not v.strip():
-                problems.append(f"{k} is empty")
-            elif v == en[k] and not SAME_OK.match(v) and v not in SAME_WORDS:
-                problems.append(f"{k} is still English")
-            # `code` samples are typed as they are, in every language.
-            for code in re.findall(r"`[^`]+`", en[k]):
-                if code not in v:
-                    problems.append(f"{k} lost {code}")
-            for name in KEEP:
-                if name in en[k] and not any(n in v for n in [name, *ALSO.get(name, [])]):
-                    problems.append(f"{k} lost {name!r}")
+        for folder in (CONTENT, CONTENT / "pages"):
+            problems += check(folder, lang)
         if problems:
             bad += 1
             print(f"{lang}:")
@@ -59,6 +43,40 @@ def main():
                 print(f"  {p}")
     print(f"{len(langs) - bad} of {len(langs)} languages are fine")
     sys.exit(1 if bad else 0)
+
+
+def check(folder, lang):
+    """The problems with one language's file in `folder`, named by file."""
+    en = json.loads((folder / "en.json").read_text("utf-8"))
+    name = (folder / f"{lang}.json").relative_to(CONTENT)
+    try:
+        t = json.loads((folder / f"{lang}.json").read_text("utf-8"))
+    except FileNotFoundError:
+        return [f"{name} is missing"]
+    problems = []
+    if missing := [k for k in en if k not in t]:
+        problems.append(f"missing keys {missing}")
+    if extra := [k for k in t if k not in en]:
+        problems.append(f"unknown keys {extra}")
+    for k, v in t.items():
+        if k not in en:
+            continue
+        if not v.strip():
+            problems.append(f"{k} is empty")
+        elif v == en[k] and not SAME_OK.match(v) and v not in SAME_WORDS:
+            problems.append(f"{k} is still English")
+        # `code` samples are typed as they are, in every language.
+        for code in re.findall(r"`[^`]+`", en[k]):
+            if code not in v:
+                problems.append(f"{k} lost {code}")
+        for word in KEEP:
+            if word in en[k] and not any(n in v for n in [word, *ALSO.get(word, [])]):
+                problems.append(f"{k} lost {word!r}")
+        if k.endswith("meta_title") and len(v) > TITLE_MAX:
+            problems.append(f"{k} is {len(v)} characters, over {TITLE_MAX}")
+        if k.endswith("meta_description") and len(v) > DESCRIPTION_MAX:
+            problems.append(f"{k} is {len(v)} characters, over {DESCRIPTION_MAX}")
+    return [f"{name}: {p}" for p in problems]
 
 
 if __name__ == "__main__":

@@ -351,6 +351,7 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 .platform-icon svg { width: 26px; height: 26px; }
 .p-text { grid-area: text; min-width: 0; }
 .p-text h3 { font-size: 1.25rem; }
+.p-text h3 a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 .p-text p { color: var(--ink-2); font-size: .94rem; margin-top: 2px; }
 .p-act { grid-area: act; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .p-act .btn { width: 100%; }
@@ -458,6 +459,66 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 .doc li::before { content: "-"; position: absolute; inset-inline-start: 0; font-family: var(--mono); color: color-mix(in srgb, var(--primary) 60%, transparent); }
 .doc strong { font-weight: 700; }
 
+/* Pages beyond the landing (Washi for Windows, an alternative to …): the
+   same hero, one column, the screenshot below the buttons. */
+.sub-hero { padding-bottom: 0; }
+.sub-hero h1 { max-width: 14em; }
+.crumbs { font-size: .92rem; color: rgb(255 255 255 / .75); margin-bottom: 22px; }
+.crumbs a { color: #fff; font-weight: 650; }
+.sub-art { display: block; margin: clamp(44px, 6vw, 72px) auto -2px; max-width: 980px; }
+.sub-art.shot.tablet {
+  max-width: 860px; aspect-ratio: 16 / 9; border-bottom: 0;
+  border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: 0 40px 80px -30px rgb(10 5 60 / .65);
+}
+.sub-art.shot.tablet img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.sub-art img { width: 100%; }
+picture.sub-art img { filter: drop-shadow(0 30px 60px rgb(0 0 0 / .45)); }
+.points .all-card p { color: var(--ink-2); font-size: .98rem; line-height: 1.55; }
+.points .all-card h3 { margin-bottom: 8px; }
+
+/* Install steps: a numbered list, because it is one. */
+.steps { list-style: none; counter-reset: step; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; }
+.steps li {
+  counter-increment: step; position: relative; padding: 18px 22px 18px 64px;
+  background: var(--surface-1); border-radius: 24px; line-height: 1.55;
+}
+[dir="rtl"] .steps li { padding: 18px 64px 18px 22px; }
+.steps li::before {
+  content: counter(step); position: absolute; inset-inline-start: 18px; top: 16px;
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary-c); color: var(--on-primary-c); font: 700 .95rem var(--round);
+}
+.steps code, .faq code, .points code {
+  font: .86em var(--mono); padding: 1px 6px; border-radius: 6px; background: var(--paper);
+  color: var(--ink); white-space: nowrap;
+}
+.req { margin-top: 20px; color: var(--ink-2); }
+.req b { color: var(--ink); font-weight: 650; }
+
+/* Comparison: a plain table on a tonal sheet; Washi's column is lit. */
+.table-wrap { margin-top: 36px; overflow-x: auto; border-radius: 32px; background: var(--surface-1); padding: 8px; }
+.compare table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 560px; }
+.compare :is(th, td) { padding: 14px 18px; text-align: start; vertical-align: top; line-height: 1.45; }
+.compare thead th { font: 750 1.1rem var(--round); }
+.compare tbody th { font-weight: 600; color: var(--ink-2); width: 26%; }
+.compare tbody tr + tr :is(th, td) { border-top: 1px solid var(--line); }
+.compare :is(td, th):nth-child(2) { background: var(--primary-c); color: var(--on-primary-c); }
+.compare thead th:nth-child(2) { border-start-start-radius: 22px; border-start-end-radius: 22px; }
+.compare tbody tr:last-child td:nth-child(2) { border-end-start-radius: 22px; border-end-end-radius: 22px; }
+.better { margin-top: 16px; padding: 26px 28px; border-radius: 32px; background: var(--pencil-c); color: var(--on-pencil-c); max-width: 780px; }
+.better h3 { font-size: 1.2rem; margin-bottom: 8px; }
+
+/* More pages: tonal pills. */
+.more { padding-top: 0; }
+.more-links { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.more-links a {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  background: var(--tonal); color: var(--on-tonal); font-weight: 650; text-decoration: none;
+  transition: scale .5s var(--bounce);
+}
+.more-links a:active { scale: .95; }
+.foot-pages { margin-top: 14px; }
+
 /* Narrow screens */
 @media (max-width: 1000px) {
   .feature-grid { grid-template-columns: repeat(3, 1fr); }
@@ -489,6 +550,9 @@ section { padding-block: clamp(56px, 8vw, 104px); }
   .tasks li:first-child { border-start-start-radius: 26px !important; border-start-end-radius: 26px !important; }
   .tasks li:last-child { border-end-start-radius: 26px !important; border-end-end-radius: 26px !important; }
   .faq details { padding-inline: 20px; }
+  .steps li { padding: 16px 18px 16px 58px; }
+  [dir="rtl"] .steps li { padding: 16px 58px 16px 18px; }
+  .table-wrap { border-radius: 26px; padding: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

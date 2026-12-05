@@ -23,7 +23,7 @@
       <a href="{{repo}}">{{nav_source}}</a>
     </nav>
     <details class="langs">
-      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.3-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h3c.3 1.3.8 2.5 1.3 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.6C8.9 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.5-1.1 1-2.3 1.3-3.6h3a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg><span class="sr-only">{{nav_language}}: </span><span>{{current_language}}</span></summary>
+      <summary>{{icon_globe}}<span class="sr-only">{{nav_language}}: </span><span>{{current_language}}</span></summary>
       <ul>{{languages}}</ul>
     </details>
   </div>
@@ -93,7 +93,7 @@
       <div class="platforms">
         <div class="platform" data-row="mac">
           <div class="platform-icon">{{icon_apple}}</div>
-          <div class="p-text"><h3>macOS</h3><p>{{platform_mac_req}}</p></div>
+          <div class="p-text"><h3><a href="mac/">macOS</a></h3><p>{{platform_mac_req}}</p></div>
           <div class="p-act">{{btn_mac}}</div>
           <div class="p-more">
             <p class="brew-hint">{{brew_hint}}</p>
@@ -102,12 +102,12 @@
         </div>
         <div class="platform" data-row="windows">
           <div class="platform-icon">{{icon_windows}}</div>
-          <div class="p-text"><h3>Windows</h3><p>{{platform_windows_req}}</p></div>
+          <div class="p-text"><h3><a href="windows/">Windows</a></h3><p>{{platform_windows_req}}</p></div>
           <div class="p-act">{{btn_windows}}</div>
         </div>
         <div class="platform" data-row="linux">
           <div class="platform-icon">{{icon_linux}}</div>
-          <div class="p-text"><h3>Linux</h3><p>{{platform_linux_req}}</p></div>
+          <div class="p-text"><h3><a href="linux/">Linux</a></h3><p>{{platform_linux_req}}</p></div>
           <div class="p-act">{{btn_linux}}{{linux_arm_link}}</div>
         </div>
         <div class="platform" data-row="ios">
@@ -149,6 +149,7 @@
   <div class="wrap">
     <ul class="foot-langs">{{languages}}</ul>
     <ul class="fine"><li class="fine-brand"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="20" height="20" loading="lazy"> Washi</li><li><a href="{{license_url}}">{{footer_license}}</a></li><li><a href="{{prefix}}privacy/">{{footer_privacy}}</a></li><li><a href="{{repo}}">GitHub</a></li></ul>
+    <ul class="fine foot-pages">{{page_links}}</ul>
   </div>
 </footer>
 <script src="{{prefix}}menu.js" defer></script>
