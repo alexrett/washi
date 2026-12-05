@@ -24,4 +24,4 @@ These work as they are: open and save panels, drag and drop, opening from Finder
 
 ## Meanwhile
 
-The iPad build is marked as able to run on Apple Silicon Macs, so the iPad app can show up in the Mac App Store. Turn it off in App Store Connect → Pricing and Availability → "iPhone and iPad Apps on Apple Silicon Macs" if it should not.
+The iPad build could also run on Apple Silicon Macs from the Mac App Store. That is turned off (App Store Connect → Pricing and Availability → "iPhone and iPad Apps on Apple Silicon Macs", 2026-12-05): its touch UI is not the Mac app.
