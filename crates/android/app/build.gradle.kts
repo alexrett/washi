@@ -38,7 +38,12 @@ android {
     // strip the library and take out its symbols, and on its own it looks
     // only for its default version, which a CI runner may not have (the
     // bundle then shipped the 160 MB unstripped library and no symbols).
-    System.getenv("ANDROID_NDK_HOME")?.takeIf { it.isNotBlank() }?.let { ndkPath = it }
+    // ndkVersion must name the same NDK, or Gradle skips both.
+    System.getenv("ANDROID_NDK_HOME")?.takeIf { it.isNotBlank() }?.let { ndk ->
+        ndkPath = ndk
+        ndkVersion = file("$ndk/source.properties").readLines()
+            .first { it.startsWith("Pkg.Revision") }.substringAfter("=").trim()
+    }
 
     defaultConfig {
         applicationId = "dev.malikov.washi"
