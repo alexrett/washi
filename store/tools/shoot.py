@@ -11,7 +11,7 @@ the app and saves a screenshot.
 DEVICE is ios-phone, ios-tablet, android-phone or android-tablet. Without
 languages it shoots every folder in store/content. The app must be built
 (scripts/ios-sim.sh, scripts/android.sh); the simulator or emulator must run.
-Shots go to target/store/raw/DEVICE/LANG/NN-scene.png.
+Shots go to store/out/raw/DEVICE/LANG/NN-scene.png.
 """
 
 import json
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "store" / "content"
-OUT = ROOT / "target" / "store" / "raw"
+OUT = ROOT / "store" / "out" / "raw"
 BUNDLE_IOS = "dev.malikov.washi.mobile"
 PACKAGE = "dev.malikov.washi"
 ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")

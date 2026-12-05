@@ -5,9 +5,9 @@ Google Play's feature graphic.
 
     store/tools/frame.py [LANG ...]
 
-Writes target/store/final/DEVICE/LANG/NN-scene.jpg (DEVICE includes mac,
+Writes store/out/final/DEVICE/LANG/NN-scene.jpg (DEVICE includes mac,
 from store/tools/shoot_mac.py) and
-target/store/final/play-feature/LANG.jpg.
+store/out/final/play-feature/LANG.jpg.
 """
 
 import json
@@ -18,8 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "store" / "content"
-RAW = ROOT / "target" / "store" / "raw"
-FINAL = ROOT / "target" / "store" / "final"
+RAW = ROOT / "store" / "out" / "raw"
+FINAL = ROOT / "store" / "out" / "final"
 TOOL = ROOT / "target" / "store" / "compose"
 ICON = ROOT / "crates" / "mobile" / "ios" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
 

@@ -13,7 +13,7 @@ captured (2880×1800 on a Retina screen, transparent corners, no shadow).
 Without languages it shoots every folder in store/content. `SCENES=math,dark`
 limits a run. The app comes from /Applications/Washi.app unless WASHI_APP
 names another binary. Each window shows on screen for a few seconds.
-Shots go to target/store/raw/mac/LANG/NN-scene.png.
+Shots go to store/out/raw/mac/LANG/NN-scene.png.
 """
 
 import json
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "store" / "content"
-OUT = ROOT / "target" / "store" / "raw" / "mac"
+OUT = ROOT / "store" / "out" / "raw" / "mac"
 APP = os.environ.get("WASHI_APP", "/Applications/Washi.app/Contents/MacOS/washi")
 WINDOW_ID = ROOT / "target" / "store" / "window_id"
 L10N = ROOT / "crates" / "l10n" / "locales"

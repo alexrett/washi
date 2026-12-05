@@ -5,8 +5,8 @@ read, so they can be pasted by hand or uploaded.
 
     store/tools/export_texts.py
 
-Writes target/store/final/texts/app-store/<locale>/*.txt and
-target/store/final/texts/play/<locale>/*.txt.
+Writes store/out/final/texts/app-store/<locale>/*.txt and
+store/out/final/texts/play/<locale>/*.txt.
 """
 
 import json
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "store" / "content"
-OUT = ROOT / "target" / "store" / "final" / "texts"
+OUT = ROOT / "store" / "out" / "final" / "texts"
 
 # Washi's language → App Store Connect locales. Spanish, French and English
 # fill their regional variants too.

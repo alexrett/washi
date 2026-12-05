@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Build the Washi landing page in every language.
 
-    site/build.py [--out target/site]
+    site/build.py [--out target/site] [--images] [LANG ...]
 
 Reads `site/content/<lang>.json` (the landing's own strings) and
 `store/content/<lang>/store.json` (store captions and taglines, so the two
 read the same), fills `site/template.html`, and writes `/index.html`
-(English) plus `/<lang>/index.html`. Screenshots come from the store
-pipeline's raw shots (`target/store/raw/`), scaled down with `sips`; a
-language without shots uses the English ones. Every link is relative, so the
-site works from any path (GitHub Pages project site or a domain of its own).
+(English) plus `/<lang>/index.html`. Every link is relative, so the site
+works from any path (GitHub Pages project site or a domain of its own).
+
+Screenshots are the scaled copies in `site/img/<lang>/`, which are in git, so
+the site builds anywhere (CI included) with no store pipeline. `--images`
+remakes them from the store pipeline's raw shots (`store/out/raw/`) with
+`sips`; run it after reshooting. A language without shots uses the English
+ones.
 """
 
 import argparse
@@ -23,7 +27,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-RAW = ROOT / "target/store/raw"
+RAW = ROOT / "store/out/raw"
+# Rebuild site/img from RAW (set by --images).
+REFRESH = False
 
 # Same order and names as crates/l10n/src/lib.rs.
 LANGUAGES = [
@@ -94,17 +100,26 @@ def esc(s):
 
 
 def shot(device, name, lang, out):
-    """Scale a raw shot to the site's size; return its URL relative to the site root."""
+    """The site's copy of a screenshot; returns its URL relative to the site root.
+
+    With --images it is made from the raw shot; otherwise the copy already in
+    site/img is used."""
+    # Mac windows keep their transparent corners, so they stay PNG.
+    fmt = "png" if device == "mac" else "jpeg"
+    ext = "png" if fmt == "png" else "jpg"
+    rel = lambda code: f"img/{code}/{device}-{name}.{ext}"  # noqa: E731
+    if not REFRESH:
+        for code in (lang, "en"):
+            if (SITE / rel(code)).exists():
+                return rel(code)
+        sys.exit(f"missing site/{rel(lang)}; run site/build.py --images")
     src = RAW / device / lang / f"{name}.png"
     if not src.exists():
         lang = "en"
         src = RAW / device / lang / f"{name}.png"
     if not src.exists():
         sys.exit(f"missing screenshot {src}; run store/tools/shoot.py or shoot_mac.py first")
-    # Mac windows keep their transparent corners, so they stay PNG.
-    fmt = "png" if device == "mac" else "jpeg"
-    rel = f"img/{lang}/{device}-{name}.{'png' if fmt == 'png' else 'jpg'}"
-    dst = out / rel
+    dst = SITE / rel(lang)
     if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
         dst.parent.mkdir(parents=True, exist_ok=True)
         opts = [] if fmt == "png" else ["-s", "formatOptions", "82"]
@@ -112,7 +127,7 @@ def shot(device, name, lang, out):
             ["sips", "-s", "format", fmt, *opts,
              "--resampleWidth", str(WIDTH[device]), str(src), "--out", str(dst)],
             check=True, capture_output=True)
-    return rel
+    return rel(lang)
 
 
 def load(lang):
@@ -259,8 +274,11 @@ REDIRECT = """<script>
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "target/site"))
+    ap.add_argument("--images", action="store_true", help="remake site/img from store/out/raw")
     ap.add_argument("langs", nargs="*")
     args = ap.parse_args()
+    global REFRESH
+    REFRESH = args.images
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -280,6 +298,8 @@ def main():
             continue
         render(code, template, out, en)
         built.append(code)
+    # The pages point at img/<lang>/…: ship site/img as it is now.
+    shutil.copytree(SITE / "img", out / "img", dirs_exist_ok=True)
     print(f"built {len(built)} languages into {out}")
 
 
