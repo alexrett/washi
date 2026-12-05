@@ -209,7 +209,7 @@ def render(lang, template, out, en):
             f'<a class="btn store beta" href="#android-test" data-kind="play">{ICONS["play"]}'
             f'<span><small>{esc(t["beta_top"])}</small><b>Google Play</b></span></a>')
         beta = (
-            f'<div class="beta" id="android-test"><h4>{esc(t["beta_title"])}</h4>'
+            f'<div class="play-test" id="android-test"><h4>{esc(t["beta_title"])}</h4>'
             f'<p>{esc(t["beta_text"])}</p><ol>'
             f'<li><a href="{esc(LINKS["play_group"])}">{esc(t["beta_step1"])}</a> '
             f'<code dir="ltr">{esc(PLAY_GROUP)}</code></li>'
@@ -220,8 +220,8 @@ def render(lang, template, out, en):
     for i, (key, title_key, device, name) in enumerate(FEATURES):
         features.append(
             f'<article class="feature">'
-            f'<div class="shot phone"><img src="{src(shot(device, name, lang, out))}" '
-            f'alt="{esc(title(title_key))}" loading="lazy" width="640" height="1391"></div>'
+            f'<div class="stage"><div class="shot phone"><img src="{src(shot(device, name, lang, out))}" '
+            f'alt="{esc(title(title_key))}" loading="lazy" width="640" height="1391"></div></div>'
             f'<h3>{esc(title(title_key))}</h3><p>{esc(t["feat_" + key])}</p></article>')
 
     def rich(text):
@@ -233,12 +233,14 @@ def render(lang, template, out, en):
 
     all_cards = "".join(
         f'<article class="all-card">'
-        f'<header>{ICONS[icon]}<h3>{esc(t[f"all_{g}_title"])}</h3>{tag(card_tag)}</header>'
+        f'<span class="shape" aria-hidden="true">{ICONS[icon]}</span>'
+        f'<h3>{esc(t[f"all_{g}_title"])}{tag(card_tag)}</h3>'
         f'<ul>' + "".join(f'<li>{rich(t[f"all_{g}_{n}"])}{tag(item_tag)}</li>' for n, item_tag in items.items())
         + '</ul></article>'
         for g, icon, card_tag, items in ALL)
 
-    ribbon = "".join(f"<li>{ICONS['check']}{esc(t['ribbon_' + k])}</li>"
+    # Drawn as a Markdown task list: every box is ticked.
+    ribbon = "".join(f'<li><span class="box" aria-hidden="true"></span>{esc(t["ribbon_" + k])}</li>'
                      for k in ["free", "open", "account", "tracking"])
 
     faq = "".join(
