@@ -73,13 +73,13 @@ pub fn to_html(markdown: &str, options: &Options) -> String {
         .as_deref()
         .map(|f| format!("\"{}\", ", f.replace('"', "")))
         .unwrap_or_default()
-        + "-apple-system, BlinkMacSystemFont, \"Helvetica Neue\", Arial, sans-serif";
+        + "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif";
     let mono = options
         .mono_font_family
         .as_deref()
         .map(|f| format!("\"{}\", ", f.replace('"', "")))
         .unwrap_or_default()
-        + "ui-monospace, Menlo, monospace";
+        + "ui-monospace, Menlo, Consolas, \"DejaVu Sans Mono\", monospace";
     let style = STYLE.replace("MONO", &mono).replace("FONT", &font);
     format!(
         "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{}</title>\n<style>{style}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n",

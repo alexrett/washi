@@ -51,9 +51,13 @@ struct Writer<'a> {
 
 pub fn to_docx(markdown: &str, options: &Options) -> Result<Vec<u8>, String> {
     let root = parse(markdown);
-    // Arial is on every Mac and PC that opens the file.
+    // Arial is on every Mac and PC that opens the file; Consolas comes
+    // with Windows and with Office on a Mac.
     let font = options.font_family.clone().unwrap_or_else(|| "Arial".into());
-    let mono = options.mono_font_family.clone().unwrap_or_else(|| "Menlo".into());
+    let mono = options
+        .mono_font_family
+        .clone()
+        .unwrap_or_else(|| if cfg!(target_os = "macos") { "Menlo" } else { "Consolas" }.into());
     let mut writer = Writer {
         docx: base_document(&font, &mono),
         options,

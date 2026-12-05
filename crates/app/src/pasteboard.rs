@@ -1,6 +1,7 @@
-//! The macOS pasteboard's rich flavors, which GPUI's clipboard (plain text,
-//! images, file paths) does not expose: read HTML (or RTF, converted to
-//! HTML by AppKit) for rich paste, and add HTML to our own copies.
+//! The clipboard's rich flavors, which GPUI's clipboard (plain text,
+//! images, file paths) does not expose: read HTML (or, on macOS, RTF
+//! converted to HTML by AppKit) for rich paste, and add HTML to our own
+//! copies.
 
 #[cfg(target_os = "macos")]
 mod imp {
@@ -45,7 +46,65 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+/// Windows' clipboard has HTML as "HTML Format" (CF_HTML: the markup
+/// behind a header of byte offsets).
+#[cfg(windows)]
+mod imp {
+    pub fn read_html() -> Option<String> {
+        let _open = clipboard_win::Clipboard::new_attempts(10).ok()?;
+        let format = clipboard_win::register_format("HTML Format")?;
+        let mut out = Vec::new();
+        clipboard_win::raw::get_html(format.get(), &mut out).ok()?;
+        String::from_utf8(out).ok().filter(|html| !html.trim().is_empty())
+    }
+
+    pub fn read_rtf_as_html() -> Option<String> {
+        None
+    }
+
+    /// Add HTML beside the plain text (and the editor's own markers) that
+    /// GPUI has just put on the clipboard, without clearing them.
+    pub fn add_html(html: &str) {
+        let Ok(_open) = clipboard_win::Clipboard::new_attempts(10) else { return };
+        if let Some(format) = clipboard_win::register_format("HTML Format") {
+            let _ = clipboard_win::raw::set_without_clear(format.get(), cf_html(html).as_bytes());
+        }
+    }
+
+    /// `fragment` wrapped as CF_HTML; the offsets count bytes of the whole.
+    pub(super) fn cf_html(fragment: &str) -> String {
+        const HEADER: &str =
+            "Version:0.9\r\nStartHTML:0000000000\r\nEndHTML:0000000000\r\nStartFragment:0000000000\r\nEndFragment:0000000000\r\n";
+        const BEFORE: &str = "<html><body>\r\n<!--StartFragment-->";
+        const AFTER: &str = "<!--EndFragment-->\r\n</body></html>";
+        let start_html = HEADER.len();
+        let start_fragment = start_html + BEFORE.len();
+        let end_fragment = start_fragment + fragment.len();
+        let end_html = end_fragment + AFTER.len();
+        format!(
+            "Version:0.9\r\nStartHTML:{start_html:010}\r\nEndHTML:{end_html:010}\r\nStartFragment:{start_fragment:010}\r\nEndFragment:{end_fragment:010}\r\n{BEFORE}{fragment}{AFTER}"
+        )
+    }
+}
+
+/// On Linux the HTML of a copy in another app is read through arboard
+/// (X11, or Wayland where the compositor offers data control). Our own
+/// copies stay plain Markdown: the clipboard is GPUI's selection, and
+/// taking it over for HTML would drop the text it holds.
+#[cfg(target_os = "linux")]
+mod imp {
+    pub fn read_html() -> Option<String> {
+        arboard::Clipboard::new().ok()?.get().html().ok().filter(|html| !html.trim().is_empty())
+    }
+
+    pub fn read_rtf_as_html() -> Option<String> {
+        None
+    }
+
+    pub fn add_html(_html: &str) {}
+}
+
+#[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
 mod imp {
     pub fn read_html() -> Option<String> {
         None
@@ -57,3 +116,18 @@ mod imp {
 }
 
 pub use imp::{add_html, read_html, read_rtf_as_html};
+
+#[cfg(all(test, windows))]
+mod tests {
+    #[test]
+    fn cf_html_offsets_point_at_the_fragment() {
+        let wrapped = super::imp::cf_html("<b>жирный</b>");
+        let offset = |name: &str| -> usize {
+            let at = wrapped.find(name).unwrap() + name.len();
+            wrapped[at..at + 10].parse().unwrap()
+        };
+        assert_eq!(&wrapped[offset("StartFragment:")..offset("EndFragment:")], "<b>жирный</b>");
+        assert!(wrapped[offset("StartHTML:")..].starts_with("<html>"));
+        assert_eq!(offset("EndHTML:"), wrapped.len());
+    }
+}

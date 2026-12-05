@@ -390,7 +390,7 @@ impl Render for Inspector {
                             .border_color(theme.border)
                             .px(px(6.))
                             .py(px(4.))
-                            .font_family("Menlo")
+                            .font_family(theme.mono_font_family.clone())
                             .child(Textarea::new(&self.source).appearance(false).text_size(px(12.))),
                     )
                     .child(

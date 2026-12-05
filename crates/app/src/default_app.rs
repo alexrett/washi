@@ -2,7 +2,9 @@
 //! it so with one click (a banner in the window, a row in Settings).
 //!
 //! Only the release app (bundle id `dev.malikov.washi`) takes part: the dev
-//! build declares no document types, and `cargo run` has no bundle.
+//! build declares no document types, and `cargo run` has no bundle. On
+//! Linux it is `xdg-mime` with Washi's menu entry; Windows lets no app make
+//! itself the default.
 
 use gpui_kit::*;
 
@@ -41,7 +43,7 @@ pub fn get(cx: &App) -> &DefaultApp {
     cx.global::<DefaultApp>()
 }
 
-/// Ask macOS to open Markdown files with this app.
+/// Ask the system to open Markdown files with this app.
 pub fn make_default(cx: &mut App) {
     if !imp::available() || cx.global::<DefaultApp>().busy {
         return;
@@ -53,7 +55,7 @@ pub fn make_default(cx: &mut App) {
         let _ = tx.send(result);
     }));
     cx.spawn(async move |cx| {
-        let result = rx.await.unwrap_or_else(|_| Err("no answer from macOS".into()));
+        let result = rx.await.unwrap_or_else(|_| Err("no answer from the system".into()));
         cx.update(|cx| {
             let state = cx.global_mut::<DefaultApp>();
             state.busy = false;
@@ -131,7 +133,60 @@ mod imp {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+/// Linux: through `xdg-mime`, once Washi's menu entry is installed
+/// (`install.sh` puts `dev.malikov.washi.desktop` in place).
+#[cfg(target_os = "linux")]
+mod imp {
+    use std::path::PathBuf;
+    use std::process::Command;
+
+    const DESKTOP: &str = "dev.malikov.washi.desktop";
+    const TYPES: [&str; 2] = ["text/markdown", "text/x-markdown"];
+
+    fn application_dirs() -> Vec<PathBuf> {
+        let data_home = std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")));
+        let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
+        data_home
+            .into_iter()
+            .chain(data_dirs.split(':').filter(|d| !d.is_empty()).map(PathBuf::from))
+            .map(|d| d.join("applications"))
+            .collect()
+    }
+
+    pub fn available() -> bool {
+        application_dirs().iter().any(|d| d.join(DESKTOP).is_file())
+            && Command::new("xdg-mime").arg("--version").output().is_ok_and(|o| o.status.success())
+    }
+
+    pub fn is_default() -> bool {
+        Command::new("xdg-mime")
+            .args(["query", "default", TYPES[0]])
+            .output()
+            .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == DESKTOP)
+    }
+
+    pub fn make_default(done: Box<dyn FnOnce(Result<(), String>) + Send>) {
+        std::thread::spawn(move || {
+            let result = Command::new("xdg-mime")
+                .args(["default", DESKTOP])
+                .args(TYPES)
+                .output()
+                .map_err(|e| e.to_string())
+                .and_then(|o| {
+                    if o.status.success() {
+                        Ok(())
+                    } else {
+                        Err(String::from_utf8_lossy(&o.stderr).trim().to_string())
+                    }
+                });
+            done(result);
+        });
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 mod imp {
     pub fn available() -> bool {
         false
