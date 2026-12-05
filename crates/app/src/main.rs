@@ -1,5 +1,8 @@
 //! Washi: a native WYSIWYG Markdown editor.
 
+// No console window behind the app on Windows (debug builds keep it for logs).
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 // GPUI macros expand to `gpui::...` paths; resolve them through the Kit.
 extern crate gpui_kit as gpui;
 
@@ -230,14 +233,16 @@ fn main() {
         };
         let options = WindowOptions {
             window_bounds: Some(window_bounds),
-            // No system title bar: the workspace draws its own top bar with
-            // the traffic lights in it, and moves the window itself.
+            // No system title bar on macOS: the workspace draws its own top
+            // bar with the traffic lights in it, and moves the window itself.
+            // Linux and Windows keep the system's (with its window buttons)
+            // until Washi draws its own there too.
             titlebar: Some(TitlebarOptions {
-                title: None,
-                appears_transparent: true,
-                traffic_light_position: Some(point(px(14.), px(13.))),
+                title: (!cfg!(target_os = "macos")).then(|| APP_NAME.into()),
+                appears_transparent: cfg!(target_os = "macos"),
+                traffic_light_position: cfg!(target_os = "macos").then(|| point(px(14.), px(13.))),
             }),
-            app_owns_titlebar_drag: true,
+            app_owns_titlebar_drag: cfg!(target_os = "macos"),
             window_min_size: Some(size(px(480.), px(320.))),
             ..Default::default()
         };

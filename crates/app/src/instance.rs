@@ -2,19 +2,26 @@
 //! the Dock icon arrive through `application:openURLs:` (macOS already
 //! routes them to the running app). A second launch from a terminal or a
 //! script would fight the first over the session, so it hands its paths to
-//! the running app over a Unix socket and exits.
+//! the running app and exits: over a Unix socket, or on Windows (where the
+//! Explorer starts a new process for every file opened) over a loopback TCP
+//! port whose number and secret sit in a file only this user can read.
 
 use std::io::{Read as _, Write as _};
-use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 
 use futures::channel::mpsc::UnboundedSender;
 
+#[cfg(unix)]
+use std::os::unix::net::{UnixListener as Listener, UnixStream as Stream};
+#[cfg(not(unix))]
+use std::net::{TcpListener as Listener, TcpStream as Stream};
+
 /// Files (or folders) to open; an empty batch just brings the app forward.
 pub type Batch = Vec<PathBuf>;
 
-/// The socket of the app that owns `data_dir`. Kept in the temp folder:
-/// socket paths are limited to ~100 bytes.
+/// The socket (Unix) or port file (Windows) of the app that owns
+/// `data_dir`. Kept in the temp folder: socket paths are limited to ~100
+/// bytes.
 fn socket_path(data_dir: &Path) -> PathBuf {
     // FNV-1a: stable across builds, unlike std's hasher.
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
@@ -22,30 +29,78 @@ fn socket_path(data_dir: &Path) -> PathBuf {
         hash ^= u64::from(*byte);
         hash = hash.wrapping_mul(0x0100_0000_01b3);
     }
-    std::env::temp_dir().join(format!("{}-{hash:016x}.sock", crate::APP_ID))
+    let ext = if cfg!(unix) { "sock" } else { "port" };
+    std::env::temp_dir().join(format!("{}-{hash:016x}.{ext}", crate::APP_ID))
+}
+
+/// The running app: its listener, and on Windows the secret a later launch
+/// must send first.
+pub struct Server {
+    listener: Listener,
+    secret: String,
 }
 
 pub enum Claim {
-    /// This is the running app; the listener (if the socket could be made)
-    /// takes later launches.
-    Primary(Option<UnixListener>),
+    /// This is the running app; the listener (if it could be made) takes
+    /// later launches.
+    Primary(Option<Server>),
     /// The paths went to the app already running; exit.
     HandedOver,
+}
+
+#[cfg(unix)]
+fn connect(socket: &Path) -> Option<(Stream, String)> {
+    Some((Stream::connect(socket).ok()?, String::new()))
+}
+
+#[cfg(unix)]
+fn bind(socket: &Path) -> std::io::Result<Server> {
+    // Nobody answers: a socket left behind by a crash.
+    let _ = std::fs::remove_file(socket);
+    Ok(Server { listener: Listener::bind(socket)?, secret: String::new() })
+}
+
+/// `<port> <secret>` from the port file.
+#[cfg(not(unix))]
+fn connect(file: &Path) -> Option<(Stream, String)> {
+    let text = std::fs::read_to_string(file).ok()?;
+    let (port, secret) = text.trim().split_once(' ')?;
+    let port: u16 = port.parse().ok()?;
+    let stream = Stream::connect_timeout(&([127, 0, 0, 1], port).into(), std::time::Duration::from_millis(500)).ok()?;
+    Some((stream, secret.to_string()))
+}
+
+#[cfg(not(unix))]
+fn bind(file: &Path) -> std::io::Result<Server> {
+    use std::hash::{BuildHasher as _, Hasher as _};
+    let listener = Listener::bind(("127.0.0.1", 0))?;
+    let port = listener.local_addr()?.port();
+    // Two random 64-bit values from std's per-process random hash keys.
+    let random = || {
+        let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+        hasher.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos());
+        hasher.finish()
+    };
+    let secret = format!("{:016x}{:016x}", random(), random());
+    note_core::fsio::write_atomic(file, format!("{port} {secret}").as_bytes())?;
+    Ok(Server { listener, secret })
 }
 
 /// Become the running app, or hand `paths` to the one already running.
 pub fn claim(data_dir: &Path, paths: &[PathBuf]) -> Claim {
     let socket = socket_path(data_dir);
-    if let Ok(mut stream) = UnixStream::connect(&socket) {
-        let message: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    if let Some((mut stream, secret)) = connect(&socket) {
+        let mut message: Vec<String> = Vec::new();
+        if !secret.is_empty() {
+            message.push(secret);
+        }
+        message.extend(paths.iter().map(|p| p.to_string_lossy().into_owned()));
         if stream.write_all(message.join("\n").as_bytes()).is_ok() {
             return Claim::HandedOver;
         }
     }
-    // Nobody answers: a socket left behind by a crash.
-    let _ = std::fs::remove_file(&socket);
-    match UnixListener::bind(&socket) {
-        Ok(listener) => Claim::Primary(Some(listener)),
+    match bind(&socket) {
+        Ok(server) => Claim::Primary(Some(server)),
         Err(e) => {
             // Still run; only the hand-over is lost.
             eprintln!("washi: cannot listen on {}: {e}", socket.display());
@@ -55,17 +110,22 @@ pub fn claim(data_dir: &Path, paths: &[PathBuf]) -> Claim {
 }
 
 /// Serve later launches: each connection is one batch.
-pub fn listen(listener: UnixListener, tx: UnboundedSender<Batch>) {
+pub fn listen(server: Server, tx: UnboundedSender<Batch>) {
     std::thread::Builder::new()
         .name("instance".into())
         .spawn(move || {
-            for stream in listener.incoming() {
+            for stream in server.listener.incoming() {
                 let Ok(mut stream) = stream else { continue };
                 let mut message = String::new();
                 if stream.read_to_string(&mut message).is_err() {
                     continue;
                 }
-                let batch = message.lines().filter(|l| !l.is_empty()).map(PathBuf::from).collect();
+                let mut lines = message.lines();
+                // A connection without the secret isn't a Washi launch.
+                if !server.secret.is_empty() && lines.next() != Some(server.secret.as_str()) {
+                    continue;
+                }
+                let batch = lines.filter(|l| !l.is_empty()).map(PathBuf::from).collect();
                 if tx.unbounded_send(batch).is_err() {
                     break;
                 }

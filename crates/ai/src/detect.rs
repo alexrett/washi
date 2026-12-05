@@ -2,6 +2,7 @@
 //! ask the user's login shell for theirs and add the usual install locations.
 
 use std::ffi::OsString;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -25,8 +26,10 @@ const WELL_KNOWN: &[&str] = &[
 
 const SYSTEM: &[&str] = &["/usr/bin", "/bin", "/usr/sbin", "/sbin"];
 
+#[cfg(not(windows))]
 const SHELL_TIMEOUT: Duration = Duration::from_secs(3);
 const OLLAMA_LIST_TIMEOUT: Duration = Duration::from_secs(5);
+#[cfg(not(windows))]
 const MARKER: &str = "__WASHI_PATH__";
 
 /// Finds the installed assistants: Claude, Codex, Gemini (each with the CLI's
@@ -84,7 +87,10 @@ fn search_dirs() -> &'static [PathBuf] {
 }
 
 fn compute_search_dirs() -> Vec<PathBuf> {
-    let home = std::env::var_os("HOME").map(PathBuf::from);
+    // Windows has no `HOME`; its home folder is `USERPROFILE`.
+    let home = std::env::var_os("HOME")
+        .or_else(|| if cfg!(windows) { std::env::var_os("USERPROFILE") } else { None })
+        .map(PathBuf::from);
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Some(path) = login_shell_path() {
         candidates.extend(std::env::split_paths(&path));
@@ -103,10 +109,13 @@ fn compute_search_dirs() -> Vec<PathBuf> {
         candidates.extend(std::env::split_paths(&path));
     }
     candidates.extend(SYSTEM.iter().map(PathBuf::from));
+    #[cfg(windows)]
+    candidates.extend(windows_dirs());
 
     let mut dirs: Vec<PathBuf> = Vec::new();
     for dir in candidates {
-        let usable = dir.is_absolute() && !dir.to_string_lossy().contains(':') && dir.is_dir();
+        // A ':' would split a Unix PATH; on Windows every absolute path has one.
+        let usable = dir.is_absolute() && (cfg!(windows) || !dir.to_string_lossy().contains(':')) && dir.is_dir();
         if usable && !dirs.contains(&dir) {
             dirs.push(dir);
         }
@@ -115,10 +124,32 @@ fn compute_search_dirs() -> Vec<PathBuf> {
 }
 
 /// `$SHELL -l -c 'printf …"$PATH"…'`, or `None` on any failure or timeout.
+#[cfg(windows)]
 fn login_shell_path() -> Option<String> {
+    // No login shell: a GUI app gets the user's full PATH from Windows.
+    None
+}
+
+/// Where Windows installers put the CLIs: npm's global `.cmd` shims and
+/// Ollama's per-user install.
+#[cfg(windows)]
+fn windows_dirs() -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(roaming) = std::env::var_os("APPDATA") {
+        dirs.push(PathBuf::from(roaming).join("npm"));
+    }
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        dirs.push(PathBuf::from(&local).join("Programs").join("Ollama"));
+    }
+    dirs
+}
+
+#[cfg(not(windows))]
+fn login_shell_path() -> Option<String> {
+    let fallback = if cfg!(target_os = "macos") { "/bin/zsh" } else { "/bin/sh" };
     let shell = std::env::var_os("SHELL")
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "/bin/zsh".into());
+        .unwrap_or_else(|| fallback.into());
     let mut command = Command::new(shell);
     command
         .arg("-l")
@@ -132,6 +163,7 @@ fn login_shell_path() -> Option<String> {
 }
 
 /// The text between the two markers (profile scripts may print around it).
+#[cfg(not(windows))]
 fn extract_marked(stdout: &str) -> Option<&str> {
     let start = stdout.find(MARKER)? + MARKER.len();
     let len = stdout[start..].find(MARKER)?;
@@ -160,17 +192,28 @@ fn nvm_bins(versions: &Path) -> Vec<PathBuf> {
 }
 
 fn find(name: &str) -> Option<PathBuf> {
-    search_dirs()
-        .iter()
-        .map(|dir| dir.join(name))
-        .find(|path| is_executable(path))
+    search_dirs().iter().find_map(|dir| {
+        if cfg!(windows) {
+            // `claude.exe`, or npm's `claude.cmd` shim.
+            ["exe", "cmd", "bat"].iter().map(|ext| dir.join(name).with_extension(ext)).find(|path| is_executable(path))
+        } else {
+            Some(dir.join(name)).filter(|path| is_executable(path))
+        }
+    })
 }
 
 /// A regular file (after following symlinks, so dangling links fail) with an
 /// executable bit.
+#[cfg(unix)]
 fn is_executable(path: &Path) -> bool {
     std::fs::metadata(path)
         .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+}
+
+/// Windows has no executable bit: [`find`] only asks for `.exe`/`.cmd`/`.bat`.
+#[cfg(not(unix))]
+fn is_executable(path: &Path) -> bool {
+    std::fs::metadata(path).is_ok_and(|meta| meta.is_file())
 }
 
 fn ollama_models(program: &Path) -> Vec<String> {
@@ -222,6 +265,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(windows))]
     fn extracts_path_between_markers() {
         let out = format!("Welcome!\n{MARKER}/a/bin:/b/bin{MARKER}\n");
         assert_eq!(extract_marked(&out), Some("/a/bin:/b/bin"));
@@ -230,6 +274,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn dangling_symlink_is_not_executable() {
         let dir = std::env::temp_dir().join(format!("washi-ai-detect-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();

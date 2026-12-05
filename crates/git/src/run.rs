@@ -114,7 +114,16 @@ fn find_git() -> Option<PathBuf> {
         PathBuf::from("/usr/local/bin/git"),
     ];
     if let Some(path) = env::var_os("PATH") {
-        candidates.extend(env::split_paths(&path).map(|dir| dir.join("git")));
+        let name = if cfg!(windows) { "git.exe" } else { "git" };
+        candidates.extend(env::split_paths(&path).map(|dir| dir.join(name)));
+    }
+    // Git for Windows, when its installer didn't put it on PATH.
+    #[cfg(windows)]
+    for var in ["ProgramFiles", "LOCALAPPDATA"] {
+        if let Some(root) = env::var_os(var) {
+            let programs = if var == "LOCALAPPDATA" { PathBuf::from(root).join("Programs") } else { PathBuf::from(root) };
+            candidates.push(programs.join("Git").join("cmd").join("git.exe"));
+        }
     }
     for candidate in candidates {
         if candidate != system && is_executable(&candidate) && works(&candidate) {
@@ -252,6 +261,12 @@ where
         // Own process group, so a timeout also kills ssh and hook children.
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
+    }
+    #[cfg(windows)]
+    {
+        // No console window flashing up for each git call.
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
 
     let mut child = cmd.spawn().map_err(|e| match e.kind() {

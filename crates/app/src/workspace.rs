@@ -2059,7 +2059,8 @@ impl Workspace {
     /// view buttons on the right.
     fn render_title_bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
-        let lights = if window.is_fullscreen() { px(8.) } else { TRAFFIC_LIGHTS_WIDTH };
+        // Elsewhere the system draws the title bar (and its buttons) above ours.
+        let lights = if window.is_fullscreen() || !cfg!(target_os = "macos") { px(8.) } else { TRAFFIC_LIGHTS_WIDTH };
         let source = self.active_doc().is_some_and(|d| d.read(cx).is_source_mode());
 
         let mut tabs = div()

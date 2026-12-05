@@ -3,7 +3,6 @@
 use std::cell::Cell;
 use std::ffi::OsString;
 use std::io::{ErrorKind, Read, Write};
-use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -25,10 +24,28 @@ const STDERR_KEEP: usize = 64 * 1024;
 const CLAUDE_TOOLS: &str = "Bash,BashOutput,KillShell,Edit,MultiEdit,Write,NotebookEdit,Read,Glob,Grep,LS,\
                             WebFetch,WebSearch,Task,TodoWrite,SlashCommand,Skill";
 
+#[cfg(unix)]
 unsafe extern "C" {
     fn kill(pid: i32, sig: i32) -> i32;
 }
+#[cfg(unix)]
 const SIGKILL: i32 = 9;
+
+/// Its own process group on Unix, so [`kill_tree`] reaches grandchildren; no
+/// console window flashing up on Windows.
+fn detach(command: &mut Command) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        command.process_group(0);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+}
 
 /// Asks `provider` and blocks until it answers.
 ///
@@ -211,8 +228,8 @@ fn attempt(
         .env("TERM", "dumb")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0);
+        .stderr(Stdio::piped());
+    detach(&mut command);
     for (key, value) in env {
         command.env(key, value);
     }
@@ -387,6 +404,7 @@ fn read_tail(mut reader: impl Read, keep: usize) -> Vec<u8> {
 
 /// Kills the child's whole process group (it was spawned as group leader).
 pub(crate) fn kill_tree(child: &mut Child) {
+    #[cfg(unix)]
     if let Ok(pid) = i32::try_from(child.id())
         && pid > 0
     {
@@ -394,6 +412,14 @@ pub(crate) fn kill_tree(child: &mut Child) {
         unsafe {
             kill(-pid, SIGKILL);
         }
+    }
+    #[cfg(windows)]
+    {
+        // npm's `.cmd` shims run node under cmd.exe: end the whole tree.
+        let mut taskkill = Command::new("taskkill");
+        taskkill.args(["/T", "/F", "/PID", &child.id().to_string()]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        detach(&mut taskkill);
+        let _ = taskkill.status();
     }
     let _ = child.kill();
 }
@@ -407,8 +433,8 @@ pub(crate) fn output_with_timeout(
     command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .process_group(0);
+        .stderr(Stdio::null());
+    detach(&mut command);
     let mut child = command.spawn().ok()?;
     let mut stdout = child.stdout.take()?;
     let (tx, rx) = mpsc::channel();
