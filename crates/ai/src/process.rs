@@ -488,7 +488,8 @@ impl Drop for TempDir {
     }
 }
 
-#[cfg(test)]
+// The fake CLIs are shell scripts.
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
