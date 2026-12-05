@@ -14,7 +14,10 @@ account must be invited in Play Console → Users and permissions with
 release and store presence rights for Washi.
 
 Every command works in one edit and commits it at the end, so a failure
-leaves Play as it was. Images come from store/out/final (tools/frame.py;
+leaves Play as it was; `listing` commits each language on its own, so a long
+run that fails keeps the languages it finished (Play drops an open edit when
+another edit is opened meanwhile: in Play Console, or by `show` — it starts
+the language again then). Images come from store/out/final (tools/frame.py;
 PLAY_IMAGES overrides the folder), texts from store/content/<lang>/store.json.
 `listing` replaces each language's images, so a rerun does not pile up copies.
 """
@@ -91,6 +94,10 @@ def access_token(sa) -> str:
         return json.load(r)["access_token"]
 
 
+class PlayError(Exception):
+    pass
+
+
 class Play:
     def __init__(self):
         self.token = access_token(service_account())
@@ -103,13 +110,18 @@ class Play:
             content_type = "application/json"
         if content_type:
             headers["Content-Type"] = content_type
-        req = urllib.request.Request(url, data=data, method=method, headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=600, context=TLS) as r:
-                text = r.read()
-        except urllib.error.HTTPError as e:
-            sys.exit(f"{method} {url.split('?')[0]}: {e.code} {e.read().decode(errors='replace')}")
-        return json.loads(text) if text else {}
+        for attempt in range(4):
+            req = urllib.request.Request(url, data=data, method=method, headers=headers)
+            try:
+                with urllib.request.urlopen(req, timeout=600, context=TLS) as r:
+                    text = r.read()
+                return json.loads(text) if text else {}
+            except urllib.error.HTTPError as e:
+                # Play answers 500/503 now and then; the same call a little later works.
+                if e.code in (500, 502, 503, 504) and attempt < 3:
+                    time.sleep(5 * 2 ** attempt)
+                    continue
+                raise PlayError(f"{method} {url.split('?')[0]}: {e.code} {e.read().decode(errors='replace')}")
 
     def begin(self):
         self.edit = self.call("POST", f"{API}/edits", body={})["id"]
@@ -139,9 +151,27 @@ def langs(selected):
     return [lang for lang in all_langs if not selected or lang in selected]
 
 
-def cmd_listing(args):
-    play = Play()
+def put_listing(lang, text, phone, tablet, feature, icon):
+    """One language's texts and images, in an edit of its own."""
+    play = Play()  # a token lasts an hour; a run over every language can take longer
     play.begin()
+    for locale in LOCALES[lang]:
+        play.call("PUT", play.e(f"listings/{locale}"), body={
+            "language": locale,
+            "title": text["title"],
+            "shortDescription": text["short_description"],
+            "fullDescription": text["full_description"],
+        })
+        for kind, files in (("phoneScreenshots", phone), ("sevenInchScreenshots", tablet),
+                            ("tenInchScreenshots", tablet), ("featureGraphic", [feature]),
+                            ("icon", [icon])):
+            play.call("DELETE", play.e(f"listings/{locale}/{kind}"))
+            for f in files[:8]:
+                play.put_image(locale, kind, f)
+    play.commit()
+
+
+def cmd_listing(args):
     icon = IMAGES / "play-icon.png"
     for lang in langs(args.langs):
         text = store_json(lang)["play"]
@@ -150,21 +180,15 @@ def cmd_listing(args):
         feature = IMAGES / "play-feature" / f"{lang}.jpg"
         if not (phone and tablet and feature.exists()):
             sys.exit(f"{lang}: images missing in {IMAGES} (run tools/frame.py)")
-        for locale in LOCALES[lang]:
-            play.call("PUT", play.e(f"listings/{locale}"), body={
-                "language": locale,
-                "title": text["title"],
-                "shortDescription": text["short_description"],
-                "fullDescription": text["full_description"],
-            })
-            for kind, files in (("phoneScreenshots", phone), ("sevenInchScreenshots", tablet),
-                                ("tenInchScreenshots", tablet), ("featureGraphic", [feature]),
-                                ("icon", [icon])):
-                play.call("DELETE", play.e(f"listings/{locale}/{kind}"))
-                for f in files[:8]:
-                    play.put_image(locale, kind, f)
-            print(f"{locale}: {len(phone)} phone, {len(tablet)} tablet shots")
-    play.commit()
+        for attempt in range(3):
+            try:
+                put_listing(lang, text, phone, tablet, feature, icon)
+                break
+            except PlayError as e:
+                if "Edit has been deleted" not in str(e) or attempt == 2:
+                    raise
+                print(f"{lang}: the edit was dropped (another edit opened), again", flush=True)
+        print(f"{lang} ({' '.join(LOCALES[lang])}): {len(phone)} phone, {len(tablet)} tablet shots", flush=True)
 
 
 def cmd_details(_args):
@@ -223,7 +247,10 @@ def main():
     p.set_defaults(fn=cmd_upload)
     sub.add_parser("show").set_defaults(fn=cmd_show)
     args = ap.parse_args()
-    args.fn(args)
+    try:
+        args.fn(args)
+    except PlayError as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":
