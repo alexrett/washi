@@ -3,8 +3,9 @@
 #
 #   scripts/android.sh [--install]   debug APK: target/android/Washi.apk
 #                                    (--install puts it on the running emulator/device)
-#   scripts/android.sh --release     signed release bundle for Google Play:
-#                                    target/android/Washi.aab
+#   scripts/android.sh --release     signed release bundle for Google Play,
+#                                    target/android/Washi.aab, and the same
+#                                    build as an APK, target/android/Washi-release.apk
 #
 # Needs the Android SDK with NDK 27 (ANDROID_HOME, default ~/Library/Android/sdk),
 # JDK 17+, `rustup target add aarch64-linux-android` and `cargo install cargo-ndk`.
@@ -59,7 +60,7 @@ if [ "$MODE" = release ]; then
         cargo $TOOLCHAIN ndk -t arm64-v8a --platform 31 -o "$OUT/jniLibs-release" build --release -p washi-android 1>&2
     mkdir -p "$JNI"
     cp "$OUT/jniLibs-release/arm64-v8a/libwashi.so" "$JNI/libwashi.so"
-    TASK=bundleRelease
+    TASK="bundleRelease assembleRelease"
 else
     cargo $TOOLCHAIN ndk -t arm64-v8a --platform 31 -o "$OUT/jniLibs-full" build -p washi-android 1>&2
     # Debug info makes the library gigabytes; the APK gets it without.
@@ -70,10 +71,11 @@ fi
 
 GRADLE="${GRADLE:-$PWD/crates/android/gradlew}"
 echo "sdk.dir=$ANDROID_HOME" > crates/android/local.properties
-(cd crates/android && "$GRADLE" --console=plain -q "$TASK" 1>&2)
+(cd crates/android && "$GRADLE" --console=plain -q $TASK 1>&2)
 
 if [ "$MODE" = release ]; then
     cp crates/android/app/build/outputs/bundle/release/app-release.aab "$OUT/Washi.aab"
+    cp crates/android/app/build/outputs/apk/release/app-release.apk "$OUT/Washi-release.apk"
     echo "$OUT/Washi.aab"
     exit 0
 fi

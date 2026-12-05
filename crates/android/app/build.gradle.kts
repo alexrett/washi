@@ -5,8 +5,9 @@ plugins {
 }
 
 // The version is the workspace's ([workspace.package] in Cargo.toml):
-// 1.5.2 → versionName "1.5.2", versionCode 10502. WASHI_VERSION_CODE
-// overrides the code, e.g. to upload a rebuilt bundle of the same version.
+// 1.5.2 → versionName "1.5.2", versionCode 10502000. Play needs a new code
+// for every upload, so the last three digits are for builds of the same
+// version: CI sets WASHI_VERSION_CODE to 10502000 + its run number % 1000.
 val cargoVersion: String = run {
     val toml = rootDir.resolve("../../Cargo.toml").readText()
     val section = toml.substringAfter("[workspace.package]").substringBefore("\n[")
@@ -16,7 +17,7 @@ val cargoVersion: String = run {
 val cargoVersionCode: Int = System.getenv("WASHI_VERSION_CODE")?.toInt() ?: run {
     val (major, minor, patch) = cargoVersion.substringBefore('-').split('.').map { it.toInt() }
     require(minor < 100 && patch < 100) { "versionCode needs minor and patch below 100: $cargoVersion" }
-    major * 10000 + minor * 100 + patch
+    (major * 10000 + minor * 100 + patch) * 1000
 }
 
 // The upload key that signs release bundles (Play App Signing holds the app
