@@ -4,6 +4,31 @@ plugins {
     id("com.android.application")
 }
 
+// The version is the workspace's ([workspace.package] in Cargo.toml):
+// 1.5.2 → versionName "1.5.2", versionCode 10502. WASHI_VERSION_CODE
+// overrides the code, e.g. to upload a rebuilt bundle of the same version.
+val cargoVersion: String = run {
+    val toml = rootDir.resolve("../../Cargo.toml").readText()
+    val section = toml.substringAfter("[workspace.package]").substringBefore("\n[")
+    Regex("""(?m)^version\s*=\s*"([^"]+)"""").find(section)?.groupValues?.get(1)
+        ?: throw GradleException("no version in [workspace.package] of Cargo.toml")
+}
+val cargoVersionCode: Int = System.getenv("WASHI_VERSION_CODE")?.toInt() ?: run {
+    val (major, minor, patch) = cargoVersion.substringBefore('-').split('.').map { it.toInt() }
+    require(minor < 100 && patch < 100) { "versionCode needs minor and patch below 100: $cargoVersion" }
+    major * 10000 + minor * 100 + patch
+}
+
+// The upload key that signs release bundles (Play App Signing holds the app
+// key). Only environment variables, so CI and a local build work the same:
+//   ANDROID_UPLOAD_KEYSTORE           path to the .jks
+//   ANDROID_UPLOAD_KEYSTORE_PASSWORD  its password
+//   ANDROID_UPLOAD_KEY_ALIAS          default "upload"
+//   ANDROID_UPLOAD_KEY_PASSWORD       default: the keystore's password
+// scripts/android.sh --release fills them from ~/.washi-signing/android and
+// the macOS Keychain when they are not set.
+val uploadKeystore: String? = System.getenv("ANDROID_UPLOAD_KEYSTORE")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "dev.malikov.washi"
     compileSdk = 36
@@ -12,9 +37,35 @@ android {
         applicationId = "dev.malikov.washi"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.5.2"
+        versionCode = cargoVersionCode
+        versionName = cargoVersion
         ndk { abiFilters += listOf("arm64-v8a") }
+    }
+
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("ANDROID_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_UPLOAD_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
+                keyPassword = System.getenv("ANDROID_UPLOAD_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+                    ?: System.getenv("ANDROID_UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("upload")
+            // The Java side is a few classes that libwashi.so calls through
+            // JNI by name: nothing to shrink, and R8 would have to be told
+            // to keep them all.
+            isMinifyEnabled = false
+            // The library comes with its symbol table (scripts/android.sh
+            // --release); the bundle keeps it as native debug symbols for
+            // Play's crash reports and ships the library stripped.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
+        }
     }
 
     sourceSets["main"].jniLibs.srcDirs("../../../target/android/jniLibs")
@@ -25,9 +76,22 @@ android {
     }
 
     packaging {
-        // The library is stripped by scripts/android.sh as needed.
-        jniLibs.keepDebugSymbols += "**/libwashi.so"
         jniLibs.useLegacyPackaging = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        // The debug library is stripped of debug info by scripts/android.sh
+        // and keeps its symbols for readable backtraces in logcat.
+        variant.packaging.jniLibs.keepDebugSymbols.add("**/libwashi.so")
+    }
+}
+
+// A release bundle without the upload key would be refused by Play.
+gradle.taskGraph.whenReady {
+    if (uploadKeystore == null && allTasks.any { it.project == project && it.name.matches(Regex("(bundle|assemble|package)Release.*")) }) {
+        throw GradleException("release builds need ANDROID_UPLOAD_KEYSTORE and ANDROID_UPLOAD_KEYSTORE_PASSWORD (see app/build.gradle.kts)")
     }
 }
 

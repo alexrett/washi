@@ -361,6 +361,9 @@ def main():
             continue
         render(code, template, out, en)
         built.append(code)
+    # The privacy policy the stores link to: one English page, /privacy/.
+    (out / "privacy").mkdir(exist_ok=True)
+    shutil.copy(SITE / "privacy.html", out / "privacy" / "index.html")
     # The pages point at img/<lang>/…: ship site/img as it is now.
     shutil.copytree(SITE / "img", out / "img", dirs_exist_ok=True)
     print(f"built {len(built)} languages into {out}")
