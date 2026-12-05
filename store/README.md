@@ -38,7 +38,10 @@ Everything the App Store and Google Play listings need, in the app's 34 language
 
 Everything generated goes to `store/out/`. It is not in git, and it is outside `target/`, so `cargo clean` leaves it alone: the shots change only when you run these tools again. The site keeps its own scaled copies in `site/img/`, which are in git (`site/build.py --images` remakes them from `store/out/raw/`).
 
+## Uploading
+
+- **App Store:** `tools/app_store.py listing` sends the texts and the iPhone and iPad screenshots to App Store Connect; `version` and `details` set the rest (see `docs/ios-release.md`).
+
 ## Still needed in the stores
 
-- A privacy policy URL. Both stores require one; the text is in `docs/ios-release.md`.
 - Google Play's content rating questionnaire. (The 512×512 icon is `store/out/final/play-icon.png`, made by `frame.py`.)
