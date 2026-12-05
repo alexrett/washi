@@ -34,6 +34,12 @@ android {
     namespace = "dev.malikov.washi"
     compileSdk = 36
 
+    // The NDK scripts/android.sh built the library with: Gradle needs one to
+    // strip the library and take out its symbols, and on its own it looks
+    // only for its default version, which a CI runner may not have (the
+    // bundle then shipped the 160 MB unstripped library and no symbols).
+    System.getenv("ANDROID_NDK_HOME")?.takeIf { it.isNotBlank() }?.let { ndkPath = it }
+
     defaultConfig {
         applicationId = "dev.malikov.washi"
         minSdk = 31
