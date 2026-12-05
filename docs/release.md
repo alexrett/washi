@@ -35,7 +35,7 @@ The GitHub release is created as a **draft** (and also marked as a pre-release w
 - iOS `CFBundleVersion` is the UTC time, `YYYYMMDDHHMM`, the same scheme as builds made on the Mac;
 - Android `versionCode` is the version's own code plus the run number (see below).
 
-Every push to `main` and every pull request runs the same builds without shipping anything. The iOS app is signed but not uploaded; the Android one is signed with the upload key; for a pull request (no secrets) it is a debug APK named `unsigned-…`.
+Only a `v*` tag starts the workflow; to try the builds without releasing, start it by hand (Actions → Build → Run workflow, or `gh workflow run build.yml -R alexrett/washi -r <branch>`). Such a run ships nothing. The iOS app is signed but not uploaded; the Android one is signed with the upload key.
 
 ## What stays manual
 

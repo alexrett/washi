@@ -11,11 +11,12 @@
 # one in Cargo.toml's [workspace.package]; otherwise nothing is built.
 name: Build
 
+# Only a release tag, or a run started by hand (Actions -> Build -> Run
+# workflow, or `gh workflow run build.yml -r <branch>`), builds anything:
+# a full run takes about an hour of runners.
 on:
   push:
-    branches: [main, windows-build, 'claude/release-ci-*']
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -347,7 +348,7 @@ jobs:
       SIGN: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && github.event_name != 'pull_request' }}
       PLAY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     outputs:
-      play: ${{ env.PLAY }}
+      play: ${{ steps.play.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -408,8 +409,12 @@ jobs:
       # "draft" until the app's first release has been through review in
       # Play Console (Play takes only drafts for such an app); then set the
       # repository variable PLAY_RELEASE_STATUS to "completed".
+      # If Play refuses the bundle, the run goes on and the bundle goes to
+      # the GitHub release instead.
       - name: Upload to Play (internal testing)
+        id: play
         if: env.PLAY == 'true'
+        continue-on-error: true
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
