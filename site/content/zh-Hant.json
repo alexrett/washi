@@ -121,6 +121,12 @@
   "linux_arm": "適用於 ARM 電腦",
   "platform_ios_req": "iOS 和 iPadOS 17 或以上版本",
   "platform_android_req": "Android 12 或以上版本，手機和平板皆可",
+  "beta_top": "封閉測試",
+  "beta_title": "搶先試用",
+  "beta_text": "Android 版 Washi 正在 Google Play 上進行封閉測試。只有足夠多的人測試過，Google 才會向所有人開放 App，所以每位測試人員都能讓正式發布更快到來。",
+  "beta_step1": "加入測試人員群組",
+  "beta_step2": "在 Google Play 成為測試人員並安裝 Washi",
+  "beta_note": "兩個步驟請使用同一個 Google 帳戶。",
 
   "oss_title": "開放原始碼，完全屬於你",
   "oss_text": "Washi 是採用 Apache 2.0 授權條款的自由軟體。程式碼公開：你可以閱讀、建置和修改。你和筆記之間沒有任何伺服器，也不會蒐集任何資料。",

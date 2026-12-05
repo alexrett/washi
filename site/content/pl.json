@@ -121,6 +121,12 @@
   "linux_arm": "Na komputery z procesorem ARM",
   "platform_ios_req": "iOS i iPadOS 17 lub nowszy",
   "platform_android_req": "Android 12 lub nowszy, telefony i tablety",
+  "beta_top": "Test zamknięty",
+  "beta_title": "Wypróbuj przed innymi",
+  "beta_text": "Washi na Androida jest w teście zamkniętym w Google Play. Google udostępnia aplikację wszystkim dopiero wtedy, gdy przetestuje ją dość osób, więc każdy tester przybliża premierę.",
+  "beta_step1": "Dołącz do grupy testerów",
+  "beta_step2": "Zostań testerem w Google Play i zainstaluj Washi",
+  "beta_note": "W obu krokach użyj tego samego konta Google.",
 
   "oss_title": "Otwarty kod i twoje notatki",
   "oss_text": "Washi to wolne oprogramowanie na licencji Apache 2.0. Kod jest publiczny: czytaj go, buduj, zmieniaj. Między tobą a twoimi notatkami nie ma żadnych serwerów i nic nie jest zbierane.",

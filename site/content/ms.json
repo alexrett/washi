@@ -121,6 +121,12 @@
   "linux_arm": "Untuk komputer ARM",
   "platform_ios_req": "iOS dan iPadOS 17 atau lebih baharu",
   "platform_android_req": "Android 12 atau lebih baharu, telefon dan tablet",
+  "beta_top": "Ujian tertutup",
+  "beta_title": "Cuba sebelum orang lain",
+  "beta_text": "Washi untuk Android sedang dalam ujian tertutup di Google Play. Google hanya membuka apl kepada semua orang selepas cukup ramai yang mengujinya, jadi setiap penguji mendekatkan pelancarannya.",
+  "beta_step1": "Sertai kumpulan penguji",
+  "beta_step2": "Jadi penguji di Google Play dan pasang Washi",
+  "beta_note": "Gunakan akaun Google yang sama untuk kedua-dua langkah.",
 
   "oss_title": "Sumber terbuka, dan milik anda",
   "oss_text": "Washi ialah perisian bebas di bawah lesen Apache 2.0. Kodnya terbuka: baca, bina dan ubah suai. Tiada pelayan antara anda dan nota anda, dan tiada apa-apa yang dikumpul.",

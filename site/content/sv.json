@@ -121,6 +121,12 @@
   "linux_arm": "För ARM-datorer",
   "platform_ios_req": "iOS och iPadOS 17 eller senare",
   "platform_android_req": "Android 12 eller senare, telefoner och surfplattor",
+  "beta_top": "Stängt test",
+  "beta_title": "Testa före alla andra",
+  "beta_text": "Washi för Android är i ett stängt test på Google Play. Google öppnar en app för alla först när tillräckligt många har testat den, så varje testare för lanseringen närmare.",
+  "beta_step1": "Gå med i testargruppen",
+  "beta_step2": "Bli testare på Google Play och installera Washi",
+  "beta_note": "Använd samma Google-konto i båda stegen.",
 
   "oss_title": "Öppen källkod, och helt din",
   "oss_text": "Washi är fri programvara under Apache 2.0-licensen. Koden är öppen: läs den, bygg den, ändra den. Det finns inga servrar mellan dig och dina anteckningar, och ingenting samlas in.",
