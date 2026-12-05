@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Weekend la Lisabona.md",
+    "tables": "Plan de lansare.md",
+    "math": "Notițe de fizică.md",
+    "search": "tramvai"
+  },
+  "captions": {
+    "write": "Markdown formatat pe loc",
+    "tables": "Tabele, sarcini și cod",
+    "math": "Formule și diagrame",
+    "files": "Notițe în fișiere simple",
+    "sync_ios": "Sincronizare cu iCloud sau Git",
+    "sync_android": "Sincronizare cu Git și GitHub",
+    "dark": "Plăcut ochilor, zi și noapte",
+    "search": "Găsești orice, în orice notiță",
+    "tablet": "Și pentru iPad și tablete"
+  },
+  "banner": {
+    "tagline": "Notițe Markdown, frumos scrise",
+    "points": "Fișiere simple · Fără cont · Fără reclame"
+  },
+  "app_store": {
+    "name": "Washi — Notițe Markdown",
+    "subtitle": "Scrii și vezi textul formatat",
+    "promotional_text": "Scrie în Markdown și vezi textul formatat pe măsură ce tastezi. Notițele sunt fișiere simple, ale tale: pe dispozitiv, în iCloud Drive sau în propriul depozit Git.",
+    "keywords": "editor,scriere,git,github,icloud,latex,matematică,tabele,jurnal,md,text simplu,note,agendă",
+    "description": "Washi este un editor Markdown liniștit și rapid pentru iPhone și iPad. Scrii și vezi textul formatat (titluri, liste, tabele, cod și formule), iar fiecare notiță rămâne un simplu fișier .md pe care îl poți deschide oriunde.\n\nSCRIE\n• Editare formatată: fără panou de previzualizare, fără sintaxă care să încurce\n• Tabele editabile celulă cu celulă, liste de sarcini, citate și casete de atenționare\n• Blocuri de cod evidențiate pentru zeci de limbaje\n• Formule matematice și diagrame Mermaid\n• Note de subsol și linkuri între notițe ([[linkuri wiki]])\n• Punctuație inteligentă, închiderea automată a parantezelor și coduri emoji\n• Sugestii de ortografie în timp ce scrii\n\nORGANIZEAZĂ\n• Dosare, căutare în toate notițele, găsește și înlocuiește\n• Cuprinsul cu titlurile notiței\n• Mută notițele între dosare: imaginile lor le urmează\n\nFIȘIERELE TALE, CUM VREI TU\n• Pe dispozitiv, vizibile în aplicația Fișiere\n• iCloud Drive, pe toate dispozitivele tale\n• Orice depozit Git: conectează-te cu GitHub sau folosește HTTPS ori SSH. Washi face commit, pull și push în locul tău și păstrează ambele versiuni dacă o modificare intră în conflict\n\nIPAD\n• Notițele lângă listă, editorul complet pe un ecran mare\n• Comenzi rapide cu o tastatură fizică\n\nPARTAJEAZĂ\n• Exportă în PDF, Word și HTML sau partajează chiar fișierul Markdown\n\nFără cont, fără urmărire, fără reclame.",
+    "whats_new": "Washi rulează acum pe iPad: lista de notițe lângă notiță, meniuri centrate și comenzi rapide pentru tastatura fizică."
+  },
+  "play": {
+    "title": "Washi — Notițe Markdown",
+    "short_description": "Notițe Markdown formatate. Fișiere simple, sincronizare Git, fără cont.",
+    "full_description": "Washi este un editor Markdown liniștit și rapid pentru telefoane și tablete Android. Scrii și vezi textul formatat (titluri, liste, tabele, cod și formule), iar fiecare notiță rămâne un simplu fișier .md pe care îl poți deschide oriunde.\n\nSCRIE\n• Editare formatată: fără panou de previzualizare, fără sintaxă care să încurce\n• Tabele editabile celulă cu celulă, liste de sarcini, citate și casete de atenționare\n• Blocuri de cod evidențiate pentru zeci de limbaje\n• Formule matematice și diagrame Mermaid\n• Note de subsol și linkuri între notițe ([[linkuri wiki]])\n• Punctuație inteligentă, închiderea automată a parantezelor și coduri emoji\n• Sugestii de ortografie în timp ce scrii\n\nORGANIZEAZĂ\n• Dosare, căutare în toate notițele, găsește și înlocuiește\n• Cuprinsul cu titlurile notiței\n• Mută notițele între dosare: imaginile lor le urmează\n\nFIȘIERELE TALE, CUM VREI TU\n• Pe dispozitiv, accesibile altor aplicații prin Files\n• Orice depozit Git: conectează-te cu GitHub sau folosește HTTPS ori SSH. Washi face commit, pull și push în locul tău și păstrează ambele versiuni dacă o modificare intră în conflict\n\nTABLETE\n• Notițele lângă listă, editorul complet pe un ecran mare\n• Comenzi rapide cu o tastatură fizică\n\nPARTAJEAZĂ\n• Exportă în PDF, Word și HTML sau partajează chiar fișierul Markdown\n\nFără cont, fără urmărire, fără reclame."
+  }
+}

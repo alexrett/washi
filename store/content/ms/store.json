@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Hujung minggu di Lisbon.md",
+    "tables": "Pelan pelancaran.md",
+    "math": "Nota fizik.md",
+    "search": "trem"
+  },
+  "captions": {
+    "write": "Tulis Markdown, terus nampak kemas",
+    "tables": "Jadual, tugasan dan kod",
+    "math": "Formula dan rajah",
+    "files": "Nota anda ialah fail biasa",
+    "sync_ios": "Segerak dengan iCloud atau Git",
+    "sync_android": "Segerak dengan Git dan GitHub",
+    "dark": "Selesa di mata, siang dan malam",
+    "search": "Cari apa sahaja dalam semua nota",
+    "tablet": "Untuk iPad dan tablet juga"
+  },
+  "banner": {
+    "tagline": "Nota Markdown yang cantik",
+    "points": "Fail biasa · Tanpa akaun · Tanpa iklan"
+  },
+  "app_store": {
+    "name": "Washi — Nota Markdown",
+    "subtitle": "Tulis, terus lihat hasilnya",
+    "promotional_text": "Tulis dalam Markdown dan lihat teks berformat semasa menaip. Nota anda ialah fail biasa milik anda: pada peranti, dalam iCloud Drive atau repositori Git anda sendiri.",
+    "keywords": "editor,menulis,git,github,icloud,latex,matematik,formula,jadual,jurnal,md,teks,diari,catatan,memo",
+    "description": "Washi ialah editor Markdown yang tenang dan pantas untuk iPhone dan iPad. Anda menulis dan terus melihat teks berformat — tajuk, senarai, jadual, kod dan matematik — sementara setiap nota kekal sebagai fail .md biasa yang boleh dibuka di mana-mana.\n\nMENULIS\n• Penyuntingan berformat: tiada panel pratonton, tiada sintaks yang bersepah\n• Jadual yang disunting sel demi sel, senarai tugasan, petikan dan kotak serlahan\n• Blok kod dengan penyerlahan sintaks untuk berpuluh-puluh bahasa\n• Formula matematik dan rajah Mermaid\n• Nota kaki dan pautan antara nota ([[pautan wiki]])\n• Tanda baca pintar, kurungan yang ditutup secara automatik dan kod pendek emoji\n• Cadangan ejaan semasa menaip\n\nMENYUSUN\n• Folder, carian merentas semua nota, cari dan ganti\n• Rangka daripada tajuk-tajuk dalam nota\n• Alihkan nota antara folder; gambarnya turut dibawa\n\nFAIL ANDA, CARA ANDA\n• Pada peranti anda, kelihatan dalam app Fail\n• iCloud Drive, pada semua peranti anda\n• Mana-mana repositori Git: daftar masuk dengan GitHub atau guna HTTPS atau SSH. Washi membuat commit, pull dan push untuk anda, dan menyimpan kedua-dua versi jika suntingan bercanggah\n\nIPAD\n• Nota di sebelah senarai, editor penuh pada skrin besar\n• Pintasan papan kekunci dengan papan kekunci fizikal\n\nKONGSI\n• Eksport ke PDF, Word dan HTML, atau kongsi fail Markdown itu sendiri\n\nTanpa akaun, tanpa penjejakan, tanpa iklan.",
+    "whats_new": "Washi kini boleh digunakan pada iPad: senarai nota di sebelah nota, menu di tengah skrin dan pintasan untuk papan kekunci fizikal."
+  },
+  "play": {
+    "title": "Washi — Nota Markdown",
+    "short_description": "Nota Markdown yang terus nampak berformat. Fail biasa, segerak Git, tanpa akaun.",
+    "full_description": "Washi ialah editor Markdown yang tenang dan pantas untuk telefon dan tablet Android. Anda menulis dan terus melihat teks berformat — tajuk, senarai, jadual, kod dan matematik — sementara setiap nota kekal sebagai fail .md biasa yang boleh dibuka di mana-mana.\n\nMENULIS\n• Penyuntingan berformat: tiada panel pratonton, tiada sintaks yang bersepah\n• Jadual yang disunting sel demi sel, senarai tugasan, petikan dan kotak serlahan\n• Blok kod dengan penyerlahan sintaks untuk berpuluh-puluh bahasa\n• Formula matematik dan rajah Mermaid\n• Nota kaki dan pautan antara nota ([[pautan wiki]])\n• Tanda baca pintar, kurungan yang ditutup secara automatik dan kod pendek emoji\n• Cadangan ejaan semasa menaip\n\nMENYUSUN\n• Folder, carian merentas semua nota, cari dan ganti\n• Rangka daripada tajuk-tajuk dalam nota\n• Alihkan nota antara folder; gambarnya turut dibawa\n\nFAIL ANDA, CARA ANDA\n• Pada peranti anda, boleh dibuka oleh apl lain melalui apl Files\n• Mana-mana repositori Git: daftar masuk dengan GitHub atau guna HTTPS atau SSH. Washi membuat commit, pull dan push untuk anda, dan menyimpan kedua-dua versi jika suntingan bercanggah\n\nTABLET\n• Nota di sebelah senarai, editor penuh pada skrin besar\n• Pintasan papan kekunci dengan papan kekunci fizikal\n\nKONGSI\n• Eksport ke PDF, Word dan HTML, atau kongsi fail Markdown itu sendiri\n\nTanpa akaun, tanpa penjejakan, tanpa iklan."
+  }
+}

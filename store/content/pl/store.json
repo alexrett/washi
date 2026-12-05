@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Weekend w Lizbonie.md",
+    "tables": "Plan premiery.md",
+    "math": "Notatki z fizyki.md",
+    "search": "tramwaj"
+  },
+  "captions": {
+    "write": "Piszesz Markdown, widzisz efekt",
+    "tables": "Tabele, zadania i kod",
+    "math": "Wzory i diagramy",
+    "files": "Notatki to zwykłe pliki",
+    "sync_ios": "Synchronizacja z iCloud lub Git",
+    "sync_android": "Synchronizacja z Git i GitHub",
+    "dark": "Komfort dla oczu dniem i nocą",
+    "search": "Znajdziesz wszystko w notatkach",
+    "tablet": "Także na iPada i tablety"
+  },
+  "banner": {
+    "tagline": "Piękne notatki w Markdown",
+    "points": "Zwykłe pliki · Bez konta · Bez reklam"
+  },
+  "app_store": {
+    "name": "Washi — notatki Markdown",
+    "subtitle": "Pisz i od razu zobacz efekt",
+    "promotional_text": "Piszesz w Markdown i od razu widzisz sformatowany tekst. Notatki to zwykłe pliki, które należą do ciebie: na urządzeniu, w iCloud Drive lub we własnym repozytorium Git.",
+    "keywords": "edytor,notatnik,pisanie,dziennik,pamiętnik,tekst,git,github,icloud,latex,matematyka,wzory,tabele,md",
+    "description": "Washi to spokojny, szybki edytor Markdown na iPhone’a i iPada. Piszesz i od razu widzisz sformatowany tekst — nagłówki, listy, tabele, kod i wzory — a każda notatka pozostaje zwykłym plikiem .md, który otworzysz wszędzie.\n\nPISZ\n• Edycja od razu sformatowana: bez okna podglądu i gąszczu składni\n• Tabele edytowane komórka po komórce, listy zadań, cytaty i wyróżnienia\n• Bloki kodu z podświetlaniem składni dziesiątek języków\n• Wzory matematyczne i diagramy Mermaid\n• Przypisy i linki między notatkami ([[linki wiki]])\n• Inteligentna interpunkcja, automatyczne domykanie nawiasów i skróty emoji\n• Podpowiedzi pisowni już podczas pisania\n\nPORZĄDKUJ\n• Foldery, wyszukiwanie we wszystkich notatkach, znajdź i zamień\n• Spis nagłówków notatki\n• Przenoszenie notatek między folderami — obrazy wędrują razem z nimi\n\nTWOJE PLIKI, TWOJE ZASADY\n• Na urządzeniu, widoczne w aplikacji Pliki\n• W iCloud Drive, na wszystkich twoich urządzeniach\n• W dowolnym repozytorium Git: zaloguj się przez GitHub albo użyj HTTPS lub SSH. Washi sam robi commit, pull i push, a przy konflikcie zmian zachowuje obie wersje\n\nIPAD\n• Notatki obok listy, pełny edytor na dużym ekranie\n• Skróty klawiszowe na klawiaturze zewnętrznej\n\nUDOSTĘPNIAJ\n• Eksport do PDF, Worda i HTML albo udostępnianie samego pliku Markdown\n\nBez konta, bez śledzenia, bez reklam.",
+    "whats_new": "Washi działa teraz na iPadzie: lista notatek obok notatki, menu na środku ekranu i skróty klawiszowe dla klawiatury zewnętrznej."
+  },
+  "play": {
+    "title": "Washi — notatki Markdown",
+    "short_description": "Notatki Markdown, które od razu widzisz sformatowane. Pliki, Git, bez konta",
+    "full_description": "Washi to spokojny, szybki edytor Markdown na telefony i tablety z Androidem. Piszesz i od razu widzisz sformatowany tekst — nagłówki, listy, tabele, kod i wzory — a każda notatka pozostaje zwykłym plikiem .md, który otworzysz wszędzie.\n\nPISZ\n• Edycja od razu sformatowana: bez okna podglądu i gąszczu składni\n• Tabele edytowane komórka po komórce, listy zadań, cytaty i wyróżnienia\n• Bloki kodu z podświetlaniem składni dziesiątek języków\n• Wzory matematyczne i diagramy Mermaid\n• Przypisy i linki między notatkami ([[linki wiki]])\n• Inteligentna interpunkcja, automatyczne domykanie nawiasów i skróty emoji\n• Podpowiedzi pisowni już podczas pisania\n\nPORZĄDKUJ\n• Foldery, wyszukiwanie we wszystkich notatkach, znajdź i zamień\n• Spis nagłówków notatki\n• Przenoszenie notatek między folderami — obrazy wędrują razem z nimi\n\nTWOJE PLIKI, TWOJE ZASADY\n• Na urządzeniu, dostępne dla innych aplikacji przez Files\n• W dowolnym repozytorium Git: zaloguj się przez GitHub albo użyj HTTPS lub SSH. Washi sam robi commit, pull i push, a przy konflikcie zmian zachowuje obie wersje\n\nTABLETY\n• Notatki obok listy, pełny edytor na dużym ekranie\n• Skróty klawiszowe na klawiaturze zewnętrznej\n\nUDOSTĘPNIAJ\n• Eksport do PDF, Worda i HTML albo udostępnianie samego pliku Markdown\n\nBez konta, bez śledzenia, bez reklam."
+  }
+}

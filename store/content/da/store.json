@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Weekend i Lissabon.md",
+    "tables": "Lanceringsplan.md",
+    "math": "Fysiknoter.md",
+    "search": "sporvogn"
+  },
+  "captions": {
+    "write": "Skriv Markdown, se det formateret",
+    "tables": "Tabeller, opgaver og kode",
+    "math": "Formler og diagrammer",
+    "files": "Dine noter er almindelige filer",
+    "sync_ios": "Synkroniser med iCloud eller Git",
+    "sync_android": "Synkroniser med Git og GitHub",
+    "dark": "Skånsom for øjnene, dag og nat",
+    "search": "Find alt i alle dine noter",
+    "tablet": "Også lavet til iPad og tablets"
+  },
+  "banner": {
+    "tagline": "Smukke Markdown-noter",
+    "points": "Almindelige filer · Ingen konto · Ingen reklamer"
+  },
+  "app_store": {
+    "name": "Washi — Markdown-noter",
+    "subtitle": "Skriv og se det formateret",
+    "promotional_text": "Skriv i Markdown, og se formateret tekst, mens du skriver. Dine noter er almindelige filer, du selv ejer: på din enhed, i iCloud Drive eller i dit eget Git-repository.",
+    "keywords": "markdown,editor,skrive,git,github,icloud,latex,matematik,formler,tabeller,dagbog,md,tekst,notesbog",
+    "description": "Washi er en rolig og hurtig Markdown-editor til iPhone og iPad. Du skriver og ser formateret tekst – overskrifter, lister, tabeller, kode og matematik – mens hver note forbliver en almindelig .md-fil, som du kan åbne hvor som helst.\n\nSKRIV\n• Formateret redigering: ingen eksempelrude, intet syntaksrod\n• Tabeller, du redigerer celle for celle, opgavelister, citater og infobokse\n• Kodeblokke med farvemarkering til snesevis af sprog\n• Matematiske formler og Mermaid-diagrammer\n• Fodnoter og links mellem noter ([[wikilinks]])\n• Smart tegnsætning, automatisk lukkede parenteser og emoji-koder\n• Stavningsforslag, mens du skriver\n\nORGANISER\n• Mapper, søgning i alle noter, søg og erstat\n• En oversigt over notens overskrifter\n• Flyt noter mellem mapper – billederne følger med\n\nDINE FILER, DIT VALG\n• På din enhed, synlige i appen Arkiver\n• I iCloud Drive, på alle dine enheder\n• I ethvert Git-repository: Log ind med GitHub, eller brug HTTPS eller SSH. Washi klarer commit, pull og push for dig og beholder begge versioner, hvis der opstår en konflikt\n\nIPAD\n• Noter ved siden af listen, hele editoren på en stor skærm\n• Tastaturgenveje med et fysisk tastatur\n\nDEL\n• Eksportér til PDF, Word og HTML, eller del selve Markdown-filen\n\nIngen konto, ingen sporing, ingen reklamer.",
+    "whats_new": "Washi kører nu på iPad: notelisten ved siden af noten, centrerede menuer og tastaturgenveje til et fysisk tastatur."
+  },
+  "play": {
+    "title": "Washi — Markdown-noter",
+    "short_description": "Markdown-noter, du ser formateret. Almindelige filer, Git-synk, ingen konto.",
+    "full_description": "Washi er en rolig og hurtig Markdown-editor til Android-telefoner og -tablets. Du skriver og ser formateret tekst – overskrifter, lister, tabeller, kode og matematik – mens hver note forbliver en almindelig .md-fil, som du kan åbne hvor som helst.\n\nSKRIV\n• Formateret redigering: ingen eksempelrude, intet syntaksrod\n• Tabeller, du redigerer celle for celle, opgavelister, citater og infobokse\n• Kodeblokke med farvemarkering til snesevis af sprog\n• Matematiske formler og Mermaid-diagrammer\n• Fodnoter og links mellem noter ([[wikilinks]])\n• Smart tegnsætning, automatisk lukkede parenteser og emoji-koder\n• Stavningsforslag, mens du skriver\n\nORGANISER\n• Mapper, søgning i alle noter, søg og erstat\n• En oversigt over notens overskrifter\n• Flyt noter mellem mapper – billederne følger med\n\nDINE FILER, DIT VALG\n• På din enhed, tilgængelige for andre apps via appen Files\n• I ethvert Git-repository: Log ind med GitHub, eller brug HTTPS eller SSH. Washi klarer commit, pull og push for dig og beholder begge versioner, hvis der opstår en konflikt\n\nTABLETS\n• Noter ved siden af listen, hele editoren på en stor skærm\n• Tastaturgenveje med et fysisk tastatur\n\nDEL\n• Eksportér til PDF, Word og HTML, eller del selve Markdown-filen\n\nIngen konto, ingen sporing, ingen reklamer."
+  }
+}

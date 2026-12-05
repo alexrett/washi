@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Cuối tuần ở Lisbon.md",
+    "tables": "Kế hoạch ra mắt.md",
+    "math": "Ghi chú vật lý.md",
+    "search": "xe điện"
+  },
+  "captions": {
+    "write": "Viết Markdown, thấy ngay định dạng",
+    "tables": "Bảng, việc cần làm và mã",
+    "math": "Công thức và sơ đồ",
+    "files": "Ghi chú là tệp thuần của bạn",
+    "sync_ios": "Đồng bộ qua iCloud hoặc Git",
+    "sync_android": "Đồng bộ qua Git và GitHub",
+    "dark": "Dịu mắt cả ngày lẫn đêm",
+    "search": "Tìm mọi thứ trong mọi ghi chú",
+    "tablet": "Dành cho cả iPad và máy tính bảng"
+  },
+  "banner": {
+    "tagline": "Ghi chú Markdown đẹp mắt",
+    "points": "Tệp thuần · Không tài khoản · Không quảng cáo"
+  },
+  "app_store": {
+    "name": "Washi — Ghi chú Markdown",
+    "subtitle": "Viết và thấy ngay định dạng",
+    "promotional_text": "Viết bằng Markdown và thấy văn bản được định dạng ngay khi gõ. Ghi chú là các tệp thuần của riêng bạn: trên thiết bị, trong iCloud Drive hoặc trong kho Git của bạn.",
+    "keywords": "soạn thảo,viết,git,github,icloud,latex,toán,công thức,bảng,nhật ký,md,văn bản,sổ tay,note",
+    "description": "Washi là trình soạn thảo Markdown nhẹ nhàng và nhanh cho iPhone và iPad. Bạn viết và thấy ngay văn bản đã định dạng — tiêu đề, danh sách, bảng, mã và công thức toán — trong khi mỗi ghi chú vẫn là một tệp .md thuần mà bạn mở được ở bất cứ đâu.\n\nVIẾT\n• Soạn thảo có định dạng: không khung xem trước, không rối mắt vì cú pháp\n• Bảng chỉnh sửa từng ô, danh sách việc cần làm, trích dẫn và khung chú thích\n• Khối mã tô sáng cú pháp cho hàng chục ngôn ngữ\n• Công thức toán và sơ đồ Mermaid\n• Chú thích cuối trang và liên kết giữa các ghi chú ([[liên kết wiki]])\n• Dấu câu thông minh, tự đóng ngoặc và mã tắt emoji\n• Gợi ý chính tả ngay khi gõ\n\nSẮP XẾP\n• Thư mục, tìm kiếm trong mọi ghi chú, tìm và thay thế\n• Dàn ý theo các tiêu đề của ghi chú\n• Di chuyển ghi chú giữa các thư mục; hình ảnh đi theo cùng\n\nTỆP CỦA BẠN, THEO CÁCH CỦA BẠN\n• Trên thiết bị, hiển thị trong ứng dụng Tệp\n• iCloud Drive, trên mọi thiết bị của bạn\n• Bất kỳ kho Git nào: đăng nhập bằng GitHub hoặc dùng HTTPS hay SSH. Washi tự commit, pull và push cho bạn, và giữ cả hai phiên bản nếu chỉnh sửa bị xung đột\n\nIPAD\n• Ghi chú bên cạnh danh sách, trình soạn thảo đầy đủ trên màn hình lớn\n• Phím tắt với bàn phím vật lý\n\nCHIA SẺ\n• Xuất sang PDF, Word và HTML, hoặc chia sẻ chính tệp Markdown\n\nKhông tài khoản, không theo dõi, không quảng cáo.",
+    "whats_new": "Washi giờ đã chạy trên iPad: danh sách ghi chú bên cạnh ghi chú, menu ở giữa màn hình và phím tắt cho bàn phím vật lý."
+  },
+  "play": {
+    "title": "Washi — Ghi chú Markdown",
+    "short_description": "Ghi chú Markdown thấy ngay định dạng. Tệp thuần, đồng bộ Git, không tài khoản.",
+    "full_description": "Washi là trình soạn thảo Markdown nhẹ nhàng và nhanh cho điện thoại và máy tính bảng Android. Bạn viết và thấy ngay văn bản đã định dạng — tiêu đề, danh sách, bảng, mã và công thức toán — trong khi mỗi ghi chú vẫn là một tệp .md thuần mà bạn mở được ở bất cứ đâu.\n\nVIẾT\n• Soạn thảo có định dạng: không khung xem trước, không rối mắt vì cú pháp\n• Bảng chỉnh sửa từng ô, danh sách việc cần làm, trích dẫn và khung chú thích\n• Khối mã tô sáng cú pháp cho hàng chục ngôn ngữ\n• Công thức toán và sơ đồ Mermaid\n• Chú thích cuối trang và liên kết giữa các ghi chú ([[liên kết wiki]])\n• Dấu câu thông minh, tự đóng ngoặc và mã tắt emoji\n• Gợi ý chính tả ngay khi gõ\n\nSẮP XẾP\n• Thư mục, tìm kiếm trong mọi ghi chú, tìm và thay thế\n• Dàn ý theo các tiêu đề của ghi chú\n• Di chuyển ghi chú giữa các thư mục; hình ảnh đi theo cùng\n\nTỆP CỦA BẠN, THEO CÁCH CỦA BẠN\n• Trên thiết bị, các ứng dụng khác mở được qua ứng dụng Files\n• Bất kỳ kho Git nào: đăng nhập bằng GitHub hoặc dùng HTTPS hay SSH. Washi tự commit, pull và push cho bạn, và giữ cả hai phiên bản nếu chỉnh sửa bị xung đột\n\nMÁY TÍNH BẢNG\n• Ghi chú bên cạnh danh sách, trình soạn thảo đầy đủ trên màn hình lớn\n• Phím tắt với bàn phím vật lý\n\nCHIA SẺ\n• Xuất sang PDF, Word và HTML, hoặc chia sẻ chính tệp Markdown\n\nKhông tài khoản, không theo dõi, không quảng cáo."
+  }
+}

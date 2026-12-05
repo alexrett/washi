@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Weekend in Lissabon.md",
+    "tables": "Lanceringsplan.md",
+    "math": "Natuurkunde.md",
+    "search": "tram"
+  },
+  "captions": {
+    "write": "Typ Markdown, zie het opgemaakt",
+    "tables": "Tabellen, taken en code",
+    "math": "Formules en diagrammen",
+    "files": "Notities als gewone bestanden",
+    "sync_ios": "Sync met iCloud of Git",
+    "sync_android": "Sync met Git en GitHub",
+    "dark": "Fijn voor je ogen, dag en nacht",
+    "search": "Vind alles in elke notitie",
+    "tablet": "Ook voor iPad en tablets"
+  },
+  "banner": {
+    "tagline": "Prachtige Markdown-notities",
+    "points": "Gewone bestanden · Geen account · Geen advertenties"
+  },
+  "app_store": {
+    "name": "Washi — Markdown-notities",
+    "subtitle": "Schrijf en zie het opgemaakt",
+    "promotional_text": "Schrijf in Markdown en zie opgemaakte tekst terwijl je typt. Je notities zijn gewone bestanden van jou: op je apparaat, in iCloud Drive of in je eigen Git-repository.",
+    "keywords": "markdown,editor,schrijven,git,github,icloud,latex,wiskunde,formules,tabellen,dagboek,md,tekst",
+    "description": "Washi is een rustige, snelle Markdown-editor voor iPhone en iPad. Je schrijft en ziet meteen opgemaakte tekst – koppen, lijsten, tabellen, code en wiskunde – terwijl elke notitie een gewoon .md-bestand blijft dat je overal kunt openen.\n\nSCHRIJVEN\n• Opgemaakt bewerken: geen voorvertoning ernaast, geen rommelige syntaxis\n• Tabellen die je cel voor cel bewerkt, takenlijsten, citaten en callouts\n• Codeblokken met kleuraccenten voor tientallen talen\n• Wiskundige formules en Mermaid-diagrammen\n• Voetnoten en links tussen notities ([[wikilinks]])\n• Slimme leestekens, automatisch sluitende haakjes en emoji-shortcodes\n• Spellingsuggesties terwijl je typt\n\nORGANISEREN\n• Mappen, zoeken in alle notities, zoeken en vervangen\n• Een overzicht van de koppen in de notitie\n• Verplaats notities tussen mappen; hun afbeeldingen gaan mee\n\nJOUW BESTANDEN, JOUW KEUZE\n• Op je apparaat, zichtbaar in de Bestanden-app\n• In iCloud Drive, op al je apparaten\n• In elke Git-repository: log in met GitHub of gebruik HTTPS of SSH. Washi doet de commits, pulls en pushes voor je en bewaart beide versies bij een conflict\n\nIPAD\n• Notities naast de lijst, de volledige editor op een groot scherm\n• Toetscombinaties met een hardwaretoetsenbord\n\nDELEN\n• Exporteer naar PDF, Word en HTML, of deel het Markdown-bestand zelf\n\nGeen account, geen tracking, geen advertenties.",
+    "whats_new": "Washi werkt nu ook op de iPad: de notitielijst naast de notitie, gecentreerde menu's en toetscombinaties voor een hardwaretoetsenbord."
+  },
+  "play": {
+    "title": "Washi — Markdown-notities",
+    "short_description": "Markdown-notities, meteen opgemaakt. Gewone bestanden, Git-sync, geen account.",
+    "full_description": "Washi is een rustige, snelle Markdown-editor voor Android-telefoons en -tablets. Je schrijft en ziet meteen opgemaakte tekst – koppen, lijsten, tabellen, code en wiskunde – terwijl elke notitie een gewoon .md-bestand blijft dat je overal kunt openen.\n\nSCHRIJVEN\n• Opgemaakt bewerken: geen voorvertoning ernaast, geen rommelige syntaxis\n• Tabellen die je cel voor cel bewerkt, takenlijsten, citaten en callouts\n• Codeblokken met kleuraccenten voor tientallen talen\n• Wiskundige formules en Mermaid-diagrammen\n• Voetnoten en links tussen notities ([[wikilinks]])\n• Slimme leestekens, automatisch sluitende haakjes en emoji-shortcodes\n• Spellingsuggesties terwijl je typt\n\nORGANISEREN\n• Mappen, zoeken in alle notities, zoeken en vervangen\n• Een overzicht van de koppen in de notitie\n• Verplaats notities tussen mappen; hun afbeeldingen gaan mee\n\nJOUW BESTANDEN, JOUW KEUZE\n• Op je apparaat, voor andere apps bereikbaar via de app Files\n• In elke Git-repository: log in met GitHub of gebruik HTTPS of SSH. Washi doet de commits, pulls en pushes voor je en bewaart beide versies bij een conflict\n\nTABLETS\n• Notities naast de lijst, de volledige editor op een groot scherm\n• Sneltoetsen met een fysiek toetsenbord\n\nDELEN\n• Exporteer naar PDF, Word en HTML, of deel het Markdown-bestand zelf\n\nGeen account, geen tracking, geen advertenties."
+  }
+}

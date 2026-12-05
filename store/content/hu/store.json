@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Hétvége Lisszabonban.md",
+    "tables": "Indulási terv.md",
+    "math": "Fizikajegyzetek.md",
+    "search": "villamos"
+  },
+  "captions": {
+    "write": "Írj Markdownt, lásd formázva",
+    "tables": "Táblázatok, feladatok, kód",
+    "math": "Képletek és diagramok",
+    "files": "Jegyzetek egyszerű fájlokban",
+    "sync_ios": "Szinkron iClouddal vagy Gittel",
+    "sync_android": "Szinkron Gittel és GitHubbal",
+    "dark": "Kíméli a szemet, éjjel-nappal",
+    "search": "Keress bármit az összes jegyzetben",
+    "tablet": "iPadre és táblagépre is"
+  },
+  "banner": {
+    "tagline": "Markdown-jegyzetek, szépen",
+    "points": "Egyszerű fájlok · Nincs fiók · Nincs reklám"
+  },
+  "app_store": {
+    "name": "Washi — Markdown jegyzetek",
+    "subtitle": "Írj, és lásd formázva",
+    "promotional_text": "Írj Markdownban, és már gépelés közben formázott szöveget látsz. A jegyzeteid a saját egyszerű fájljaid: az eszközön, az iCloud Drive-ban vagy a saját Git-tárolódban.",
+    "keywords": "szerkesztő,írás,git,github,icloud,latex,matek,képlet,táblázat,napló,md,szöveg,jegyzetfüzet",
+    "description": "A Washi nyugodt, gyors Markdown-szerkesztő iPhone-ra és iPadre. Írsz, és formázott szöveget látsz — címsorokat, listákat, táblázatokat, kódot és képleteket —, miközben minden jegyzet egyszerű .md fájl marad, amelyet bárhol megnyithatsz.\n\nÍRÁS\n• Formázott szerkesztés: nincs előnézeti panel, nincs zavaró szintaxis\n• Celláról cellára szerkeszthető táblázatok, feladatlisták, idézetek és kiemelt dobozok\n• Kódblokkok szintaxiskiemeléssel több tucat nyelvhez\n• Matematikai képletek és Mermaid-diagramok\n• Lábjegyzetek és hivatkozások a jegyzetek között ([[wikihivatkozások]])\n• Okos írásjelek, automatikusan bezáródó zárójelek és emojirövidítések\n• Helyesírási javaslatok gépelés közben\n\nRENDSZEREZÉS\n• Mappák, keresés az összes jegyzetben, keresés és csere\n• A jegyzet címsoraiból álló vázlat\n• Jegyzetek áthelyezése mappák között; a képeik is velük mennek\n\nA TE FÁJLJAID, AHOGY TE SZERETED\n• Az eszközödön, a Fájlok appban is láthatóan\n• iCloud Drive, az összes eszközödön\n• Bármilyen Git-tároló: jelentkezz be GitHubbal, vagy használj HTTPS-t vagy SSH-t. A Washi elvégzi helyetted a commitot, a pullt és a pusht, ütközés esetén pedig mindkét változatot megőrzi\n\nIPAD\n• Jegyzetek a lista mellett, teljes szerkesztő nagy képernyőn\n• Billentyűparancsok hardveres billentyűzettel\n\nMEGOSZTÁS\n• Exportálás PDF-be, Word- és HTML-formátumba, vagy magának a Markdown-fájlnak a megosztása\n\nNincs fiók, nincs követés, nincs reklám.",
+    "whats_new": "A Washi mostantól iPaden is fut: a jegyzetlista a jegyzet mellett, középre igazított menük és billentyűparancsok hardveres billentyűzethez."
+  },
+  "play": {
+    "title": "Washi — Markdown jegyzetek",
+    "short_description": "Markdown-jegyzetek, amelyeket formázva látsz. Egyszerű fájlok, Git, fiók nélkül.",
+    "full_description": "A Washi nyugodt, gyors Markdown-szerkesztő androidos telefonokra és táblagépekre. Írsz, és formázott szöveget látsz — címsorokat, listákat, táblázatokat, kódot és képleteket —, miközben minden jegyzet egyszerű .md fájl marad, amelyet bárhol megnyithatsz.\n\nÍRÁS\n• Formázott szerkesztés: nincs előnézeti panel, nincs zavaró szintaxis\n• Celláról cellára szerkeszthető táblázatok, feladatlisták, idézetek és kiemelt dobozok\n• Kódblokkok szintaxiskiemeléssel több tucat nyelvhez\n• Matematikai képletek és Mermaid-diagramok\n• Lábjegyzetek és hivatkozások a jegyzetek között ([[wikihivatkozások]])\n• Okos írásjelek, automatikusan bezáródó zárójelek és emojirövidítések\n• Helyesírási javaslatok gépelés közben\n\nRENDSZEREZÉS\n• Mappák, keresés az összes jegyzetben, keresés és csere\n• A jegyzet címsoraiból álló vázlat\n• Jegyzetek áthelyezése mappák között; a képeik is velük mennek\n\nA TE FÁJLJAID, AHOGY TE SZERETED\n• Az eszközödön, a Files alkalmazáson át más appok számára is elérhetően\n• Bármilyen Git-tároló: jelentkezz be GitHubbal, vagy használj HTTPS-t vagy SSH-t. A Washi elvégzi helyetted a commitot, a pullt és a pusht, ütközés esetén pedig mindkét változatot megőrzi\n\nTÁBLAGÉPEK\n• Jegyzetek a lista mellett, teljes szerkesztő nagy képernyőn\n• Billentyűparancsok hardveres billentyűzettel\n\nMEGOSZTÁS\n• Exportálás PDF-be, Word- és HTML-formátumba, vagy magának a Markdown-fájlnak a megosztása\n\nNincs fiók, nincs követés, nincs reklám."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Víkend v Lisabone.md",
+    "tables": "Plán vydania.md",
+    "math": "Poznámky z fyziky.md",
+    "search": "električ"
+  },
+  "captions": {
+    "write": "Píšete Markdown, vidíte výsledok",
+    "tables": "Tabuľky, úlohy a kód",
+    "math": "Vzorce a diagramy",
+    "files": "Poznámky sú obyčajné súbory",
+    "sync_ios": "Synchronizácia cez iCloud či Git",
+    "sync_android": "Synchronizácia cez Git a GitHub",
+    "dark": "Šetrné k očiam cez deň aj v noci",
+    "search": "Hľadanie vo všetkých poznámkach",
+    "tablet": "Aj pre iPad a tablety"
+  },
+  "banner": {
+    "tagline": "Krásne poznámky v Markdowne",
+    "points": "Obyčajné súbory · Bez účtu · Bez reklám"
+  },
+  "app_store": {
+    "name": "Washi — poznámky v Markdowne",
+    "subtitle": "Píšte a hneď vidíte výsledok",
+    "promotional_text": "Píšte v Markdowne a formátovaný text uvidíte už pri písaní. Poznámky sú obyčajné súbory, ktoré patria vám: v zariadení, na iCloud Drive alebo vo vlastnom repozitári Git.",
+    "keywords": "editor,zápisník,písanie,denník,text,git,github,icloud,latex,matematika,vzorce,tabuľky,md,zápisky",
+    "description": "Washi je pokojný a rýchly editor Markdownu pre iPhone a iPad. Píšete a hneď vidíte formátovaný text — nadpisy, zoznamy, tabuľky, kód aj vzorce — a každá poznámka pritom zostáva obyčajným súborom .md, ktorý otvoríte kdekoľvek.\n\nPÍSANIE\n• Úpravy priamo vo formátovanom texte: žiadny panel náhľadu, žiadna spleť syntaxe\n• Tabuľky upravované po bunkách, zoznamy úloh, citáty a zvýraznené bloky\n• Bloky kódu so zvýrazňovaním syntaxe pre desiatky jazykov\n• Matematické vzorce a diagramy Mermaid\n• Poznámky pod čiarou a odkazy medzi poznámkami ([[wiki odkazy]])\n• Inteligentná interpunkcia, automatické zatváranie zátvoriek a skratky pre emoji\n• Návrhy opráv pravopisu už pri písaní\n\nORGANIZÁCIA\n• Priečinky, hľadanie vo všetkých poznámkach, nájsť a nahradiť\n• Osnova nadpisov poznámky\n• Presun poznámok medzi priečinkami — obrázky sa presunú s nimi\n\nVAŠE SÚBORY, PO VAŠOM\n• V zariadení, viditeľné v aplikácii Súbory\n• Na iCloud Drive, na všetkých vašich zariadeniach\n• V akomkoľvek repozitári Git: prihláste sa cez GitHub alebo použite HTTPS či SSH. Washi za vás robí commit, pull aj push a pri konflikte úprav zachová obe verzie\n\nIPAD\n• Poznámky vedľa zoznamu, plnohodnotný editor na veľkej obrazovke\n• Klávesové skratky s hardvérovou klávesnicou\n\nZDIEĽANIE\n• Export do PDF, Wordu a HTML alebo zdieľanie samotného súboru Markdown\n\nŽiadny účet, žiadne sledovanie, žiadne reklamy.",
+    "whats_new": "Washi teraz beží aj na iPade: zoznam poznámok vedľa poznámky, ponuky v strede obrazovky a klávesové skratky pre hardvérovú klávesnicu."
+  },
+  "play": {
+    "title": "Washi — poznámky v Markdowne",
+    "short_description": "Poznámky v Markdowne, hneď naformátované. Obyčajné súbory, Git, bez účtu",
+    "full_description": "Washi je pokojný a rýchly editor Markdownu pre telefóny a tablety s Androidom. Píšete a hneď vidíte formátovaný text — nadpisy, zoznamy, tabuľky, kód aj vzorce — a každá poznámka pritom zostáva obyčajným súborom .md, ktorý otvoríte kdekoľvek.\n\nPÍSANIE\n• Úpravy priamo vo formátovanom texte: žiadny panel náhľadu, žiadna spleť syntaxe\n• Tabuľky upravované po bunkách, zoznamy úloh, citáty a zvýraznené bloky\n• Bloky kódu so zvýrazňovaním syntaxe pre desiatky jazykov\n• Matematické vzorce a diagramy Mermaid\n• Poznámky pod čiarou a odkazy medzi poznámkami ([[wiki odkazy]])\n• Inteligentná interpunkcia, automatické zatváranie zátvoriek a skratky pre emoji\n• Návrhy opráv pravopisu už pri písaní\n\nORGANIZÁCIA\n• Priečinky, hľadanie vo všetkých poznámkach, nájsť a nahradiť\n• Osnova nadpisov poznámky\n• Presun poznámok medzi priečinkami — obrázky sa presunú s nimi\n\nVAŠE SÚBORY, PO VAŠOM\n• V zariadení, prístupné ostatným aplikáciám cez Files\n• V akomkoľvek repozitári Git: prihláste sa cez GitHub alebo použite HTTPS či SSH. Washi za vás robí commit, pull aj push a pri konflikte úprav zachová obe verzie\n\nTABLETY\n• Poznámky vedľa zoznamu, plnohodnotný editor na veľkej obrazovke\n• Klávesové skratky s hardvérovou klávesnicou\n\nZDIEĽANIE\n• Export do PDF, Wordu a HTML alebo zdieľanie samotného súboru Markdown\n\nŽiadny účet, žiadne sledovanie, žiadne reklamy."
+  }
+}

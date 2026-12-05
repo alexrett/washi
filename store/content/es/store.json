@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Fin de semana en Lisboa.md",
+    "tables": "Plan de lanzamiento.md",
+    "math": "Notas de física.md",
+    "search": "tranvía"
+  },
+  "captions": {
+    "write": "Markdown con formato al vuelo",
+    "tables": "Tablas, tareas y código",
+    "math": "Fórmulas y diagramas",
+    "files": "Tus notas son archivos simples",
+    "sync_ios": "Sincroniza con iCloud o Git",
+    "sync_android": "Sincroniza con Git y GitHub",
+    "dark": "Descansa la vista, día y noche",
+    "search": "Encuentra todo en tus notas",
+    "tablet": "También para iPad y tabletas"
+  },
+  "banner": {
+    "tagline": "Notas en Markdown, con estilo",
+    "points": "Archivos simples · Sin cuenta · Sin anuncios"
+  },
+  "app_store": {
+    "name": "Washi — Notas Markdown",
+    "subtitle": "Escribe y míralo con formato",
+    "promotional_text": "Escribe en Markdown y ve el texto con formato mientras tecleas. Tus notas son archivos simples y tuyos: en tu dispositivo, en iCloud Drive o en tu propio repositorio Git.",
+    "keywords": "editor,escritura,git,github,icloud,latex,matemáticas,tablas,diario,md,texto plano,apuntes,bloc",
+    "description": "Washi es un editor de Markdown tranquilo y rápido para iPhone y iPad. Escribes y ves el texto con formato (títulos, listas, tablas, código y matemáticas), y cada nota sigue siendo un simple archivo .md que puedes abrir en cualquier sitio.\n\nESCRIBE\n• Edición con formato: sin panel de vista previa ni sintaxis por en medio\n• Tablas que editas celda a celda, listas de tareas, citas y avisos destacados\n• Bloques de código con resaltado para decenas de lenguajes\n• Fórmulas matemáticas y diagramas Mermaid\n• Notas al pie y enlaces entre notas ([[enlaces wiki]])\n• Puntuación inteligente, cierre automático de paréntesis y códigos de emoji\n• Sugerencias ortográficas mientras escribes\n\nORGANIZA\n• Carpetas, búsqueda en todas las notas, buscar y reemplazar\n• Un esquema con los títulos de la nota\n• Mueve notas entre carpetas: sus imágenes van con ellas\n\nTUS ARCHIVOS, A TU MANERA\n• En tu dispositivo, visibles en la app Archivos\n• iCloud Drive, en todos tus dispositivos\n• Cualquier repositorio Git: inicia sesión con GitHub o usa HTTPS o SSH. Washi hace commit, pull y push por ti, y conserva ambas versiones si una edición entra en conflicto\n\nIPAD\n• Las notas junto a la lista, el editor completo en una pantalla grande\n• Atajos de teclado con un teclado físico\n\nCOMPARTE\n• Exporta a PDF, Word y HTML, o comparte el propio archivo Markdown\n\nSin cuenta, sin rastreo, sin anuncios.",
+    "whats_new": "Washi ya funciona en iPad: la lista de notas junto a la nota, menús centrados y atajos para teclado físico."
+  },
+  "play": {
+    "title": "Washi — Notas Markdown",
+    "short_description": "Notas Markdown con formato. Archivos simples, sincronización Git, sin cuenta.",
+    "full_description": "Washi es un editor de Markdown tranquilo y rápido para teléfonos y tabletas Android. Escribes y ves el texto con formato (títulos, listas, tablas, código y matemáticas), y cada nota sigue siendo un simple archivo .md que puedes abrir en cualquier sitio.\n\nESCRIBE\n• Edición con formato: sin panel de vista previa ni sintaxis por en medio\n• Tablas que editas celda a celda, listas de tareas, citas y avisos destacados\n• Bloques de código con resaltado para decenas de lenguajes\n• Fórmulas matemáticas y diagramas Mermaid\n• Notas al pie y enlaces entre notas ([[enlaces wiki]])\n• Puntuación inteligente, cierre automático de paréntesis y códigos de emoji\n• Sugerencias ortográficas mientras escribes\n\nORGANIZA\n• Carpetas, búsqueda en todas las notas, buscar y reemplazar\n• Un esquema con los títulos de la nota\n• Mueve notas entre carpetas: sus imágenes van con ellas\n\nTUS ARCHIVOS, A TU MANERA\n• En tu dispositivo, accesibles para otras apps a través de Files\n• Cualquier repositorio Git: inicia sesión con GitHub o usa HTTPS o SSH. Washi hace commit, pull y push por ti, y conserva ambas versiones si una edición entra en conflicto\n\nTABLETAS\n• Las notas junto a la lista, el editor completo en una pantalla grande\n• Atajos de teclado con un teclado físico\n\nCOMPARTE\n• Exporta a PDF, Word y HTML, o comparte el propio archivo Markdown\n\nSin cuenta, sin rastreo, sin anuncios."
+  }
+}

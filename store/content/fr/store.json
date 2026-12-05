@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Week-end à Lisbonne.md",
+    "tables": "Plan de lancement.md",
+    "math": "Notes de physique.md",
+    "search": "tram"
+  },
+  "captions": {
+    "write": "Le Markdown, mis en forme",
+    "tables": "Tableaux, tâches et code",
+    "math": "Formules et diagrammes",
+    "files": "Vos notes, de simples fichiers",
+    "sync_ios": "Synchro avec iCloud ou Git",
+    "sync_android": "Synchro avec Git et GitHub",
+    "dark": "Agréable de jour comme de nuit",
+    "search": "Cherchez dans toutes vos notes",
+    "tablet": "Aussi pour iPad et tablettes"
+  },
+  "banner": {
+    "tagline": "Vos notes Markdown, en beauté",
+    "points": "Simples fichiers · Sans compte · Sans pub"
+  },
+  "app_store": {
+    "name": "Washi — Notes Markdown",
+    "subtitle": "Écrivez et voyez le rendu",
+    "promotional_text": "Écrivez en Markdown et voyez le texte mis en forme dès la saisie. Vos notes sont de simples fichiers à vous : sur l'appareil, dans iCloud Drive ou dans votre dépôt Git.",
+    "keywords": "éditeur,écriture,git,github,icloud,latex,maths,tableaux,journal,md,texte brut,carnet,mémo,bloc",
+    "description": "Washi est un éditeur Markdown calme et rapide pour iPhone et iPad. Vous écrivez et voyez le texte mis en forme — titres, listes, tableaux, code et maths — tandis que chaque note reste un simple fichier .md que vous pouvez ouvrir partout.\n\nÉCRIRE\n• Édition mise en forme : pas de volet d'aperçu, pas de syntaxe qui encombre\n• Tableaux modifiables cellule par cellule, listes de tâches, citations et encadrés\n• Blocs de code avec coloration pour des dizaines de langages\n• Formules mathématiques et diagrammes Mermaid\n• Notes de bas de page et liens entre notes ([[liens wiki]])\n• Ponctuation intelligente, fermeture automatique des parenthèses et codes emoji\n• Suggestions orthographiques pendant la saisie\n\nORGANISER\n• Dossiers, recherche dans toutes les notes, rechercher et remplacer\n• Le plan des titres de la note\n• Déplacez vos notes d'un dossier à l'autre : leurs images suivent\n\nVOS FICHIERS, À VOTRE FAÇON\n• Sur votre appareil, visibles dans l'app Fichiers\n• iCloud Drive, sur tous vos appareils\n• N'importe quel dépôt Git : connectez-vous avec GitHub ou utilisez HTTPS ou SSH. Washi s'occupe des commits, pulls et pushs pour vous, et garde les deux versions en cas de conflit\n\nIPAD\n• Les notes à côté de la liste, l'éditeur complet sur grand écran\n• Raccourcis clavier avec un clavier physique\n\nPARTAGER\n• Export en PDF, Word et HTML, ou partage du fichier Markdown lui-même\n\nSans compte, sans pistage, sans pub.",
+    "whats_new": "Washi fonctionne désormais sur iPad : la liste des notes à côté de la note, des menus centrés et des raccourcis pour clavier physique."
+  },
+  "play": {
+    "title": "Washi — Notes Markdown",
+    "short_description": "Notes Markdown mises en forme. Simples fichiers, synchro Git, sans compte.",
+    "full_description": "Washi est un éditeur Markdown calme et rapide pour téléphones et tablettes Android. Vous écrivez et voyez le texte mis en forme — titres, listes, tableaux, code et maths — tandis que chaque note reste un simple fichier .md que vous pouvez ouvrir partout.\n\nÉCRIRE\n• Édition mise en forme : pas de volet d'aperçu, pas de syntaxe qui encombre\n• Tableaux modifiables cellule par cellule, listes de tâches, citations et encadrés\n• Blocs de code avec coloration pour des dizaines de langages\n• Formules mathématiques et diagrammes Mermaid\n• Notes de bas de page et liens entre notes ([[liens wiki]])\n• Ponctuation intelligente, fermeture automatique des parenthèses et codes emoji\n• Suggestions orthographiques pendant la saisie\n\nORGANISER\n• Dossiers, recherche dans toutes les notes, rechercher et remplacer\n• Le plan des titres de la note\n• Déplacez vos notes d'un dossier à l'autre : leurs images suivent\n\nVOS FICHIERS, À VOTRE FAÇON\n• Sur votre appareil, accessibles aux autres apps via Files\n• N'importe quel dépôt Git : connectez-vous avec GitHub ou utilisez HTTPS ou SSH. Washi s'occupe des commits, pulls et pushs pour vous, et garde les deux versions en cas de conflit\n\nTABLETTES\n• Les notes à côté de la liste, l'éditeur complet sur grand écran\n• Raccourcis clavier avec un clavier physique\n\nPARTAGER\n• Export en PDF, Word et HTML, ou partage du fichier Markdown lui-même\n\nSans compte, sans pistage, sans pub."
+  }
+}

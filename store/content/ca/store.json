@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Cap de setmana a Lisboa.md",
+    "tables": "Pla de llançament.md",
+    "math": "Apunts de física.md",
+    "search": "tram"
+  },
+  "captions": {
+    "write": "Markdown amb format a l'instant",
+    "tables": "Taules, tasques i codi",
+    "math": "Fórmules i diagrames",
+    "files": "Les notes són fitxers senzills",
+    "sync_ios": "Sincronitza amb iCloud o Git",
+    "sync_android": "Sincronitza amb Git i GitHub",
+    "dark": "Descansa la vista, dia i nit",
+    "search": "Troba-ho tot a totes les notes",
+    "tablet": "També per a iPad i tauletes"
+  },
+  "banner": {
+    "tagline": "Notes en Markdown, amb estil",
+    "points": "Fitxers senzills · Sense compte · Sense anuncis"
+  },
+  "app_store": {
+    "name": "Washi — Notes Markdown",
+    "subtitle": "Escriu i veu-ho amb format",
+    "promotional_text": "Escriu en Markdown i veu el text amb format mentre teclejes. Les notes són fitxers senzills i teus: al dispositiu, a l'iCloud Drive o al teu propi repositori Git.",
+    "keywords": "editor,escriptura,git,github,icloud,latex,matemàtiques,taules,diari,md,text pla,apunts,bloc",
+    "description": "El Washi és un editor de Markdown tranquil i ràpid per a iPhone i iPad. Escrius i veus el text amb format (títols, llistes, taules, codi i matemàtiques), i cada nota continua sent un simple fitxer .md que pots obrir a qualsevol lloc.\n\nESCRIU\n• Edició amb format: sense panell de previsualització ni sintaxi pel mig\n• Taules que edites cel·la a cel·la, llistes de tasques, cites i requadres\n• Blocs de codi amb ressaltat per a desenes de llenguatges\n• Fórmules matemàtiques i diagrames Mermaid\n• Notes al peu i enllaços entre notes ([[enllaços wiki]])\n• Puntuació intel·ligent, tancament automàtic de parèntesis i codis d'emoji\n• Suggeriments ortogràfics mentre escrius\n\nORGANITZA\n• Carpetes, cerca a totes les notes, cerca i substitueix\n• Un esquema amb els títols de la nota\n• Mou notes entre carpetes: les imatges les acompanyen\n\nELS TEUS FITXERS, A LA TEVA MANERA\n• Al dispositiu, visibles a l'app Fitxers\n• iCloud Drive, a tots els teus dispositius\n• Qualsevol repositori Git: inicia la sessió amb GitHub o fes servir HTTPS o SSH. El Washi fa commit, pull i push per tu, i conserva les dues versions si una edició entra en conflicte\n\nIPAD\n• Les notes al costat de la llista, l'editor complet en una pantalla gran\n• Dreceres de teclat amb un teclat físic\n\nCOMPARTEIX\n• Exporta a PDF, Word i HTML, o comparteix el mateix fitxer Markdown\n\nSense compte, sense rastreig, sense anuncis.",
+    "whats_new": "El Washi ja funciona a l'iPad: la llista de notes al costat de la nota, menús centrats i dreceres per al teclat físic."
+  },
+  "play": {
+    "title": "Washi — Notes Markdown",
+    "short_description": "Notes Markdown amb format. Fitxers senzills, sincronització Git, sense compte.",
+    "full_description": "El Washi és un editor de Markdown tranquil i ràpid per a telèfons i tauletes Android. Escrius i veus el text amb format (títols, llistes, taules, codi i matemàtiques), i cada nota continua sent un simple fitxer .md que pots obrir a qualsevol lloc.\n\nESCRIU\n• Edició amb format: sense panell de previsualització ni sintaxi pel mig\n• Taules que edites cel·la a cel·la, llistes de tasques, cites i requadres\n• Blocs de codi amb ressaltat per a desenes de llenguatges\n• Fórmules matemàtiques i diagrames Mermaid\n• Notes al peu i enllaços entre notes ([[enllaços wiki]])\n• Puntuació intel·ligent, tancament automàtic de parèntesis i codis d'emoji\n• Suggeriments ortogràfics mentre escrius\n\nORGANITZA\n• Carpetes, cerca a totes les notes, cerca i substitueix\n• Un esquema amb els títols de la nota\n• Mou notes entre carpetes: les imatges les acompanyen\n\nELS TEUS FITXERS, A LA TEVA MANERA\n• Al dispositiu, accessibles per a altres apps a través de Files\n• Qualsevol repositori Git: inicia la sessió amb GitHub o fes servir HTTPS o SSH. El Washi fa commit, pull i push per tu, i conserva les dues versions si una edició entra en conflicte\n\nTAULETES\n• Les notes al costat de la llista, l'editor complet en una pantalla gran\n• Dreceres de teclat amb un teclat físic\n\nCOMPARTEIX\n• Exporta a PDF, Word i HTML, o comparteix el mateix fitxer Markdown\n\nSense compte, sense rastreig, sense anuncis."
+  }
+}

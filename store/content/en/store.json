@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Weekend in Lisbon.md",
+    "tables": "Launch plan.md",
+    "math": "Physics notes.md",
+    "search": "tram"
+  },
+  "captions": {
+    "write": "Write Markdown, see it formatted",
+    "tables": "Tables, tasks and code",
+    "math": "Formulas and diagrams",
+    "files": "Your notes are plain files",
+    "sync_ios": "Sync with iCloud or Git",
+    "sync_android": "Sync with Git and GitHub",
+    "dark": "Easy on the eyes, day and night",
+    "search": "Find anything in every note",
+    "tablet": "Made for iPad and tablets too"
+  },
+  "banner": {
+    "tagline": "Markdown notes, beautifully",
+    "points": "Plain files · No account · No ads"
+  },
+  "app_store": {
+    "name": "Washi — Markdown Notes",
+    "subtitle": "Write and see it formatted",
+    "promotional_text": "Write in Markdown and see formatted text as you type. Your notes are plain files you own: on your device, in iCloud Drive or in your own Git repository.",
+    "keywords": "markdown,notes,editor,writing,git,github,icloud,latex,math,tables,journal,md,plain text,diary",
+    "description": "Washi is a calm, fast Markdown editor for iPhone and iPad. You write and see formatted text — headings, lists, tables, code and math — while every note stays a plain .md file you can open anywhere.\n\nWRITE\n• Formatted editing: no preview pane, no syntax clutter\n• Tables you edit cell by cell, task lists, quotes and callouts\n• Code blocks with highlighting for dozens of languages\n• Math formulas and Mermaid diagrams\n• Footnotes and links between notes ([[wiki links]])\n• Smart punctuation, auto-closing brackets and emoji shortcodes\n• Spelling suggestions as you type\n\nORGANIZE\n• Folders, search across all notes, find and replace\n• An outline of the note's headings\n• Move notes between folders; their pictures go along\n\nYOUR FILES, YOUR WAY\n• On your device, visible in the Files app\n• iCloud Drive, on all your devices\n• Any Git repository: sign in with GitHub or use HTTPS or SSH. Washi commits, pulls and pushes for you, and keeps both versions if an edit conflicts\n\nIPAD\n• Notes beside the list, the full editor on a big screen\n• Keyboard shortcuts with a hardware keyboard\n\nSHARE\n• Export to PDF, Word and HTML, or share the Markdown file itself\n\nNo account, no tracking, no ads.",
+    "whats_new": "Washi now runs on iPad: the note list beside the note, centered menus and keyboard shortcuts for a hardware keyboard."
+  },
+  "play": {
+    "title": "Washi — Markdown Notes",
+    "short_description": "Markdown notes you see formatted. Plain files, Git sync, no account.",
+    "full_description": "Washi is a calm, fast Markdown editor for Android phones and tablets. You write and see formatted text — headings, lists, tables, code and math — while every note stays a plain .md file you can open anywhere.\n\nWRITE\n• Formatted editing: no preview pane, no syntax clutter\n• Tables you edit cell by cell, task lists, quotes and callouts\n• Code blocks with highlighting for dozens of languages\n• Math formulas and Mermaid diagrams\n• Footnotes and links between notes ([[wiki links]])\n• Smart punctuation, auto-closing brackets and emoji shortcodes\n• Spelling suggestions as you type\n\nORGANIZE\n• Folders, search across all notes, find and replace\n• An outline of the note's headings\n• Move notes between folders; their pictures go along\n\nYOUR FILES, YOUR WAY\n• On your device, open to other apps through the Files app\n• Any Git repository: sign in with GitHub or use HTTPS or SSH. Washi commits, pulls and pushes for you, and keeps both versions if an edit conflicts\n\nTABLETS\n• Notes beside the list, the full editor on a big screen\n• Keyboard shortcuts with a hardware keyboard\n\nSHARE\n• Export to PDF, Word and HTML, or share the Markdown file itself\n\nNo account, no tracking, no ads."
+  }
+}

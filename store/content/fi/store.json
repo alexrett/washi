@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Viikonloppu Lissabonissa.md",
+    "tables": "Julkaisusuunnitelma.md",
+    "math": "Fysiikan muistiinpanot.md",
+    "search": "raitiovaunu"
+  },
+  "captions": {
+    "write": "Kirjoita Markdownia, näe muotoilu",
+    "tables": "Taulukot, tehtävät ja koodi",
+    "math": "Kaavat ja kaaviot",
+    "files": "Muistiinpanot tavallisina tiedostoina",
+    "sync_ios": "Synkronoi iCloudilla tai Gitillä",
+    "sync_android": "Synkronoi Gitillä ja GitHubilla",
+    "dark": "Silmiä säästävä päivin ja öin",
+    "search": "Löydä mitä tahansa, mistä tahansa",
+    "tablet": "Myös iPadille ja tableteille"
+  },
+  "banner": {
+    "tagline": "Kauniit Markdown-muistiinpanot",
+    "points": "Tavalliset tiedostot · Ei tiliä · Ei mainoksia"
+  },
+  "app_store": {
+    "name": "Washi — Markdown-muistiinpanot",
+    "subtitle": "Kirjoita ja näe muotoiltuna",
+    "promotional_text": "Kirjoita Markdownia ja näe muotoiltu teksti jo kirjoittaessasi. Muistiinpanosi ovat omia tavallisia tiedostojasi: laitteella, iCloud Drivessa tai omassa Git-repossasi.",
+    "keywords": "markdown,editori,kirjoittaminen,git,github,icloud,latex,matematiikka,kaavat,taulukot,päiväkirja,md",
+    "description": "Washi on rauhallinen ja nopea Markdown-editori iPhonelle ja iPadille. Kirjoitat ja näet muotoillun tekstin – otsikot, luettelot, taulukot, koodin ja matematiikan – ja jokainen muistiinpano pysyy tavallisena .md-tiedostona, jonka voit avata missä tahansa.\n\nKIRJOITA\n• Muotoiltu muokkaus: ei erillistä esikatselua, ei sotkuista syntaksia\n• Taulukot, joita muokkaat solu kerrallaan, tehtävälistat, lainaukset ja huomiolaatikot\n• Koodilohkot, joissa on korostus kymmenille kielille\n• Matemaattiset kaavat ja Mermaid-kaaviot\n• Alaviitteet ja linkit muistiinpanojen välillä ([[wikilinkit]])\n• Älykkäät välimerkit, automaattisesti sulkeutuvat sulkeet ja emojikoodit\n• Oikeinkirjoitusehdotukset kirjoittaessasi\n\nJÄRJESTÄ\n• Kansiot, haku kaikista muistiinpanoista, etsi ja korvaa\n• Muistiinpanon otsikoista koottu jäsennys\n• Siirrä muistiinpanoja kansiosta toiseen – kuvat kulkevat mukana\n\nTIEDOSTOSI, SINUN TAPASI\n• Laitteellasi, näkyvissä Tiedostot-apissa\n• iCloud Drivessa, kaikilla laitteillasi\n• Missä tahansa Git-repossa: kirjaudu GitHubilla tai käytä HTTPS:ää tai SSH:ta. Washi tekee commitit, pullit ja pushit puolestasi ja säilyttää molemmat versiot, jos muutokset ovat ristiriidassa\n\nIPAD\n• Muistiinpano luettelon vieressä, koko editori isolla näytöllä\n• Pikanäppäimet fyysisellä näppäimistöllä\n\nJAA\n• Vie PDF-, Word- tai HTML-muotoon tai jaa itse Markdown-tiedosto\n\nEi tiliä, ei seurantaa, ei mainoksia.",
+    "whats_new": "Washi toimii nyt iPadilla: muistiinpanoluettelo muistiinpanon vieressä, keskitetyt valikot ja pikanäppäimet fyysiselle näppäimistölle."
+  },
+  "play": {
+    "title": "Washi — Markdown-muistiinpanot",
+    "short_description": "Markdown-muistiinpanot muotoiltuina. Tavalliset tiedostot, Git-synkka, ei tiliä.",
+    "full_description": "Washi on rauhallinen ja nopea Markdown-editori Android-puhelimille ja -tableteille. Kirjoitat ja näet muotoillun tekstin – otsikot, luettelot, taulukot, koodin ja matematiikan – ja jokainen muistiinpano pysyy tavallisena .md-tiedostona, jonka voit avata missä tahansa.\n\nKIRJOITA\n• Muotoiltu muokkaus: ei erillistä esikatselua, ei sotkuista syntaksia\n• Taulukot, joita muokkaat solu kerrallaan, tehtävälistat, lainaukset ja huomiolaatikot\n• Koodilohkot, joissa on korostus kymmenille kielille\n• Matemaattiset kaavat ja Mermaid-kaaviot\n• Alaviitteet ja linkit muistiinpanojen välillä ([[wikilinkit]])\n• Älykkäät välimerkit, automaattisesti sulkeutuvat sulkeet ja emojikoodit\n• Oikeinkirjoitusehdotukset kirjoittaessasi\n\nJÄRJESTÄ\n• Kansiot, haku kaikista muistiinpanoista, etsi ja korvaa\n• Muistiinpanon otsikoista koottu jäsennys\n• Siirrä muistiinpanoja kansiosta toiseen – kuvat kulkevat mukana\n\nTIEDOSTOSI, SINUN TAPASI\n• Laitteellasi, muiden sovellusten käytettävissä Files-sovelluksen kautta\n• Missä tahansa Git-repossa: kirjaudu GitHubilla tai käytä HTTPS:ää tai SSH:ta. Washi tekee commitit, pullit ja pushit puolestasi ja säilyttää molemmat versiot, jos muutokset ovat ristiriidassa\n\nTABLETIT\n• Muistiinpano luettelon vieressä, koko editori isolla näytöllä\n• Pikanäppäimet fyysisellä näppäimistöllä\n\nJAA\n• Vie PDF-, Word- tai HTML-muotoon tai jaa itse Markdown-tiedosto\n\nEi tiliä, ei seurantaa, ei mainoksia."
+  }
+}

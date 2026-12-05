@@ -1,0 +1,5 @@
+# Pancakes
+
+- 2 eggs
+- 200 g flour
+- 300 ml milk

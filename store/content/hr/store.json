@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Vikend u Lisabonu.md",
+    "tables": "Plan lansiranja.md",
+    "math": "Bilješke iz fizike.md",
+    "search": "tramvaj"
+  },
+  "captions": {
+    "write": "Pišete Markdown, vidite rezultat",
+    "tables": "Tablice, zadaci i kod",
+    "math": "Formule i dijagrami",
+    "files": "Bilješke su obične datoteke",
+    "sync_ios": "Sinkronizacija s iCloudom ili Gitom",
+    "sync_android": "Sinkronizacija s Gitom i GitHubom",
+    "dark": "Ugodno za oči danju i noću",
+    "search": "Pretraga svih bilježaka",
+    "tablet": "I za iPad i za tablete"
+  },
+  "banner": {
+    "tagline": "Lijepe bilješke u Markdownu",
+    "points": "Obične datoteke · Bez računa · Bez oglasa"
+  },
+  "app_store": {
+    "name": "Washi — Markdown bilješke",
+    "subtitle": "Pišite i odmah vidite rezultat",
+    "promotional_text": "Pišite u Markdownu i gledajte oblikovan tekst dok tipkate. Bilješke su obične datoteke koje pripadaju vama: na uređaju, na iCloud Driveu ili u vašem Git repozitoriju.",
+    "keywords": "uređivač,editor,pisanje,dnevnik,tekst,git,github,icloud,latex,matematika,formule,tablice,md,zapisi",
+    "description": "Washi je miran i brz uređivač Markdowna za iPhone i iPad. Pišete i odmah vidite oblikovan tekst — naslove, popise, tablice, kod i formule — a svaka bilješka ostaje obična .md datoteka koju možete otvoriti bilo gdje.\n\nPIŠITE\n• Uređivanje oblikovanog teksta: bez okna za pregled, bez nereda sintakse\n• Tablice koje uređujete ćeliju po ćeliju, popisi zadataka, citati i istaknuti okviri\n• Blokovi koda s isticanjem sintakse za desetke jezika\n• Matematičke formule i Mermaid dijagrami\n• Fusnote i poveznice među bilješkama ([[wiki poveznice]])\n• Pametna interpunkcija, automatsko zatvaranje zagrada i kratice za emoji\n• Prijedlozi za pravopis dok tipkate\n\nORGANIZIRAJTE\n• Mape, pretraživanje svih bilježaka, traženje i zamjena\n• Pregled naslova bilješke\n• Premještanje bilježaka među mapama — slike idu s njima\n\nVAŠE DATOTEKE, NA VAŠ NAČIN\n• Na uređaju, vidljive u aplikaciji Datoteke\n• Na iCloud Driveu, na svim vašim uređajima\n• U bilo kojem Git repozitoriju: prijavite se GitHubom ili koristite HTTPS ili SSH. Washi umjesto vas radi commit, pull i push, a pri sukobu izmjena čuva obje verzije\n\nIPAD\n• Bilješke uz popis, puni uređivač na velikom zaslonu\n• Tipkovni prečaci uz fizičku tipkovnicu\n\nDIJELITE\n• Izvoz u PDF, Word i HTML ili dijeljenje same Markdown datoteke\n\nBez računa, bez praćenja, bez oglasa.",
+    "whats_new": "Washi sada radi i na iPadu: popis bilježaka uz bilješku, izbornici na sredini zaslona i tipkovni prečaci za fizičku tipkovnicu."
+  },
+  "play": {
+    "title": "Washi — Markdown bilješke",
+    "short_description": "Markdown bilješke koje odmah vidite oblikovane. Obične datoteke, Git, bez računa",
+    "full_description": "Washi je miran i brz uređivač Markdowna za Android telefone i tablete. Pišete i odmah vidite oblikovan tekst — naslove, popise, tablice, kod i formule — a svaka bilješka ostaje obična .md datoteka koju možete otvoriti bilo gdje.\n\nPIŠITE\n• Uređivanje oblikovanog teksta: bez okna za pregled, bez nereda sintakse\n• Tablice koje uređujete ćeliju po ćeliju, popisi zadataka, citati i istaknuti okviri\n• Blokovi koda s isticanjem sintakse za desetke jezika\n• Matematičke formule i Mermaid dijagrami\n• Fusnote i poveznice među bilješkama ([[wiki poveznice]])\n• Pametna interpunkcija, automatsko zatvaranje zagrada i kratice za emoji\n• Prijedlozi za pravopis dok tipkate\n\nORGANIZIRAJTE\n• Mape, pretraživanje svih bilježaka, traženje i zamjena\n• Pregled naslova bilješke\n• Premještanje bilježaka među mapama — slike idu s njima\n\nVAŠE DATOTEKE, NA VAŠ NAČIN\n• Na uređaju, dostupne drugim aplikacijama putem aplikacije Files\n• U bilo kojem Git repozitoriju: prijavite se GitHubom ili koristite HTTPS ili SSH. Washi umjesto vas radi commit, pull i push, a pri sukobu izmjena čuva obje verzije\n\nTABLETI\n• Bilješke uz popis, puni uređivač na velikom zaslonu\n• Tipkovni prečaci uz fizičku tipkovnicu\n\nDIJELITE\n• Izvoz u PDF, Word i HTML ili dijeljenje same Markdown datoteke\n\nBez računa, bez praćenja, bez oglasa."
+  }
+}

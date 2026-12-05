@@ -1,0 +1,36 @@
+{
+  "files": {
+    "write": "Fim de semana em Lisboa.md",
+    "tables": "Plano de lançamento.md",
+    "math": "Apontamentos de física.md",
+    "search": "elétrico"
+  },
+  "captions": {
+    "write": "Markdown formatado ao escrever",
+    "tables": "Tabelas, tarefas e código",
+    "math": "Fórmulas e diagramas",
+    "files": "As suas notas são ficheiros",
+    "sync_ios": "Sincronize com iCloud ou Git",
+    "sync_android": "Sincronize com Git e GitHub",
+    "dark": "Confortável de dia e de noite",
+    "search": "Encontre tudo em todas as notas",
+    "tablet": "Também para iPad e tablets"
+  },
+  "banner": {
+    "tagline": "Notas em Markdown, com estilo",
+    "points": "Ficheiros simples · Sem conta · Sem anúncios"
+  },
+  "app_store": {
+    "name": "Washi — Notas Markdown",
+    "subtitle": "Escreva e veja já formatado",
+    "promotional_text": "Escreva em Markdown e veja o texto formatado de imediato. As notas são ficheiros simples que lhe pertencem: no dispositivo, no iCloud Drive ou no seu repositório Git.",
+    "keywords": "editor,escrita,git,github,icloud,latex,matemática,tabelas,diário,md,texto simples,apontamentos,bloco",
+    "description": "O Washi é um editor de Markdown calmo e rápido para iPhone e iPad. Escreve e vê o texto formatado (títulos, listas, tabelas, código e matemática), e cada nota continua a ser um simples ficheiro .md que pode abrir em qualquer lado.\n\nESCREVER\n• Edição formatada: sem painel de pré-visualização, sem sintaxe a atrapalhar\n• Tabelas editáveis célula a célula, listas de tarefas, citações e destaques\n• Blocos de código com realce para dezenas de linguagens\n• Fórmulas matemáticas e diagramas Mermaid\n• Notas de rodapé e ligações entre notas ([[ligações wiki]])\n• Pontuação inteligente, fecho automático de parênteses e códigos de emoji\n• Sugestões ortográficas enquanto escreve\n\nORGANIZAR\n• Pastas, pesquisa em todas as notas, localizar e substituir\n• Um índice com os títulos da nota\n• Mova notas entre pastas: as imagens vão com elas\n\nOS SEUS FICHEIROS, À SUA MANEIRA\n• No dispositivo, visíveis na app Ficheiros\n• iCloud Drive, em todos os seus dispositivos\n• Qualquer repositório Git: inicie sessão com o GitHub ou use HTTPS ou SSH. O Washi faz commit, pull e push por si e mantém as duas versões se uma edição entrar em conflito\n\nIPAD\n• As notas ao lado da lista, o editor completo num ecrã grande\n• Atalhos com teclado físico\n\nPARTILHAR\n• Exporte para PDF, Word e HTML ou partilhe o próprio ficheiro Markdown\n\nSem conta, sem rastreio, sem anúncios.",
+    "whats_new": "O Washi já funciona no iPad: a lista de notas ao lado da nota, menus centrados e atalhos para teclado físico."
+  },
+  "play": {
+    "title": "Washi — Notas Markdown",
+    "short_description": "Notas Markdown já formatadas. Ficheiros simples, sincronização Git, sem conta.",
+    "full_description": "O Washi é um editor de Markdown calmo e rápido para telemóveis e tablets Android. Escreve e vê o texto formatado (títulos, listas, tabelas, código e matemática), e cada nota continua a ser um simples ficheiro .md que pode abrir em qualquer lado.\n\nESCREVER\n• Edição formatada: sem painel de pré-visualização, sem sintaxe a atrapalhar\n• Tabelas editáveis célula a célula, listas de tarefas, citações e destaques\n• Blocos de código com realce para dezenas de linguagens\n• Fórmulas matemáticas e diagramas Mermaid\n• Notas de rodapé e ligações entre notas ([[ligações wiki]])\n• Pontuação inteligente, fecho automático de parênteses e códigos de emoji\n• Sugestões ortográficas enquanto escreve\n\nORGANIZAR\n• Pastas, pesquisa em todas as notas, localizar e substituir\n• Um índice com os títulos da nota\n• Mova notas entre pastas: as imagens vão com elas\n\nOS SEUS FICHEIROS, À SUA MANEIRA\n• No dispositivo, acessíveis a outras apps através da app Files\n• Qualquer repositório Git: inicie sessão com o GitHub ou use HTTPS ou SSH. O Washi faz commit, pull e push por si e mantém as duas versões se uma edição entrar em conflito\n\nTABLETS\n• As notas ao lado da lista, o editor completo num ecrã grande\n• Atalhos com teclado físico\n\nPARTILHAR\n• Exporte para PDF, Word e HTML ou partilhe o próprio ficheiro Markdown\n\nSem conta, sem rastreio, sem anúncios."
+  }
+}
