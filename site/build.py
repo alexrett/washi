@@ -61,7 +61,7 @@ LINKS = {
 }
 # Flip to True once a store listing or release is live; until then its button
 # says "Coming soon" and does not link.
-LIVE = {"app_store": False, "play": False, "windows": False, "linux": False}
+LIVE = {"app_store": False, "play": False, "windows": True, "linux": True}
 BREW = "brew install --cask alexrett/tap/washi"
 
 # (feature key, caption key in store.json or own title key, device, raw shot)
