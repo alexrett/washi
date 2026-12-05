@@ -158,72 +158,87 @@ pub const GROUPS: &[Group] = &[
 ];
 
 /// Our default bindings (the editor and gpui-kit bind their own).
-/// `secondary` is ⌘ on macOS and Ctrl on Linux and Windows.
+/// Written the macOS way: `cmd` becomes Ctrl on Linux and Windows (see
+/// [`bind`]).
 pub fn default_bindings() -> Vec<KeyBinding> {
     vec![
-        KeyBinding::new("secondary-q", Quit, None),
-        KeyBinding::new("secondary-h", Hide, None),
-        KeyBinding::new("alt-secondary-h", HideOthers, None),
-        KeyBinding::new("secondary-n", NewFile, None),
-        KeyBinding::new("secondary-t", NewFile, None),
-        KeyBinding::new("secondary-o", Open, None),
-        KeyBinding::new("secondary-shift-o", OpenFolder, None),
-        KeyBinding::new("secondary-s", Save, None),
-        KeyBinding::new("secondary-shift-s", SaveAs, None),
-        KeyBinding::new("secondary-w", CloseTab, None),
-        KeyBinding::new("secondary-,", OpenSettings, None),
-        KeyBinding::new("secondary-shift-]", NextTab, None),
-        KeyBinding::new("secondary-shift-[", PrevTab, None),
+        bind("cmd-q", Quit, None),
+        bind("cmd-h", Hide, None),
+        bind("alt-cmd-h", HideOthers, None),
+        bind("cmd-n", NewFile, None),
+        bind("cmd-t", NewFile, None),
+        bind("cmd-o", Open, None),
+        bind("cmd-shift-o", OpenFolder, None),
+        bind("cmd-s", Save, None),
+        bind("cmd-shift-s", SaveAs, None),
+        bind("cmd-w", CloseTab, None),
+        bind("cmd-,", OpenSettings, None),
+        bind("cmd-shift-]", NextTab, None),
+        bind("cmd-shift-[", PrevTab, None),
         KeyBinding::new("ctrl-tab", NextTab, None),
         KeyBinding::new("ctrl-shift-tab", PrevTab, None),
-        KeyBinding::new("secondary-\\", ToggleSidebar, None),
-        KeyBinding::new("secondary-shift-1", ShowFiles, None),
-        KeyBinding::new("secondary-shift-2", ShowOutline, None),
-        KeyBinding::new("secondary-=", ZoomIn, None),
-        KeyBinding::new("secondary-+", ZoomIn, None),
-        KeyBinding::new("secondary--", ZoomOut, None),
-        KeyBinding::new("secondary-0", ZoomReset, None),
-        KeyBinding::new("secondary-shift-l", ToggleTheme, None),
-        KeyBinding::new("secondary-/", ToggleSource, None),
+        bind("cmd-\\", ToggleSidebar, None),
+        bind("cmd-shift-1", ShowFiles, None),
+        bind("cmd-shift-2", ShowOutline, None),
+        bind("cmd-=", ZoomIn, None),
+        bind("cmd-+", ZoomIn, None),
+        bind("cmd--", ZoomOut, None),
+        bind("cmd-0", ZoomReset, None),
+        bind("cmd-shift-l", ToggleTheme, None),
+        bind("cmd-/", ToggleSource, None),
         KeyBinding::new("f9", ToggleTypewriter, None),
         KeyBinding::new("f8", ToggleFocusMode, None),
-        KeyBinding::new("secondary-shift-a", ToggleAssistant, None),
+        bind("cmd-shift-a", ToggleAssistant, None),
         // Edit: the editors' own bindings in their key contexts win; these
         // show the shortcuts in the menu and act where nothing else does.
-        KeyBinding::new("secondary-z", Undo, None),
-        KeyBinding::new("secondary-shift-z", Redo, None),
-        KeyBinding::new("secondary-x", Cut, None),
-        KeyBinding::new("secondary-c", Copy, None),
-        KeyBinding::new("secondary-v", Paste, None),
-        KeyBinding::new("secondary-shift-v", PastePlain, None),
-        KeyBinding::new("secondary-a", SelectAll, None),
-        KeyBinding::new("secondary-f", Find, None),
-        KeyBinding::new("alt-secondary-f", FindReplace, None),
-        KeyBinding::new("secondary-g", FindNext, None),
-        KeyBinding::new("secondary-shift-g", FindPrevious, None),
-        KeyBinding::new("secondary-shift-f", SearchFolder, None),
-        KeyBinding::new("secondary-p", QuickOpen, None),
+        bind("cmd-z", Undo, None),
+        bind("cmd-shift-z", Redo, None),
+        bind("cmd-x", Cut, None),
+        bind("cmd-c", Copy, None),
+        bind("cmd-v", Paste, None),
+        bind("cmd-shift-v", PastePlain, None),
+        bind("cmd-a", SelectAll, None),
+        bind("cmd-f", Find, None),
+        bind("alt-cmd-f", FindReplace, None),
+        bind("cmd-g", FindNext, None),
+        bind("cmd-shift-g", FindPrevious, None),
+        bind("cmd-shift-f", SearchFolder, None),
+        bind("cmd-p", QuickOpen, None),
         // Format, Typora-style.
-        KeyBinding::new("secondary-1", Heading1, None),
-        KeyBinding::new("secondary-2", Heading2, None),
-        KeyBinding::new("secondary-3", Heading3, None),
-        KeyBinding::new("secondary-4", Heading4, None),
-        KeyBinding::new("secondary-5", Heading5, None),
-        KeyBinding::new("secondary-6", Heading6, None),
-        KeyBinding::new("alt-secondary-q", Quote, None),
-        KeyBinding::new("alt-secondary-u", BulletList, None),
-        KeyBinding::new("alt-secondary-o", NumberedList, None),
-        KeyBinding::new("alt-secondary-x", TaskList, None),
-        KeyBinding::new("alt-secondary-c", CodeBlock, None),
-        KeyBinding::new("alt-secondary-b", MathBlock, None),
-        KeyBinding::new("alt-secondary-t", InsertTable, None),
-        KeyBinding::new("secondary-shift-x", Strikethrough, None),
-        KeyBinding::new("secondary-shift-h", Highlight, None),
-        KeyBinding::new("secondary-shift-e", ExportPdf, None),
-        KeyBinding::new("alt-secondary-p", Present, None),
+        bind("cmd-1", Heading1, None),
+        bind("cmd-2", Heading2, None),
+        bind("cmd-3", Heading3, None),
+        bind("cmd-4", Heading4, None),
+        bind("cmd-5", Heading5, None),
+        bind("cmd-6", Heading6, None),
+        bind("alt-cmd-q", Quote, None),
+        bind("alt-cmd-u", BulletList, None),
+        bind("alt-cmd-o", NumberedList, None),
+        bind("alt-cmd-x", TaskList, None),
+        bind("alt-cmd-c", CodeBlock, None),
+        bind("alt-cmd-b", MathBlock, None),
+        bind("alt-cmd-t", InsertTable, None),
+        bind("cmd-shift-x", Strikethrough, None),
+        bind("cmd-shift-h", Highlight, None),
+        bind("cmd-shift-e", ExportPdf, None),
+        bind("alt-cmd-p", Present, None),
         // Only in the document: ⌘↩ in a text field is that field's.
-        KeyBinding::new("secondary-enter", OpenLink, Some("BlockEditor")),
+        bind("cmd-enter", OpenLink, Some("BlockEditor")),
     ]
+}
+
+/// A binding whose `cmd` is ⌘ on macOS and Ctrl elsewhere. (GPUI's own
+/// `secondary-` only parses in JSON keymaps, which know the OS; in
+/// `KeyBinding::new` it panics.)
+fn bind<A: Action>(keystrokes: &'static str, action: A, context: Option<&str>) -> KeyBinding {
+    if cfg!(any(target_os = "macos", target_os = "ios")) {
+        KeyBinding::new(keystrokes, action, context)
+    } else {
+        // `KeyBinding::new` wants a 'static str; the defaults are built once
+        // at launch, so the few rewritten ones are leaked.
+        let keystrokes: &'static str = Box::leak(keystrokes.replace("cmd-", "ctrl-").into_boxed_str());
+        KeyBinding::new(keystrokes, action, context)
+    }
 }
 
 pub fn menus(cx: &App) -> Vec<Menu> {
@@ -584,4 +599,14 @@ impl Keymap {
 /// Shortcuts as the menus show them: `⇧⌘S, F2`.
 pub fn pretty_list(keys: &[String]) -> String {
     keys.iter().map(|k| pretty(k)).collect::<Vec<_>>().join(", ")
+}
+
+#[cfg(test)]
+mod tests {
+    /// Every default keystroke parses (`KeyBinding::new` panics otherwise,
+    /// at startup).
+    #[test]
+    fn default_bindings_parse() {
+        assert!(super::default_bindings().len() > 40);
+    }
 }

@@ -244,6 +244,8 @@ fn main() {
             }),
             app_owns_titlebar_drag: cfg!(target_os = "macos"),
             window_min_size: Some(size(px(480.), px(320.))),
+            // Wayland app_id / X11 WM_CLASS: ties the window to dev.malikov.washi.desktop.
+            app_id: Some(APP_ID.into()),
             ..Default::default()
         };
         let (window, workspace) = gpui_kit::open_window(options, cx, |window, cx| {
