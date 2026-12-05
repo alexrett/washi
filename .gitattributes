@@ -1,0 +1,7 @@
+# Check out every text file with LF on every system, as committed: Git for
+# Windows would otherwise turn LF into CRLF, and Windows builds and tests
+# would see different files from the Mac and Linux ones.
+* text=auto eol=lf
+*.bat text eol=crlf
+# Test fixtures are compared byte for byte (one is CRLF on purpose).
+**/tests/fixtures/** -text

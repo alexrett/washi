@@ -18,6 +18,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tests_only:
+        description: Only the tests (Linux, Windows, macOS), no builds
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -64,6 +69,7 @@ jobs:
   linux:
     name: Linux ${{ matrix.arch }}
     needs: version
+    if: ${{ !inputs.tests_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -143,11 +149,12 @@ jobs:
           key: test-${{ matrix.name }}
       - name: Test
         shell: bash
-        run: cargo test --locked $TEST_CRATES
+        run: cargo test --locked --no-fail-fast $TEST_CRATES
 
   windows:
     name: Windows x64
     needs: version
+    if: ${{ !inputs.tests_only }}
     runs-on: windows-2022
     env:
       TARGET: x86_64-pc-windows-msvc
@@ -189,6 +196,7 @@ jobs:
   macos:
     name: macOS
     needs: version
+    if: ${{ !inputs.tests_only }}
     runs-on: macos-15
     env:
       # Signed with the Developer ID and notarized only for a v* tag, and
@@ -251,6 +259,7 @@ jobs:
   ios:
     name: iPhone and iPad
     needs: version
+    if: ${{ !inputs.tests_only }}
     # Xcode 26: App Store Connect takes only builds made with the iOS 26 SDK.
     runs-on: macos-26
     env:
@@ -343,6 +352,7 @@ jobs:
   android:
     name: Android
     needs: version
+    if: ${{ !inputs.tests_only }}
     runs-on: ubuntu-24.04
     env:
       SIGN: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && github.event_name != 'pull_request' }}
