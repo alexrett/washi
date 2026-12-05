@@ -51,6 +51,7 @@ Only a `v*` tag starts the workflow, and it builds and ships without running the
   3. **Submit for Review**: in App Store Connect, or `store/tools/app_store.py submit`.
 
   External TestFlight groups also need the build added to them.
+- **Google Play, before tagging:** every API commit (the CI upload, `play.py rollout`, `play.py listing`) also sends **all pending Play Console changes** for review while managed publishing is off. Submit or discard what is half done in the Console first, or turn on managed publishing (Publishing overview).
 - **Google Play:**
   1. In Play Console → Testing → Internal testing, the release arrives as a **draft** while `PLAY_RELEASE_STATUS` is `draft`. Check it and roll it out, there or with `store/tools/play.py rollout internal`.
   2. Once Play accepts completed releases from the API, set the repository variable `PLAY_RELEASE_STATUS` to `completed`, and internal testing gets each build straight away.
