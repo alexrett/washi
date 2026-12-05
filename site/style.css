@@ -189,19 +189,40 @@ section { padding-block: clamp(56px, 9vw, 112px); }
 .tablet-grid .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 /* Mac */
-.mac-grid {
-  list-style: none; margin: 48px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px;
+/* Everything inside */
+.all-grid {
+  margin-top: 48px; columns: 3 300px; column-gap: 20px;
 }
-.mac-grid li {
-  display: flex; gap: 16px; padding: 22px; background: var(--card);
-  border: 1px solid var(--line); border-radius: var(--radius);
+.all-card {
+  break-inside: avoid; margin-bottom: 20px; padding: 24px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
 }
-.mac-grid li > svg {
-  width: 42px; height: 42px; padding: 9px; border-radius: 12px;
+.all-card header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.all-card header > svg {
+  width: 40px; height: 40px; padding: 9px; border-radius: 12px; flex: none;
   color: var(--indigo); background: color-mix(in srgb, var(--indigo) 12%, transparent);
 }
-.mac-grid p { color: var(--ink-2); margin-top: 6px; font-size: .96rem; }
+.all-card h3 { font-size: 1.12rem; }
+.all-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.all-card li {
+  position: relative; padding-inline-start: 18px; color: var(--ink-2); font-size: .95rem; line-height: 1.45;
+}
+.all-card li::before {
+  content: ""; position: absolute; inset-inline-start: 2px; top: .58em;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--vermilion);
+}
+.all-card code {
+  font: .86em var(--mono); padding: 1px 5px; border-radius: 5px;
+  background: var(--paper-2); color: var(--ink); white-space: nowrap;
+}
+.tag {
+  display: inline-block; vertical-align: 1px; margin-inline-start: 4px;
+  font-size: .68rem; font-weight: 650; letter-spacing: .02em; white-space: nowrap;
+  padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor;
+}
+.tag.desktop { color: var(--indigo); }
+.tag.mobile { color: var(--vermilion); }
+.all-card header .tag { margin-inline-start: auto; }
 
 /* The Mac window carries its own rounded corners and transparency. */
 .mac-shot { display: block; max-width: 1000px; margin: 40px auto 0; }

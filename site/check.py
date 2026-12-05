@@ -16,11 +16,12 @@ CONTENT = Path(__file__).resolve().parent / "content"
 # Strings that may stay as in English: made only of names, or short enough to be shared.
 SAME_OK = re.compile(r"^[\s\W\d]*(Git|GitHub|Markdown|Washi|Export|Slides|Assistant|Apache 2\.0 license)?[\s\W\d]*$")
 # Words that are the same in some languages as in English.
-SAME_WORDS = {"Open source", "Download", "Questions"}
+SAME_WORDS = {"Open source", "Download", "Questions", "Computer"}
 # Names that must survive translation wherever English has them.
 # A name may also appear in its local spelling.
 ALSO = {"Markdown": ["마크다운"], ".md": ["md"]}
-KEEP = ["Washi", "Markdown", "iCloud", "GitHub", "Apache 2.0", "Rust", "Homebrew", "Pandoc", "Ollama", "Mermaid", "LaTeX", ".md"]
+KEEP = ["Washi", "Markdown", "iCloud", "GitHub", "Apache 2.0", "Rust", "Homebrew", "Pandoc", "Ollama", "Mermaid", "LaTeX", ".md",
+        "Claude Code", "Codex", "Gemini CLI", "Excel", "Google Sheets", "JSON", "YouTube", "EPUB", "SSH"]
 
 
 def main():
@@ -44,6 +45,10 @@ def main():
                 problems.append(f"{k} is empty")
             elif v == en[k] and not SAME_OK.match(v) and v not in SAME_WORDS:
                 problems.append(f"{k} is still English")
+            # `code` samples are typed as they are, in every language.
+            for code in re.findall(r"`[^`]+`", en[k]):
+                if code not in v:
+                    problems.append(f"{k} lost {code}")
             for name in KEEP:
                 if name in en[k] and not any(n in v for n in [name, *ALSO.get(name, [])]):
                     problems.append(f"{k} lost {name!r}")
