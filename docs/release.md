@@ -1,6 +1,6 @@
 # Releasing Washi
 
-One pushed tag builds every app and ships what can be shipped without a person: `.github/workflows/build.yml`, workflow **Build**.
+One run of the workflow **Build** (`.github/workflows/build.yml`), started on `main`, tags the release, builds every app and ships what can be shipped without a person.
 
 ## Steps
 
@@ -9,16 +9,23 @@ One pushed tag builds every app and ships what can be shipped without a person: 
    cargo +1.100.1 update -w
    ```
 2. **Write what's new** for the stores, if the release needs it: `store/` (see `store/README.md`).
-3. **Commit, tag, push.**
+3. **Commit and push to `main`.**
    ```sh
    git commit -am "Washi 1.6.0"
-   git tag v1.6.0
-   git push origin main v1.6.0
+   git push origin main
    ```
-   The tag is `v<version>`, or `v<version>-<suffix>` for a test or pre-release (`v1.6.0-rc1`). If it doesn't match `Cargo.toml`, the run stops at its first job, **Version**, and builds nothing.
-4. **Watch the run:** `gh run watch -R alexrett/washi`, or the Actions tab.
+4. **Start the release on `main`:**
+   ```sh
+   gh workflow run build.yml -R alexrett/washi -r main -f release=true
+   ```
+   Or Actions → Build → Run workflow, branch `main`, tick **release**. For a test or pre-release add a suffix: `-f suffix=rc1` makes `v1.6.0-rc1`.
 
-## What the tag does
+   The run's first job, **Version**, reads the version from `Cargo.toml` and tags the commit it runs on `v<version>` (or `v<version>-<suffix>`) on GitHub. Run `git fetch --tags` to see the tag locally. If that tag already names another commit, the run stops there and builds nothing: bump the version, pick another suffix, or delete the old tag (`git push origin :refs/tags/v1.6.0`). If it already names this commit, for a second try at the same build, the run goes on.
+5. **Watch the run:** `gh run watch -R alexrett/washi`, or the Actions tab.
+
+**Why from `main`:** the Rust and Gradle caches are saved only by runs on `main`, and a tag's run can read no other tag's caches. A release started on `main` uses the previous release's caches (about 5 to 10 minutes less per build job), and leaves its own for the next one. A `v*` tag pushed by hand (`git tag v1.6.0 && git push origin v1.6.0`) still releases the same way, but it reads only `main`'s caches and saves none.
+
+## What a release does
 
 | App | Built on | Goes to |
 |---|---|---|
@@ -35,7 +42,13 @@ Files on the release have no version in their names (`Washi.dmg`, `Washi-windows
 - iOS `CFBundleVersion` is the UTC time, `YYYYMMDDHHMM`, the same scheme as builds made on the Mac;
 - Android `versionCode` is the version's own code plus the run number (see below).
 
-Only a `v*` tag starts the workflow, and it builds and ships without running the tests: run them by hand before tagging (below).  to try the builds without releasing, start it by hand (Actions → Build → Run workflow, or `gh workflow run build.yml -R alexrett/washi -r <branch>`). Such a run ships nothing. With **tests_only** (`gh workflow run build.yml -R alexrett/washi -r <branch> -f tests_only=true`) it runs only the tests, which is much quicker. The iOS app is signed but not uploaded; the Android one is signed with the upload key.
+Only a run started by hand (or a pushed `v*` tag) starts the workflow. A release builds and ships without running the tests: run them by hand before (below). To try the builds without releasing, start it without **release** (Actions → Build → Run workflow, or `gh workflow run build.yml -R alexrett/washi -r <branch>`). Such a run makes no tag and ships nothing: the iOS app is signed but not uploaded, and the Android one is signed with the upload key. With **tests_only** (`gh workflow run build.yml -R alexrett/washi -r <branch> -f tests_only=true`) it runs only the tests, which is much quicker.
+
+**Caches.** Each build job keeps its Rust dependencies in a cache of 1 to 2 GB (`Swatinem/rust-cache`), and the Android job also keeps Gradle's downloads (`gradle/actions/setup-gradle`), so Maven Central is not asked for every one of them again. GitHub keeps 10 GB of caches per repository and drops the least recently used ones beyond that. So that the release builds' caches fit:
+- only runs on `main` save caches; runs on other branches and tags read `main`'s;
+- the tests' cache keeps only the downloaded crates, not their builds (about 2 GB each).
+
+`gh cache list -R alexrett/washi` shows what's there. A cache scoped to a tag (`refs/tags/…`) is never read again, so it can be deleted: `gh cache delete <id> -R alexrett/washi`.
 
 ## What stays manual
 
@@ -51,7 +64,7 @@ Only a `v*` tag starts the workflow, and it builds and ships without running the
   3. **Submit for Review**: in App Store Connect, or `store/tools/app_store.py submit`.
 
   External TestFlight groups also need the build added to them.
-- **Google Play, before tagging:** every API commit (the CI upload, `play.py rollout`, `play.py listing`) also sends **all pending Play Console changes** for review while managed publishing is off. Submit or discard what is half done in the Console first, or turn on managed publishing (Publishing overview).
+- **Google Play, before a release:** every API commit (the CI upload, `play.py rollout`, `play.py listing`) also sends **all pending Play Console changes** for review while managed publishing is off. Submit or discard what is half done in the Console first, or turn on managed publishing (Publishing overview).
 - **Google Play:**
   1. In Play Console → Testing → Internal testing, the release arrives as a **draft** while `PLAY_RELEASE_STATUS` is `draft`. Check it and roll it out, there or with `store/tools/play.py rollout internal`.
   2. Once Play accepts completed releases from the API, set the repository variable `PLAY_RELEASE_STATUS` to `completed`, and internal testing gets each build straight away.
@@ -113,12 +126,12 @@ Not planned for now; the reasons and what a Mac App Store build would take are i
 
 ## A test run
 
-A tag with a suffix (`v1.5.2-ci1`) goes through everything for real:
+A release with a suffix (`-f release=true -f suffix=ci1`, making `v1.5.2-ci1`) goes through everything for real:
 - **GitHub:** a draft pre-release;
 - **TestFlight:** a build;
 - **Play:** a draft on internal testing.
 
-Afterwards delete the tag and the draft:
+Before one, check Play Console for pending changes (see "Google Play, before a release"): the Play upload commits them for review too. Afterwards delete the tag and the draft:
 
 ```sh
 gh release delete v1.5.2-ci1 -R alexrett/washi --cleanup-tag

@@ -2,32 +2,43 @@
 # desktop): macOS, Windows and Linux are started and packed; the
 # iPhone/iPad app is built and signed; the Android app is built.
 #
-# A pushed v* tag (see docs/release.md) releases what it can by itself:
+# A release (see docs/release.md) is a run started by hand on main with
+# `release` set: it tags the commit v<version> (or v<version>-<suffix>),
+# with <version> the one in Cargo.toml's [workspace.package], and ships
+# what it can by itself:
 # - the desktop packages go to the tag's GitHub release;
 # - the iPhone/iPad build goes to TestFlight;
 # - the Android bundle goes to Play's internal testing track, or, until the
 #   repository has a Play service account, to the GitHub release.
-# The tag must be v<version> or v<version>-<suffix>, with <version> the
-# one in Cargo.toml's [workspace.package]; otherwise nothing is built.
+# A v* tag pushed by hand releases the same way, but without warm caches:
+# a tag's run can read only its own and main's caches, and saves none.
 name: Build
 
-# Only a release tag, or a run started by hand (Actions -> Build -> Run
-# workflow, or `gh workflow run build.yml -r <branch>`), builds anything:
-# a full run takes about an hour of runners.
+# Only a run started by hand (Actions -> Build -> Run workflow, or
+# `gh workflow run build.yml -r <branch>`), or a pushed v* tag, builds
+# anything: a full run takes about an hour of runners.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      release:
+        description: Release (main only) - tag this commit v<Cargo.toml version> and ship
+        type: boolean
+        default: false
+      suffix:
+        description: Tag suffix for a test or pre-release (ci1 -> v1.6.1-ci1)
+        type: string
+        default: ''
       tests_only:
         description: Only the tests (Linux, Windows, macOS), no builds
         type: boolean
         default: false
 
 concurrency:
-  group: build-${{ github.ref }}
-  # A release run is never cut short by a second push of the same tag.
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  group: build-${{ github.ref }}${{ inputs.release && '-release' || '' }}
+  # A release run is never cut short by a second run or push.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !inputs.release }}
 
 permissions:
   contents: read
@@ -38,19 +49,33 @@ env:
   CARGO_INCREMENTAL: 0
   # The crates the desktop app is made of (not the mobile ones).
   TEST_CRATES: -p washi -p note-core -p editor -p note-l10n -p note-render -p note-export -p washi-ai -p washi-git -p washi-shared
+  # Caches are saved only by runs on main, and every run reads main's (a
+  # tag's run can read no other branch's). Each build job's cache is
+  # 1-2 GB, and GitHub keeps 10 GB per repository.
+  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
   # Cargo.toml's [workspace.package] version is the only version: the apps
   # take theirs from it. A tag that names another version stops the run
-  # here, before anything is built or shipped.
+  # here, before anything is built or shipped. A release started on main
+  # makes its tag here, so every later job knows it: outputs.tag is the
+  # release's tag, or empty when the run ships nothing.
   version:
     name: Version
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release || false }}
+          SUFFIX: ${{ inputs.suffix }}
+          TESTS_ONLY: ${{ inputs.tests_only || false }}
         run: |
           VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
           [ -n "$VERSION" ] || { echo "::error::no version in Cargo.toml's [workspace.package]"; exit 1; }
@@ -58,13 +83,36 @@ jobs:
           echo "Cargo.toml: $VERSION"
           case $GITHUB_REF in
             refs/tags/v*)
-              TAG=${GITHUB_REF#refs/tags/v}
-              if [ "${TAG%%-*}" != "$VERSION" ]; then
-                echo "::error::tag v$TAG does not match Cargo.toml's version $VERSION: bump [workspace.package] version or tag v$VERSION"
+              TAG=${GITHUB_REF#refs/tags/}
+              if [ "$(echo "${TAG#v}" | cut -d- -f1)" != "$VERSION" ]; then
+                echo "::error::tag $TAG does not match Cargo.toml's version $VERSION: bump [workspace.package] version or tag v$VERSION"
                 exit 1
               fi
               ;;
+            *)
+              [ "$RELEASE" = true ] || exit 0
+              [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::a release starts on main, where the caches are (this run is on $GITHUB_REF)"; exit 1; }
+              [ "$TESTS_ONLY" != true ] || { echo "::error::release and tests_only together"; exit 1; }
+              case $SUFFIX in
+                '') TAG=v$VERSION ;;
+                *[!A-Za-z0-9.]*) echo "::error::the suffix may have only letters, digits and dots: $SUFFIX"; exit 1 ;;
+                *) TAG=v$VERSION-$SUFFIX ;;
+              esac
+              # A tag made with the workflow's token starts no second run.
+              # The commit the tag names, if it exists (^{} for an annotated tag).
+              AT=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -1 | cut -f1)
+              if [ -z "$AT" ]; then
+                gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" > /dev/null
+                echo "tagged $GITHUB_SHA as $TAG"
+              elif [ "$AT" != "$GITHUB_SHA" ]; then
+                echo "::error::$TAG already names $AT, not this commit ($GITHUB_SHA): bump the version, pick another suffix, or delete the tag (git push origin :refs/tags/$TAG)"
+                exit 1
+              else
+                echo "$TAG is already this commit; building it again"
+              fi
+              ;;
           esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux ${{ matrix.arch }}
@@ -79,6 +127,8 @@ jobs:
           - { runner: ubuntu-22.04, arch: x86_64, target: x86_64-unknown-linux-gnu }
           - { runner: ubuntu-22.04-arm, arch: aarch64, target: aarch64-unknown-linux-gnu }
     runs-on: ${{ matrix.runner }}
+    env:
+      WASHI_TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - name: System libraries
@@ -93,6 +143,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
+          save-if: ${{ env.SAVE_CACHE }}
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }} -p washi
       - name: Start the app
@@ -119,13 +170,13 @@ jobs:
           path: linux-${{ matrix.arch }}*.png
           if-no-files-found: ignore
 
-  # The tests, in the dev profile, only in a run started by hand: a tag
-  # builds and ships without waiting for them (run them before tagging:
-  # gh workflow run build.yml -r <branch> -f tests_only=true).
+  # The tests, in the dev profile, only in a run started by hand that
+  # ships nothing: a release builds and ships without waiting for them (run
+  # them before: gh workflow run build.yml -r <branch> -f tests_only=true).
   test:
     name: Tests ${{ matrix.name }}
     needs: version
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}
     strategy:
       fail-fast: false
       matrix:
@@ -146,9 +197,13 @@ jobs:
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         shell: bash
         run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
+      # Only the downloaded crates: the test builds' targets (2 GB each)
+      # would push the release builds' caches out of the 10 GB.
       - uses: Swatinem/rust-cache@v2
         with:
-          key: test-${{ matrix.name }}
+          key: crates-${{ matrix.name }}
+          cache-targets: false
+          save-if: ${{ env.SAVE_CACHE }}
       - name: Test
         shell: bash
         run: cargo test --locked --no-fail-fast $TEST_CRATES
@@ -160,6 +215,7 @@ jobs:
     runs-on: windows-2022
     env:
       TARGET: x86_64-pc-windows-msvc
+      WASHI_TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
@@ -167,6 +223,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: x86_64-pc-windows-msvc
+          save-if: ${{ env.SAVE_CACHE }}
       # --target keeps .cargo/config.toml's static C runtime off build
       # scripts and proc macros. The shaders are compiled by the Windows
       # SDK's fxc.exe, which the runner has.
@@ -201,15 +258,18 @@ jobs:
     if: ${{ !inputs.tests_only }}
     runs-on: macos-15
     env:
-      # Signed with the Developer ID and notarized only for a v* tag, and
+      # Signed with the Developer ID and notarized only for a release, and
       # only when the repository has the certificate in its secrets;
       # otherwise signed ad hoc, for checking only.
-      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MACOS_CERT_P12 != '' }}
+      SIGN: ${{ needs.version.outputs.tag != '' && secrets.MACOS_CERT_P12 != '' }}
+      WASHI_TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ env.SAVE_CACHE }}
       - name: Signing keychain
         if: env.SIGN == 'true'
         env:
@@ -255,7 +315,7 @@ jobs:
 
   # The iPhone/iPad app, signed for the App Store with the Apple
   # Distribution certificate and the "Washi App Store" profile (secrets
-  # from scripts/github-ios-secrets.sh). A v* tag uploads it to TestFlight
+  # from scripts/github-ios-secrets.sh). A release uploads it to TestFlight
   # with the App Store Connect API key the macOS job notarizes with. Without
   # the secrets (a fork's pull request) it is only compiled.
   ios:
@@ -266,7 +326,7 @@ jobs:
     runs-on: macos-26
     env:
       SIGN: ${{ secrets.IOS_DIST_P12 != '' && github.event_name != 'pull_request' }}
-      UPLOAD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.IOS_DIST_P12 != '' }}
+      UPLOAD: ${{ needs.version.outputs.tag != '' && secrets.IOS_DIST_P12 != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
@@ -278,6 +338,7 @@ jobs:
         with:
           key: aarch64-apple-ios
           workspaces: '. -> target/ios'
+          save-if: ${{ env.SAVE_CACHE }}
       - name: Build (unsigned)
         if: env.SIGN != 'true'
         env:
@@ -348,7 +409,7 @@ jobs:
   # Signed with the Play upload key (secrets ANDROID_UPLOAD_KEYSTORE_B64 and
   # ANDROID_UPLOAD_KEYSTORE_PASSWORD, from scripts/github-android-secrets.sh);
   # without them (a fork's pull request) only a debug APK is built.
-  # A v* tag sends the bundle to Play's internal testing track when the
+  # A release sends the bundle to Play's internal testing track when the
   # repository has a Play service account (PLAY_SERVICE_ACCOUNT_JSON);
   # without one, the release job attaches the bundle to the GitHub release.
   android:
@@ -358,7 +419,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       SIGN: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && github.event_name != 'pull_request' }}
-      PLAY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      PLAY: ${{ needs.version.outputs.tag != '' && secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      WASHI_TAG: ${{ needs.version.outputs.tag }}
     outputs:
       play: ${{ steps.play.outcome == 'success' }}
     steps:
@@ -367,8 +429,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # Caches Gradle; Gradle itself is crates/android/gradlew.
+      # Caches Gradle's downloads (so Maven Central isn't asked for all of
+      # them, and doesn't answer 429); Gradle itself is
+      # crates/android/gradlew. Like the Rust caches, saved only on main.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.SAVE_CACHE != 'true' }}
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: |
           rustup toolchain install $RUST_TOOLCHAIN --profile minimal --target aarch64-linux-android
@@ -377,6 +443,7 @@ jobs:
         with:
           key: aarch64-linux-android
           workspaces: '. -> target/android'
+          save-if: ${{ env.SAVE_CACHE }}
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-ndk
@@ -456,7 +523,7 @@ jobs:
   mas:
     name: Mac App Store
     needs: version
-    if: startsWith(github.ref, 'refs/tags/v') && vars.MAS_ENABLED == 'true'
+    if: needs.version.outputs.tag != '' && vars.MAS_ENABLED == 'true'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -472,9 +539,9 @@ jobs:
     name: Attach to the release
     # The desktop packages go out even when the Android job failed.
     if: >-
-      always() && startsWith(github.ref, 'refs/tags/v') &&
+      always() && needs.version.outputs.tag != '' &&
       needs.linux.result == 'success' && needs.windows.result == 'success' && needs.macos.result == 'success'
-    needs: [linux, windows, macos, android]
+    needs: [version, linux, windows, macos, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -491,7 +558,7 @@ jobs:
       # newest: Washi-windows-x64.zip, Washi-linux-x86_64.tar.gz, ...
       - name: Names without the version
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.tag }}
         run: |
           for f in Washi-"${VERSION#v}"-*; do mv "$f" "Washi-${f#Washi-${VERSION#v}-}"; done
       # The release may already exist (made by hand, with notes); then the
@@ -499,12 +566,12 @@ jobs:
       - name: Upload
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           ls -l Washi*
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             flags=--draft
             case $TAG in *-*) flags="$flags --prerelease" ;; esac
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" $flags --title "Washi ${TAG#v}" --notes "Washi $TAG for macOS, Windows, Linux and Android. iPhone and iPad: TestFlight / App Store. The Android APK here is signed with a different key than the Google Play app, so one cannot update the other."
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag $flags --title "Washi ${TAG#v}" --notes "Washi $TAG for macOS, Windows, Linux and Android. iPhone and iPad: TestFlight / App Store. The Android APK here is signed with a different key than the Google Play app, so one cannot update the other."
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber Washi*
