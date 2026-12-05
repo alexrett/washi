@@ -41,32 +41,32 @@ The build shows up in TestFlight after processing, which takes 5–30 minutes. E
 
 ## Store listing
 
-**Category:** Productivity (secondary: Utilities). **Age rating:** 4+.
+Everything in the listing except App Privacy is set by `store/tools/app_store.py` with the same `ASC_*` variables as above (use `/usr/bin/python3` if your Python has no CA certificates):
 
-**App Privacy:** Data Not Collected. Washi has no accounts, analytics or ads. Notes stay on the device, in the user's own iCloud Drive, or in the Git server the user names.
+```sh
+store/tools/app_store.py version          # version number from Cargo.toml, newest valid build of it
+store/tools/app_store.py listing          # texts and screenshots, 39 store locales
+store/tools/app_store.py details          # categories, age rating, content rights, App Review
+store/tools/app_store.py show
+```
+
+`details` needs `ASC_REVIEW_PHONE` the first time (App Review's contact phone; it is kept out of git).
+
+What it sets, and what was set by hand once (2026-12-05):
+
+- **Category:** Productivity (secondary: Utilities). **Age rating:** 4+ (every answer "none").
+- **Price:** free. **Availability:** every country except mainland China, which needs an ICP filing number; new countries are added automatically.
+- **Content rights:** no third-party content.
+- **Export compliance:** answered by the build (`ITSAppUsesNonExemptEncryption` = NO; only the system's HTTPS is used).
+- **App Privacy:** Data Not Collected. Washi has no accounts, analytics or ads. Notes stay on the device, in the user's own iCloud Drive, or in the Git server the user names. There is no API for this; it is answered in App Store Connect → App Privacy.
+- **Privacy policy:** https://alexrett.github.io/washi/privacy/ (`site/privacy.html`). **Support:** GitHub issues. **Marketing:** the landing page.
+- **App Review notes:** no sign-in needed; how to try the editor, the Files folder and the optional sync. The text is in `app_store.py`.
+- "What's New" is left out on the first version (the API refuses it there) and is sent from the next one on.
 
 `PrivacyInfo.xcprivacy` declares the required-reason APIs:
 - file timestamps: C617.1;
 - system boot time: 35F9.1.
 
-**Privacy policy URL:** required. The text below can be published as a page.
-
 ### Texts and screenshots
 
 The listing texts (name, subtitle, promotional text, keywords, description, what's new) and the screenshots, in all 34 of the app's languages, are made from `store/`; see `store/README.md`. The 6.9" iPhone (1320×2868) and 13" iPad (2064×2752) sets come from the iPhone 17 Pro Max and iPad Pro 13-inch simulators.
-
-### App Review notes
-
-> No sign-in is needed. Notes are Markdown files in the app's Documents folder (visible in Files). Settings → Keep Notes switches to iCloud Drive or to a Git repository (HTTPS address plus a personal access token); both are optional.
-
-## Privacy policy (text for the page)
-
-> **Washi for iPhone — Privacy Policy**
->
-> Washi does not collect, store or share any personal data. It has no accounts, analytics, advertising or tracking.
->
-> Your notes are files on your device. If you choose iCloud Drive, they are stored in your own iCloud account by Apple. If you connect a Git repository, Washi exchanges your notes only with the server you enter, using the access token you provide. The token is kept in the iPhone's Keychain.
->
-> When a note links to a picture on the web, Washi downloads that picture to show it, like a browser would.
->
-> Questions: <contact address>.
