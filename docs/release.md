@@ -27,7 +27,7 @@ One pushed tag builds every app and ships what can be shipped without a person: 
 | Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-<v>-linux-<arch>.tar.gz` on the release |
 | iPhone/iPad | macos-26 (Xcode 26) | Signed for the App Store, uploaded to **TestFlight** |
 | Android | ubuntu-24.04 | `.aab` to Play **internal testing**; the `.apk` on the release. Without a Play service account, both on the release |
-| Mac App Store | — | Not yet: the `mas` job is a placeholder, skipped |
+| Mac App Store | — | Not planned for now; the `mas` job is a skipped placeholder |
 
 The GitHub release is created as a **draft** (and also marked as a pre-release when the tag has a `-suffix`). If a release for the tag already exists, for example one made by hand with notes, the files are added to it, replacing any with the same name.
 
@@ -51,7 +51,6 @@ Every push to `main` and every pull request runs the same builds without shippin
   1. In Play Console → Testing → Internal testing, the release arrives as a **draft** until the app's first release has been through review. Check it and roll it out.
   2. Once Play accepts completed releases from the API, set the repository variable `PLAY_RELEASE_STATUS` to `completed`, and internal testing gets each build straight away.
   3. Promote to production yourself (Release → Production, or "Promote release"), which sends it to review.
-- **Mac App Store:** not automated yet (see below).
 
 ## Secrets
 
@@ -103,16 +102,9 @@ The APK on the GitHub release is signed with the upload key, and Play re-signs i
 
 Play takes uploads through the API only for an app that already has a build. The **first** `.aab` has to be uploaded by hand in Play Console, for example the one CI attaches to the release. CI uploads with `store/tools/play.py upload <aab> internal --status draft`.
 
-## Mac App Store (later)
+## Mac App Store
 
-The `mas` job in `build.yml` is where the lane goes. It runs only for a tag and only when the repository variable `MAS_ENABLED` is `true`; until the lane exists it would fail on purpose.
-
-It needs:
-- **Certificates:** Apple Distribution and Mac Installer Distribution for 525W3628D2.
-- **Profile:** a Mac App Store provisioning profile.
-- **Build:** a sandboxed build with its entitlements, and a script that makes the signed `.pkg`.
-
-The upload is then `xcrun altool --upload-app --type macos` with the same API key as iOS.
+Not planned for now; the reasons and what a Mac App Store build would take are in `docs/mac-app-store.md`. The Mac ships as the Developer ID DMG and through Homebrew. The `mas` job in `build.yml` only keeps the lane's place; it runs only when the repository variable `MAS_ENABLED` is `true`, and then fails on purpose until the lane is written.
 
 ## A test run
 
