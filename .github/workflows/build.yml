@@ -305,12 +305,20 @@ jobs:
           } >> "$GITHUB_ENV"
       # The build number is the UTC time, as for builds made on the Mac, so
       # every upload is newer than the one before.
+      - name: Build number
+        run: echo "WASHI_BUILD=$(date -u +%Y%m%d%H%M)" >> "$GITHUB_ENV"
       - name: Build and sign
         if: env.SIGN == 'true' && env.UPLOAD != 'true'
-        run: WASHI_BUILD=$(date -u +%Y%m%d%H%M) scripts/ios-device.sh
+        run: scripts/ios-device.sh
       - name: Build, sign and upload to TestFlight
         if: env.UPLOAD == 'true'
-        run: WASHI_BUILD=$(date -u +%Y%m%d%H%M) scripts/ios-device.sh --upload
+        run: scripts/ios-device.sh --upload
+      # The build goes on the editable App Store version (its number set
+      # from Cargo.toml), waiting while App Store Connect processes it.
+      # Submitting for review stays a person's step.
+      - name: Attach the build to the App Store version
+        if: env.UPLOAD == 'true'
+        run: python3 store/tools/app_store.py version --build "$WASHI_BUILD" --wait 30
       - uses: actions/upload-artifact@v4
         if: env.SIGN == 'true'
         with:

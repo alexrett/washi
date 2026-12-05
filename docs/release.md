@@ -25,7 +25,7 @@ One pushed tag builds every app and ships what can be shipped without a person: 
 | macOS | macos-15 | Signed with the Developer ID, notarized, `Washi.dmg` on the GitHub release |
 | Windows x64 | windows-2022 | `Washi-<v>-windows-x64.zip` on the release |
 | Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-<v>-linux-<arch>.tar.gz` on the release |
-| iPhone/iPad | macos-26 (Xcode 26) | Signed for the App Store, uploaded to **TestFlight** |
+| iPhone/iPad | macos-26 (Xcode 26) | Signed for the App Store, uploaded to **TestFlight**, then attached to the editable App Store version |
 | Android | ubuntu-24.04 | `.aab` to Play **internal testing**; the `.apk` on the release. Without a Play service account, both on the release |
 | Mac App Store | — | Not planned for now; the `mas` job is a skipped placeholder |
 
@@ -40,11 +40,10 @@ Every push to `main` and every pull request runs the same builds without shippin
 ## What stays manual
 
 - **GitHub release:** check the draft and publish it. Until then, `releases/latest/download/Washi.dmg` (the link on the site) still serves the previous release.
-- **App Store:** when the build has been processed in TestFlight (5–30 minutes), open App Store Connect → Washi — Markdown Notes, then:
-  1. make the new version;
-  2. pick the build (`store/tools/app_store.py version` attaches the newest valid build of Cargo.toml's version to the editable version);
-  3. fill in "What's New";
-  4. **Submit for Review**.
+- **App Store:** CI waits up to 30 minutes for the build to be processed, then, with `store/tools/app_store.py version`, attaches it to the editable App Store version. That version's number is set from `Cargo.toml`, and its copyright is set as well. What's left in App Store Connect → Washi — Markdown Notes:
+  1. if the run timed out waiting, attach the build yourself: `store/tools/app_store.py version`;
+  2. update "What's New" and the rest of the listing: `store/tools/app_store.py listing`, from the Mac, since the screenshots are not in git;
+  3. **Submit for Review**.
 
   External TestFlight groups also need the build added to them.
 - **Google Play:**
