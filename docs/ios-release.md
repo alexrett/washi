@@ -22,6 +22,8 @@ When the certificate or profile expires, make new ones in the same places and re
 
 ## Every build
 
+A pushed `v*` tag does this in CI and uploads to TestFlight (`docs/release.md`). By hand, on this Mac:
+
 ```sh
 export WASHI_IOS_IDENTITY="Apple Distribution: Alex Malikov (525W3628D2)"
 export WASHI_IOS_PROFILE=~/.washi-signing/Washi_AppStore.mobileprovision

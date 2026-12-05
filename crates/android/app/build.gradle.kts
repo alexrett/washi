@@ -4,16 +4,6 @@ plugins {
     id("com.android.application")
 }
 
-// The version is the workspace's, in Cargo.toml: the one place it is set.
-val washiVersion: String = rootDir.resolve("../../Cargo.toml").readLines()
-    .dropWhile { it.trim() != "[workspace.package]" }
-    .first { it.trim().startsWith("version") }
-    .substringAfter('"').substringBefore('"')
-
-// The upload key for Play, when the environment names it (CI, or a
-// release made by hand); without it a release build gets the debug key.
-val uploadKeystore: String? = System.getenv("WASHI_ANDROID_KEYSTORE")?.takeIf { it.isNotEmpty() }
-
 android {
     namespace = "dev.malikov.washi"
     compileSdk = 36
@@ -22,27 +12,9 @@ android {
         applicationId = "dev.malikov.washi"
         minSdk = 31
         targetSdk = 36
-        // Each Play upload needs a higher versionCode; CI passes one.
-        versionCode = System.getenv("WASHI_VERSION_CODE")?.toInt() ?: 1
-        versionName = washiVersion
+        versionCode = 1
+        versionName = "1.5.2"
         ndk { abiFilters += listOf("arm64-v8a") }
-    }
-
-    signingConfigs {
-        if (uploadKeystore != null) {
-            create("upload") {
-                storeFile = file(uploadKeystore)
-                storePassword = System.getenv("WASHI_ANDROID_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("WASHI_ANDROID_KEY_ALIAS")
-                keyPassword = System.getenv("WASHI_ANDROID_KEY_PASSWORD")
-            }
-        }
-    }
-
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
-        }
     }
 
     sourceSets["main"].jniLibs.srcDirs("../../../target/android/jniLibs")

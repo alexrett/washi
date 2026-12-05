@@ -1,0 +1,130 @@
+# Releasing Washi
+
+One pushed tag builds every app and ships what can be shipped without a person: `.github/workflows/build.yml`, workflow **Build**.
+
+## Steps
+
+1. **Set the version.** It lives in one place, `[workspace.package] version` in `Cargo.toml`. The desktop, iPhone/iPad and Android apps all take it from there; Gradle reads it too. Then refresh `Cargo.lock`, because CI builds with `--locked`:
+   ```sh
+   cargo +1.100.1 update -w
+   ```
+2. **Write what's new** for the stores, if the release needs it: `store/` (see `store/README.md`).
+3. **Commit, tag, push.**
+   ```sh
+   git commit -am "Washi 1.6.0"
+   git tag v1.6.0
+   git push origin main v1.6.0
+   ```
+   The tag is `v<version>`, or `v<version>-<suffix>` for a test or pre-release (`v1.6.0-rc1`). If it doesn't match `Cargo.toml`, the run stops at its first job, **Version**, and builds nothing.
+4. **Watch the run:** `gh run watch -R alexrett/washi`, or the Actions tab.
+
+## What the tag does
+
+| App | Built on | Goes to |
+|---|---|---|
+| macOS | macos-15 | Signed with the Developer ID, notarized, `Washi.dmg` on the GitHub release |
+| Windows x64 | windows-2022 | `Washi-<v>-windows-x64.zip` on the release |
+| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-<v>-linux-<arch>.tar.gz` on the release |
+| iPhone/iPad | macos-26 (Xcode 26) | Signed for the App Store, uploaded to **TestFlight** |
+| Android | ubuntu-24.04 | `.aab` to Play **internal testing**; the `.apk` on the release. Without a Play service account, both on the release |
+| Mac App Store | — | Not yet: the `mas` job is a placeholder, skipped |
+
+The GitHub release is created as a **draft** (and also marked as a pre-release when the tag has a `-suffix`). If a release for the tag already exists, for example one made by hand with notes, the files are added to it, replacing any with the same name.
+
+**Build numbers** rise by themselves:
+- iOS `CFBundleVersion` is the UTC time, `YYYYMMDDHHMM`, the same scheme as builds made on the Mac;
+- Android `versionCode` is minutes since 1970.
+
+Every push to `main` and every pull request runs the same builds without shipping anything. The iOS app is signed but not uploaded; the Android one uses the upload key when secrets are present (not for pull requests), otherwise the debug key, and its artifact is then named `unsigned-…`.
+
+## What stays manual
+
+- **GitHub release:** check the draft and publish it. Until then, `releases/latest/download/Washi.dmg` (the link on the site) still serves the previous release.
+- **App Store:** when the build has been processed in TestFlight (5–30 minutes), open App Store Connect → Washi — Markdown Notes, then:
+  1. make the new version;
+  2. pick the build;
+  3. fill in "What's New";
+  4. **Submit for Review**.
+
+  External TestFlight groups also need the build added to them.
+- **Google Play:**
+  1. In Play Console → Testing → Internal testing, the release arrives as a **draft** until the app's first release has been through review. Check it and roll it out.
+  2. Once Play accepts completed releases from the API, set the repository variable `PLAY_RELEASE_STATUS` to `completed`, and internal testing gets each build straight away.
+  3. Promote to production yourself (Release → Production, or "Promote release"), which sends it to review.
+- **Mac App Store:** not automated yet (see below).
+
+## Secrets
+
+Repository secrets (Settings → Secrets and variables → Actions). Scripts set them straight from files, printing nothing.
+
+| Secret | What | Set by |
+|---|---|---|
+| `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD` | Developer ID Application, 525W3628D2 | `scripts/github-signing-secrets.sh` |
+| `MACOS_NOTARY_KEY`, `WB_NOTARY_KEY_ID`, `WB_NOTARY_ISSUER_ID` | App Store Connect API key VJT852NFGG (App Manager): notarization and the TestFlight upload | `scripts/github-signing-secrets.sh` |
+| `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROFILE` | Apple Distribution, 525W3628D2, and the "Washi App Store" profile, from `~/.washi-signing` | `scripts/github-ios-secrets.sh` |
+| `ANDROID_KEYSTORE` (base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Play upload key | see the Android section below |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Google service account allowed to release to testing tracks | the steps below |
+
+Repository variables: `PLAY_RELEASE_STATUS` (`draft` by default, see above) and `MAS_ENABLED` (leave unset until the Mac App Store lane exists).
+
+**When something expires** (the Apple Distribution certificate and the profile on 2027-12-04), make new files and run the script again.
+
+### Android upload key
+
+The release build is signed when these environment variables are set (`crates/android/app/build.gradle.kts`):
+- `WASHI_ANDROID_KEYSTORE`: path to the keystore;
+- `WASHI_ANDROID_KEYSTORE_PASSWORD`;
+- `WASHI_ANDROID_KEY_ALIAS`;
+- `WASHI_ANDROID_KEY_PASSWORD`.
+
+Without them, the release build gets the debug key. CI fills them from the `ANDROID_*` secrets. To build a release by hand:
+
+```sh
+WASHI_ANDROID_KEYSTORE=… WASHI_VERSION_CODE=$(( $(date -u +%s) / 60 )) scripts/android.sh --release
+```
+
+### Play service account (one time)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), set things up for the API:
+   1. Pick or create a project.
+   2. Go to APIs & Services → Library and **enable "Google Play Android Developer API"**.
+   3. Go to IAM & Admin → Service accounts → **Create service account** (e.g. `washi-ci`). It needs no Cloud roles.
+   4. Open the account → Keys → **Add key → JSON**. A file downloads; it is the only copy.
+2. In [Play Console](https://play.google.com/console/), give that account access to the app:
+   1. Go to Users and permissions → **Invite new users**.
+   2. Enter the service account's e-mail (`…@….iam.gserviceaccount.com`).
+   3. Under App permissions, add Washi with **"Release apps to testing tracks"**. Add "Release to production…" only if CI should ever do that.
+   4. Invite. It takes effect at once, though Google sometimes needs up to a day.
+3. Put the key into the repository and delete the file:
+   ```sh
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON -R alexrett/washi < ~/Downloads/<key>.json
+   rm ~/Downloads/<key>.json
+   ```
+
+Play takes uploads through the API only for an app that already has a build. The **first** `.aab` has to be uploaded by hand in Play Console, for example the one CI attaches to the release.
+
+## Mac App Store (later)
+
+The `mas` job in `build.yml` is where the lane goes. It runs only for a tag and only when the repository variable `MAS_ENABLED` is `true`; until the lane exists it would fail on purpose.
+
+It needs:
+- **Certificates:** Apple Distribution and Mac Installer Distribution for 525W3628D2.
+- **Profile:** a Mac App Store provisioning profile.
+- **Build:** a sandboxed build with its entitlements, and a script that makes the signed `.pkg`.
+
+The upload is then `xcrun altool --upload-app --type macos` with the same API key as iOS.
+
+## A test run
+
+A tag with a suffix (`v1.5.2-ci1`) goes through everything for real:
+- **GitHub:** a draft pre-release;
+- **TestFlight:** a build;
+- **Play:** a draft on internal testing.
+
+Afterwards delete the tag and the draft:
+
+```sh
+gh release delete v1.5.2-ci1 -R alexrett/washi --cleanup-tag
+```
+
+The TestFlight build stays; it can be expired in App Store Connect.
