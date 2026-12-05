@@ -13,6 +13,8 @@ included).
         categories, age rating, content rights, App Review notes and contact
     store/tools/app_store.py show
         what App Store Connect has now
+    store/tools/app_store.py submit
+        sends the editable version, with its build, to App Review
 
 Credentials: ASC_KEY_ID, ASC_ISSUER_ID and the .p8 key in ASC_KEY_PATH (a
 path) or ASC_KEY (the key itself, as CI keeps it). The key needs the App
@@ -23,8 +25,7 @@ store/out/final/{ios-phone,ios-tablet}/<lang>/ (tools/frame.py;
 APP_STORE_IMAGES overrides the folder). `listing` replaces a set of
 screenshots only when its files differ, so a rerun uploads nothing new.
 
-Nothing here submits the version for review: that stays a click in App Store
-Connect. App Privacy ("Data Not Collected") has no API and is answered there
+Only `submit` sends the version to review, and only when asked to. App Privacy ("Data Not Collected") has no API and is answered there
 once.
 """
 
@@ -359,6 +360,39 @@ def cmd_show(api, args):
               f"build {build['attributes']['version'] if build else '—'}, {len(locs)} locales")
 
 
+def cmd_submit(api, args):
+    """Sends the editable iOS version to App Review: a review submission
+    (an open one is reused) with that version as its item."""
+    versions = [v for v in api.all(f"/v1/apps/{APP_ID}/appStoreVersions")
+                if v["attributes"]["platform"] == "IOS"
+                and v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")]
+    if not versions:
+        sys.exit("no editable iOS version to submit")
+    version = versions[0]
+    build = api.get(f"/v1/appStoreVersions/{version['id']}/build")["data"]
+    if not build:
+        sys.exit(f"version {version['attributes']['versionString']} has no build: run `version` first")
+    open_ones = api.all(f"/v1/apps/{APP_ID}/reviewSubmissions",
+                        "?filter[platform]=IOS&filter[state]=READY_FOR_REVIEW")
+    if open_ones:
+        sub_id = open_ones[0]["id"]
+    else:
+        sub_id = api.call("POST", "/v1/reviewSubmissions", {"data": {
+            "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})["data"]["id"]
+    items = api.all(f"/v1/reviewSubmissions/{sub_id}/items")
+    if not items:
+        api.call("POST", "/v1/reviewSubmissionItems", {"data": {
+            "type": "reviewSubmissionItems",
+            "relationships": {
+                "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub_id}},
+                "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version["id"]}}}}})
+    state = api.call("PATCH", f"/v1/reviewSubmissions/{sub_id}", {"data": {
+        "type": "reviewSubmissions", "id": sub_id,
+        "attributes": {"submitted": True}}})["data"]["attributes"]["state"]
+    print(f"{version['attributes']['versionString']} (build {build['attributes']['version']}): {state}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -371,10 +405,11 @@ def main():
     p.add_argument("langs", nargs="*")
     sub.add_parser("details")
     sub.add_parser("show")
+    sub.add_parser("submit")
     args = ap.parse_args()
     api = Api()
     {"version": cmd_version, "listing": cmd_listing, "details": cmd_details,
-     "show": cmd_show}[args.cmd](api, args)
+     "show": cmd_show, "submit": cmd_submit}[args.cmd](api, args)
 
 
 if __name__ == "__main__":

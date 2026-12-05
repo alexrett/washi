@@ -43,11 +43,11 @@ Only a `v*` tag starts the workflow, and it builds and ships without running the
 - **App Store:** CI waits up to 30 minutes for the build to be processed, then, with `store/tools/app_store.py version`, attaches it to the editable App Store version. That version's number is set from `Cargo.toml`, and its copyright is set as well. What's left in App Store Connect → Washi — Markdown Notes:
   1. if the run timed out waiting, attach the build yourself: `store/tools/app_store.py version`;
   2. update "What's New" and the rest of the listing: `store/tools/app_store.py listing`, from the Mac, since the screenshots are not in git;
-  3. **Submit for Review**.
+  3. **Submit for Review**: in App Store Connect, or `store/tools/app_store.py submit`.
 
   External TestFlight groups also need the build added to them.
 - **Google Play:**
-  1. In Play Console → Testing → Internal testing, the release arrives as a **draft** until the app's first release has been through review. Check it and roll it out.
+  1. In Play Console → Testing → Internal testing, the release arrives as a **draft** while `PLAY_RELEASE_STATUS` is `draft`. Check it and roll it out, there or with `store/tools/play.py rollout internal`.
   2. Once Play accepts completed releases from the API, set the repository variable `PLAY_RELEASE_STATUS` to `completed`, and internal testing gets each build straight away.
   3. Promote to production yourself (Release → Production, or "Promote release"), which sends it to review.
 
