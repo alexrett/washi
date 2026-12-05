@@ -24,6 +24,7 @@ import base64
 import json
 import mimetypes
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -41,6 +42,10 @@ API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications
 UPLOAD = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{PACKAGE}"
 CONTACT_EMAIL = "alex@malikov.tech"
 WEBSITE = "https://alexrett.github.io/washi/"
+
+# python.org's Python on macOS has no CA certificates of its own.
+_CAFILE = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").exists() else None)
+TLS = ssl.create_default_context(cafile=_CAFILE)
 
 sys.path.insert(0, str(Path(__file__).parent))
 from export_texts import PLAY as LOCALES  # noqa: E402  Washi's language → Play locales
@@ -82,7 +87,7 @@ def access_token(sa) -> str:
     body = urllib.parse.urlencode({
         "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": jwt,
     }).encode()
-    with urllib.request.urlopen(urllib.request.Request(sa["token_uri"], data=body)) as r:
+    with urllib.request.urlopen(urllib.request.Request(sa["token_uri"], data=body), context=TLS) as r:
         return json.load(r)["access_token"]
 
 
@@ -100,7 +105,7 @@ class Play:
             headers["Content-Type"] = content_type
         req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=600) as r:
+            with urllib.request.urlopen(req, timeout=600, context=TLS) as r:
                 text = r.read()
         except urllib.error.HTTPError as e:
             sys.exit(f"{method} {url.split('?')[0]}: {e.code} {e.read().decode(errors='replace')}")
