@@ -88,8 +88,6 @@ jobs:
           key: ${{ matrix.target }}
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }} -p washi
-      - name: Test
-        run: cargo test --release --locked --target ${{ matrix.target }} $TEST_CRATES
       - name: Start the app
         run: |
           BIN=target/${{ matrix.target }}/release/washi
@@ -114,6 +112,38 @@ jobs:
           path: linux-${{ matrix.arch }}*.png
           if-no-files-found: ignore
 
+  # Tests run beside the release builds, in the dev profile: release test
+  # binaries go through thin LTO one by one and took longer than the build.
+  test:
+    name: Tests ${{ matrix.name }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, name: Linux }
+          - { runner: windows-2022, name: Windows }
+          - { runner: macos-15, name: macOS }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            pkg-config cmake libxkbcommon-dev libxkbcommon-x11-dev libfontconfig-dev \
+            libfreetype-dev libwayland-dev libvulkan-dev libx11-xcb-dev libxcb1-dev
+      - name: Rust ${{ env.RUST_TOOLCHAIN }}
+        shell: bash
+        run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: test-${{ matrix.name }}
+      - name: Test
+        shell: bash
+        run: cargo test --locked $TEST_CRATES
+
   windows:
     name: Windows x64
     needs: version
@@ -132,9 +162,6 @@ jobs:
       # SDK's fxc.exe, which the runner has.
       - name: Build
         run: cargo build --release --locked --target $env:TARGET -p washi
-      - name: Test
-        shell: bash
-        run: cargo test --release --locked --target $TARGET $TEST_CRATES
       - name: Start the app
         run: packaging/windows/smoke.ps1 -Exe "$PWD\target\$env:TARGET\release\washi.exe" -File "$PWD\README.md" -Shot "$PWD\windows-x64.png"
       - name: Pack
@@ -172,8 +199,6 @@ jobs:
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
       - uses: Swatinem/rust-cache@v2
-      - name: Test
-        run: cargo test --release --locked $TEST_CRATES
       - name: Signing keychain
         if: env.SIGN == 'true'
         env:
@@ -413,7 +438,7 @@ jobs:
   release:
     name: Attach to the release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows, macos, android]
+    needs: [linux, windows, macos, test, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
