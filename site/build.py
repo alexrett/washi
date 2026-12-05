@@ -58,10 +58,16 @@ LINKS = {
     "linux": "https://github.com/alexrett/washi/releases/latest/download/Washi-linux-x86_64.tar.gz",
     "linux_arm": "https://github.com/alexrett/washi/releases/latest/download/Washi-linux-aarch64.tar.gz",
     "license": "https://github.com/alexrett/washi/blob/main/LICENSE",
+    # Google Play's closed test: join the group, then accept on Play.
+    "play_group": "https://groups.google.com/g/washi-testers",
+    "play_test": "https://play.google.com/apps/testing/dev.malikov.washi",
 }
+PLAY_GROUP = "washi-testers@googlegroups.com"
 # Flip to True once a store listing or release is live; until then its button
 # says "Coming soon" and does not link.
-LIVE = {"app_store": False, "play": False, "windows": False, "linux": False}
+LIVE = {"app_store": False, "play": False, "windows": True, "linux": True}
+# While Google Play is not live, invite people to its closed test instead.
+PLAY_BETA = True
 BREW = "brew install --cask alexrett/tap/washi"
 
 # (feature key, caption key in store.json or own title key, device, raw shot)
@@ -195,6 +201,20 @@ def render(lang, template, out, en):
         "play": button("play", t["btn_play_top"], "Google Play",
                        LINKS["play"] if LIVE["play"] else None, t["soon"], "play"),
     }
+    play_beta = PLAY_BETA and not LIVE["play"]
+    beta = ""
+    if play_beta:
+        # The hero button leads to the invitation in the Android card.
+        buttons["play_hero"] = (
+            f'<a class="btn store beta" href="#android-test" data-kind="play">{ICONS["play"]}'
+            f'<span><small>{esc(t["beta_top"])}</small><b>Google Play</b></span></a>')
+        beta = (
+            f'<div class="beta" id="android-test"><h4>{esc(t["beta_title"])}</h4>'
+            f'<p>{esc(t["beta_text"])}</p><ol>'
+            f'<li><a href="{esc(LINKS["play_group"])}">{esc(t["beta_step1"])}</a> '
+            f'<code dir="ltr">{esc(PLAY_GROUP)}</code></li>'
+            f'<li><a href="{esc(LINKS["play_test"])}">{esc(t["beta_step2"])}</a></li>'
+            f'</ol><p class="beta-note">{esc(t["beta_note"])}</p></div>')
 
     features = []
     for i, (key, title_key, device, name) in enumerate(FEATURES):
@@ -257,6 +277,8 @@ def render(lang, template, out, en):
         "btn_mac": buttons["mac"],
         "btn_app_store": buttons["app_store"],
         "btn_play": buttons["play"],
+        "btn_play_hero": buttons.get("play_hero", buttons["play"]),
+        "play_beta": beta,
         "btn_windows": buttons["windows"],
         "btn_linux": buttons["linux"],
         "linux_arm_link": (f'<a class="alt-link" href="{esc(LINKS["linux_arm"])}">{esc(t["linux_arm"])}</a>'

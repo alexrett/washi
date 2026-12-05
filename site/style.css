@@ -244,6 +244,20 @@ section { padding-block: clamp(56px, 9vw, 112px); }
 .platform > p { color: var(--ink-2); font-size: .95rem; margin-bottom: 8px; }
 .platform > p:not(.brew-hint) { min-height: 2lh; }
 .platform-icon svg { width: 34px; height: 34px; color: var(--ink); }
+/* Google Play's closed test, in the Android card. */
+.btn.beta { background: transparent; color: var(--ink); border: 1px solid var(--vermilion); }
+.beta {
+  margin-top: 8px; padding: 16px 18px; width: 100%;
+  border: 1px solid var(--line); border-inline-start: 3px solid var(--vermilion);
+  border-radius: 10px; background: var(--paper-2); font-size: .92rem;
+}
+.beta h4 { margin: 0 0 6px; font-size: 1rem; }
+.beta p { margin: 0 0 8px; color: var(--ink-2); }
+.beta ol { margin: 0 0 8px; padding-inline-start: 1.3em; }
+.beta li { margin-bottom: 4px; }
+.beta li a { font-weight: 600; }
+.beta code { display: inline-block; font: .82rem var(--mono); overflow-wrap: anywhere; }
+.beta .beta-note { margin: 0; font-size: .85rem; }
 .brew-hint { margin-top: 10px; color: var(--ink-2); font-size: .85rem; }
 .brew {
   position: relative; max-width: 100%; text-align: start; cursor: pointer;

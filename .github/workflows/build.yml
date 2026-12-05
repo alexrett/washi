@@ -486,6 +486,14 @@ jobs:
       - name: Leave the bundle to Play
         if: needs.android.outputs.play == 'true'
         run: rm -f Washi-*.aab
+      # On the release the files have no version in their names, so the
+      # site's releases/latest/download/<name> links always fetch the
+      # newest: Washi-windows-x64.zip, Washi-linux-x86_64.tar.gz, ...
+      - name: Names without the version
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          for f in Washi-"${VERSION#v}"-*; do mv "$f" "Washi-${f#Washi-${VERSION#v}-}"; done
       # The release may already exist (made by hand, with notes); then the
       # packages are only added to it, replacing ones of the same name.
       - name: Upload

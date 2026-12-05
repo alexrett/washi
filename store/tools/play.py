@@ -6,6 +6,7 @@ only, so it runs anywhere (CI included).
     store/tools/play.py listing [LANG…]        texts, screenshots, feature graphic, icon
     store/tools/play.py details                contact e-mail, website, default language
     store/tools/play.py upload AAB TRACK [--status draft|completed] [--notes-from-store]
+    store/tools/play.py rollout TRACK [CODE]   roll the newest draft (or CODE) out on TRACK
     store/tools/play.py show                   what Play has now (tracks, languages)
 
 Credentials: a service account's JSON key in PLAY_SERVICE_ACCOUNT_JSON (the
@@ -221,6 +222,26 @@ def cmd_upload(args):
     play.commit()
 
 
+def cmd_rollout(args):
+    """Rolls a track's draft out: the newest draft (or the given versionCode)
+    becomes the track's one completed release, keeping its notes."""
+    play = Play()
+    play.begin()
+    releases = play.call("GET", play.e(f"tracks/{args.track}")).get("releases", [])
+    if args.code:
+        pick = [r for r in releases if args.code in r.get("versionCodes", [])]
+    else:
+        pick = sorted((r for r in releases if r.get("status") == "draft"),
+                      key=lambda r: max(int(c) for c in r["versionCodes"]))[-1:]
+    if not pick:
+        raise PlayError(f"no draft on {args.track}" + (f" with versionCode {args.code}" if args.code else ""))
+    release = {k: v for k, v in pick[0].items() if k in ("name", "versionCodes", "releaseNotes")}
+    release["status"] = "completed"
+    play.call("PUT", play.e(f"tracks/{args.track}"), body={"track": args.track, "releases": [release]})
+    play.commit()
+    print(f"{args.track}: {release['versionCodes']} completed")
+
+
 def cmd_show(_args):
     play = Play()
     play.begin()
@@ -245,6 +266,10 @@ def main():
     p.add_argument("--status", default="completed", choices=["draft", "completed"])
     p.add_argument("--notes-from-store", action="store_true", help="release notes from store.json play.whats_new")
     p.set_defaults(fn=cmd_upload)
+    p = sub.add_parser("rollout", help="roll a track's draft out (completed)")
+    p.add_argument("track")
+    p.add_argument("code", nargs="?", help="versionCode (default: the newest draft)")
+    p.set_defaults(fn=cmd_rollout)
     sub.add_parser("show").set_defaults(fn=cmd_show)
     args = ap.parse_args()
     try:

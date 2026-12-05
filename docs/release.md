@@ -23,13 +23,13 @@ One pushed tag builds every app and ships what can be shipped without a person: 
 | App | Built on | Goes to |
 |---|---|---|
 | macOS | macos-15 | Signed with the Developer ID, notarized, `Washi.dmg` on the GitHub release |
-| Windows x64 | windows-2022 | `Washi-<v>-windows-x64.zip` on the release |
-| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-<v>-linux-<arch>.tar.gz` on the release |
+| Windows x64 | windows-2022 | `Washi-windows-x64.zip` on the release |
+| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-linux-<arch>.tar.gz` on the release |
 | iPhone/iPad | macos-26 (Xcode 26) | Signed for the App Store, uploaded to **TestFlight**, then attached to the editable App Store version |
 | Android | ubuntu-24.04 | `.aab` to Play **internal testing**; the `.apk` on the release. Without a Play service account, both on the release |
 | Mac App Store | — | Not planned for now; the `mas` job is a skipped placeholder |
 
-The GitHub release is created as a **draft** (and also marked as a pre-release when the tag has a `-suffix`). If a release for the tag already exists, for example one made by hand with notes, the files are added to it, replacing any with the same name.
+Files on the release have no version in their names (`Washi.dmg`, `Washi-windows-x64.zip`, `Washi-linux-x86_64.tar.gz`, `Washi-android.apk`), so the site's `releases/latest/download/…` links always fetch the newest. The GitHub release is created as a **draft** (and also marked as a pre-release when the tag has a `-suffix`). If a release for the tag already exists, for example one made by hand with notes, the files are added to it, replacing any with the same name.
 
 **Build numbers** rise by themselves:
 - iOS `CFBundleVersion` is the UTC time, `YYYYMMDDHHMM`, the same scheme as builds made on the Mac;
@@ -40,14 +40,20 @@ Only a `v*` tag starts the workflow, and it builds and ships without running the
 ## What stays manual
 
 - **GitHub release:** check the draft and publish it. Until then, `releases/latest/download/Washi.dmg` (the link on the site) still serves the previous release.
+- **Homebrew:** in `alexrett/homebrew-tap`, `Casks/washi.rb` names the version and the DMG's SHA-256. Bump both:
+  ```sh
+  curl -sL https://github.com/alexrett/washi/releases/download/v<version>/Washi.dmg | shasum -a 256
+  ```
+- **Site:** once a store page or a download is live, set its `LIVE` entry in `site/build.py` to `True`. Until then, its button reads "Coming soon".
 - **App Store:** CI waits up to 30 minutes for the build to be processed, then, with `store/tools/app_store.py version`, attaches it to the editable App Store version. That version's number is set from `Cargo.toml`, and its copyright is set as well. What's left in App Store Connect → Washi — Markdown Notes:
   1. if the run timed out waiting, attach the build yourself: `store/tools/app_store.py version`;
   2. update "What's New" and the rest of the listing: `store/tools/app_store.py listing`, from the Mac, since the screenshots are not in git;
-  3. **Submit for Review**.
+  3. **Submit for Review**: in App Store Connect, or `store/tools/app_store.py submit`.
 
   External TestFlight groups also need the build added to them.
+- **Google Play, before tagging:** every API commit (the CI upload, `play.py rollout`, `play.py listing`) also sends **all pending Play Console changes** for review while managed publishing is off. Submit or discard what is half done in the Console first, or turn on managed publishing (Publishing overview).
 - **Google Play:**
-  1. In Play Console → Testing → Internal testing, the release arrives as a **draft** until the app's first release has been through review. Check it and roll it out.
+  1. In Play Console → Testing → Internal testing, the release arrives as a **draft** while `PLAY_RELEASE_STATUS` is `draft`. Check it and roll it out, there or with `store/tools/play.py rollout internal`.
   2. Once Play accepts completed releases from the API, set the repository variable `PLAY_RELEASE_STATUS` to `completed`, and internal testing gets each build straight away.
   3. Promote to production yourself (Release → Production, or "Promote release"), which sends it to review.
 

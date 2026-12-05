@@ -121,6 +121,12 @@
   "linux_arm": "ARM 컴퓨터용",
   "platform_ios_req": "iOS 및 iPadOS 17 이상",
   "platform_android_req": "Android 12 이상, 휴대폰 및 태블릿",
+  "beta_top": "비공개 테스트",
+  "beta_title": "누구보다 먼저 써 보세요",
+  "beta_text": "Android용 Washi는 Google Play에서 비공개 테스트 중입니다. Google은 충분한 사람이 테스트한 앱만 모두에게 공개하므로, 테스터 한 명 한 명이 출시를 앞당깁니다.",
+  "beta_step1": "테스터 그룹에 가입",
+  "beta_step2": "Google Play에서 테스터가 되고 Washi 설치",
+  "beta_note": "두 단계 모두 같은 Google 계정을 사용하세요.",
 
   "oss_title": "오픈 소스, 그리고 당신의 것",
   "oss_text": "Washi는 Apache 2.0 라이선스의 자유 소프트웨어입니다. 코드는 공개되어 있으니 읽고, 빌드하고, 고쳐 보세요. 나와 내 노트 사이에는 어떤 서버도 없고, 아무것도 수집하지 않습니다.",

@@ -121,6 +121,12 @@
   "linux_arm": "ARM bilgisayarlar için",
   "platform_ios_req": "iOS ve iPadOS 17 veya üstü",
   "platform_android_req": "Android 12 veya üstü, telefonlar ve tabletler",
+  "beta_top": "Kapalı test",
+  "beta_title": "Herkesten önce dene",
+  "beta_text": "Android için Washi, Google Play'de kapalı testte. Google bir uygulamayı ancak yeterince kişi test ettikten sonra herkese açar; yani her test kullanıcısı çıkışı yaklaştırır.",
+  "beta_step1": "Test kullanıcıları grubuna katıl",
+  "beta_step2": "Google Play'de test kullanıcısı ol ve Washi'yi yükle",
+  "beta_note": "İki adımda da aynı Google hesabını kullan.",
 
   "oss_title": "Açık kaynak ve sizin",
   "oss_text": "Washi, Apache 2.0 lisansıyla sunulan özgür bir yazılımdır. Kod herkese açık: okuyun, derleyin, değiştirin. Sizinle notlarınız arasında hiçbir sunucu yok ve hiçbir veri toplanmaz.",

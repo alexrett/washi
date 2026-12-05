@@ -121,6 +121,12 @@
   "linux_arm": "Dành cho máy tính ARM",
   "platform_ios_req": "iOS và iPadOS 17 trở lên",
   "platform_android_req": "Android 12 trở lên, điện thoại và máy tính bảng",
+  "beta_top": "Thử nghiệm kín",
+  "beta_title": "Dùng thử trước mọi người",
+  "beta_text": "Washi cho Android đang thử nghiệm kín trên Google Play. Google chỉ mở ứng dụng cho mọi người khi đã có đủ người thử nghiệm, nên mỗi người thử nghiệm đều giúp ngày phát hành đến gần hơn.",
+  "beta_step1": "Tham gia nhóm người thử nghiệm",
+  "beta_step2": "Trở thành người thử nghiệm trên Google Play và cài Washi",
+  "beta_note": "Dùng cùng một tài khoản Google cho cả hai bước.",
 
   "oss_title": "Mã nguồn mở, và là của bạn",
   "oss_text": "Washi là phần mềm tự do theo giấy phép Apache 2.0. Mã nguồn công khai: hãy đọc, tự build và chỉnh sửa. Không có máy chủ nào nằm giữa bạn và ghi chú của bạn, và không dữ liệu nào bị thu thập.",
