@@ -97,7 +97,7 @@
       <h2>{{platforms_title}}</h2>
       <p class="section-lead">{{platforms_lead}}</p>
       <div class="platforms">
-        <div class="platform">
+        <div class="platform" data-row="mac">
           <div class="platform-icon">{{icon_apple}}</div>
           <div class="p-text"><h3>macOS</h3><p>{{platform_mac_req}}</p></div>
           <div class="p-act">{{btn_mac}}</div>
@@ -106,22 +106,22 @@
             <button class="brew" type="button" data-copy="{{brew}}" dir="ltr"><code>{{brew}}</code></button>
           </div>
         </div>
-        <div class="platform">
+        <div class="platform" data-row="windows">
           <div class="platform-icon">{{icon_windows}}</div>
           <div class="p-text"><h3>Windows</h3><p>{{platform_windows_req}}</p></div>
           <div class="p-act">{{btn_windows}}</div>
         </div>
-        <div class="platform">
+        <div class="platform" data-row="linux">
           <div class="platform-icon">{{icon_linux}}</div>
           <div class="p-text"><h3>Linux</h3><p>{{platform_linux_req}}</p></div>
           <div class="p-act">{{btn_linux}}{{linux_arm_link}}</div>
         </div>
-        <div class="platform">
+        <div class="platform" data-row="ios">
           <div class="platform-icon">{{icon_apple}}</div>
           <div class="p-text"><h3>iPhone, iPad</h3><p>{{platform_ios_req}}</p></div>
           <div class="p-act">{{btn_app_store}}</div>
         </div>
-        <div class="platform">
+        <div class="platform" data-row="android">
           <div class="platform-icon">{{icon_play}}</div>
           <div class="p-text"><h3>Android</h3><p>{{platform_android_req}}</p></div>
           <div class="p-act">{{btn_play}}</div>

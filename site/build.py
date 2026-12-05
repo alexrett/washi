@@ -220,8 +220,8 @@ def render(lang, template, out, en):
     for i, (key, title_key, device, name) in enumerate(FEATURES):
         features.append(
             f'<article class="feature">'
-            f'<div class="shot phone"><img src="{src(shot(device, name, lang, out))}" '
-            f'alt="{esc(title(title_key))}" loading="lazy" width="640" height="1391"></div>'
+            f'<div class="stage"><div class="shot phone"><img src="{src(shot(device, name, lang, out))}" '
+            f'alt="{esc(title(title_key))}" loading="lazy" width="640" height="1391"></div></div>'
             f'<h3>{esc(title(title_key))}</h3><p>{esc(t["feat_" + key])}</p></article>')
 
     def rich(text):
@@ -233,6 +233,7 @@ def render(lang, template, out, en):
 
     all_cards = "".join(
         f'<article class="all-card">'
+        f'<span class="shape" aria-hidden="true">{ICONS[icon]}</span>'
         f'<h3>{esc(t[f"all_{g}_title"])}{tag(card_tag)}</h3>'
         f'<ul>' + "".join(f'<li>{rich(t[f"all_{g}_{n}"])}{tag(item_tag)}</li>' for n, item_tag in items.items())
         + '</ul></article>'
