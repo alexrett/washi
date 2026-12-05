@@ -30,6 +30,10 @@ on:
         description: Tag suffix for a test or pre-release (ci1 -> v1.6.1-ci1)
         type: string
         default: ''
+      tests:
+        description: The tests too (not in a release)
+        type: boolean
+        default: true
       tests_only:
         description: Only the tests (Linux, Windows, macOS), no builds
         type: boolean
@@ -171,12 +175,13 @@ jobs:
           if-no-files-found: ignore
 
   # The tests, in the dev profile, only in a run started by hand that
-  # ships nothing: a release builds and ships without waiting for them (run
-  # them before: gh workflow run build.yml -r <branch> -f tests_only=true).
+  # ships nothing (and not with tests=false): a release builds and ships
+  # without waiting for them (run them before:
+  # gh workflow run build.yml -r <branch> -f tests_only=true).
   test:
     name: Tests ${{ matrix.name }}
     needs: version
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release && (inputs.tests || inputs.tests_only) }}
     strategy:
       fail-fast: false
       matrix:
