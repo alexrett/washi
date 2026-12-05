@@ -42,7 +42,7 @@ Every push to `main` and every pull request runs the same builds without shippin
 - **GitHub release:** check the draft and publish it. Until then, `releases/latest/download/Washi.dmg` (the link on the site) still serves the previous release.
 - **App Store:** when the build has been processed in TestFlight (5–30 minutes), open App Store Connect → Washi — Markdown Notes, then:
   1. make the new version;
-  2. pick the build;
+  2. pick the build (`store/tools/app_store.py version` attaches the newest valid build of Cargo.toml's version to the editable version);
   3. fill in "What's New";
   4. **Submit for Review**.
 

@@ -385,12 +385,16 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
-  # Mac App Store: a place for the upload lane. It needs its own signing
-  # (Apple Distribution + Mac Installer Distribution certificates, a Mac App
-  # Store profile, a sandboxed build) and a script that makes the .pkg;
-  # until those exist this job is skipped. When they do: add the secrets,
-  # build with that script here, and upload with
-  #   xcrun altool --upload-app --type macos --file Washi.pkg --apiKey ... --apiIssuer ...
+  # Mac App Store: a place for the upload lane, skipped until it exists (the
+  # user has not decided on the Mac App Store yet; the sandbox costs features).
+  # The plan if it goes ahead: bundle id dev.malikov.washi.mobile (universal
+  # purchase with the iOS app), Apple Distribution + Mac Installer
+  # Distribution certificates, a Mac App Store profile, entitlements in
+  # crates/app/mas.entitlements, scripts/mas-bundle.sh making
+  # target/mas/Washi.pkg, then
+  #   xcrun altool --upload-app --type macos --file target/mas/Washi.pkg --apiKey ... --apiIssuer ...
+  # with the same API key as the iOS job. Turn it on with the repository
+  # variable MAS_ENABLED=true once all of that exists.
   mas:
     name: Mac App Store
     needs: version
