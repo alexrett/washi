@@ -209,7 +209,7 @@ def render(lang, template, out, en):
             f'<a class="btn store beta" href="#android-test" data-kind="play">{ICONS["play"]}'
             f'<span><small>{esc(t["beta_top"])}</small><b>Google Play</b></span></a>')
         beta = (
-            f'<div class="beta" id="android-test"><h4>{esc(t["beta_title"])}</h4>'
+            f'<div class="play-test" id="android-test"><h4>{esc(t["beta_title"])}</h4>'
             f'<p>{esc(t["beta_text"])}</p><ol>'
             f'<li><a href="{esc(LINKS["play_group"])}">{esc(t["beta_step1"])}</a> '
             f'<code dir="ltr">{esc(PLAY_GROUP)}</code></li>'
