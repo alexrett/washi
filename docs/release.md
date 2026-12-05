@@ -33,9 +33,9 @@ The GitHub release is created as a **draft** (and also marked as a pre-release w
 
 **Build numbers** rise by themselves:
 - iOS `CFBundleVersion` is the UTC time, `YYYYMMDDHHMM`, the same scheme as builds made on the Mac;
-- Android `versionCode` is minutes since 1970.
+- Android `versionCode` is the version's own code plus the run number (see below).
 
-Every push to `main` and every pull request runs the same builds without shipping anything. The iOS app is signed but not uploaded; the Android one uses the upload key when secrets are present (not for pull requests), otherwise the debug key, and its artifact is then named `unsigned-…`.
+Every push to `main` and every pull request runs the same builds without shipping anything. The iOS app is signed but not uploaded; the Android one is signed with the upload key; for a pull request (no secrets) it is a debug APK named `unsigned-…`.
 
 ## What stays manual
 
@@ -62,7 +62,7 @@ Repository secrets (Settings → Secrets and variables → Actions). Scripts set
 | `MACOS_CERT_P12`, `MACOS_CERT_PASSWORD` | Developer ID Application, 525W3628D2 | `scripts/github-signing-secrets.sh` |
 | `MACOS_NOTARY_KEY`, `WB_NOTARY_KEY_ID`, `WB_NOTARY_ISSUER_ID` | App Store Connect API key VJT852NFGG (App Manager): notarization and the TestFlight upload | `scripts/github-signing-secrets.sh` |
 | `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROFILE` | Apple Distribution, 525W3628D2, and the "Washi App Store" profile, from `~/.washi-signing` | `scripts/github-ios-secrets.sh` |
-| `ANDROID_KEYSTORE` (base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Play upload key | see the Android section below |
+| `ANDROID_UPLOAD_KEYSTORE_B64`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | Play upload key (alias `upload`) | `scripts/github-android-secrets.sh` |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Google service account allowed to release to testing tracks | the steps below |
 
 Repository variables: `PLAY_RELEASE_STATUS` (`draft` by default, see above) and `MAS_ENABLED` (leave unset until the Mac App Store lane exists).
@@ -71,17 +71,17 @@ Repository variables: `PLAY_RELEASE_STATUS` (`draft` by default, see above) and 
 
 ### Android upload key
 
-The release build is signed when these environment variables are set (`crates/android/app/build.gradle.kts`):
-- `WASHI_ANDROID_KEYSTORE`: path to the keystore;
-- `WASHI_ANDROID_KEYSTORE_PASSWORD`;
-- `WASHI_ANDROID_KEY_ALIAS`;
-- `WASHI_ANDROID_KEY_PASSWORD`.
+Play App Signing holds the app's key; Washi signs with an upload key, `~/.washi-signing/android/upload.jks`. Its password is in the macOS Keychain, item `washi-android-upload`.
 
-Without them, the release build gets the debug key. CI fills them from the `ANDROID_*` secrets. To build a release by hand:
+`scripts/github-android-secrets.sh` puts it into the repository's secrets. CI decodes it and passes it to `scripts/android.sh --release` through the environment variables `crates/android/app/build.gradle.kts` reads. On the Mac the script finds the key by itself:
 
 ```sh
-WASHI_ANDROID_KEYSTORE=… WASHI_VERSION_CODE=$(( $(date -u +%s) / 60 )) scripts/android.sh --release
+scripts/android.sh --release   # target/android/Washi.aab and Washi-release.apk
 ```
+
+The APK on the GitHub release is signed with the upload key, and Play re-signs its own copy with the app key. So an APK from GitHub and the app from Play can't update each other.
+
+**versionCode** is `(major·10000 + minor·100 + patch)·1000`, so 1.5.2 is 10502000. CI adds its run number modulo 1000, so each build of a version can go to Play.
 
 ### Play service account (one time)
 
@@ -101,7 +101,7 @@ WASHI_ANDROID_KEYSTORE=… WASHI_VERSION_CODE=$(( $(date -u +%s) / 60 )) scripts
    rm ~/Downloads/<key>.json
    ```
 
-Play takes uploads through the API only for an app that already has a build. The **first** `.aab` has to be uploaded by hand in Play Console, for example the one CI attaches to the release.
+Play takes uploads through the API only for an app that already has a build. The **first** `.aab` has to be uploaded by hand in Play Console, for example the one CI attaches to the release. CI uploads with `store/tools/play.py upload <aab> internal --status draft`.
 
 ## Mac App Store (later)
 

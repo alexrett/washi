@@ -299,20 +299,20 @@ jobs:
           security delete-keychain "$RUNNER_TEMP/ios-signing.keychain-db" 2>/dev/null || true
           rm -f "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/kcpass" "$RUNNER_TEMP/Washi_AppStore.mobileprovision"
 
-  # The Android app: an App Bundle for Play and an APK to install by hand.
-  # Signed with the upload key when the repository has it (secrets
-  # ANDROID_KEYSTORE and its passwords), otherwise with the debug key.
+  # The Android app: an App Bundle for Play and an APK of the same build.
+  # Signed with the Play upload key (secrets ANDROID_UPLOAD_KEYSTORE_B64 and
+  # ANDROID_UPLOAD_KEYSTORE_PASSWORD, from scripts/github-android-secrets.sh);
+  # without them (a fork's pull request) only a debug APK is built.
   # A v* tag sends the bundle to Play's internal testing track when the
   # repository has a Play service account (PLAY_SERVICE_ACCOUNT_JSON);
-  # without one, the release job attaches the bundle and the APK to the
-  # GitHub release instead.
+  # without one, the release job attaches the bundle to the GitHub release.
   android:
     name: Android
     needs: version
     runs-on: ubuntu-24.04
     env:
-      SIGN: ${{ secrets.ANDROID_KEYSTORE != '' && github.event_name != 'pull_request' }}
-      PLAY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.ANDROID_KEYSTORE != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      SIGN: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && github.event_name != 'pull_request' }}
+      PLAY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     outputs:
       play: ${{ env.PLAY }}
     steps:
@@ -320,10 +320,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
+      # Caches Gradle; Gradle itself is crates/android/gradlew.
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: |
           rustup toolchain install $RUST_TOOLCHAIN --profile minimal --target aarch64-linux-android
@@ -338,51 +337,50 @@ jobs:
       - name: Upload key
         if: env.SIGN == 'true'
         env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
         run: |
           printf %s "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
-          {
-            echo "WASHI_ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks"
-            echo "WASHI_ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
-            echo "WASHI_ANDROID_KEY_ALIAS=$KEY_ALIAS"
-            echo "WASHI_ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
-          } >> "$GITHUB_ENV"
-      # versionCode: minutes since 1970, so each build is newer than the
-      # last and stays far below Play's limit (2100000000) for millennia.
+          echo "ANDROID_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      # NDK 27, as on the Mac (the script picks $ANDROID_HOME/ndk/27.*).
+      # versionCode: the version's own code (1.5.2 -> 10502000) plus the run
+      # number, so every build of one version can go to Play.
       - name: Build
         id: build
+        env:
+          ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          export ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME
-          export WASHI_VERSION_CODE=$(( $(date -u +%s) / 60 ))
-          export GRADLE=gradle
-          scripts/android.sh --release
-          NAME=Washi-$(.github/version.sh)-android
-          [ "$SIGN" = true ] || NAME=unsigned-$NAME
-          mkdir -p out
-          cp target/android/Washi.aab "out/$NAME.aab"
-          cp target/android/Washi.apk "out/$NAME.apk"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          unset ANDROID_NDK_HOME
+          export RUST_TOOLCHAIN=
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          export WASHI_VERSION_CODE=$(( (MAJOR*10000 + MINOR*100 + PATCH)*1000 + GITHUB_RUN_NUMBER % 1000 ))
           echo "versionCode $WASHI_VERSION_CODE"
+          mkdir -p out
+          if [ "$SIGN" = true ]; then
+            scripts/android.sh --release
+            NAME=Washi-$(.github/version.sh)-android
+            cp target/android/Washi.aab "out/$NAME.aab"
+            cp target/android/Washi-release.apk "out/$NAME.apk"
+          else
+            scripts/android.sh
+            NAME=unsigned-Washi-$(.github/version.sh)-android
+            cp target/android/Washi.apk "out/$NAME-debug.apk"
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.build.outputs.name }}
           path: out/*
           if-no-files-found: error
+      # "draft" until the app's first release has been through review in
+      # Play Console (Play takes only drafts for such an app); then set the
+      # repository variable PLAY_RELEASE_STATUS to "completed".
       - name: Upload to Play (internal testing)
         if: env.PLAY == 'true'
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: dev.malikov.washi
-          releaseFiles: out/${{ steps.build.outputs.name }}.aab
-          track: internal
-          # "draft" until the app's first release has been through review
-          # in Play Console (Play takes only drafts for such an app); then
-          # set the repository variable PLAY_RELEASE_STATUS to "completed".
-          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+        run: python3 store/tools/play.py upload "out/${{ steps.build.outputs.name }}.aab" internal --status "$STATUS"
       - name: Clean up
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
@@ -434,6 +432,6 @@ jobs:
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             flags=--draft
             case $TAG in *-*) flags="$flags --prerelease" ;; esac
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" $flags --title "Washi ${TAG#v}" --notes "Washi $TAG for macOS, Windows, Linux and Android. iPhone and iPad: TestFlight / App Store."
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" $flags --title "Washi ${TAG#v}" --notes "Washi $TAG for macOS, Windows, Linux and Android. iPhone and iPad: TestFlight / App Store. The Android APK here is signed with a different key than the Google Play app, so one cannot update the other."
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber Washi*
