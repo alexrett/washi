@@ -233,12 +233,13 @@ def render(lang, template, out, en):
 
     all_cards = "".join(
         f'<article class="all-card">'
-        f'<header>{ICONS[icon]}<h3>{esc(t[f"all_{g}_title"])}</h3>{tag(card_tag)}</header>'
+        f'<h3>{esc(t[f"all_{g}_title"])}{tag(card_tag)}</h3>'
         f'<ul>' + "".join(f'<li>{rich(t[f"all_{g}_{n}"])}{tag(item_tag)}</li>' for n, item_tag in items.items())
         + '</ul></article>'
         for g, icon, card_tag, items in ALL)
 
-    ribbon = "".join(f"<li>{ICONS['check']}{esc(t['ribbon_' + k])}</li>"
+    # Drawn as a Markdown task list: every box is ticked.
+    ribbon = "".join(f'<li><span class="box" aria-hidden="true"></span>{esc(t["ribbon_" + k])}</li>'
                      for k in ["free", "open", "account", "tracking"])
 
     faq = "".join(
