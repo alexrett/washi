@@ -6,8 +6,8 @@ use std::{cell::RefCell, ops::Range, rc::Rc};
 
 use gpui::{
     App, AppContext, Bounds, ClipboardItem, Context, Entity, EntityInputHandler, EventEmitter,
-    FocusHandle, Focusable, KeyBinding, Pixels, Point, SharedString, Subscription, UTF16Selection,
-    Window, actions,
+    Autocapitalize, FocusHandle, Focusable, KeyBinding, Pixels, Point, SharedString, Subscription,
+    TextInputConfiguration, UTF16Selection, Window, actions,
 };
 
 use super::{
@@ -16,7 +16,7 @@ use super::{
     frame::FrameLayout,
     id::BlockId,
     kind::BlockKind,
-    marks::MarkKind,
+    marks::{MarkKind, MarkState},
     position::BlockPosition,
     projection::{ProjectionCache, Snapshot},
     selection::BlockSelection,
@@ -96,9 +96,10 @@ actions!(
 pub(crate) fn init(cx: &mut App) {
     let ctx = Some(CONTEXT);
     // Keep native Cmd/Option vs Ctrl bindings static for both Kit versions.
+    // An iPad's hardware keyboard has the Mac's keys.
     macro_rules! platform_key {
         ($mac_modifier:literal, $key:literal) => {
-            if cfg!(target_os = "macos") {
+            if cfg!(any(target_os = "macos", target_os = "ios")) {
                 concat!($mac_modifier, "-", $key)
             } else {
                 concat!("ctrl-", $key)
@@ -129,68 +130,68 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new(platform_key!("cmd", "end"), MoveDocEnd, ctx),
         KeyBinding::new(platform_key!("cmd", "shift-home"), SelectDocStart, ctx),
         KeyBinding::new(platform_key!("cmd", "shift-end"), SelectDocEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-up", MoveDocStart, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-down", MoveDocEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-shift-up", SelectDocStart, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-shift-down", SelectDocEnd, ctx),
         // D21: word deletes (Option on macOS, Ctrl elsewhere).
         KeyBinding::new(platform_key!("alt", "backspace"), DeleteWordLeft, ctx),
         KeyBinding::new(platform_key!("alt", "delete"), DeleteWordRight, ctx),
         // D21: macOS line keys and the emacs bindings of Cocoa text fields.
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-backspace", DeleteToLineStart, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-delete", DeleteToLineEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("ctrl-k", DeleteToLineEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("ctrl-a", MoveHome, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("ctrl-e", MoveEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("ctrl-shift-a", SelectHome, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("ctrl-shift-e", SelectEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("ctrl-d", Delete, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("ctrl-h", Backspace, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-left", MoveHome, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-right", MoveEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-shift-left", SelectHome, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("cmd-shift-right", SelectEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("alt-up", MoveParagraphStart, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("alt-down", MoveParagraphEnd, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("alt-shift-up", SelectParagraphStart, ctx),
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
         KeyBinding::new("alt-shift-down", SelectParagraphEnd, ctx),
         // Elsewhere paragraph motion is Ctrl+Up/Down (Ctrl+Alt+arrows stay
         // the table keys, Ctrl+Home/End the document edges).
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         KeyBinding::new("ctrl-up", MoveParagraphStart, ctx),
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         KeyBinding::new("ctrl-down", MoveParagraphEnd, ctx),
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         KeyBinding::new("ctrl-shift-up", SelectParagraphStart, ctx),
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         KeyBinding::new("ctrl-shift-down", SelectParagraphEnd, ctx),
         KeyBinding::new("tab", Indent, ctx),
         KeyBinding::new("shift-tab", Outdent, ctx),
         KeyBinding::new(platform_key!("cmd", "a"), SelectAll, ctx),
         KeyBinding::new(platform_key!("cmd", "z"), Undo, ctx),
         KeyBinding::new(platform_key!("cmd", "shift-z"), Redo, ctx),
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         KeyBinding::new("ctrl-y", Redo, ctx),
         KeyBinding::new(platform_key!("cmd", "b"), ToggleBold, ctx),
         KeyBinding::new(platform_key!("cmd", "i"), ToggleItalic, ctx),
@@ -424,6 +425,9 @@ pub struct BlockEditorState {
     /// Remembered x for repeated up/down.
     goal_x: Option<Pixels>,
     pub(crate) dragging: bool,
+    /// Fork: a finger dragging one end of a touch selection, and the offset
+    /// from the finger to that end's bar (the finger is on the knob).
+    pub(crate) end_drag: Option<Point<Pixels>>,
     /// A press on a block handle, and the drag to reorder it (D22).
     pub(crate) block_drag: Option<BlockDrag>,
     readonly: bool,
@@ -509,6 +513,7 @@ impl BlockEditorState {
             composition_open: false,
             goal_x: None,
             dragging: false,
+            end_drag: None,
             block_drag: None,
             readonly: false,
             toolbar_hidden: false,
@@ -887,6 +892,12 @@ impl BlockEditorState {
     /// Focus the editor.
     pub fn focus(&self, window: &mut Window, cx: &mut App) {
         window.focus(&self.focus_handle, cx);
+        // The focus listener starts the caret, but it is switched on only
+        // after the effect cycle that made the editor: an editor made and
+        // focused in one go (a new note on the iPhone) never heard of its
+        // focus and showed no caret. Starting here covers that; when the
+        // listener does fire, it only restarts the same cycle.
+        self.blink_cursor.update(cx, |b, cx| b.start(cx));
     }
 
     /// Set the selection; emits `SelectionChanged`.
@@ -1855,8 +1866,8 @@ impl BlockEditorState {
         self.model.break_coalescing();
     }
 
-    /// The task checkbox drawn left of a task item's first line under
-    /// `at`: the item's text leaf and whether it is checked.
+    /// The task checkbox drawn beside a task item's first line (left, or
+    /// right in right-to-left text) under `at`: the item's text leaf and whether it is checked.
     /// Mouse-down on a task checkbox: toggle it, leaving the caret and
     /// selection alone. Returns whether it was one.
     pub(crate) fn click_checkbox(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) -> bool {
@@ -1878,11 +1889,10 @@ impl BlockEditorState {
         frame.leaves.iter().find_map(|leaf| {
             let b = leaf.bounds();
             let line = px(28.).min(b.size.height);
-            if !(at.y >= b.top()
-                && at.y < b.top() + line
-                && at.x < b.left()
-                && at.x >= b.left() - px(28.))
-            {
+            // Left of the text, or right of it in right-to-left items.
+            let beside = (at.x < b.left() && at.x >= b.left() - px(28.))
+                || (at.x >= b.right() && at.x < b.right() + px(28.));
+            if !(at.y >= b.top() && at.y < b.top() + line && beside) {
                 return None;
             }
             let block = leaf.info.block;
@@ -2018,6 +2028,25 @@ impl BlockEditorState {
     }
 
     /// Double-click: the word at the caret; triple-click: the whole block.
+    /// Fork: a long press selects the word under the finger; one that
+    /// lands just past a word (on the space after it) takes that word.
+    pub(crate) fn select_word_near(&mut self, cx: &mut Context<Self>) {
+        if let Some(caret) = self.model.caret()
+            && let Some(text) = self.model.doc.leaf_text(caret.block)
+        {
+            let here = text[caret.offset.min(text.len())..].chars().next();
+            let before = text[..caret.offset.min(text.len())].chars().next_back();
+            if here.is_none_or(|c| !c.is_alphanumeric()) && before.is_some_and(char::is_alphanumeric) {
+                let offset = caret.offset - before.map_or(0, char::len_utf8);
+                let _ = self.model.set_selection(BlockSelection::Text {
+                    anchor: BlockPosition::new(caret.block, offset),
+                    head: BlockPosition::new(caret.block, offset),
+                });
+            }
+        }
+        self.select_unit(false, cx);
+    }
+
     pub(crate) fn select_unit(&mut self, block: bool, cx: &mut Context<Self>) {
         let Some(caret) = self.model.caret() else {
             return;
@@ -3181,6 +3210,26 @@ pub(crate) fn byte_to_utf16(text: &str, byte: usize) -> usize {
 }
 
 impl EntityInputHandler for BlockEditorState {
+    /// What a touch keyboard may do here: corrections, word suggestions and
+    /// capitals at sentence starts in prose; none of them in code, where a
+    /// "corrected" word breaks the program. (GPUI's default is none at all.)
+    fn text_input_configuration(
+        &mut self,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> TextInputConfiguration {
+        let code = self.model.caret().is_some_and(|caret| {
+            self.model.doc.plain(caret.block).is_some()
+                || self.model.mark_state(MarkKind::Code) == MarkState::On
+        });
+        TextInputConfiguration {
+            autocorrect: !code,
+            autocapitalize: if code { Autocapitalize::None } else { Autocapitalize::Sentences },
+            suggestions: !code,
+            ..TextInputConfiguration::default()
+        }
+    }
+
     fn text_for_range(
         &mut self,
         range16: Range<usize>,
@@ -3192,6 +3241,12 @@ impl EntityInputHandler for BlockEditorState {
         let range = utf16_to_byte(text, range16.start)..utf16_to_byte(text, range16.end);
         adjusted.replace(byte_to_utf16(text, range.start)..byte_to_utf16(text, range.end));
         text.get(range).map(str::to_string)
+    }
+
+    /// The caret leaf's length: touch keyboards (iOS) only show up for an
+    /// input that reports the document it edits.
+    fn text_length_utf16(&mut self, _: &mut Window, _: &mut Context<Self>) -> Option<usize> {
+        Some(self.ime_text().encode_utf16().count())
     }
 
     fn selected_text_range(
@@ -3217,6 +3272,14 @@ impl EntityInputHandler for BlockEditorState {
             range: byte_to_utf16(text, a.min(h))..byte_to_utf16(text, a.max(h)),
             reversed: h < a,
         })
+    }
+
+    /// The platform moves the caret or selection inside the caret's leaf:
+    /// the iPhone keyboard's trackpad, and its corrections.
+    fn set_selected_text_range(&mut self, range16: Range<usize>, _: &mut Window, cx: &mut Context<Self>) {
+        let Some(block) = self.ime_block() else { return };
+        self.select_utf16(block, range16);
+        self.selection_changed(cx);
     }
 
     fn marked_text_range(&self, _: &mut Window, _: &mut Context<Self>) -> Option<Range<usize>> {

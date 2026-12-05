@@ -701,13 +701,31 @@ impl Element for EditorRoot {
         let marked = state.marked_range();
         let caret = state.model.caret();
         let show_caret = state.show_caret(window, cx) && collapsed;
+        // Fork: no caret is drawn while text is selected; on a touch screen
+        // the selection's two ends are marked instead, as iOS does.
+        let selection_ends = (!collapsed && window.last_input_was_touch() && focus.is_focused(window))
+            .then(|| match state.model.selection() {
+                super::BlockSelection::Text { anchor, head } => {
+                    let backward = state.model.doc.cmp_positions(*anchor, *head).ok() == Some(std::cmp::Ordering::Greater);
+                    Some(if backward { (*head, *anchor) } else { (*anchor, *head) })
+                }
+                _ => None,
+            })
+            .flatten();
         let frame = state.frame.clone();
         let menu_line = state.table_menu.as_ref().map(|m| (m.table, m.line));
-        let grips = state.table_grips_at(window.mouse_position());
+        // Fork: a finger leaves no pointer behind. After a touch, hover
+        // marks (grips, handles) follow the last tap only while editing.
+        let pointer = if window.last_input_was_touch() && !focus.is_focused(window) {
+            point(px(-1.0e6), px(-1.0e6))
+        } else {
+            window.mouse_position()
+        };
+        let grips = state.table_grips_at(pointer);
         // Whole-table corner handles to show: the hovered table's, and any
         // node-selected table's. `true` when the pointer is on the handle.
         let table_handles: Vec<(Bounds<Pixels>, bool)> = {
-            let mouse = window.mouse_position();
+            let mouse = pointer;
             let on = state.table_handle_at(mouse);
             let selected: Vec<BlockId> = state
                 .model
@@ -793,14 +811,15 @@ impl Element for EditorRoot {
                 if leaf.info.atomic {
                     continue;
                 }
+                let text = state.model.doc.inline(leaf.info.block).map(|inline| inline.text()).unwrap_or_default();
                 for range in state.misspelled(leaf.info.block) {
-                    super::spell::paint_dots(leaf, range, red, window);
+                    super::spell::paint_dots(leaf, text, range, red, window);
                 }
             }
         }
         // Block handle: a grip in the left edge of the hovered table or code
         // block; clicking the edge node-selects it (`block_handle_at`).
-        let mouse = window.mouse_position();
+        let mouse = pointer;
         // Tables use the corner handle below instead.
         let hovered = frame
             .leaves
@@ -885,6 +904,23 @@ impl Element for EditorRoot {
             let b = crate::support::snap_caret_to_device_pixels(b, window.scale_factor());
             window.paint_quad(fill(b, style.caret()));
         }
+        // Fork: where each selection end's bar is, for dragging it.
+        let mut end_bars: Vec<(super::BlockPosition, super::BlockPosition, Bounds<Pixels>)> = Vec::new();
+        if let Some((start, end)) = selection_ends {
+            // A bar at each end, its knob above the start and below the end.
+            let knob = px(9.);
+            for (pos, above) in [(start, true), (end, false)] {
+                if let Some(b) = frame.caret_bounds(pos, px(2.)) {
+                    let b = crate::support::snap_caret_to_device_pixels(b, window.scale_factor());
+                    // Dragging this end keeps the other one where it is.
+                    end_bars.push((if above { end } else { start }, pos, b));
+                    window.paint_quad(fill(b, style.caret()));
+                    let x = b.origin.x + b.size.width / 2. - knob / 2.;
+                    let y = if above { b.origin.y - knob + px(1.) } else { b.origin.y + b.size.height - px(1.) };
+                    window.paint_quad(fill(Bounds::new(point(x, y), size(knob, knob)), style.caret()).corner_radii(knob / 2.));
+                }
+            }
+        }
         drop(frame);
 
         // Mouse: handlers update the entity at event time, never in paint.
@@ -904,6 +940,71 @@ impl Element for EditorRoot {
                         cx.stop_propagation();
                     }
                 });
+            });
+        }
+        // Fork: a finger put on one end of a touch selection (its bar or
+        // knob) drags that end, instead of scrolling the note.
+        {
+            let entity = self.state.clone();
+            window.on_mouse_event(move |event: &gpui::TouchDragEvent, phase, window, cx| {
+                if phase != DispatchPhase::Bubble {
+                    return;
+                }
+                match event.phase {
+                    gpui::TouchPhase::Started => {
+                        // A finger is wide: the bar's surroundings count.
+                        let reach = px(22.);
+                        let grabbed = end_bars.iter().find(|(_, _, bar)| {
+                            let at = event.start_position;
+                            at.x >= bar.left() - reach
+                                && at.x <= bar.right() + reach
+                                && at.y >= bar.top() - reach
+                                && at.y <= bar.bottom() + reach
+                        });
+                        let Some(&(anchor, head, bar)) = grabbed else { return };
+                        window.prevent_default();
+                        cx.stop_propagation();
+                        entity.update(cx, |state, cx| {
+                            state.end_drag = Some(bar.center() - event.start_position);
+                            let _ = state.set_selection(super::BlockSelection::Text { anchor, head }, cx);
+                        });
+                    }
+                    gpui::TouchPhase::Moved => {
+                        entity.update(cx, |state, cx| {
+                            if let Some(offset) = state.end_drag {
+                                state.mouse_at(event.position + offset, true, cx);
+                            }
+                        });
+                    }
+                    _ => entity.update(cx, |state, _| state.end_drag = None),
+                }
+            });
+        }
+        // Fork: touch screens select by holding a finger on a word, then
+        // dragging to extend the selection (gpui reports it as a long press).
+        {
+            let hitbox = prepaint.hitbox.clone();
+            let entity = self.state.clone();
+            window.on_mouse_event(move |event: &gpui::LongPressEvent, phase, window, cx| {
+                if phase != DispatchPhase::Bubble || !hitbox.is_hovered_at(event.start_position, window) {
+                    return;
+                }
+                match event.phase {
+                    gpui::TouchPhase::Started => {
+                        window.prevent_default();
+                        entity.update(cx, |state, cx| {
+                            let focus = state.focus_handle.clone();
+                            window.focus(&focus, cx);
+                            state.mouse_at(event.start_position, false, cx);
+                            state.select_word_near(cx);
+                        });
+                    }
+                    gpui::TouchPhase::Moved => {
+                        entity.update(cx, |state, cx| state.mouse_at(event.position, true, cx));
+                    }
+                    _ => {}
+                }
+                cx.stop_propagation();
             });
         }
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
@@ -940,6 +1041,11 @@ impl Element for EditorRoot {
             entity.update(cx, |state, cx| {
                 let focus = state.focus_handle.clone();
                 window.focus(&focus, cx);
+                // Fork: a tap in an editor that kept its focus while the
+                // touch keyboard was swiped away brings the keyboard back.
+                if window.last_input_was_touch() && !state.is_readonly() {
+                    window.request_virtual_keyboard();
+                }
                 if secondary_modifier().is_subset_of(&event.modifiers)
                     && state.follow_link_at(event.position, cx)
                 {

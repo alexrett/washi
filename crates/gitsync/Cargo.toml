@@ -1,0 +1,36 @@
+[package]
+name = "washi-gitsync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Git sync for Washi without a git binary (iOS): clone, commit, fetch, merge and push through libgit2 over HTTPS or SSH, and the GitHub API for signing in and picking a repository."
+
+[lib]
+name = "gitsync"
+
+[dependencies]
+# - vendored-libgit2: build libgit2 from source (there's none on iOS).
+# - https: on Apple targets libgit2 then uses SecureTransport for TLS and
+#   CommonCrypto for SHA-256, with the system's trust store.
+# - vendored-openssl: libgit2-sys and git2 still depend on openssl-sys on every
+#   unix (iOS included), and there is no system OpenSSL to find there; building
+#   it from source satisfies that.
+# - ssh: libssh2, built from source; on iOS it uses the vendored OpenSSL
+#   for its crypto (so that one is linked after all).
+git2 = { version = "0.21", default-features = false, features = ["vendored-libgit2", "https", "ssh", "vendored-openssl"] }
+# Ed25519 keys for SSH (already in the tree through rustls).
+ring = "0.17"
+base64 = "0.22"
+# The GitHub API (sign-in, repositories), blocking like the rest.
+ureq = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Android's OpenSSL is built without file access (openssl-src's `no-stdio`),
+# so the system's CA certificates are handed to libgit2 from memory.
+[target.'cfg(target_os = "android")'.dependencies]
+libgit2-sys = "0.18"
+openssl-sys = "0.9"
+
+[dev-dependencies]
+tempfile = "3"

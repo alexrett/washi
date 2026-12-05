@@ -2,6 +2,7 @@
 //! ↩. With nothing typed it lists the recent files first, then the notes in
 //! the open folder.
 
+use washi_shared::direction::Mirror as _;
 use std::path::{Path, PathBuf};
 
 use gpui_kit::assets::IconName;
@@ -188,7 +189,7 @@ impl Render for QuickOpen {
                 div()
                     .id(("quick-open-row", i))
                     .flex()
-                    .flex_row()
+                    .row_dir()
                     .items_center()
                     .gap(px(8.))
                     .px(px(10.))

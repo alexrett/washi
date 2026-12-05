@@ -135,7 +135,7 @@ pub fn language() -> &'static str {
 /// The user's preferred languages, most preferred first (BCP 47 tags such as
 /// `ru-RU`, `zh-Hans-CN`).
 pub fn system_languages() -> Vec<String> {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     {
         use core_foundation::array::{CFArray, CFArrayRef};
         use core_foundation::base::TCFType;
@@ -151,11 +151,19 @@ pub fn system_languages() -> Vec<String> {
         let list: CFArray<CFString> = unsafe { CFArray::wrap_under_create_rule(list) };
         list.iter().map(|s| s.to_string()).collect()
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
     {
-        std::env::var("LANG")
-            .map(|l| vec![l.split('.').next().unwrap_or("").replace('_', "-")])
-            .unwrap_or_default()
+        // `LANGUAGE` lists them in order (GNU gettext; Washi's Android
+        // Activity sets it from the system's), `LANG` has one.
+        let list = std::env::var("LANGUAGE").unwrap_or_default();
+        let mut languages: Vec<String> =
+            list.split(':').filter(|l| !l.is_empty()).map(|l| l.replace('_', "-")).collect();
+        if languages.is_empty() {
+            languages.extend(
+                std::env::var("LANG").ok().map(|l| l.split('.').next().unwrap_or("").replace('_', "-")),
+            );
+        }
+        languages
     }
 }
 
@@ -236,10 +244,10 @@ mod tests {
         let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let prefixes = [
             "menu", "command", "settings", "keymap", "dialog", "status", "conflict", "sidebar",
-            "document", "table", "preview", "image", "plist", "ai", "git", "stats", "default_app", "present", "inspector", "find", "search", "quick_open", "spell", "code",
+            "document", "table", "preview", "image", "plist", "ai", "git", "stats", "default_app", "present", "inspector", "find", "search", "quick_open", "spell", "code", "mobile",
         ];
         let mut used = BTreeSet::new();
-        for krate in ["app", "editor", "xtask"] {
+        for krate in ["app", "editor", "mobile", "shared", "xtask"] {
             let mut stack = vec![crates.join(krate).join("src")];
             while let Some(dir) = stack.pop() {
                 for entry in std::fs::read_dir(&dir).unwrap() {

@@ -6,11 +6,11 @@ use std::{ops::Range, time::Duration};
 
 use gpui::{Bounds, Context, Modifiers, Pixels, Task, point, px, size};
 
-/// The native secondary modifier: Command on macOS, Control elsewhere.
+/// The native secondary modifier: Command on macOS and iPadOS, Control elsewhere.
 pub(crate) fn secondary_modifier() -> Modifiers {
     Modifiers {
-        platform: cfg!(target_os = "macos"),
-        control: cfg!(not(target_os = "macos")),
+        platform: cfg!(any(target_os = "macos", target_os = "ios")),
+        control: cfg!(not(any(target_os = "macos", target_os = "ios"))),
         ..Modifiers::none()
     }
 }

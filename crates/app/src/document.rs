@@ -1012,84 +1012,20 @@ impl Document {
 /// at `doc` (the app's assets folder for an untitled one, moved on save);
 /// returns the link to use instead. Blocks: call off the main thread.
 pub fn save_web_picture(url: &str, doc: Option<&Path>) -> Result<String, String> {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(std::time::Duration::from_secs(60)))
-        .user_agent(concat!("Washi/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .into();
-    let mut response = agent.get(url).call().map_err(|e| e.to_string())?;
-    let kind = response
-        .headers()
-        .get("content-type")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or_default()
-        .to_string();
-    let bytes = response.body_mut().with_config().limit(50 << 20).read_to_vec().map_err(|e| e.to_string())?;
-    // A name from the address, with an extension from the type if it lacks one.
-    let last = url.split(['?', '#']).next().unwrap_or(url).trim_end_matches('/').rsplit('/').next().unwrap_or("picture");
-    let mut name: String = last
-        .chars()
-        .map(|c| if c.is_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '-' })
-        .collect();
-    if name.is_empty() || name.starts_with('.') {
-        name = format!("picture{name}");
-    }
-    if !is_picture(Path::new(&name)) {
-        let ext = match kind.split(';').next().unwrap_or_default().trim() {
-            "image/jpeg" => "jpg",
-            "image/gif" => "gif",
-            "image/webp" => "webp",
-            "image/svg+xml" => "svg",
-            _ => "png",
-        };
-        name = format!("{name}.{ext}");
-    }
     let (dir, relative) = match doc.and_then(Path::parent) {
         Some(parent) => (parent.join("assets"), true),
         None => (crate::data_dir().join("assets"), false),
     };
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let target = unique_path(&dir, &name);
-    fsio::write_atomic(&target, &bytes).map_err(|e| e.to_string())?;
-    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(name);
+    let target = washi_shared::markup::download_picture(url, &dir)?;
+    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     Ok(if relative { format!("assets/{name}") } else { target.to_string_lossy().replace(' ', "%20") })
 }
 
-/// Pictures the page can show.
-pub fn is_picture(path: &Path) -> bool {
-    path.extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_ascii_lowercase)
-        .is_some_and(|e| matches!(e.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "bmp" | "tif" | "tiff" | "ico"))
-}
 
-/// `file` relative to the folder `dir` (`../x/y.png`), `/` separated.
-fn relative_link(dir: &Path, file: &Path) -> String {
-    let from: Vec<_> = dir.components().collect();
-    let to: Vec<_> = file.components().collect();
-    let common = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
-    if common == 0 {
-        return file.to_string_lossy().into_owned();
-    }
-    let mut parts: Vec<String> = std::iter::repeat_n("..".to_string(), from.len() - common).collect();
-    parts.extend(to[common..].iter().map(|c| c.as_os_str().to_string_lossy().into_owned()));
-    parts.join("/")
-}
 
-/// `dir/name`, or `dir/name-2.ext` and so on when that is taken.
-fn unique_path(dir: &Path, name: &str) -> PathBuf {
-    let candidate = dir.join(name);
-    if !candidate.exists() {
-        return candidate;
-    }
-    let path = Path::new(name);
-    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
-    (2..)
-        .map(|n| dir.join(format!("{stem}-{n}{ext}")))
-        .find(|p| !p.exists())
-        .unwrap_or(candidate)
-}
+
+pub use washi_shared::markup::is_picture;
+use washi_shared::markup::{relative_link, unique_path};
 
 fn adopt_loose_images(text: &mut String, path: &Path) -> bool {
     let loose = crate::data_dir().join("assets");

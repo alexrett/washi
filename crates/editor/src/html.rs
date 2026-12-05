@@ -279,13 +279,16 @@ fn unavailable(palette: &Palette, alt: Option<&str>, src: &str, font_size: gpui:
         .into_any_element()
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct Palette {
     muted: Hsla,
     border: Hsla,
     link: Hsla,
     code: Hsla,
     mark: Hsla,
+    /// The theme's monospace family (a fixed name like Menlo isn't on
+    /// every system: iOS has none of that name, and GPUI panics on it).
+    mono: SharedString,
 }
 
 impl Palette {
@@ -299,6 +302,7 @@ impl Palette {
             link: if dark { gpui::rgb(0x4493f8).into() } else { gpui::rgb(0x0969da).into() },
             code: colors.foreground.opacity(0.14),
             mark: gpui::rgba(0xffe066aa).into(),
+            mono: theme.tokens.typography.mono.clone(),
         }
     }
 }
@@ -580,7 +584,7 @@ fn block(e: &Element, palette: &Palette, look: Look, align: Option<&'static str>
             .bg(palette.code)
             .rounded(rems(0.3))
             .p(rems(0.6))
-            .font_family("Menlo")
+            .font_family(palette.mono.clone())
             .text_size(rems(0.85))
             .child(raw_text(&e.children).trim_matches('\n').to_string())
             .into_any_element(),
@@ -803,7 +807,7 @@ fn image(e: &Element, palette: &Palette, line: Option<gpui::Pixels>) -> Option<A
     {
         return Some(unavailable(palette, Some(&alt).filter(|a| !a.is_empty()).map(|a| a.as_str()), src, line.unwrap_or(px(15.))));
     }
-    let (palette, src_name, size) = (*palette, src.to_string(), line.unwrap_or(px(15.)));
+    let (palette, src_name, size) = (palette.clone(), src.to_string(), line.unwrap_or(px(15.)));
     let picture = img(source)
         .object_fit(ObjectFit::Contain)
         .max_w_full()

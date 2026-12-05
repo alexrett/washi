@@ -2,6 +2,8 @@
 //! folder, results grouped by file. Clicking a result opens the note at
 //! that match, with the find bar showing the same query.
 
+use washi_shared::direction::Mirror as _;
+use crate::forward_chevron;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -161,7 +163,7 @@ impl Render for FolderSearch {
         };
         let header = div()
             .flex()
-            .flex_row()
+            .row_dir()
             .items_center()
             .gap(px(4.))
             .px(px(10.))
@@ -224,7 +226,7 @@ impl Render for FolderSearch {
                     div()
                         .id(("search-file", fi))
                         .flex()
-                        .flex_row()
+                        .row_dir()
                         .items_center()
                         .gap(px(4.))
                         .mt(px(4.))
@@ -241,7 +243,7 @@ impl Render for FolderSearch {
                             cx.notify();
                         }))
                         .child(
-                            Icon::new(if collapsed { IconName::ChevronRight } else { IconName::ChevronDown })
+                            Icon::new(if collapsed { forward_chevron() } else { IconName::ChevronDown })
                                 .size(px(12.))
                                 .text_color(theme.muted_foreground),
                         )
@@ -268,10 +270,10 @@ impl Render for FolderSearch {
                         div()
                             .id(SharedString::from(format!("search-hit-{fi}-{hi}")))
                             .flex()
-                            .flex_row()
+                            .row_dir()
                             .gap(px(6.))
-                            .pl(px(22.))
-                            .pr(px(6.))
+                            .pad_s(px(22.))
+                            .pad_e(px(6.))
                             .py(px(2.))
                             .rounded(px(6.))
                             .cursor_pointer()

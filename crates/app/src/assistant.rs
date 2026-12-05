@@ -7,6 +7,7 @@
 //! selected. Its answer streams into the panel first; Replace puts it in
 //! the document as one undoable step.
 
+use washi_shared::direction::Mirror as _;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -469,7 +470,7 @@ impl Render for Assistant {
 
         let header = div()
             .flex()
-            .flex_row()
+            .row_dir()
             .items_center()
             .gap(px(6.))
             .h(px(36.))
@@ -528,7 +529,7 @@ impl Render for Assistant {
             Action::Continue,
             Action::Slides,
         ];
-        let mut chips = div().flex().flex_row().flex_wrap().gap(px(5.)).px(px(12.)).pb(px(8.)).flex_none();
+        let mut chips = div().flex().row_dir().flex_wrap().gap(px(5.)).px(px(12.)).pb(px(8.)).flex_none();
         for (ix, action) in actions.into_iter().enumerate() {
             let label = action_label(&action);
             chips = chips.child(
@@ -545,7 +546,7 @@ impl Render for Assistant {
                 })),
         );
         let languages = self.languages_open.then(|| {
-            let mut list = div().flex().flex_row().flex_wrap().gap(px(4.)).px(px(12.)).pb(px(8.)).flex_none();
+            let mut list = div().flex().row_dir().flex_wrap().gap(px(4.)).px(px(12.)).pb(px(8.)).flex_none();
             for (ix, (code, english)) in TRANSLATE_TO.iter().enumerate() {
                 let native = l10n::LANGUAGES.iter().find(|(c, _)| c == code).map_or(*english, |(_, n)| n);
                 let english = english.to_string();
@@ -577,7 +578,7 @@ impl Render for Assistant {
             match message.role {
                 Role::User => {
                     thread = thread.child(
-                        div().flex().flex_row().justify_end().child(
+                        div().flex().row_dir().justify_e().child(
                             div()
                                 .max_w(px(260.))
                                 .px(px(10.))
@@ -614,7 +615,7 @@ impl Render for Assistant {
                         }
                     }
                     if message.done && message.error.is_none() && !message.text.is_empty() {
-                        let mut buttons = div().flex().flex_row().gap(px(6.)).items_center();
+                        let mut buttons = div().flex().row_dir().gap(px(6.)).items_center();
                         if message.applied {
                             let done = match message.edit.as_ref().map(|e| &e.target) {
                                 Some(Target::NewTab) => t("ai.opened_in_tab"),
@@ -660,7 +661,7 @@ impl Render for Assistant {
 
         let composer = div()
             .flex()
-            .flex_row()
+            .row_dir()
             .items_end()
             .gap(px(6.))
             .m(px(10.))

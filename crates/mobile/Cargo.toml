@@ -1,0 +1,61 @@
+[package]
+name = "washi-mobile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Washi for iPhone and Android."
+publish = false
+
+[lib]
+name = "washi_mobile"
+path = "src/lib.rs"
+
+[[bin]]
+name = "washi-mobile"
+path = "src/main.rs"
+
+# The app runs on iOS and Android: on other systems the binary only says so.
+[target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
+gpui-kit.workspace = true
+anyhow.workspace = true
+editor = { path = "../editor" }
+note-core = { path = "../core" }
+note-export = { path = "../export" }
+note-l10n = { path = "../l10n" }
+washi-shared = { path = "../shared" }
+washi-gitsync = { path = "../gitsync" }
+# Icons in the binary in debug builds too: a phone can't read the Mac's files.
+rust-embed = { version = "8", features = ["debug-embed"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures = "0.3"
+log = "0.4"
+
+[target.'cfg(target_os = "android")'.dependencies]
+gpui_android = { package = "gpui-android", path = "../../vendor/gpui-android" }
+android-activity = { version = "0.6", features = ["game-activity"] }
+android_logger = "0.14"
+jni = "0.21"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14", features = ["runtime_shaders"] }
+gpui_ios = { package = "gpui-pre-ios", version = "=0.3.14", features = ["runtime_shaders"] }
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3.2", features = ["NSArray", "NSData", "NSDictionary", "NSError", "NSString", "NSURL", "NSRange", "NSFileManager", "NSObject", "NSValue"] }
+objc2-ui-kit = { version = "0.3.2", features = [
+    "std",
+    "block2",
+    "UIActivity",
+    "UIActivityViewController",
+    "UIApplication",
+    "UIImage",
+    "UIPasteboard",
+    "UIResponder",
+    "UIScene",
+    "UITextChecker",
+    "UIView",
+    "UIViewController",
+    "UIWindow",
+    "UIWindowScene",
+] }

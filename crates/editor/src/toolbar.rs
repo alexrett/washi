@@ -69,7 +69,7 @@ pub(crate) fn style_label(kind: Option<BlockKind>) -> &'static str {
 }
 
 fn shortcut(key: &str) -> String {
-    if cfg!(target_os = "macos") {
+    if cfg!(any(target_os = "macos", target_os = "ios")) {
         format!("⌘{}", key.to_uppercase())
     } else {
         format!("Ctrl+{}", key.to_uppercase())

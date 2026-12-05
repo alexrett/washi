@@ -20,3 +20,5 @@ html5ever = "0.27"
 markup5ever_rcdom = "0.3"
 html-to-markdown-rs = "3"
 emojis = "0.9.1"
+# Three-way merge of a note changed on two devices (merge.rs).
+similar = "2.7"

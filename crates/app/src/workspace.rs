@@ -2,6 +2,8 @@
 //! exit. Nothing is ever lost on quit or crash: unsaved text is written to
 //! the session store at most ~300 ms after it was typed.
 
+use washi_shared::direction::Mirror as _;
+use crate::forward_chevron;
 use l10n::{t, tf};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -144,13 +146,13 @@ pub struct Workspace {
     /// Quick Open (⌘P), while it shows.
     quick_open: Option<Entity<QuickOpenPalette>>,
     /// The completion list at the caret (`[[` notes, `:` emoji).
-    completion: Option<crate::complete::Completion>,
+    completion: Option<washi_shared::complete::Completion>,
     /// The open folder's notes, for `[[` completion: (root, notes).
     notes_cache: Option<(PathBuf, Vec<PathBuf>)>,
     /// The menu for a misspelled word (right click).
     spell_menu: Option<SpellMenu>,
     /// The code block language list, while it shows.
-    lang_picker: Option<Entity<crate::code_lang::LangPicker>>,
+    lang_picker: Option<Entity<washi_shared::code_lang::LangPicker>>,
     /// The superscript / subscript settings the open documents were read with.
     scripts: (bool, bool),
     _subscriptions: Vec<Subscription>,
@@ -545,7 +547,8 @@ impl Workspace {
     /// the document between the panels.
     fn resize_panel(&mut self, panel: Panel, x: Pixels, window: &Window, cx: &mut Context<Self>) {
         let window_width = f32::from(window.viewport_size().width);
-        let x = f32::from(x);
+        // Right to left, the sidebar is on the right: measure from there.
+        let x = if washi_shared::direction::rtl() { window_width - f32::from(x) } else { f32::from(x) };
         let sidebar = if self.ui.sidebar_visible { self.ui.sidebar_width } else { 0. };
         let assistant = if self.ui.assistant_visible { self.ui.assistant_width } else { 0. };
         let (width, current) = match panel {
@@ -1331,11 +1334,11 @@ impl Workspace {
             return;
         };
         let root = self.tree.as_ref().map(|t| t.root.clone());
-        let wiki = crate::complete::wiki_query(&prefix).is_some();
+        let wiki = washi_shared::complete::wiki_query(&prefix).is_some();
         if wiki && let Some(root) = &root {
             // The notes are listed when a `[[` starts, then reused.
             let stale = self.notes_cache.as_ref().is_none_or(|(r, _)| r != root)
-                || crate::complete::wiki_query(&prefix) == Some("");
+                || washi_shared::complete::wiki_query(&prefix) == Some("");
             if stale {
                 self.notes_cache = Some((root.clone(), note_core::search::notes_in(root, 20_000)));
             }
@@ -1351,7 +1354,7 @@ impl Workspace {
                 .unwrap_or_default(),
         };
         let emoji = crate::appearance::AppSettings::get(cx).emoji_shortcodes;
-        let next = crate::complete::complete(&prefix, &notes, root.as_deref(), emoji);
+        let next = washi_shared::complete::complete(&prefix, &notes, root.as_deref(), emoji);
         // Keep the choice while the same kind of list stays open.
         self.completion = match (next, self.completion.take()) {
             (Some(mut next), Some(old)) if old.kind == next.kind => {
@@ -1379,11 +1382,11 @@ impl Workspace {
                 .and_then(|c| state.model().document().leaves().find(|l| l.id() == c.block).and_then(|l| l.text().map(|t| t[c.offset..].starts_with("]]"))))
                 .unwrap_or(false);
             let text = match completion.kind {
-                crate::complete::Kind::Wiki if !closed => format!("{}]]", item.insert),
+                washi_shared::complete::Kind::Wiki if !closed => format!("{}]]", item.insert),
                 _ => item.insert.clone(),
             };
             if state.replace_captured(&mut range, &text, cx).is_ok()
-                && completion.kind == crate::complete::Kind::Wiki
+                && completion.kind == washi_shared::complete::Kind::Wiki
                 && closed
                 && let Some(caret) = state.model().caret()
             {
@@ -1441,7 +1444,7 @@ impl Workspace {
             .id("code-language")
             .occlude()
             .flex()
-            .flex_row()
+            .row_dir()
             .items_center()
             .gap(px(4.))
             .min_w(px(64.))
@@ -1461,11 +1464,11 @@ impl Workspace {
                     cx.notify();
                     return;
                 }
-                let picker = cx.new(|cx| crate::code_lang::LangPicker::new(current.as_deref(), window, cx));
-                this._subscriptions.push(cx.subscribe_in(&picker, window, |this, _, event: &crate::code_lang::LangEvent, window, cx| {
+                let picker = cx.new(|cx| washi_shared::code_lang::LangPicker::new(current.as_deref(), window, cx));
+                this._subscriptions.push(cx.subscribe_in(&picker, window, |this, _, event: &washi_shared::code_lang::LangEvent, window, cx| {
                     this.lang_picker = None;
                     if let Some(doc) = this.active_doc().cloned() {
-                        if let crate::code_lang::LangEvent::Pick(lang) = event {
+                        if let washi_shared::code_lang::LangEvent::Pick(lang) = event {
                             let editor = doc.read(cx).editor.clone();
                             let lang = lang.clone();
                             editor.update(cx, |e, cx| e.set_code_language(lang, cx));
@@ -2062,7 +2065,7 @@ impl Workspace {
         let mut tabs = div()
             .id("tabs")
             .flex()
-            .flex_row()
+            .row_dir()
             .items_center()
             .gap(px(2.))
             .min_w_0()
@@ -2116,13 +2119,13 @@ impl Workspace {
                     .id(("tab", ix))
                     .group("tab")
                     .flex()
-                    .flex_row()
+                    .row_dir()
                     .flex_none()
                     .items_center()
                     .gap(px(6.))
                     .h(px(28.))
-                    .pl(px(11.))
-                    .pr(px(6.))
+                    .pad_s(px(11.))
+                    .pad_e(px(6.))
                     .max_w(px(220.))
                     .rounded(px(7.))
                     .text_size(px(13.))
@@ -2157,19 +2160,23 @@ impl Workspace {
                 .on_click(cx.listener(|this, _, window, cx| this.new_tab(window, cx))),
         );
 
-        div()
-            .id("title-bar")
+        // The traffic lights stay on the left in every language (macOS
+        // draws them there); the rest of the bar mirrors right to left.
+        let bar = div()
             .flex()
-            .flex_row()
-            .flex_none()
+            .row_dir()
+            .flex_1()
+            .min_w_0()
             .items_center()
-            .h(TITLE_BAR_HEIGHT)
-            .pr(px(8.))
-            .bg(theme.title_bar)
-            .child(self.drag_area("drag-lights", cx).w(lights).flex_none())
+            .h_full()
             .child(
-                icon_button("toggle-sidebar", IconName::PanelLeft, self.ui.sidebar_visible, &theme)
-                    .mr(px(6.))
+                icon_button(
+                    "toggle-sidebar",
+                    if washi_shared::direction::rtl() { IconName::PanelRight } else { IconName::PanelLeft },
+                    self.ui.sidebar_visible,
+                    &theme,
+                )
+                    .margin_e(px(6.))
                     .tooltip(tip(t("menu.view.toggle_sidebar"), Some(Box::new(ToggleSidebar))))
                     .on_click(cx.listener(|this, _, window, cx| this.on_toggle_sidebar(&ToggleSidebar, window, cx))),
             )
@@ -2178,7 +2185,7 @@ impl Workspace {
             .child(
                 div()
                     .flex()
-                    .flex_row()
+                    .row_dir()
                     .flex_none()
                     .items_center()
                     .gap(px(2.))
@@ -2219,7 +2226,18 @@ impl Workspace {
                             .tooltip(tip(t("menu.view.assistant"), Some(Box::new(ToggleAssistant))))
                             .on_click(cx.listener(|this, _, window, cx| this.on_toggle_assistant(&ToggleAssistant, window, cx))),
                     ),
-            )
+            );
+        div()
+            .id("title-bar")
+            .flex()
+            .flex_row()
+            .flex_none()
+            .items_center()
+            .h(TITLE_BAR_HEIGHT)
+            .pr(px(8.))
+            .bg(theme.title_bar)
+            .child(self.drag_area("drag-lights", cx).w(lights).flex_none())
+            .child(bar)
             .into_any_element()
     }
 
@@ -2248,7 +2266,7 @@ impl Workspace {
         let d2 = doc.clone();
         let mut row = div()
             .flex()
-            .flex_row()
+            .row_dir()
             .items_center()
             .gap(rems(0.75))
             .px(rems(1.))
@@ -2302,7 +2320,7 @@ impl Workspace {
         Some(
             div()
                 .flex()
-                .flex_row()
+                .row_dir()
                 .items_center()
                 .gap(rems(0.75))
                 .px(rems(1.))
@@ -2344,7 +2362,7 @@ impl Workspace {
         };
         let header = div()
             .flex()
-            .flex_row()
+            .row_dir()
             .gap(px(2.))
             .mx(px(10.))
             .mt(px(6.))
@@ -2367,7 +2385,7 @@ impl Workspace {
             SidebarTab::Outline => self.render_outline(cx),
             SidebarTab::Search => self.folder_search.clone().into_any_element(),
         };
-        let handle = self.resize_handle(Panel::Sidebar, cx).right_0();
+        let handle = self.resize_handle(Panel::Sidebar, cx).end_0();
         div()
             .relative()
             .flex()
@@ -2420,7 +2438,7 @@ impl Workspace {
                     .id("folder-header")
                     .group("folder-header")
                     .flex()
-                    .flex_row()
+                    .row_dir()
                     .items_center()
                     .gap(px(4.))
                     .px(px(8.))
@@ -2480,19 +2498,19 @@ impl Workspace {
             };
             let icon = match (is_dir, row.expanded) {
                 (true, true) => IconName::ChevronDown,
-                (true, false) => IconName::ChevronRight,
+                (true, false) => forward_chevron(),
                 (false, _) => IconName::FileText,
             };
             list = list.child(
                 div()
                     .id(("row", ix))
                     .flex()
-                    .flex_row()
+                    .row_dir()
                     .items_center()
                     .gap(px(6.))
                     .h(px(26.))
-                    .pl(px(8. + row.depth as f32 * 14.))
-                    .pr(px(8.))
+                    .pad_s(px(8. + row.depth as f32 * 14.))
+                    .pad_e(px(8.))
                     .rounded(px(6.))
                     .cursor_pointer()
                     .when(selected, |d| d.bg(theme.sidebar_accent).text_color(theme.sidebar_accent_foreground))
@@ -2555,8 +2573,8 @@ impl Workspace {
                     .flex()
                     .items_center()
                     .h(px(26.))
-                    .pl(px(10. + (level - min_level) as f32 * 14.))
-                    .pr(px(8.))
+                    .pad_s(px(10. + (level - min_level) as f32 * 14.))
+                    .pad_e(px(8.))
                     .rounded(px(6.))
                     .cursor_pointer()
                     .when(level == min_level, |d| d.font_weight(FontWeight::MEDIUM))
@@ -2782,7 +2800,7 @@ impl Render for Workspace {
                     .into_any_element();
             }
             let mut editor = BlockEditor::new(&doc.editor)
-                .image_source(crate::images::resolver(
+                .image_source(washi_shared::images::resolver(
                     doc.path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
                 ))
                 .w_full()
@@ -2806,6 +2824,8 @@ impl Render for Workspace {
                         .flex()
                         .justify_center()
                         .min_h_full()
+                        // Each paragraph lines up by its own direction, not the window's.
+                        .text_left()
                         .child(div().w_full().max_w(column).min_h_full().child(editor)),
                 )
                 .into_any_element()
@@ -2831,7 +2851,7 @@ impl Render for Workspace {
         let status_bar = (!zen).then(|| {
             div()
                 .flex()
-                .flex_row()
+                .row_dir()
                 .flex_none()
                 .items_center()
                 .gap(px(12.))
@@ -2863,7 +2883,7 @@ impl Render for Workspace {
                 .w(px(assistant_width))
                 .h_full()
                 .child(self.assistant.clone())
-                .child(self.resize_handle(Panel::Assistant, cx).left_0())
+                .child(self.resize_handle(Panel::Assistant, cx).start_0())
         });
         // The document sits on the window's frame (the sidebar's color) as
         // a sheet with a rounded corner.
@@ -2875,8 +2895,8 @@ impl Render for Workspace {
             .h_full()
             .bg(theme.background)
             .when(!zen, |d| d.border_t_1().border_color(theme.border))
-            .when(sidebar_shown, |d| d.border_l_1().rounded_tl(px(10.)))
-            .when(assistant_shown, |d| d.border_r_1().rounded_tr(px(10.)))
+            .when(sidebar_shown, |d| d.border_s1().rounded_ts(px(10.)))
+            .when(assistant_shown, |d| d.border_e1().rounded_te(px(10.)))
             // Files dropped on the page: pictures shown, others linked,
             // notes and folders opened.
             .id("sheet")
@@ -3049,13 +3069,15 @@ impl Render for Workspace {
             .flex_col()
             .bg(theme.sidebar)
             .text_color(theme.foreground)
+            // Labels line up on the reading side.
+            .align_start()
             .children(title_bar)
             // Typewriter mode hides the chrome; keep a strip to drag by.
             .when(zen, |d| d.child(self.drag_area("drag-zen", cx).w_full().h(px(28.)).flex_none().bg(theme.background)))
             .child(
                 div()
                     .flex()
-                    .flex_row()
+                    .row_dir()
                     .flex_1()
                     .min_h_0()
                     .children(sidebar)

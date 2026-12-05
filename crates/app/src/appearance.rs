@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use gpui_kit::component::{Theme, ThemeConfig, ThemeMode, ThemeRegistry, ThemeSet};
+use gpui_kit::component::{Theme, ThemeConfig, ThemeMode, ThemeRegistry};
 use gpui_kit::*;
 use note_core::settings::{Settings, THEME_DARK, THEME_LIGHT, THEME_SYSTEM};
 
@@ -22,16 +22,8 @@ impl AppSettings {
         cx.set_global(AppSettings { settings, path });
         // Kept out of the registry: its folder watcher rebuilds the theme
         // list and would drop them.
-        match serde_json::from_str::<ThemeSet>(BUILTIN_THEMES) {
-            Ok(set) => {
-                let mut themes = set.themes.into_iter().map(Rc::new);
-                let (first, second) = (themes.next(), themes.next());
-                if let (Some(a), Some(b)) = (first, second) {
-                    let (dark, light) = if a.mode.is_dark() { (a, b) } else { (b, a) };
-                    cx.set_global(BuiltinThemes { light, dark });
-                }
-            }
-            Err(e) => eprintln!("washi: built-in themes: {e}"),
+        if let Some((light, dark)) = washi_shared::themes::builtin() {
+            cx.set_global(BuiltinThemes { light, dark });
         }
         let _ = std::fs::create_dir_all(&themes_dir);
         // Custom themes: JSON theme sets in the folder, reloaded on change.
@@ -63,10 +55,7 @@ impl AppSettings {
     }
 }
 
-/// Our light and dark themes: warm paper and warm graphite.
-const BUILTIN_THEMES: &str = include_str!("../../../assets/themes/washi.json");
-const LIGHT_THEME: &str = "Washi Light";
-const DARK_THEME: &str = "Washi Dark";
+use washi_shared::themes::{DARK_THEME, LIGHT_THEME};
 
 struct BuiltinThemes {
     light: Rc<ThemeConfig>,
@@ -91,6 +80,8 @@ pub fn custom_themes(cx: &App) -> Vec<SharedString> {
 pub fn apply(system_dark: Option<bool>, cx: &mut App) {
     let settings = AppSettings::get(cx).clone();
     l10n::set_language(settings.language.as_deref());
+    // Arabic and Hebrew lay the window out right to left.
+    washi_shared::direction::apply(l10n::language(), cx);
     // gpui-kit's own few texts (the settings search box) know fewer languages.
     gpui_kit::component::set_locale(match l10n::language() {
         "zh-Hans" => "zh-CN",

@@ -6,6 +6,8 @@
 //! active tab, and Esc closes it and puts the caret back in the document,
 //! on the last match.
 
+use washi_shared::direction::Mirror as _;
+use crate::forward_chevron;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{ActiveTheme, Icon, Sizable as _};
@@ -202,7 +204,7 @@ impl Render for FindBar {
         let field = |input: &Entity<InputState>| div().flex_1().min_w_0().child(Input::new(input).small());
         let find_row = div()
             .flex()
-            .flex_row()
+            .row_dir()
             .items_center()
             .gap(px(4.))
             .child(
@@ -215,7 +217,7 @@ impl Render for FindBar {
                         }
                         cx.notify();
                     }))
-                    .child(Icon::new(if self.replace { IconName::ChevronDown } else { IconName::ChevronRight }).size(px(14.))),
+                    .child(Icon::new(if self.replace { IconName::ChevronDown } else { forward_chevron() }).size(px(14.))),
             )
             .child(field(&self.query))
             .child(
@@ -256,7 +258,7 @@ impl Render for FindBar {
         let replace_row = self.replace.then(|| {
             div()
                 .flex()
-                .flex_row()
+                .row_dir()
                 .items_center()
                 .gap(px(4.))
                 .child(div().w(px(24.)).flex_none())
@@ -281,7 +283,7 @@ impl Render for FindBar {
             .id("find-bar")
             .flex_none()
             .flex()
-            .flex_row()
+            .row_dir()
             .justify_center()
             .px(px(12.))
             .py(px(6.))

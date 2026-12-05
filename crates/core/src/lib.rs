@@ -9,6 +9,7 @@ pub mod fsio;
 pub mod html;
 pub mod keymap;
 pub mod links;
+pub mod merge;
 pub mod paste;
 pub mod paths;
 pub mod preserve;

@@ -234,7 +234,7 @@ impl BlockEditorState {
 
 /// Shortcut text for a menu entry (Cmd on macOS, Ctrl elsewhere).
 pub(crate) fn shortcut(edit: TableEdit) -> Option<String> {
-    let (m, alt) = if cfg!(target_os = "macos") {
+    let (m, alt) = if cfg!(any(target_os = "macos", target_os = "ios")) {
         ("⌘", "⌥")
     } else {
         ("Ctrl+", "Alt+")
@@ -245,7 +245,7 @@ pub(crate) fn shortcut(edit: TableEdit) -> Option<String> {
         TableEdit::AddRowAbove => "↑",
         TableEdit::AddRowBelow => "↓",
         TableEdit::RemoveColumn | TableEdit::RemoveRow => {
-            if cfg!(target_os = "macos") {
+            if cfg!(any(target_os = "macos", target_os = "ios")) {
                 "⌫"
             } else {
                 "Backspace"

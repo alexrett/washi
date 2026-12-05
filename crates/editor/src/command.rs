@@ -1645,6 +1645,17 @@ impl BlockEditorModel {
             .is_some_and(|(outer, _)| self.doc.kind(outer).is_some_and(is_list_item))
     }
 
+    /// The caret's list, if it is in a list item: whether it is numbered.
+    pub fn caret_list_ordered(&self) -> Option<bool> {
+        let resolved = self.caret_resolved().ok()?;
+        let item = resolved.nearest(&self.doc, is_list_item)?;
+        let (list, _) = self.doc.index_in_parent(item)?;
+        match self.doc.kind(list) {
+            Some(BlockKindData::List { ordered, .. }) => Some(*ordered),
+            _ => None,
+        }
+    }
+
     fn toggle_blockquote(&mut self) -> Result<bool, CommandError> {
         let resolved = self.caret_resolved()?;
         let pos = resolved.pos;

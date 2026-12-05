@@ -8,6 +8,7 @@
 //! the document goes on undisturbed. ↩ applies (⌘↩ in a source box), Esc
 //! closes.
 
+use washi_shared::direction::Mirror as _;
 use gpui_kit::component::{ActiveTheme, Sizable as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -261,42 +262,7 @@ impl Inspector {
     }
 }
 
-/// The `<img>` tag `source` is made of, if that is all it is.
-pub fn lone_img(source: &str) -> Option<note_core::html::Element> {
-    let source = source.trim();
-    if !source.to_ascii_lowercase().starts_with("<img") || source[1..].contains('<') {
-        return None;
-    }
-    note_core::html::parse_tag(source).filter(|(tag, closing)| tag.tag == "img" && !closing).map(|(tag, _)| tag)
-}
-
-/// `<img src alt width>`: a picture with a size (as GitHub reads it).
-pub fn img_tag(url: &str, alt: &str, width: &str) -> String {
-    let attr = |v: &str| v.replace('&', "&amp;").replace('"', "&quot;");
-    format!("<img src=\"{}\" alt=\"{}\" width=\"{}\">", attr(url), attr(alt), attr(width))
-}
-
-/// `![alt](url "title")`, with what Markdown needs escaped.
-pub fn image_markdown(url: &str, alt: &str, title: Option<&str>) -> String {
-    let title = title
-        .filter(|t| !t.is_empty())
-        .map(|t| format!(" \"{}\"", t.replace('"', "\\\"")))
-        .unwrap_or_default();
-    format!("![{}]({}{title})", escape_text(alt), destination(url))
-}
-
-pub(crate) fn escape_text(text: &str) -> String {
-    text.replace('\\', "\\\\").replace('[', "\\[").replace(']', "\\]")
-}
-
-/// A link destination: in `<…>` when it has spaces or parentheses.
-pub(crate) fn destination(url: &str) -> String {
-    if url.contains([' ', '(', ')', '<', '>']) {
-        format!("<{}>", url.replace('<', "%3C").replace('>', "%3E"))
-    } else {
-        url.to_string()
-    }
-}
+pub use washi_shared::markup::{destination, escape_text, image_markdown, img_tag, lone_img};
 
 fn button(id: &'static str, label: &'static str, primary: bool, cx: &App) -> Stateful<Div> {
     let theme = cx.theme();
@@ -345,7 +311,7 @@ impl Render for Inspector {
                 card = card.child(
                     div()
                         .flex()
-                        .flex_row()
+                        .row_dir()
                         .items_center()
                         .gap(px(6.))
                         .child(label(t("inspector.link")))
@@ -376,7 +342,7 @@ impl Render for Inspector {
                     .child(
                         div()
                             .flex()
-                            .flex_row()
+                            .row_dir()
                             .items_center()
                             .gap(px(6.))
                             .child(label(t("inspector.size")))
@@ -386,13 +352,13 @@ impl Render for Inspector {
                             .child(size("size-75", "75%", Some("75%")))
                             .child(size("size-100", "100%", Some("100%"))),
                     )
-                    .child(div().flex().flex_row().items_center().gap(px(6.)).child(label(t("inspector.image"))).child(field(&self.url)))
-                    .child(div().flex().flex_row().items_center().gap(px(6.)).child(label(t("inspector.alt"))).child(field(&self.alt)))
+                    .child(div().flex().row_dir().items_center().gap(px(6.)).child(label(t("inspector.image"))).child(field(&self.url)))
+                    .child(div().flex().row_dir().items_center().gap(px(6.)).child(label(t("inspector.alt"))).child(field(&self.alt)))
                     .child(
                         div()
                             .flex()
-                            .flex_row()
-                            .justify_end()
+                            .row_dir()
+                            .justify_e()
                             .gap(px(6.))
                             .children(self.error.clone().map(|e| {
                                 div().flex_1().min_w_0().truncate().text_size(px(11.)).text_color(theme.danger).child(e)
@@ -430,7 +396,7 @@ impl Render for Inspector {
                     .child(
                         div()
                             .flex()
-                            .flex_row()
+                            .row_dir()
                             .items_center()
                             .gap(px(6.))
                             .child(div().flex_1().text_size(px(11.)).text_color(theme.muted_foreground).child(t("inspector.source_hint")))
@@ -440,16 +406,5 @@ impl Render for Inspector {
             }
         }
         card
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::image_markdown;
-
-    #[test]
-    fn image_markdown_escapes() {
-        assert_eq!(image_markdown("a.png", "Logo", None), "![Logo](a.png)");
-        assert_eq!(image_markdown("my pic.png", "a [b]", Some("T \"x\"")), "![a \\[b\\]](<my pic.png> \"T \\\"x\\\"\")");
     }
 }

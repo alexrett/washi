@@ -3,6 +3,7 @@
 //! notes kept in a repository stay in one place on every Mac. Everything
 //! runs the `git` command (see the `git` crate) on a background thread.
 
+use washi_shared::direction::Mirror as _;
 use std::path::{Path, PathBuf};
 
 use git::{Error, FileState, Operation, Repo, Status};
@@ -205,7 +206,7 @@ fn button(
     div()
         .id(id)
         .flex()
-        .flex_row()
+        .row_dir()
         .flex_1()
         .min_w_0()
         .items_center()
@@ -261,7 +262,7 @@ impl Render for GitPanel {
         let remote = status.has_remote && status.operation.is_none();
         let header = div()
             .flex()
-            .flex_row()
+            .row_dir()
             .items_center()
             .gap(px(6.))
             .text_size(px(12.))
@@ -309,7 +310,7 @@ impl Render for GitPanel {
             panel = panel.child(
                 div()
                     .flex()
-                    .flex_row()
+                    .row_dir()
                     .gap(px(6.))
                     .child(
                         button("git-continue", None, Some(t("git.continue")), true, busy, &theme)
@@ -344,15 +345,15 @@ impl Render for GitPanel {
                 panel = panel.child(
                     div()
                         .flex()
-                        .flex_row()
+                        .row_dir()
                         .items_end()
                         .gap(px(2.))
                         .rounded(px(7.))
                         .border_1()
                         .border_color(theme.border)
                         .bg(theme.background)
-                        .pl(px(6.))
-                        .pr(px(3.))
+                        .pad_s(px(6.))
+                        .pad_e(px(3.))
                         .py(px(2.))
                         .child(div().flex_1().min_w_0().child(Textarea::new(&self.message).appearance(false).text_size(px(12.))))
                         .child(commit),

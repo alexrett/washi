@@ -54,8 +54,12 @@ impl BlockEditorState {
     }
 
     /// The misspelled words of leaf `block` to show: not code, not links,
-    /// not the word at the caret.
+    /// not the word at the caret (it may still be being typed).
     pub(crate) fn misspelled(&self, block: BlockId) -> Vec<Range<usize>> {
+        self.misspelled_words(block, true)
+    }
+
+    fn misspelled_words(&self, block: BlockId, skip_caret_word: bool) -> Vec<Range<usize>> {
         let Some(checker) = &self.spell_checker else { return Vec::new() };
         let doc = &self.model.doc;
         let Some(inline) = doc.inline(block) else { return Vec::new() };
@@ -64,7 +68,7 @@ impl BlockEditorState {
             return Vec::new();
         }
         let found = self.spell_cache.borrow_mut().get(text, checker);
-        let caret = self.model.caret().filter(|c| c.block == block).map(|c| c.offset);
+        let caret = self.model.caret().filter(|c| skip_caret_word && c.block == block).map(|c| c.offset);
         found
             .iter()
             .filter(|r| caret.is_none_or(|c| c < r.start || c > r.end))
@@ -78,12 +82,14 @@ impl BlockEditorState {
             .collect()
     }
 
-    /// The misspelled word under a window point: (leaf, range, word).
+    /// The misspelled word under a window point: (leaf, range, word). The
+    /// word at the caret counts too: on the iPhone the caret is how a word
+    /// is picked for its corrections.
     pub fn misspelled_at(&self, at: Point<Pixels>) -> Option<(BlockId, Range<usize>, String)> {
         self.spell_checker.as_ref()?;
         let pos = self.frame.borrow().hit_test(at)?;
         let range = self
-            .misspelled(pos.block)
+            .misspelled_words(pos.block, false)
             .into_iter()
             .find(|r| r.start <= pos.offset && pos.offset <= r.end)?;
         let word = self.model.doc.inline(pos.block)?.text().get(range.clone())?.to_string();
@@ -105,8 +111,15 @@ impl BlockEditorState {
 }
 
 /// Red dots under `range` of a laid-out leaf.
-pub(crate) fn paint_dots(leaf: &super::frame::LeafGeom, range: Range<usize>, color: Hsla, window: &mut Window) {
-    let start = leaf.caret_point(range.start);
+pub(crate) fn paint_dots(leaf: &super::frame::LeafGeom, text: &str, range: Range<usize>, color: Hsla, window: &mut Window) {
+    let mut start = leaf.caret_point(range.start);
+    // A word that wraps whole starts the next line, but its first offset
+    // is also the end of the line above: go by its first letter's end.
+    let first = text.get(range.clone()).and_then(|w| w.chars().next()).map_or(0, char::len_utf8);
+    let after_first = leaf.caret_point(range.start + first);
+    if after_first.y - start.y >= px(1.) {
+        start = point(leaf.bounds().left(), after_first.y);
+    }
     let end = leaf.caret_point(range.end);
     let line = leaf.line_height();
     let glyphs = leaf.caret_height();

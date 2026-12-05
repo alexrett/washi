@@ -1,0 +1,1403 @@
+//! The app: a folder of notes, an open note, settings and search, with
+//! sheets over them.
+
+use crate::ui::Mirror as _;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
+
+use gpui_kit::component::ActiveTheme as _;
+use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::*;
+use l10n::{t, tf};
+use note_core::fsio;
+
+use crate::bar::{ContextChips, Find};
+use crate::link::LinkSheet;
+use crate::note::{Note, NoteEvent};
+use crate::search::{SearchEvent, SearchView};
+use crate::settings::{self, Prefs, Storage};
+use crate::settings_view::{SettingsEvent, SettingsView};
+use crate::ui;
+
+/// Notes written on first launch, so there is something to try: Russian for
+/// Russian, English for everyone else.
+#[cfg(not(target_os = "android"))]
+const WELCOME_RU: &str = include_str!("../samples/welcome.ru.md");
+#[cfg(not(target_os = "android"))]
+const WELCOME_EN: &str = include_str!("../samples/welcome.en.md");
+// Android has no iCloud.
+#[cfg(target_os = "android")]
+const WELCOME_RU: &str = include_str!("../samples/welcome.android.ru.md");
+#[cfg(target_os = "android")]
+const WELCOME_EN: &str = include_str!("../samples/welcome.android.en.md");
+const SAMPLES_RU: &[(&str, &str)] = &[
+    ("Добро пожаловать.md", WELCOME_RU),
+    ("Таблицы и списки.md", include_str!("../samples/tables.ru.md")),
+];
+const SAMPLES_EN: &[(&str, &str)] = &[
+    ("Welcome.md", WELCOME_EN),
+    ("Tables and Lists.md", include_str!("../samples/tables.en.md")),
+];
+
+#[cfg(target_os = "ios")]
+pub fn run() {
+    let app = gpui_platform::application().with_assets(crate::assets::Assets);
+    start(app);
+}
+
+#[cfg(target_os = "android")]
+pub fn run_android(android_app: android_activity::AndroidApp) {
+    // Notes are typed on the on-screen keyboard (gpui-android's default is off).
+    gpui_android::set_on_screen_keyboard_enabled(true);
+    // MainActivity gathers the system's CA certificates into one PEM file.
+    if let Some(file) = std::env::var_os("SSL_CERT_FILE") {
+        match std::fs::read(&file).map_err(|e| e.to_string()).and_then(|pem| {
+            gitsync::use_certificates(&pem).map_err(|e| e.to_string())
+        }) {
+            Ok(count) => log::info!("git: {count} CA certificates"),
+            Err(error) => log::error!("git certificates: {error}"),
+        }
+    }
+    start(gpui_android::application(android_app, crate::assets::Assets));
+}
+
+fn start(app: Application) {
+    app.with_http_client(washi_shared::http::Client::new())
+        .run(|cx| {
+            gpui_kit::init(cx);
+            markdown_editor::init(cx);
+            Prefs::init(cx);
+            crate::sync::init(cx);
+            crate::github::init(cx);
+            gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
+                settings::apply(window, cx);
+                // After `apply`, so the samples come in the app's language.
+                seed(&settings::local_dir());
+                cx.new(|cx| Washi::new(window, cx))
+            })
+            .expect("window");
+            cx.activate(true);
+        });
+}
+
+fn seed(dir: &Path) {
+    let _ = std::fs::create_dir_all(dir);
+    let marker = settings::support_dir().join(".seeded");
+    if marker.exists() {
+        return;
+    }
+    let empty = std::fs::read_dir(dir).map(|mut d| d.next().is_none()).unwrap_or(true);
+    if empty {
+        let samples = if l10n::language() == "ru" { SAMPLES_RU } else { SAMPLES_EN };
+        for (name, text) in samples {
+            let _ = fsio::write_atomic(&dir.join(name), text.as_bytes());
+        }
+    }
+    let _ = fsio::write_atomic(&marker, b"");
+}
+
+/// The folder notes live in now.
+pub fn storage_root(cx: &App) -> PathBuf {
+    let prefs = Prefs::get(cx);
+    match prefs.mobile.storage {
+        Storage::Local => settings::local_dir(),
+        Storage::ICloud => crate::sync::icloud_dir(cx).unwrap_or_else(settings::local_dir),
+        Storage::Git => prefs.git_dir().filter(|d| d.is_dir()).unwrap_or_else(settings::local_dir),
+    }
+}
+
+/// A row of the folder list.
+pub struct Entry {
+    pub path: PathBuf,
+    pub title: String,
+    pub preview: String,
+    pub modified: SystemTime,
+    pub folder: bool,
+    /// Notes inside, for a folder.
+    pub count: usize,
+}
+
+fn is_note(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown" | "txt"))
+}
+
+/// Every folder under `root` (itself first), with its depth: where a note
+/// can go. Hidden folders and `assets` are left out.
+pub fn all_folders(root: &Path) -> Vec<(PathBuf, usize)> {
+    fn walk(dir: &Path, depth: usize, out: &mut Vec<(PathBuf, usize)>) {
+        out.push((dir.to_path_buf(), depth));
+        let Ok(read) = std::fs::read_dir(dir) else { return };
+        let mut children: Vec<PathBuf> = read
+            .flatten()
+            .filter(|item| {
+                let name = item.file_name().to_string_lossy().into_owned();
+                !name.starts_with('.') && name != "assets" && item.path().is_dir()
+            })
+            .map(|item| item.path())
+            .collect();
+        children.sort_by_key(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()));
+        for child in children {
+            if out.len() < 500 {
+                walk(&child, depth + 1, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(root, 0, &mut out);
+    out
+}
+
+/// Relative paths a note points at (pictures, attachments): Markdown
+/// destinations and `src` attributes that are not web addresses, anchors
+/// or paths outside the note's folder.
+fn local_files(markdown: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut take = |raw: &str| {
+        let raw = raw.trim();
+        let raw = raw.strip_prefix('<').and_then(|r| r.strip_suffix('>')).unwrap_or(raw);
+        let path = raw.split(['#', '?']).next().unwrap_or_default();
+        let path = percent_decode(path);
+        if !path.is_empty()
+            && !path.contains(':')
+            && !path.starts_with('/')
+            && !path.split('/').any(|part| part == "..")
+            && !found.contains(&path)
+        {
+            found.push(path);
+        }
+    };
+    let mut rest = markdown;
+    while let Some(i) = rest.find("](") {
+        rest = &rest[i + 2..];
+        let end = if rest.starts_with('<') {
+            rest.find('>').map(|e| e + 1)
+        } else {
+            rest.find([')', ' ', '\n'])
+        };
+        take(&rest[..end.unwrap_or(rest.len())]);
+    }
+    let mut rest = markdown;
+    while let Some(i) = rest.find("src=\"") {
+        rest = &rest[i + 5..];
+        take(&rest[..rest.find('"').unwrap_or(rest.len())]);
+    }
+    found
+}
+
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%'
+            && let Some(byte) = text.get(i + 1..i + 3).and_then(|h| u8::from_str_radix(h, 16).ok())
+        {
+            out.push(byte);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).unwrap_or_else(|_| text.to_string())
+}
+
+fn list_folder(dir: &Path) -> Vec<Entry> {
+    let mut folders = Vec::new();
+    let mut notes = Vec::new();
+    let Ok(read) = std::fs::read_dir(dir) else { return Vec::new() };
+    for item in read.flatten() {
+        let path = item.path();
+        let name = item.file_name().to_string_lossy().into_owned();
+        if name.starts_with('.') || name == "assets" {
+            continue;
+        }
+        let modified = item.metadata().and_then(|m| m.modified()).unwrap_or(SystemTime::UNIX_EPOCH);
+        if path.is_dir() {
+            let count = note_core::search::notes_in(&path, 999).len();
+            folders.push(Entry { path, title: name, preview: String::new(), modified, folder: true, count });
+        } else if is_note(&path) {
+            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            let title = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+            let preview = text
+                .lines()
+                .map(plain_line)
+                .filter(|l| !l.is_empty() && *l != title && !l.starts_with("---") && !l.starts_with('|') && !l.starts_with("```"))
+                .take(2)
+                .collect::<Vec<_>>()
+                .join(" ");
+            notes.push(Entry { path, title, preview, modified, folder: false, count: 0 });
+        }
+    }
+    folders.sort_by_key(|e| e.title.to_lowercase());
+    notes.sort_by(|a, b| b.modified.cmp(&a.modified));
+    folders.extend(notes);
+    folders
+}
+
+/// A line of Markdown as the list shows it: without heading, list and quote
+/// marks or emphasis, links reduced to their text.
+pub fn plain_line(line: &str) -> String {
+    let mut l = line.trim();
+    loop {
+        let before = l;
+        l = l.trim_start_matches(['#', '>']).trim_start();
+        for mark in ["- [ ] ", "- [x] ", "- ", "* ", "+ "] {
+            l = l.strip_prefix(mark).unwrap_or(l);
+        }
+        if let Some((n, rest)) = l.split_once(". ")
+            && !n.is_empty()
+            && n.chars().all(|c| c.is_ascii_digit())
+        {
+            l = rest;
+        }
+        if l == before {
+            break;
+        }
+    }
+    let mut out = String::with_capacity(l.len());
+    let mut chars = l.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '*' | '_' | '`' | '~' | '$' => {}
+            // `==highlight==` marks; a lone `=` (in a formula) stays.
+            '=' if chars.peek() == Some(&'=') => {
+                chars.next();
+            }
+            // `[text](url)`: keep the text, drop the target.
+            ']' if chars.peek() == Some(&'(') => {
+                for c in chars.by_ref() {
+                    if c == ')' {
+                        break;
+                    }
+                }
+            }
+            '[' | ']' | '!' => {}
+            // `\-`, `\*`…: the character itself.
+            '\\' => out.extend(chars.next()),
+            c => out.push(c),
+        }
+    }
+    out.trim().to_string()
+}
+
+/// A screen set up at launch for a store screenshot (see `play_scene`).
+#[derive(Default, serde::Deserialize)]
+#[serde(default)]
+struct Scene {
+    /// A folder to show, relative to the notes' root.
+    folder: Option<String>,
+    /// A note to open, relative to the notes' root.
+    note: Option<String>,
+    /// "settings", "git" or "search".
+    page: Option<String>,
+    /// What to search for on the search page.
+    search: Option<String>,
+    /// "insert", "headings", "outline" or "note".
+    sheet: Option<String>,
+    /// On a tablet: whether the note list shows beside the note.
+    sidebar: Option<bool>,
+}
+
+/// What covers the screen from the bottom.
+pub enum Sheet {
+    /// The open note's actions.
+    NoteMenu,
+    /// A row's actions in the folder list.
+    EntryMenu(PathBuf),
+    /// Paragraph or heading level.
+    Headings,
+    /// Table, code, math, rule, picture.
+    Insert,
+    /// The note's headings, to jump to.
+    Outline,
+    Link(Entity<LinkSheet>),
+    CodeLanguage(Entity<washi_shared::code_lang::LangPicker>),
+    /// A name to type: a new folder, or a new name for `path`.
+    Name { input: Entity<InputState>, rename: Option<PathBuf> },
+    /// Delete `path` (asked first).
+    Delete(PathBuf),
+    /// Pick a folder to move `path` into.
+    Move(PathBuf),
+}
+
+pub enum Page {
+    List,
+    Note,
+    Settings(Entity<SettingsView>),
+    Search(Entity<SearchView>),
+}
+
+pub struct Washi {
+    pub root: PathBuf,
+    pub dir: PathBuf,
+    pub entries: Vec<Entry>,
+    pub note: Option<Entity<Note>>,
+    /// Notes left by following links: Back returns to them.
+    pub history: Vec<PathBuf>,
+    /// On a tablet: whether the note list shows beside the note.
+    pub sidebar: bool,
+    pub page: Page,
+    pub sheet: Option<Sheet>,
+    pub find: Option<Find>,
+    pub chips: ContextChips,
+    /// Where typing last left the caret: the word there is still being
+    /// written, so it gets no spelling chip until the caret moves away.
+    typed_at: Option<markdown_editor::BlockPosition>,
+    pub completion: Option<washi_shared::complete::Completion>,
+    notes_cache: Option<Vec<PathBuf>>,
+    toast: Option<SharedString>,
+    toast_task: Option<Task<()>>,
+    list_scroll: ScrollHandle,
+    note_subscription: Option<Subscription>,
+    pub(crate) _subscriptions: Vec<Subscription>,
+}
+
+impl Washi {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let root = storage_root(cx);
+        let subscriptions = vec![
+            cx.observe_window_appearance(window, |_, window, cx| settings::apply(window, cx)),
+            cx.observe_window_activation(window, |this, window, cx| {
+                if window.is_window_active() {
+                    // Back from another app: files may have changed (Files,
+                    // iCloud), and a git clone syncs.
+                    this.refresh(cx);
+                    crate::sync::sync_if_auto(cx);
+                } else if let Some(note) = this.note.clone() {
+                    note.update(cx, |n, cx| n.save_now(cx));
+                }
+            }),
+            cx.observe_global::<crate::sync::SyncState>(|this, cx| {
+                // A sync may have changed files: the list and a clean note follow.
+                this.refresh(cx);
+                if let Some(note) = this.note.clone() {
+                    note.update(cx, |n, cx| n.reload_if_clean(cx));
+                }
+                if let Some(message) = crate::sync::SyncState::take_message(cx) {
+                    this.show_toast(message, cx);
+                }
+            }),
+        ];
+        #[cfg(target_os = "android")]
+        {
+            // Android's Back: the same steps as the back buttons on screen.
+            let mut presses = gpui_android::back_presses();
+            cx.spawn_in(window, async move |this, cx| {
+                use futures::StreamExt as _;
+                while presses.next().await.is_some() {
+                    if this.update_in(cx, |this, window, cx| this.go_back(window, cx)).is_err() {
+                        break;
+                    }
+                }
+            })
+            .detach();
+        }
+        cx.defer_in(window, |this, window, cx| this.play_scene(window, cx));
+        Self {
+            entries: list_folder(&root),
+            dir: root.clone(),
+            root,
+            note: None,
+            history: Vec::new(),
+            sidebar: true,
+            page: Page::List,
+            sheet: None,
+            find: None,
+            chips: ContextChips::default(),
+            typed_at: None,
+            completion: None,
+            notes_cache: None,
+            toast: None,
+            toast_task: None,
+            list_scroll: ScrollHandle::new(),
+            note_subscription: None,
+            _subscriptions: subscriptions,
+        }
+    }
+
+    /// Open the screen `.screenshot-scene.json` in the support folder names:
+    /// how `scripts/store-screenshots.sh` sets up each store screenshot.
+    /// Without the file (always, in normal use) nothing happens.
+    fn play_scene(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Ok(bytes) = std::fs::read(settings::support_dir().join(".screenshot-scene.json")) else {
+            return;
+        };
+        let scene: Scene = match serde_json::from_slice(&bytes) {
+            Ok(scene) => scene,
+            Err(error) => {
+                log::warn!("screenshot scene: {error}");
+                return;
+            }
+        };
+        if let Some(sidebar) = scene.sidebar {
+            self.sidebar = sidebar;
+        }
+        if let Some(folder) = scene.folder {
+            self.open_folder(self.root.join(folder), cx);
+        }
+        if let Some(note) = scene.note {
+            self.open_note(self.root.join(note), window, cx);
+        }
+        match scene.page.as_deref() {
+            Some("settings") => self.open_settings(window, cx),
+            Some("git") => {
+                self.open_settings(window, cx);
+                if let Page::Settings(view) = &self.page {
+                    view.update(cx, |view, cx| view.open_git(window, cx));
+                }
+            }
+            Some("search") => {
+                self.open_search(window, cx);
+                if let (Page::Search(view), Some(query)) = (&self.page, scene.search) {
+                    view.update(cx, |view, cx| view.set_query(&query, window, cx));
+                }
+                window.blur(cx);
+            }
+            _ => {}
+        }
+        self.sheet = match scene.sheet.as_deref() {
+            Some("insert") => Some(Sheet::Insert),
+            Some("headings") => Some(Sheet::Headings),
+            Some("outline") => Some(Sheet::Outline),
+            Some("note") => Some(Sheet::NoteMenu),
+            _ => self.sheet.take(),
+        };
+        cx.notify();
+    }
+
+    /// Read the folder again (and the storage root, if it changed).
+    pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        let root = storage_root(cx);
+        if root != self.root {
+            self.root = root.clone();
+            self.dir = root;
+        }
+        if !self.dir.is_dir() {
+            self.dir = self.root.clone();
+        }
+        self.entries = list_folder(&self.dir);
+        self.notes_cache = None;
+        cx.notify();
+    }
+
+    pub fn show_toast(&mut self, message: impl Into<SharedString>, cx: &mut Context<Self>) {
+        self.toast = Some(message.into());
+        self.toast_task = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(Duration::from_millis(2800)).await;
+            let _ = this.update(cx, |this, cx| {
+                this.toast = None;
+                cx.notify();
+            });
+        }));
+        cx.notify();
+    }
+
+    // ---- notes ----------------------------------------------------------------
+
+    pub fn open_note(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(old) = self.note.take() {
+            old.update(cx, |n, cx| n.save_now(cx));
+        }
+        self.find = None;
+        self.completion = None;
+        self.sheet = None;
+        let note = cx.new(|cx| Note::open(path, window, cx));
+        self.note_subscription = Some(cx.subscribe_in(&note, window, Self::on_note_event));
+        self.note = Some(note);
+        self.page = Page::Note;
+        self.chips = ContextChips::default();
+        cx.notify();
+    }
+
+    fn on_note_event(&mut self, note: &Entity<Note>, event: &NoteEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            NoteEvent::Edited => {
+                if let Some(find) = self.find.as_mut() {
+                    let editor = note.read(cx).editor.clone();
+                    find.status = editor.update(cx, |e, _| e.search_status());
+                }
+            }
+            NoteEvent::Typed => {
+                self.typed_at = note.read(cx).editor.read(cx).model().caret();
+                self.update_completion(true, cx);
+            }
+            NoteEvent::CaretMoved => {
+                self.update_completion(false, cx);
+                let caret = note.read(cx).editor.read(cx).model().caret();
+                let typing = caret.is_some() && caret == self.typed_at;
+                self.chips = ContextChips::read(note, typing, cx);
+                self.sync_chips_height(note, cx);
+                cx.notify();
+            }
+            NoteEvent::FollowLink(url) => self.follow_link(url.to_string(), window, cx),
+            NoteEvent::EditLink => self.edit_link(window, cx),
+            NoteEvent::CompletionKey(key) => self.completion_key(*key, window, cx),
+            NoteEvent::Focus | NoteEvent::Blur => cx.notify(),
+        }
+    }
+
+    /// A new, empty note in the folder shown, opened with the caret in it.
+    pub fn new_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let base = t("mobile.new_note");
+        let name = (1..)
+            .map(|n| if n == 1 { format!("{base}.md") } else { format!("{base} {n}.md") })
+            .find(|n| !self.dir.join(n).exists())
+            .unwrap_or_default();
+        let path = self.dir.join(name);
+        if let Err(e) = fsio::write_atomic(&path, b"") {
+            self.show_toast(tf("status.save_failed", &[("error", &e)]), cx);
+            return;
+        }
+        self.history.clear();
+        self.open_note(path, window, cx);
+        if let Some(note) = self.note.clone() {
+            Note::focus(&note, window, cx);
+        }
+    }
+
+    /// Back from the note: to the note a link left, or to the list.
+    pub fn close_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(note) = self.note.take() {
+            note.update(cx, |n, cx| n.save_now(cx));
+            // An empty note nobody wrote in is not kept.
+            let (path, empty) = {
+                let n = note.read(cx);
+                (n.path.clone(), n.file_text(cx).trim().is_empty())
+            };
+            if empty && self.history.is_empty() {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+        self.note_subscription = None;
+        self.find = None;
+        self.completion = None;
+        self.sheet = None;
+        window.blur(cx);
+        if let Some(previous) = self.history.pop() {
+            self.open_note(previous, window, cx);
+            // Opening pushes nothing; keep the rest of the trail.
+            return;
+        }
+        self.page = Page::List;
+        self.refresh(cx);
+        crate::sync::sync_if_auto(cx);
+    }
+
+    /// Whether Back has somewhere to go: a sheet or find bar to close, a page
+    /// to leave, a folder to go up from.
+    #[cfg(target_os = "android")]
+    pub fn can_go_back(&self) -> bool {
+        self.sheet.is_some() || self.find.is_some() || !matches!(self.page, Page::List) || self.dir != self.root
+    }
+
+    /// One step back, as Android's Back gesture asks.
+    #[cfg(target_os = "android")]
+    pub fn go_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.sheet.is_some() {
+            self.close_sheet(window, cx);
+        } else if self.find.is_some() {
+            self.close_find(window, cx);
+        } else {
+            match &self.page {
+                Page::Note => self.close_note(window, cx),
+                Page::Settings(view) => view.clone().update(cx, |view, cx| view.back(window, cx)),
+                Page::Search(_) => {
+                    self.page = Page::List;
+                    window.blur(cx);
+                }
+                Page::List => self.folder_up(cx),
+            }
+        }
+        cx.notify();
+    }
+
+    pub fn open_folder(&mut self, dir: PathBuf, cx: &mut Context<Self>) {
+        self.dir = dir;
+        self.entries = list_folder(&self.dir);
+        self.list_scroll.set_offset(point(px(0.), px(0.)));
+        cx.notify();
+    }
+
+    fn folder_up(&mut self, cx: &mut Context<Self>) {
+        if let Some(parent) = self.dir.parent().filter(|_| self.dir != self.root) {
+            let parent = parent.to_path_buf();
+            self.open_folder(parent, cx);
+        }
+    }
+
+    pub fn ask_name(&mut self, rename: Option<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
+        let current = rename
+            .as_deref()
+            .map(|p| if p.is_dir() { p.file_name() } else { p.file_stem() })
+            .and_then(|n| n.map(|n| n.to_string_lossy().into_owned()))
+            .unwrap_or_default();
+        let input = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(t("mobile.name_placeholder")).default_value(current)
+        });
+        let sub = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| {
+            if let InputEvent::PressEnter { .. } = event {
+                this.apply_name(window, cx);
+            }
+        });
+        self._subscriptions.push(sub);
+        // Starts the caret blink too: a bare window.focus leaves it to a
+        // listener that only fires once the field has been drawn.
+        input.update(cx, |input, cx| input.focus(window, cx));
+        // Typing replaces the old name.
+        input.update(cx, |i, cx| i.select_all(window, cx));
+        self.sheet = Some(Sheet::Name { input, rename });
+        cx.notify();
+    }
+
+    pub(crate) fn apply_name(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(Sheet::Name { input, rename }) = self.sheet.take() else { return };
+        let name = input.read(cx).value().trim().replace(['/', ':'], "-");
+        window.blur(cx);
+        if name.is_empty() {
+            cx.notify();
+            return;
+        }
+        let result = match rename {
+            None => std::fs::create_dir(self.dir.join(&name)).map(|_| None),
+            Some(path) => {
+                let target = if path.is_dir() {
+                    path.with_file_name(&name)
+                } else {
+                    let ext = path.extension().map(|e| e.to_string_lossy().into_owned()).unwrap_or_else(|| "md".into());
+                    path.with_file_name(format!("{name}.{ext}"))
+                };
+                if target.exists() && target != path {
+                    Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, t("mobile.name_taken")))
+                } else {
+                    match self.note.clone().filter(|n| n.read(cx).path == path) {
+                        Some(note) => note.update(cx, |n, cx| n.rename(target.clone(), cx)).map(|_| Some(target)),
+                        None => std::fs::rename(&path, &target).map(|_| Some(target)),
+                    }
+                }
+            }
+        };
+        if let Err(e) = result {
+            self.show_toast(tf("status.failed", &[("error", &e)]), cx);
+        }
+        self.refresh(cx);
+    }
+
+    /// Move a note or folder into `dest`. A note's pictures (relative
+    /// links such as `assets/x.png`) are copied along, so they still show.
+    pub fn move_entry(&mut self, path: PathBuf, dest: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        self.sheet = None;
+        window.blur(cx);
+        let Some(name) = path.file_name() else { return };
+        let target = dest.join(name);
+        if target == path {
+            cx.notify();
+            return;
+        }
+        let result = if target.exists() {
+            Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, t("mobile.name_taken")))
+        } else {
+            if path.is_file()
+                && let (Some(from), Ok(text)) = (path.parent(), std::fs::read_to_string(&path))
+            {
+                for link in local_files(&text) {
+                    let (source, copy) = (from.join(&link), dest.join(&link));
+                    if source.is_file() && !copy.exists() {
+                        if let Some(parent) = copy.parent() {
+                            let _ = std::fs::create_dir_all(parent);
+                        }
+                        let _ = std::fs::copy(&source, &copy);
+                    }
+                }
+            }
+            match self.note.clone().filter(|n| n.read(cx).path == path) {
+                Some(note) => note.update(cx, |n, cx| n.rename(target.clone(), cx)),
+                None => std::fs::rename(&path, &target),
+            }
+        };
+        match result {
+            Ok(()) => {
+                let folder = dest.strip_prefix(&self.root).ok().filter(|p| !p.as_os_str().is_empty());
+                let shown = folder.map_or_else(|| t("mobile.notes").to_string(), |p| p.to_string_lossy().into_owned());
+                self.show_toast(tf("mobile.moved", &[("folder", &shown)]), cx);
+            }
+            Err(e) => self.show_toast(tf("status.failed", &[("error", &e)]), cx),
+        }
+        self.refresh(cx);
+    }
+
+    pub fn delete(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        self.sheet = None;
+        let open = self.note.as_ref().is_some_and(|n| n.read(cx).path == path);
+        if open {
+            self.note = None;
+            self.note_subscription = None;
+            self.history.clear();
+            self.page = Page::List;
+            window.blur(cx);
+        }
+        let result = if path.is_dir() { std::fs::remove_dir_all(&path) } else { std::fs::remove_file(&path) };
+        if let Err(e) = result {
+            self.show_toast(tf("status.failed", &[("error", &e)]), cx);
+        }
+        self.refresh(cx);
+    }
+
+    // ---- links ------------------------------------------------------------------
+
+    /// A link the user chose to follow: web pages in Safari, other notes
+    /// here (at their `#heading`), headings and footnotes in this note.
+    pub fn follow_link(&mut self, url: String, window: &mut Window, cx: &mut Context<Self>) {
+        use note_core::links::{Target, resolve};
+        let Some(note) = self.note.clone() else { return };
+        let dir = note.read(cx).dir();
+        if let Some(inner) = url.strip_prefix("wiki:") {
+            let Some((_, link)) = note_core::links::wiki_links(&format!("[[{inner}]]")).into_iter().next() else { return };
+            if link.target.is_empty() {
+                if let Some(heading) = link.heading {
+                    self.go_to_heading(&note, &heading, cx);
+                }
+                return;
+            }
+            let path = match note_core::links::find_note(&link.target, dir.as_deref(), Some(&self.root)) {
+                Some(path) => path,
+                // No such note yet: make it next to this one, as wiki apps do.
+                None => match dir.as_deref().map(|d| note_core::links::new_note_path(d, &link.target)) {
+                    Some(Ok(path)) => {
+                        self.show_toast(tf("status.wiki_created", &[("name", &link.target)]), cx);
+                        path
+                    }
+                    Some(Err(e)) => return self.show_toast(tf("status.open_failed", &[("error", &e)]), cx),
+                    None => return,
+                },
+            };
+            self.open_linked(path, link.heading, window, cx);
+            return;
+        }
+        match resolve(&url, dir.as_deref()) {
+            Target::Web(url) => cx.open_url(&url),
+            Target::Heading(heading) if url.starts_with("#fn-") => {
+                let label = url["#fn-".len()..].to_string();
+                let editor = note.read(cx).editor.clone();
+                if !editor.update(cx, |e, cx| e.select_footnote(&label, cx)) {
+                    self.go_to_heading(&note, &heading, cx);
+                }
+            }
+            Target::Heading(heading) => self.go_to_heading(&note, &heading, cx),
+            Target::File { path, .. } if !path.exists() => {
+                self.show_toast(tf("status.link_missing", &[("path", &path.display())]), cx);
+            }
+            Target::File { path, heading } if is_note(&path) => self.open_linked(path, heading, window, cx),
+            // Pictures and other files: Quick Look, Files, other apps.
+            Target::File { path, .. } => crate::ios::share_files(&[path]),
+        }
+    }
+
+    fn open_linked(&mut self, path: PathBuf, heading: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+        let here = self.note.as_ref().map(|n| n.read(cx).path.clone());
+        if here.as_ref() == Some(&path) {
+            if let (Some(heading), Some(note)) = (heading, self.note.clone()) {
+                self.go_to_heading(&note, &heading, cx);
+            }
+            return;
+        }
+        let trail = std::mem::take(&mut self.history);
+        self.open_note(path, window, cx);
+        self.history = trail;
+        self.history.extend(here);
+        if let (Some(heading), Some(note)) = (heading, self.note.clone()) {
+            // The note lays out first.
+            cx.on_next_frame(window, move |this, _, cx| this.go_to_heading(&note, &heading, cx));
+        }
+    }
+
+    fn go_to_heading(&mut self, note: &Entity<Note>, anchor: &str, cx: &mut Context<Self>) {
+        if !note.update(cx, |n, cx| n.go_to_heading(anchor, cx)) {
+            self.show_toast(tf("status.heading_missing", &[("heading", &anchor)]), cx);
+        }
+    }
+
+    /// The link editor for the link (picture, HTML) at the caret, or for a
+    /// new link.
+    pub fn edit_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(note) = self.note.clone() else { return };
+        let editor = note.read(cx).editor.clone();
+        let object = editor.read(cx).object_at_caret();
+        let sheet = cx.new(|cx| LinkSheet::new(object, editor, note.read(cx).dir(), window, cx));
+        let sub = cx.subscribe_in(&sheet, window, |this, _, event: &crate::link::LinkEvent, window, cx| {
+            this.sheet = None;
+            match event {
+                crate::link::LinkEvent::Open(url) => this.follow_link(url.to_string(), window, cx),
+                crate::link::LinkEvent::Done => {
+                    if let Some(note) = this.note.clone() {
+                        Note::focus(&note, window, cx);
+                    }
+                }
+            }
+            cx.notify();
+        });
+        self._subscriptions.push(sub);
+        self.sheet = Some(Sheet::Link(sheet));
+        cx.notify();
+    }
+
+    pub fn pick_code_language(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(note) = self.note.clone() else { return };
+        let editor = note.read(cx).editor.clone();
+        let current = editor.read(cx).code_block_at_caret().and_then(|b| b.lang);
+        let picker = cx.new(|cx| washi_shared::code_lang::LangPicker::new(current.as_deref(), window, cx));
+        let sub = cx.subscribe_in(&picker, window, move |this, _, event: &washi_shared::code_lang::LangEvent, window, cx| {
+            this.sheet = None;
+            if let washi_shared::code_lang::LangEvent::Pick(lang) = event {
+                let lang = lang.clone();
+                editor.update(cx, |e, cx| e.set_code_language(lang, cx));
+            }
+            if let Some(note) = this.note.clone() {
+                Note::focus(&note, window, cx);
+            }
+            cx.notify();
+        });
+        self._subscriptions.push(sub);
+        self.sheet = Some(Sheet::CodeLanguage(picker));
+        cx.notify();
+    }
+
+    // ---- completion -------------------------------------------------------------
+
+    /// `[[` lists notes, `:sm` lists emoji, while typing goes on.
+    fn update_completion(&mut self, typed: bool, cx: &mut Context<Self>) {
+        if !typed && self.completion.is_none() {
+            return;
+        }
+        let Some(note) = self.note.clone() else { return };
+        let editor = note.read(cx).editor.clone();
+        let prefix = editor.read(cx).caret_prefix().map(str::to_string).filter(|_| !note.read(cx).is_source());
+        let next = prefix.and_then(|prefix| {
+            if washi_shared::complete::wiki_query(&prefix).is_some() && self.notes_cache.is_none() {
+                self.notes_cache = Some(note_core::search::notes_in(&self.root, 20_000));
+            }
+            let notes = self.notes_cache.clone().unwrap_or_default();
+            let emoji = Prefs::settings(cx).emoji_shortcodes;
+            washi_shared::complete::complete(&prefix, &notes, Some(&self.root), emoji)
+        });
+        self.completion = match (next, self.completion.take()) {
+            (Some(mut next), Some(old)) if old.kind == next.kind => {
+                next.selected = old.selected.min(next.items.len().saturating_sub(1));
+                Some(next)
+            }
+            (next, _) if typed => next,
+            _ => None,
+        };
+        let open = self.completion.is_some();
+        editor.update(cx, |e, _| e.set_completion_open(open));
+        cx.notify();
+    }
+
+    fn completion_key(&mut self, key: markdown_editor::CompletionKey, window: &mut Window, cx: &mut Context<Self>) {
+        use markdown_editor::CompletionKey;
+        let Some(completion) = self.completion.as_mut() else { return };
+        match key {
+            CompletionKey::Up => completion.move_selection(-1),
+            CompletionKey::Down => completion.move_selection(1),
+            CompletionKey::Accept => {
+                let index = completion.selected;
+                self.accept_completion(index, window, cx);
+            }
+        }
+        cx.notify();
+    }
+
+    /// Put completion `index` in place of the typed query.
+    pub fn accept_completion(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(completion) = self.completion.take() else { return };
+        let Some(item) = completion.items.get(index).cloned() else { return };
+        let Some(note) = self.note.clone() else { return };
+        let editor = note.read(cx).editor.clone();
+        editor.update(cx, |state, cx| {
+            state.set_completion_open(false);
+            let Ok(mut range) = state.capture_suffix(completion.replace) else { return };
+            // A `[[` typed with pairs on already has its `]]`.
+            let closed = state
+                .model()
+                .caret()
+                .and_then(|c| {
+                    state.model().document().leaves().find(|l| l.id() == c.block).and_then(|l| l.text().map(|t| t[c.offset..].starts_with("]]")))
+                })
+                .unwrap_or(false);
+            let wiki = completion.kind == washi_shared::complete::Kind::Wiki;
+            let text = if wiki && !closed { format!("{}]]", item.insert) } else { item.insert.clone() };
+            if state.replace_captured(&mut range, &text, cx).is_ok()
+                && wiki
+                && closed
+                && let Some(caret) = state.model().caret()
+            {
+                let after = markdown_editor::BlockPosition::new(caret.block, caret.offset + 2);
+                let _ = state.set_selection(markdown_editor::BlockSelection::caret(after), cx);
+            }
+        });
+        Note::focus(&note, window, cx);
+        cx.notify();
+    }
+
+    // ---- pages --------------------------------------------------------------------
+
+    pub fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let view = cx.new(|cx| SettingsView::new(window, cx));
+        let sub = cx.subscribe_in(&view, window, |this, _, event: &SettingsEvent, window, cx| match event {
+            SettingsEvent::Close => {
+                this.page = Page::List;
+                window.blur(cx);
+                this.refresh(cx);
+            }
+            SettingsEvent::Changed => {
+                settings::apply(window, cx);
+                if let Some(note) = this.note.clone() {
+                    note.update(cx, |n, cx| n.apply_settings(cx));
+                }
+                this.refresh(cx);
+            }
+        });
+        self._subscriptions.push(sub);
+        self.page = Page::Settings(view);
+        cx.notify();
+    }
+
+    pub fn open_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let root = self.root.clone();
+        let view = cx.new(|cx| SearchView::new(root, window, cx));
+        let sub = cx.subscribe_in(&view, window, |this, _, event: &SearchEvent, window, cx| match event {
+            SearchEvent::Close => {
+                this.page = Page::List;
+                window.blur(cx);
+                cx.notify();
+            }
+            SearchEvent::Open { path, query } => {
+                let query = query.clone();
+                this.history.clear();
+                this.open_note(path.clone(), window, cx);
+                if let Some(note) = this.note.clone() {
+                    cx.on_next_frame(window, move |this, window, cx| {
+                        this.open_find(Some(query), window, cx);
+                        let _ = note;
+                    });
+                }
+            }
+        });
+        self._subscriptions.push(sub);
+        self.page = Page::Search(view);
+        cx.notify();
+    }
+
+    // ---- export -------------------------------------------------------------------
+
+    /// Export the note and offer it to other apps (Files, Mail, Print…).
+    pub fn export(&mut self, format: crate::export::Format, window: &mut Window, cx: &mut Context<Self>) {
+        self.sheet = None;
+        let Some(note) = self.note.clone() else { return };
+        note.update(cx, |n, cx| n.save_now(cx));
+        let job = crate::export::Job::new(&note, format, cx);
+        self.show_toast(t("mobile.exporting"), cx);
+        cx.spawn_in(window, async move |this, cx| {
+            let result = cx.background_spawn(async move { job.run() }).await;
+            let _ = this.update(cx, |this, cx| match result {
+                Ok(path) => {
+                    this.toast = None;
+                    cx.notify();
+                    crate::ios::share_files(&[path]);
+                }
+                Err(e) => this.show_toast(tf("status.export_failed", &[("error", &e)]), cx),
+            });
+        })
+        .detach();
+    }
+
+    // ---- render ---------------------------------------------------------------------
+
+    fn render_list(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let insets = window.insets();
+        let at_root = self.dir == self.root;
+        let title = if at_root {
+            match Prefs::get(cx).mobile.storage {
+                Storage::ICloud if crate::sync::icloud_dir(cx).is_some() => t("mobile.storage.icloud").to_string(),
+                _ => t("mobile.notes").to_string(),
+            }
+        } else {
+            self.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+        };
+        let mut trailing = vec![
+            ui::icon_button("search", "search", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| this.open_search(window, cx)))
+                .into_any_element(),
+            ui::icon_button("new-folder", "folder-plus", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| this.ask_name(None, window, cx)))
+                .into_any_element(),
+        ];
+        if Prefs::get(cx).mobile.storage == Storage::Git && Prefs::get(cx).git_dir().is_some_and(|d| d.is_dir()) {
+            let busy = crate::sync::SyncState::busy(cx);
+            trailing.insert(
+                0,
+                ui::icon_button("sync", if busy { "loader" } else { "refresh-cw" }, if busy { theme.muted_foreground } else { theme.primary })
+                    .on_click(cx.listener(|_, _, _, cx| crate::sync::sync_now(cx)))
+                    .into_any_element(),
+            );
+        }
+        trailing.push(
+            ui::icon_button("settings", "settings", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx)))
+                .into_any_element(),
+        );
+        let leading = if at_root {
+            Vec::new()
+        } else {
+            vec![
+                div()
+                    .id("up")
+                    .h(px(44.))
+                    .pad_s(px(4.))
+                    .pad_e(px(8.))
+                    .flex()
+                    .row_dir()
+                    .items_center()
+                    .text_color(theme.primary)
+                    .text_size(px(17.))
+                    .child(ui::icon(ui::back_chevron(), 26., theme.primary))
+                    .child(
+                        self.dir
+                            .parent()
+                            .filter(|p| *p != self.root.as_path())
+                            .and_then(|p| p.file_name())
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_else(|| t("mobile.notes").to_string()),
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| this.folder_up(cx)))
+                    .into_any_element(),
+            ]
+        };
+        let header = div()
+            .flex_none()
+            .pt(insets.safe_area.top)
+            .child(div().h(px(48.)).px(px(4.)).flex().row_dir().items_center().children(leading).child(div().flex_1()).children(trailing))
+            .child(div().px(px(20.)).pb(px(8.)).align_start().text_size(px(34.)).font_weight(FontWeight::BOLD).truncate().child(title));
+        let mut list = div()
+            .id("entries")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .track_scroll(&self.list_scroll)
+            .pb(insets.safe_area.bottom + px(96.));
+        if self.entries.is_empty() {
+            list = list.child(
+                div()
+                    .pt(px(80.))
+                    .px(px(40.))
+                    .text_center()
+                    .text_size(px(17.))
+                    .text_color(theme.muted_foreground)
+                    .child(t("mobile.empty_folder")),
+            );
+        }
+        // Beside the open note (a tablet's split view), its row is marked.
+        let open = ui::is_wide(window).then(|| self.note.as_ref().map(|note| note.read(cx).path.clone())).flatten();
+        for (i, entry) in self.entries.iter().enumerate() {
+            let current = open.as_ref() == Some(&entry.path);
+            let path = entry.path.clone();
+            let menu_path = entry.path.clone();
+            let folder = entry.folder;
+            let body = if folder {
+                div()
+                    .flex()
+                    .row_dir()
+                    .items_center()
+                    .gap(px(12.))
+                    .child(ui::icon("folder", 24., theme.primary))
+                    .child(div().flex_1().min_w_0().align_start().text_size(px(17.)).truncate().child(entry.title.clone()))
+                    .child(div().text_size(px(15.)).text_color(theme.muted_foreground).child(entry.count.to_string()))
+                    .child(ui::icon(ui::forward_chevron(), 18., theme.muted_foreground))
+            } else {
+                div()
+                    .flex()
+                    .flex_col()
+                    .align_start()
+                    .child(div().text_size(px(17.)).font_weight(FontWeight::SEMIBOLD).truncate().child(entry.title.clone()))
+                    .child(div().flex().row_dir().gap(px(8.)).text_size(px(15.)).text_color(theme.muted_foreground).child(
+                        div().flex_1().min_w_0().line_clamp(2).text_ellipsis().child(if entry.preview.is_empty() { t("mobile.empty_note").to_string() } else { entry.preview.clone() }),
+                    ))
+            };
+            list = list.child(
+                div()
+                    .id(("entry", i))
+                    .mx(px(16.))
+                    .pad_s(px(4.))
+                    .py(px(10.))
+                    .flex()
+                    .row_dir()
+                    .items_center()
+                    .border_b_1()
+                    .border_color(theme.border)
+                    .when(current, |row| row.mx(px(8.)).pad_s(px(12.)).rounded(px(10.)).bg(theme.muted).border_color(theme.muted))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        if folder {
+                            this.open_folder(path.clone(), cx);
+                        } else {
+                            this.history.clear();
+                            this.open_note(path.clone(), window, cx);
+                        }
+                    }))
+                    .child(div().flex_1().min_w_0().child(body))
+                    .child(
+                        ui::icon_button(("entry-menu", i), "ellipsis", theme.muted_foreground).on_click(cx.listener(move |this, _, _, cx| {
+                            cx.stop_propagation();
+                            this.sheet = Some(Sheet::EntryMenu(menu_path.clone()));
+                            cx.notify();
+                        })),
+                    ),
+            );
+        }
+        let new_button = div()
+            .id("new-note")
+            .absolute()
+            .inset_e(px(20.))
+            .bottom(insets.safe_area.bottom + px(16.))
+            .size(px(60.))
+            .rounded_full()
+            .bg(theme.primary)
+            .shadow_lg()
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(ui::icon("square-pen", 26., theme.primary_foreground))
+            .on_click(cx.listener(|this, _, window, cx| this.new_note(window, cx)));
+        div().size_full().relative().flex().flex_col().child(header).child(list).child(new_button).into_any_element()
+    }
+
+    fn render_note(&mut self, note: Entity<Note>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let insets = window.insets();
+        let (title, source) = {
+            let n = note.read(cx);
+            (n.title(), n.is_source())
+        };
+        let back_label = self
+            .history
+            .last()
+            .and_then(|p| p.file_stem())
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| {
+                if self.dir == self.root {
+                    t("mobile.notes").to_string()
+                } else {
+                    self.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+                }
+            });
+        let back = div()
+            .id("back")
+            .h(px(44.))
+            .max_w(px(130.))
+            .pad_s(px(4.))
+            .pad_e(px(8.))
+            .flex()
+            .row_dir()
+            .items_center()
+            .text_color(theme.primary)
+            .text_size(px(17.))
+            .child(ui::icon(ui::back_chevron(), 26., theme.primary))
+            .child(div().truncate().child(back_label))
+            .on_click(cx.listener(|this, _, window, cx| this.close_note(window, cx)))
+            .into_any_element();
+        let path = note.read(cx).path.clone();
+        let title_el = div()
+            .id("note-title")
+            .child(title)
+            .on_click(cx.listener(move |this, _, window, cx| this.ask_name(Some(path.clone()), window, cx)));
+        let trailing = vec![
+            ui::icon_button("find", "search", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| this.open_find(None, window, cx)))
+                .into_any_element(),
+            ui::icon_button("note-menu", "ellipsis", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    window.blur(cx);
+                    this.sheet = Some(Sheet::NoteMenu);
+                    cx.notify();
+                }))
+                .into_any_element(),
+        ];
+        // A tablet shows the list beside the note: no Back to it, but a
+        // button that hides it for writing (Back stays for followed links).
+        let mut leading = Vec::new();
+        if ui::is_wide(window) {
+            // The list sits on the start edge: on the right in Arabic and Hebrew.
+            let icon = match (self.sidebar, ui::rtl()) {
+                (true, false) => "panel-left-close",
+                (false, false) => "panel-left-open",
+                (true, true) => "panel-right-close",
+                (false, true) => "panel-right-open",
+            };
+            leading.push(
+                ui::icon_button("sidebar", icon, theme.primary)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.sidebar = !this.sidebar;
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            );
+            if !self.history.is_empty() {
+                leading.push(back);
+            }
+        } else {
+            leading.push(back);
+        }
+        let bar = ui::nav_bar(insets.safe_area.top, title_el, leading, trailing, &theme);
+        let focused = note.read(cx).has_focus(window, cx);
+        let mut page = div().size_full().relative().flex().flex_col().child(bar);
+        if let Some(find) = self.find.as_ref() {
+            page = page.child(self.render_find(find, cx));
+        }
+        page = page.child(note.clone());
+        if source {
+            page = page.child(self.render_source_badge(cx));
+        }
+        // Over the keyboard while typing; a toolbar at the bottom otherwise.
+        let bottom = if focused && !source {
+            self.render_format_bar(&note, window, cx)
+        } else if focused {
+            self.render_keyboard_bar(window, cx)
+        } else {
+            self.render_note_toolbar(&note, window, cx)
+        };
+        page.child(bottom).into_any_element()
+    }
+
+    /// A tablet's screen: the note list (or search) on the left, the open
+    /// note on the right.
+    fn render_split(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let side = match &self.page {
+            Page::Search(view) => view.clone().into_any_element(),
+            _ => self.render_list(window, cx),
+        };
+        let main = match self.note.clone() {
+            Some(note) => self.render_note(note, window, cx),
+            None => self.render_no_note(window, cx),
+        };
+        let show_side = self.sidebar || self.note.is_none() || matches!(self.page, Page::Search(_));
+        div()
+            .size_full()
+            .flex()
+            .row_dir()
+            .when(show_side, |d| {
+                d.child(
+                    div()
+                        .id("sidebar")
+                        .w(ui::SIDEBAR_WIDTH)
+                        .flex_none()
+                        .h_full()
+                        .border_e1()
+                        .border_color(theme.border)
+                        .child(side),
+                )
+            })
+            .child(div().flex_1().min_w_0().h_full().child(main))
+            .into_any_element()
+    }
+
+    /// The right side of a tablet with no note open.
+    fn render_no_note(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_center()
+            .gap(px(20.))
+            .child(ui::icon("notebook-pen", 64., theme.muted_foreground))
+            .child(
+                ui::text_button("empty-new-note", t("mobile.new_note"), &theme)
+                    .on_click(cx.listener(|this, _, window, cx| this.new_note(window, cx))),
+            )
+            .into_any_element()
+    }
+
+    fn render_source_badge(&self, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        div()
+            .id("source-badge")
+            .absolute()
+            .top(px(110.))
+            .inset_e(px(12.))
+            .child(ui::chip("leave-source", t("mobile.rich"), false, &theme).on_click(cx.listener(|this, _, window, cx| {
+                if let Some(note) = this.note.clone() {
+                    note.update(cx, |n, cx| n.toggle_source(window, cx));
+                }
+            })))
+            .into_any_element()
+    }
+
+    fn render_toast(&self, window: &Window, cx: &App) -> Option<AnyElement> {
+        let message = self.toast.clone()?;
+        let theme = cx.theme();
+        let bottom = window.insets().ime.bottom.max(window.insets().safe_area.bottom) + px(70.);
+        Some(
+            div()
+                .absolute()
+                .left_0()
+                .right_0()
+                .bottom(bottom)
+                .flex()
+                .justify_center()
+                .child(
+                    div()
+                        .max_w(px(340.))
+                        .px(px(16.))
+                        .py(px(10.))
+                        .rounded(px(12.))
+                        .bg(theme.foreground.opacity(0.88))
+                        .text_color(theme.background)
+                        .text_size(px(15.))
+                        .child(message),
+                )
+                .into_any_element(),
+        )
+    }
+}
+
+impl Render for Washi {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        #[cfg(target_os = "android")]
+        gpui_android::set_back_enabled(self.can_go_back());
+        ui::note_device(window, cx);
+        let theme = cx.theme().clone();
+        let body = match &self.page {
+            Page::List | Page::Note | Page::Search(_) if ui::is_wide(window) => self.render_split(window, cx),
+            Page::Settings(view) if ui::is_wide(window) => ui::centered_column(view.clone(), &theme),
+            Page::List => self.render_list(window, cx),
+            Page::Note => match self.note.clone() {
+                Some(note) => self.render_note(note, window, cx),
+                None => self.render_list(window, cx),
+            },
+            Page::Settings(view) => view.clone().into_any_element(),
+            Page::Search(view) => view.clone().into_any_element(),
+        };
+        let sheet = self.render_sheet(window, cx);
+        let toast = self.render_toast(window, cx);
+        div()
+            .size_full()
+            .relative()
+            .bg(theme.background)
+            .text_color(theme.foreground)
+            .font_family(theme.font_family.clone())
+            // Labels line up on the reading side; the note sets its own.
+            .align_start()
+            .child(body)
+            .children(sheet)
+            .children(toast)
+            .when(matches!(self.page, Page::Note) && self.sheet.is_none(), |d| d.children(self.render_completion(window, cx)))
+    }
+}
+
+/// `path` relative to the storage root, for display.
+pub fn shown_path(path: &Path, root: &Path) -> String {
+    path.strip_prefix(root).unwrap_or(path).to_string_lossy().into_owned()
+}

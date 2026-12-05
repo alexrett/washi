@@ -202,11 +202,25 @@ pub fn math(tex: &str, display: bool, color: &str) -> Option<Picture> {
     })
 }
 
+/// Font folders the font crates don't know: on iOS they look for
+/// fontconfig and find nothing. In the simulator the system lives under
+/// the runtime's root.
+pub(crate) fn extra_font_dirs() -> Vec<std::path::PathBuf> {
+    if !cfg!(target_os = "ios") {
+        return Vec::new();
+    }
+    let root = std::env::var_os("IPHONE_SIMULATOR_ROOT").map(std::path::PathBuf::from).unwrap_or_else(|| "/".into());
+    vec![root.join("System/Library/Fonts")]
+}
+
 fn font_db() -> Arc<usvg::fontdb::Database> {
     static DB: OnceLock<Arc<usvg::fontdb::Database>> = OnceLock::new();
     DB.get_or_init(|| {
         let mut db = usvg::fontdb::Database::new();
         db.load_system_fonts();
+        for dir in extra_font_dirs() {
+            db.load_fonts_dir(dir);
+        }
         Arc::new(db)
     })
     .clone()

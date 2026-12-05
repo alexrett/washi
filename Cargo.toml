@@ -17,6 +17,24 @@ anyhow = "1"
 [profile.dev.package."*"]
 opt-level = 2
 
+# Debug assertions make wgpu name every GPU object (Vulkan debug utils);
+# the Android emulator's Vulkan driver crashes on that. Android only uses wgpu.
+[profile.dev.package.wgpu-types]
+debug-assertions = false
+
 [profile.release]
 lto = "thin"
 strip = true
+
+# The iOS backend with Washi's fixes (vendor/gpui-pre-ios/WASHI.md).
+[patch.crates-io]
+# Right-to-left text: lines break in logical order, then each is reordered
+# (vendor/gpui-pre/WASHI.md).
+gpui-pre = { path = "vendor/gpui-pre" }
+gpui-pre-ios = { path = "vendor/gpui-pre-ios" }
+# The wgpu renderer with GL on Android (vendor/gpui-pre-wgpu/WASHI.md).
+gpui-pre-wgpu = { path = "vendor/gpui-pre-wgpu" }
+# Lists, tasks and quotes in right-to-left text mirror (vendor/gpui-base/WASHI.md).
+gpui-base = { path = "vendor/gpui-base" }
+# A number opening a right-to-left line was dropped (vendor/cosmic-text/WASHI.md).
+cosmic-text = { path = "vendor/cosmic-text" }

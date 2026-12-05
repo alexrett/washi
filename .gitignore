@@ -1,3 +1,7 @@
 /target
 .DS_Store
 /dist
+/crates/android/local.properties
+/crates/android/.gradle/
+/crates/android/app/build/
+/crates/android/build/

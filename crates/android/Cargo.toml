@@ -1,0 +1,15 @@
+[package]
+name = "washi-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "libwashi.so: Washi for Android, loaded by the app's GameActivity (android/)."
+publish = false
+
+[lib]
+name = "washi"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "android")'.dependencies]
+washi-mobile = { path = "../mobile" }

@@ -5,16 +5,12 @@ extern crate gpui_kit as gpui;
 
 mod appearance;
 mod assistant;
-mod code_lang;
-mod complete;
 mod default_app;
 mod document;
 mod filetree;
 mod find;
 mod folder_search;
-mod http;
 mod git_panel;
-mod images;
 mod inspector;
 mod instance;
 mod keys;
@@ -153,6 +149,12 @@ pub(crate) mod actions {
 
 /// The app was called Note Writer: take its settings, keymap, themes and
 /// session (unsaved texts included) along, once.
+/// The chevron of a row that opens or expands: it points to the end edge
+/// (left in Arabic and Hebrew).
+pub(crate) fn forward_chevron() -> gpui_kit::assets::IconName {
+    if washi_shared::direction::rtl() { gpui_kit::assets::IconName::ChevronLeft } else { gpui_kit::assets::IconName::ChevronRight }
+}
+
 fn migrate_data_dir() {
     let Some(support) = dirs_data_dir() else { return };
     let (old, new) = (support.join(OLD_APP_ID), support.join(APP_ID));
@@ -196,7 +198,7 @@ fn main() {
     // Web images load through this; without it GPUI refuses every URL.
     let app = gpui_kit::application()
         .with_assets(gpui_kit::assets::AllAssets)
-        .with_http_client(http::Client::new());
+        .with_http_client(washi_shared::http::Client::new());
     app.on_open_urls(move |urls| {
         let _ = open_tx.unbounded_send(instance::paths_from_urls(&urls));
     });

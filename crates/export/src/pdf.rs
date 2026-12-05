@@ -49,7 +49,7 @@ pub(crate) fn compile(source: String, files: &[(String, Vec<u8>)]) -> Result<Pag
     let engine = TypstEngine::builder()
         .with_static_source_file_resolver([("main.typ", source)])
         .with_static_file_resolver(files.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())))
-        .search_fonts_with(TypstKitFontOptions::default().include_system_fonts(true))
+        .search_fonts_with(TypstKitFontOptions::default().include_system_fonts(true).include_dirs(assets::extra_font_dirs()))
         .build();
     engine.compile("main.typ").output.map_err(|e| format!("Typst: {e:?}"))
 }
