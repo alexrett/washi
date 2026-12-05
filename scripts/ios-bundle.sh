@@ -21,6 +21,16 @@ cp "$IOS/PrivacyInfo.xcprivacy" "$APP/PrivacyInfo.xcprivacy"
 plist "Set :CFBundleShortVersionString $VERSION"
 plist "Set :CFBundleVersion $BUILD"
 
+# The UI languages, so the App Store lists them and iOS offers them under
+# Settings → Washi → Language: one .lproj each, and CFBundleLocalizations.
+plist "Add :CFBundleLocalizations array"
+for locale in crates/l10n/locales/*.json; do
+    code=$(basename "$locale" .json)
+    mkdir -p "$APP/$code.lproj"
+    : >"$APP/$code.lproj/InfoPlist.strings"
+    plist "Add :CFBundleLocalizations: string $code"
+done
+
 # The icon and the launch screen's color.
 ASSETS_WORK=$(mktemp -d -t washi-assets)
 PARTIAL="$ASSETS_WORK/partial.plist"
