@@ -410,7 +410,8 @@ jobs:
       # Play Console (Play takes only drafts for such an app); then set the
       # repository variable PLAY_RELEASE_STATUS to "completed".
       # If Play refuses the bundle, the run goes on and the bundle goes to
-      # the GitHub release instead.
+      # the GitHub release instead. Only one Play edit can be open at a time:
+      # don't run store/tools/play.py by hand while this step runs.
       - name: Upload to Play (internal testing)
         id: play
         if: env.PLAY == 'true'
@@ -418,7 +419,14 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
-        run: python3 store/tools/play.py upload "out/${{ steps.build.outputs.name }}.aab" internal --status "$STATUS"
+        # Play drops an open edit when another one (the Console, a listing
+        # upload) is committed meanwhile: try again a few minutes later.
+        run: |
+          for try in 1 2 3; do
+            python3 store/tools/play.py upload "out/${{ steps.build.outputs.name }}.aab" internal --status "$STATUS" && exit 0
+            [ $try = 3 ] || { echo "retrying in 3 minutes"; sleep 180; }
+          done
+          exit 1
       - name: Clean up
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
