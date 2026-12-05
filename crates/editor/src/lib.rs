@@ -3,8 +3,8 @@
 //!
 //! The design began as a spike in
 //! [longbridge/gpui-kit#3049](https://github.com/longbridge/gpui-kit/pull/3049)
-//! and [#3566](https://github.com/longbridge/gpui-kit/pull/3566); see
-//! `docs/design.md`. Call [`init`] once, after `gpui_kit::init`.
+//! and [#3566](https://github.com/longbridge/gpui-kit/pull/3566). Call
+//! [`init`] once, after `gpui_kit::init`.
 //!
 //! - [`BlockEditorModel`]: the headless model. It has stable [`BlockId`]s,
 //!   validated [`BlockPosition`]s, normalized inline mark runs, invertible

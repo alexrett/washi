@@ -18,7 +18,7 @@ included).
 
 Credentials: ASC_KEY_ID, ASC_ISSUER_ID and the .p8 key in ASC_KEY_PATH (a
 path) or ASC_KEY (the key itself, as CI keeps it). The key needs the App
-Manager role. See docs/ios-release.md.
+Manager role. See docs/releasing.md.
 
 Texts come from store/content/<lang>/store.json, screenshots from
 store/out/final/{ios-phone,ios-tablet}/<lang>/ (tools/frame.py;
