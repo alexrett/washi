@@ -6,19 +6,24 @@
 Reads `site/content/<lang>.json` (the landing's own strings) and
 `store/content/<lang>/store.json` (store captions and taglines, so the two
 read the same), fills `site/template.html`, and writes `/index.html`
-(English) plus `/<lang>/index.html`. Every link is relative, so the site
-works from any path (GitHub Pages project site or a domain of its own).
+(English) plus `/<lang>/index.html`, and around them sitemap.xml, robots.txt,
+a web manifest and a 404 page. Links between pages are relative; the SEO
+links (canonical, hreflang, sitemap, Open Graph) are absolute, built from
+SITE_URL (override with WASHI_SITE_URL).
 
-Screenshots are the scaled copies in `site/img/<lang>/`, which are in git, so
-the site builds anywhere (CI included) with no store pipeline. `--images`
-remakes them from the store pipeline's raw shots (`store/out/raw/`) with
-`sips`; run it after reshooting. A language without shots uses the English
-ones.
+Screenshots are WebP copies at two widths in `site/img/<lang>/`, which are in
+git, so the site builds anywhere (CI included) with no store pipeline.
+`--images` remakes them from the store pipeline's raw shots
+(`store/out/raw/`) with `cwebp`; run it after reshooting. A language without
+shots uses the English ones. `--og` remakes the 1200×630 link previews in
+`site/img/og/` with headless Chrome.
 """
 
 import argparse
+import datetime
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -30,6 +35,10 @@ SITE = ROOT / "site"
 RAW = ROOT / "store/out/raw"
 # Rebuild site/img from RAW (set by --images).
 REFRESH = False
+# Where the site is served. Canonical, hreflang, sitemap and Open Graph links
+# must be absolute.
+SITE_URL = os.environ.get("WASHI_SITE_URL", "https://washi.malikov.tech/")
+VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M).group(1)
 
 # Same order and names as crates/l10n/src/lib.rs.
 LANGUAGES = [
@@ -47,6 +56,15 @@ LANGUAGES = [
 RTL = {"ar", "he"}
 # BCP 47 tags for <html lang> and hreflang.
 TAGS = {"zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant", "nb": "nb", "pt-BR": "pt-BR", "pt-PT": "pt-PT"}
+# Open Graph locales.
+OG_LOCALE = {
+    "en": "en_US", "ar": "ar_AR", "ca": "ca_ES", "cs": "cs_CZ", "da": "da_DK", "de": "de_DE",
+    "el": "el_GR", "es": "es_ES", "fi": "fi_FI", "fr": "fr_FR", "he": "he_IL", "hi": "hi_IN",
+    "hr": "hr_HR", "hu": "hu_HU", "id": "id_ID", "it": "it_IT", "ja": "ja_JP", "ko": "ko_KR",
+    "ms": "ms_MY", "nb": "nb_NO", "nl": "nl_NL", "pl": "pl_PL", "pt-BR": "pt_BR", "pt-PT": "pt_PT",
+    "ro": "ro_RO", "ru": "ru_RU", "sk": "sk_SK", "sv": "sv_SE", "th": "th_TH", "tr": "tr_TR",
+    "uk": "uk_UA", "vi": "vi_VN", "zh-Hans": "zh_CN", "zh-Hant": "zh_TW",
+}
 
 LINKS = {
     "repo": "https://github.com/alexrett/washi",
@@ -98,7 +116,8 @@ ALL = [
     ("safe", "shield", None, {1: "desktop", 2: None, 3: None, 4: None}),
 ]
 
-WIDTH = {"ios-phone": 640, "ios-tablet": 1200, "mac": 1600}
+# Widths each screenshot is kept at, for srcset.
+SIZES = {"ios-phone": [320, 640], "ios-tablet": [600, 1200], "mac": [800, 1600]}
 
 # Brand logos (apple, play, github, windows, linux) are Simple Icons, CC0:
 # https://simpleicons.org. The rest are drawn for this page.
@@ -133,35 +152,49 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
-def shot(device, name, lang, out):
-    """The site's copy of a screenshot; returns its URL relative to the site root.
+def shot(device, name, lang):
+    """The site's copies of a screenshot: returns their path without the
+    "-<width>.webp" ending, relative to the site root.
 
-    With --images it is made from the raw shot; otherwise the copy already in
-    site/img is used."""
-    # Mac windows keep their transparent corners, so they stay PNG.
-    fmt = "png" if device == "mac" else "jpeg"
-    ext = "png" if fmt == "png" else "jpg"
-    rel = lambda code: f"img/{code}/{device}-{name}.{ext}"  # noqa: E731
-    if not REFRESH:
-        for code in (lang, "en"):
-            if (SITE / rel(code)).exists():
-                return rel(code)
-        sys.exit(f"missing site/{rel(lang)}; run site/build.py --images")
-    src = RAW / device / lang / f"{name}.png"
-    if not src.exists():
-        lang = "en"
+    With --images they are made from the raw shot; otherwise the copies
+    already in site/img are used."""
+    rel = lambda code, w: f"img/{code}/{device}-{name}-{w}.webp"  # noqa: E731
+    top = SIZES[device][-1]
+    if REFRESH:
         src = RAW / device / lang / f"{name}.png"
-    if not src.exists():
-        sys.exit(f"missing screenshot {src}; run store/tools/shoot.py or shoot_mac.py first")
-    dst = SITE / rel(lang)
-    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        opts = [] if fmt == "png" else ["-s", "formatOptions", "82"]
-        subprocess.run(
-            ["sips", "-s", "format", fmt, *opts,
-             "--resampleWidth", str(WIDTH[device]), str(src), "--out", str(dst)],
-            check=True, capture_output=True)
-    return rel(lang)
+        code = lang
+        if not src.exists():
+            code = "en"
+            src = RAW / device / code / f"{name}.png"
+        if not src.exists():
+            sys.exit(f"missing screenshot {src}; run store/tools/shoot.py or shoot_mac.py first")
+        for w in SIZES[device]:
+            dst = SITE / rel(code, w)
+            if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                # Mac windows keep their transparent corners: WebP has alpha.
+                subprocess.run(["cwebp", "-quiet", "-q", "80", "-m", "6", "-alpha_q", "100",
+                                "-resize", str(w), "0", str(src), "-o", str(dst)], check=True)
+        return f"img/{code}/{device}-{name}"
+    for code in (lang, "en"):
+        if (SITE / rel(code, top)).exists():
+            return f"img/{code}/{device}-{name}"
+    sys.exit(f"missing site/{rel(lang, top)}; run site/build.py --images")
+
+
+def srcset(prefix, base, device):
+    return ", ".join(f"{prefix}{base}-{w}.webp {w}w" for w in SIZES[device])
+
+
+def img_attrs(prefix, base, device, sizes):
+    """src, srcset and sizes of an <img> showing a screenshot."""
+    top = SIZES[device][-1]
+    return (f'src="{prefix}{base}-{top}.webp" srcset="{srcset(prefix, base, device)}" '
+            f'sizes="{sizes}"')
+
+
+def page_url(code):
+    return SITE_URL if code == "en" else f"{SITE_URL}{code}/"
 
 
 def load(lang):
@@ -184,7 +217,6 @@ def render(lang, template, out, en):
     t = {**en, **{k: v for k, v in t.items() if v}}  # a missing string falls back to English
     cap = store["captions"]
     prefix = "" if lang == "en" else "../"
-    src = lambda rel: prefix + rel  # noqa: E731
 
     def title(key):
         return cap[key[4:]] if key.startswith("cap:") else t[key]
@@ -220,8 +252,9 @@ def render(lang, template, out, en):
     for i, (key, title_key, device, name) in enumerate(FEATURES):
         features.append(
             f'<article class="feature">'
-            f'<div class="stage"><div class="shot phone"><img src="{src(shot(device, name, lang, out))}" '
-            f'alt="{esc(title(title_key))}" loading="lazy" width="640" height="1391"></div></div>'
+            f'<div class="stage"><div class="shot phone"><img '
+            f'{img_attrs(prefix, shot(device, name, lang), device, FEATURE_SIZES)} '
+            f'alt="{esc(title(title_key))}" loading="lazy" decoding="async" width="640" height="1391"></div></div>'
             f'<h3>{esc(title(title_key))}</h3><p>{esc(t["feat_" + key])}</p></article>')
 
     def rich(text):
@@ -260,13 +293,10 @@ def render(lang, template, out, en):
         for c, n in LANGUAGES)
     current_name = dict(LANGUAGES)[lang]
 
-    alternates = "\n".join(
-        f'<link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{lang_href(c)}">'
-        for c, _ in LANGUAGES) + f'\n<link rel="alternate" hreflang="x-default" href="{lang_href("en")}">'
-
-    hero = [src(shot(d, n, lang, out)) for d, n in HERO_SHOTS]
-    tablet = src(shot(*TABLET_SHOT, lang, out))
-    mac = {k: src(shot(*v, lang, out)) for k, v in MAC_SHOTS.items()}
+    hero = [shot(d, n, lang) for d, n in HERO_SHOTS]
+    tablet = shot(*TABLET_SHOT, lang)
+    mac = {k: shot(*v, lang) for k, v in MAC_SHOTS.items()}
+    faq_items = [(t[f"faq_{k}_q"], t[f"faq_{k}_a"]) for k in ["free", "where", "md"]]
 
     values = {
         **{k: esc(v) for k, v in t.items()},
@@ -293,12 +323,14 @@ def render(lang, template, out, en):
         "faq": faq,
         "languages": languages,
         "current_language": esc(current_name),
-        "alternates": alternates,
-        "hero_tablet": hero[0],
-        "hero_phone": hero[1],
-        "tablet_shot": tablet,
-        "mac_light": mac["light"],
-        "mac_dark": mac["dark"],
+        "head": head(lang, t, faq_items, prefix),
+        "styles": styles(prefix),
+        "hero_tablet": img_attrs(prefix, hero[0], "ios-tablet", "(max-width: 900px) 78vw, 470px"),
+        "hero_phone": img_attrs(prefix, hero[1], "ios-phone", "(max-width: 900px) 27vw, 160px"),
+        "tablet_shot": img_attrs(prefix, tablet, "ios-tablet", "(max-width: 900px) 88vw, 560px"),
+        "mac_light": img_attrs(prefix, mac["light"], "mac", MAC_SIZES),
+        "mac_dark": srcset(prefix, mac["dark"], "mac"),
+        "mac_sizes": MAC_SIZES,
         "repo": LINKS["repo"],
         "license_url": LINKS["license"],
         "icon_github": ICONS["github"],
@@ -320,6 +352,88 @@ def render(lang, template, out, en):
     dst = out / ("index.html" if lang == "en" else f"{lang}/index.html")
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(page, "utf-8")
+
+
+FEATURE_SIZES = "(max-width: 640px) 38vw, (max-width: 1000px) 26vw, 210px"
+MAC_SIZES = "(max-width: 1100px) 90vw, 980px"
+STYLE = (SITE / "style.css").read_text("utf-8")
+
+
+def styles(prefix):
+    """The stylesheet, inlined: one request less before the first paint.
+    Its url()s are relative to the site root, so they get the page's prefix."""
+    css = re.sub(r"/\*.*?\*/", "", STYLE, flags=re.S)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r" ?([{};,>]) ?", r"\1", css).replace(";}", "}")
+    return "<style>" + css.replace('url("img/', f'url("{prefix}img/') + "</style>"
+
+
+def head(lang, t, faq_items, prefix):
+    """Canonical and hreflang links, Open Graph and Twitter cards, icons and
+    JSON-LD for one language's page."""
+    url = page_url(lang)
+    og_image = f"{SITE_URL}img/og/{lang if (SITE / f'img/og/{lang}.jpg').exists() else 'en'}.jpg"
+    lines = [f'<link rel="canonical" href="{url}">']
+    lines += [f'<link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{page_url(c)}">' for c, _ in LANGUAGES]
+    lines.append(f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}">')
+    title, desc = esc(t["meta_title"]), esc(t["meta_description"])
+    lines += [
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="Washi">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:title" content="{title}">',
+        f'<meta property="og:description" content="{desc}">',
+        f'<meta property="og:locale" content="{OG_LOCALE[lang]}">',
+        *[f'<meta property="og:locale:alternate" content="{OG_LOCALE[c]}">' for c, _ in LANGUAGES if c != lang],
+        f'<meta property="og:image" content="{og_image}">',
+        '<meta property="og:image:type" content="image/jpeg">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{title}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{title}">',
+        f'<meta name="twitter:description" content="{desc}">',
+        f'<meta name="twitter:image" content="{og_image}">',
+        f'<link rel="icon" href="{prefix}img/icons/icon-32.png" sizes="32x32" type="image/png">',
+        f'<link rel="icon" href="{prefix}img/icons/icon-192.png" sizes="192x192" type="image/png">',
+        f'<link rel="apple-touch-icon" href="{prefix}img/icons/icon-180.png">',
+        f'<link rel="manifest" href="{prefix}manifest.webmanifest">',
+    ]
+    ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "SoftwareApplication",
+                "@id": f"{SITE_URL}#app",
+                "name": "Washi",
+                "url": url,
+                "description": t["meta_description"],
+                "inLanguage": TAGS.get(lang, lang),
+                "applicationCategory": "ProductivityApplication",
+                "applicationSubCategory": "Markdown editor",
+                "operatingSystem": "macOS, Windows, Linux, iOS, iPadOS, Android",
+                "softwareVersion": VERSION,
+                "isAccessibleForFree": True,
+                "license": "https://www.apache.org/licenses/LICENSE-2.0",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                "downloadUrl": LINKS["mac"],
+                "image": f"{SITE_URL}img/icons/icon-512.png",
+                "screenshot": og_image,
+                "sameAs": [LINKS["repo"]],
+            },
+            {"@type": "WebSite", "@id": f"{SITE_URL}#site", "name": "Washi", "url": SITE_URL,
+             "inLanguage": [TAGS.get(c, c) for c, _ in LANGUAGES]},
+            {
+                "@type": "FAQPage",
+                "inLanguage": TAGS.get(lang, lang),
+                "mainEntity": [{"@type": "Question", "name": q,
+                                "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq_items],
+            },
+        ],
+    }
+    lines.append('<script type="application/ld+json">'
+                 + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    return "\n".join(lines)
 
 
 # Every page: mark the visitor's desktop system on <html data-os>, before the
@@ -362,17 +476,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "target/site"))
     ap.add_argument("--images", action="store_true", help="remake site/img from store/out/raw")
+    ap.add_argument("--og", action="store_true", help="remake the link previews in site/img/og")
     ap.add_argument("langs", nargs="*")
     args = ap.parse_args()
     global REFRESH
     REFRESH = args.images
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    if args.og:
+        make_og([c for c, _ in LANGUAGES if not args.langs or c in args.langs])
 
     template = (SITE / "template.html").read_text("utf-8")
     shutil.copy(SITE / "style.css", out / "style.css")
     shutil.copy(SITE / "menu.js", out / "menu.js")
-    shutil.copy(ROOT / "assets/icon.png", out / "icon.png")
+    # Kept at the old address for links made before the icons moved.
+    shutil.copy(SITE / "img/icons/icon-512.png", out / "icon.png")
     (out / ".nojekyll").write_text("")
 
     en = json.loads((SITE / "content/en.json").read_text("utf-8"))
@@ -388,9 +506,61 @@ def main():
     # The privacy policy the stores link to: one English page, /privacy/.
     (out / "privacy").mkdir(exist_ok=True)
     shutil.copy(SITE / "privacy.html", out / "privacy" / "index.html")
+    shutil.copy(SITE / "404.html", out / "404.html")
+    write_extras(out)
     # The pages point at img/<lang>/…: ship site/img as it is now.
     shutil.copytree(SITE / "img", out / "img", dirs_exist_ok=True)
     print(f"built {len(built)} languages into {out}")
+
+
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+
+def make_og(langs):
+    """Render site/img/og/<lang>.jpg, the 1200×630 link previews, with headless Chrome."""
+    import tempfile
+    template = (SITE / "og.html").read_text("utf-8")
+    (SITE / "img/og").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for code in langs:
+            t, store = load(code)
+            phone = shot("ios-phone", "01-write", code)
+            page = (template.replace("{{lang}}", TAGS.get(code, code))
+                    .replace("{{dir}}", "rtl" if code in RTL else "ltr")
+                    .replace("{{icon}}", (SITE / "img/icons/icon-180.png").as_uri())
+                    .replace("{{phone}}", (SITE / f"{phone}-640.webp").as_uri())
+                    .replace("{{title}}", esc(t["hero_title"]))
+                    .replace("{{tagline}}", esc(store["banner"]["tagline"])))
+            src = Path(tmp) / f"{code}.html"
+            src.write_text(page, "utf-8")
+            png = Path(tmp) / f"{code}.png"
+            subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                            "--allow-file-access-from-files", "--window-size=1200,630",
+                            f"--screenshot={png}", src.as_uri()], check=True, capture_output=True)
+            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "84", str(png),
+                            "--out", str(SITE / f"img/og/{code}.jpg")], check=True, capture_output=True)
+            print("og", code)
+
+
+def write_extras(out):
+    """sitemap.xml (every language, with its alternates), robots.txt and the
+    web manifest."""
+    today = datetime.date.today().isoformat()
+    alts = "".join(f'<xhtml:link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{page_url(c)}"/>'
+                   for c, _ in LANGUAGES) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}"/>'
+    urls = "".join(f"<url><loc>{page_url(c)}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for c, _ in LANGUAGES)
+    urls += f"<url><loc>{SITE_URL}privacy/</loc><lastmod>{today}</lastmod></url>\n"
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n", "utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n")
+    (out / "manifest.webmanifest").write_text(json.dumps({
+        "name": "Washi", "short_name": "Washi", "start_url": "./", "display": "browser",
+        "background_color": "#f6f6fc", "theme_color": "#4b4fe6",
+        "icons": [{"src": "img/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}],
+    }, indent=2) + "\n")
 
 
 if __name__ == "__main__":
