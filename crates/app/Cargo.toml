@@ -8,6 +8,10 @@ license.workspace = true
 name = "washi"
 path = "src/main.rs"
 
+[build-dependencies]
+# The icon and version of washi.exe (build.rs); GPUI uses the same crate.
+embed-resource = "3"
+
 [dependencies]
 gpui-kit.workspace = true
 editor = { path = "../editor" }

@@ -5,6 +5,9 @@ use std::path::Path;
 
 use gpui_kit::*;
 
+/// Only macOS has a share menu for us to show; elsewhere Share is hidden.
+pub const AVAILABLE: bool = cfg!(target_os = "macos");
+
 /// Show the macOS share picker for `path`, pointing at `anchor` (window
 /// coordinates, origin top left).
 #[cfg(target_os = "macos")]
