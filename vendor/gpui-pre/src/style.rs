@@ -480,6 +480,11 @@ pub struct TextStyle {
 
     /// The number of lines to display before truncating the text
     pub line_clamp: Option<usize>,
+
+    /// Washi: lay out wrapped lines with a left-to-right base direction even
+    /// when they start with right-to-left text (code keeps its indentation and
+    /// stays on the left).
+    pub ltr_base: bool,
 }
 
 impl Default for TextStyle {
@@ -501,6 +506,7 @@ impl Default for TextStyle {
             text_overflow: None,
             text_align: TextAlign::default(),
             line_clamp: None,
+            ltr_base: false,
         }
     }
 }

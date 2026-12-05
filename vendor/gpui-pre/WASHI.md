@@ -28,3 +28,9 @@ Changes, all for right-to-left text (Arabic, Hebrew):
   indices grow left to right, so colors, highlights and underlines in
   right-to-left text landed on the wrong letters or not at all. Each glyph
   now finds its own run.
+- `TextStyle::ltr_base` (`Styled::text_ltr_base`), carried by
+  `WindowTextSystem::shape_text_with_base` and
+  `LineLayoutCache::layout_wrapped_line_with_base` (part of the cache key):
+  wrapped lines get a left-to-right base direction even when their first
+  strong letter is right-to-left, so a code comment in Arabic or Hebrew
+  keeps its indentation and stays on the left. `shape_text` passes `false`.

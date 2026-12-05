@@ -124,6 +124,12 @@ pub trait Styled: Sized {
         self.text_align(TextAlign::Left)
     }
 
+    /// Washi: wrapped text keeps a left-to-right base direction (code).
+    fn text_ltr_base(mut self) -> Self {
+        self.text_style().ltr_base = Some(true);
+        self
+    }
+
     /// Sets the text alignment to center
     fn text_center(self) -> Self {
         self.text_align(TextAlign::Center)

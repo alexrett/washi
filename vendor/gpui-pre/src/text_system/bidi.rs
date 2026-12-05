@@ -17,7 +17,7 @@
 use std::ops::Range;
 
 use smallvec::SmallVec;
-use unicode_bidi::BidiInfo;
+use unicode_bidi::{BidiInfo, Level};
 use unicode_segmentation::UnicodeSegmentation as _;
 
 use super::{LineLayout, LineWrapper, ShapedGlyph, ShapedRun, WrapBoundary, WrappedLineLayout};
@@ -54,6 +54,7 @@ pub(crate) fn wrap(
     text: &str,
     wrap_width: Pixels,
     max_lines: Option<usize>,
+    ltr_base: bool,
 ) -> (LineLayout, SmallVec<[WrapBoundary; 1]>, bool) {
     // The shaper's glyphs left to right, with their advances. CoreText
     // lists them in visual order; cosmic-text (Android) in text order, with
@@ -149,7 +150,7 @@ pub(crate) fn wrap(
     }
 
     // Each line in its own visual order.
-    let info = BidiInfo::new(text, None);
+    let info = BidiInfo::new(text, ltr_base.then(Level::ltr));
     let rtl = info.paragraphs.first().is_some_and(|p| p.level.is_rtl());
     let mut runs: Vec<ShapedRun> = Vec::new();
     let mut boundaries = SmallVec::new();
@@ -607,7 +608,7 @@ mod tests {
     #[test]
     fn hebrew_lines_break_in_reading_order() {
         let text = "אבג דהו זחט";
-        let (layout, boundaries, rtl) = wrap(&shaped(text), text, px(35.), None);
+        let (layout, boundaries, rtl) = wrap(&shaped(text), text, px(35.), None, false);
         assert!(rtl);
         assert_eq!(visual_lines(text, &layout, &boundaries), vec![" גבא", " והד", "טחז"]);
     }
@@ -615,7 +616,7 @@ mod tests {
     #[test]
     fn mixed_line_keeps_latin_left_to_right() {
         let text = "שלום abc def עולם";
-        let (layout, boundaries, rtl) = wrap(&shaped(text), text, px(95.), None);
+        let (layout, boundaries, rtl) = wrap(&shaped(text), text, px(95.), None, false);
         assert!(rtl);
         // Logical lines: "שלום abc " and "def עולם"; each reordered.
         assert_eq!(visual_lines(text, &layout, &boundaries), vec![" abc םולש", "םלוע def"]);
@@ -627,7 +628,7 @@ mod tests {
         let text = "אבג דהו זחט";
         let mut layout = shaped(text);
         layout.runs[0].glyphs.sort_by_key(|g| g.index);
-        let (layout, boundaries, _) = wrap(&layout, text, px(35.), None);
+        let (layout, boundaries, _) = wrap(&layout, text, px(35.), None, false);
         assert_eq!(visual_lines(text, &layout, &boundaries), vec![" גבא", " והד", "טחז"]);
     }
 
@@ -635,7 +636,7 @@ mod tests {
     fn a_mark_stays_with_its_letter() {
         // «تمّت»: the shadda (ّ) belongs to the mim before it.
         let text = "تمّت عمل";
-        let (layout, boundaries, _) = wrap(&shaped(text), text, px(55.), None);
+        let (layout, boundaries, _) = wrap(&shaped(text), text, px(55.), None, false);
         let lines = visual_lines(text, &layout, &boundaries);
         assert_eq!(lines[0], " تّمت");
         // Both of the cluster's glyphs carry its start, the mim's index.
@@ -646,7 +647,7 @@ mod tests {
     #[test]
     fn caret_and_hit_testing_follow_right_alignment() {
         let text = "אבג דהו";
-        let (layout, wrap_boundaries, rtl) = wrap(&shaped(text), text, px(100.), None);
+        let (layout, wrap_boundaries, rtl) = wrap(&shaped(text), text, px(100.), None, false);
         let wrapped = WrappedLineLayout {
             unwrapped_layout: std::sync::Arc::new(layout),
             wrap_boundaries,
@@ -665,5 +666,18 @@ mod tests {
         assert_eq!(index_for_position(&wrapped, point(px(92.), px(5.)), h, true), Ok(2));
         // Left of the text: its end.
         assert_eq!(index_for_position(&wrapped, point(px(5.), px(5.)), h, true), Err(text.len()));
+    }
+
+    #[test]
+    fn code_keeps_a_left_to_right_base() {
+        // A comment in Hebrew after the indentation and `#`: the line reads
+        // from the left, the indentation first, as in any code editor.
+        let text = "    # שלום";
+        let (layout, _, rtl) = wrap(&shaped(text), text, px(1000.), None, true);
+        assert!(!rtl);
+        let indices: Vec<usize> = layout.runs.iter().flat_map(|r| r.glyphs.iter().map(|g| g.index)).collect();
+        assert_eq!(&indices[..6], &[0, 1, 2, 3, 4, 5]);
+        let (_, _, rtl) = wrap(&shaped(text), text, px(1000.), None, false);
+        assert!(rtl);
     }
 }

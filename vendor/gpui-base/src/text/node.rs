@@ -2753,6 +2753,10 @@ impl CodeBlock {
             .font_family(cx.theme().tokens.typography.mono)
             .text_size(cx.theme().tokens.typography.mono_md.size)
             .line_height(relative(1.6))
+            // Washi: code keeps a left-to-right base direction, so a comment
+            // in Arabic or Hebrew keeps its indentation on the left.
+            .text_ltr_base()
+            .text_left()
             .relative()
             .refine_style(&style.code_block())
             .child(

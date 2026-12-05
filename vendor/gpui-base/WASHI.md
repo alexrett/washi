@@ -18,3 +18,6 @@ interface and an English note doesn't in a Hebrew one.
 
 The editor (`crates/editor`, `task_checkbox_at`) takes a click on either
 side of a task's first line as a click on its checkbox.
+
+- Code blocks: `text_ltr_base` and left alignment, so a line of code that
+  is mostly Arabic or Hebrew (a comment) still reads from the left.
