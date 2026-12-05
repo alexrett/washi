@@ -1,0 +1,439 @@
+# Builds every Washi app, each on its own system (no cross compiling for the
+# desktop): macOS, Windows and Linux are tested, started and packed; the
+# iPhone/iPad app is built and signed; the Android app is built.
+#
+# A pushed v* tag (see docs/release.md) releases what it can by itself:
+# - the desktop packages go to the tag's GitHub release;
+# - the iPhone/iPad build goes to TestFlight;
+# - the Android bundle goes to Play's internal testing track, or, until the
+#   repository has a Play service account, to the GitHub release.
+# The tag must be v<version> or v<version>-<suffix>, with <version> the
+# one in Cargo.toml's [workspace.package]; otherwise nothing is built.
+name: Build
+
+on:
+  push:
+    branches: [main, windows-build, 'claude/release-ci-*']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  # A release run is never cut short by a second push of the same tag.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: 1.100.1
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # The crates the desktop app is made of (not the mobile ones).
+  TEST_CRATES: -p washi -p note-core -p editor -p note-l10n -p note-render -p note-export -p washi-ai -p washi-git -p washi-shared
+
+jobs:
+  # Cargo.toml's [workspace.package] version is the only version: the apps
+  # take theirs from it. A tag that names another version stops the run
+  # here, before anything is built or shipped.
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          [ -n "$VERSION" ] || { echo "::error::no version in Cargo.toml's [workspace.package]"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Cargo.toml: $VERSION"
+          case $GITHUB_REF in
+            refs/tags/v*)
+              TAG=${GITHUB_REF#refs/tags/v}
+              if [ "${TAG%%-*}" != "$VERSION" ]; then
+                echo "::error::tag v$TAG does not match Cargo.toml's version $VERSION: bump [workspace.package] version or tag v$VERSION"
+                exit 1
+              fi
+              ;;
+          esac
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 22.04: glibc 2.35, so the binary runs on Ubuntu 22.04, Debian 12,
+          # Fedora 36 and anything newer.
+          - { runner: ubuntu-22.04, arch: x86_64, target: x86_64-unknown-linux-gnu }
+          - { runner: ubuntu-22.04-arm, arch: aarch64, target: aarch64-unknown-linux-gnu }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            pkg-config cmake libxkbcommon-dev libxkbcommon-x11-dev libfontconfig-dev \
+            libfreetype-dev libwayland-dev libvulkan-dev libx11-xcb-dev libxcb1-dev \
+            xvfb xdotool dbus-x11 imagemagick libgl1-mesa-dri libegl1 fonts-noto-core
+      - name: Rust ${{ env.RUST_TOOLCHAIN }}
+        run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }} -p washi
+      - name: Test
+        run: cargo test --release --locked --target ${{ matrix.target }} $TEST_CRATES
+      - name: Start the app
+        run: |
+          BIN=target/${{ matrix.target }}/release/washi
+          echo "needs $(objdump -T $BIN | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
+          xvfb-run -a -s '-screen 0 1280x860x24' dbus-run-session -- \
+            packaging/linux/smoke.sh "$PWD/$BIN" "$PWD/README.md" "$PWD/linux-${{ matrix.arch }}.png"
+      - name: Pack
+        id: pack
+        run: |
+          NAME=Washi-$(.github/version.sh)-linux-${{ matrix.arch }}
+          packaging/linux/package.sh target/${{ matrix.target }}/release/washi "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.name }}.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-linux-${{ matrix.arch }}
+          path: linux-${{ matrix.arch }}*.png
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows x64
+    needs: version
+    runs-on: windows-2022
+    env:
+      TARGET: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust ${{ env.RUST_TOOLCHAIN }}
+        run: rustup toolchain install $env:RUST_TOOLCHAIN --profile minimal; rustup default $env:RUST_TOOLCHAIN
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: x86_64-pc-windows-msvc
+      # --target keeps .cargo/config.toml's static C runtime off build
+      # scripts and proc macros. The shaders are compiled by the Windows
+      # SDK's fxc.exe, which the runner has.
+      - name: Build
+        run: cargo build --release --locked --target $env:TARGET -p washi
+      - name: Test
+        shell: bash
+        run: cargo test --release --locked --target $TARGET $TEST_CRATES
+      - name: Start the app
+        run: packaging/windows/smoke.ps1 -Exe "$PWD\target\$env:TARGET\release\washi.exe" -File "$PWD\README.md" -Shot "$PWD\windows-x64.png"
+      - name: Pack
+        id: pack
+        shell: bash
+        run: |
+          NAME=Washi-$(.github/version.sh)-windows-x64
+          mkdir "$NAME"
+          cp target/$TARGET/release/washi.exe packaging/windows/README.txt LICENSE "$NAME/"
+          7z a -tzip "$NAME.zip" "$NAME" > /dev/null
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.name }}.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-windows-x64
+          path: windows-x64.png
+          if-no-files-found: ignore
+
+  macos:
+    name: macOS
+    needs: version
+    runs-on: macos-15
+    env:
+      # Signed with the Developer ID and notarized only for a v* tag, and
+      # only when the repository has the certificate in its secrets;
+      # otherwise signed ad hoc, for checking only.
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MACOS_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust ${{ env.RUST_TOOLCHAIN }}
+        run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
+      - uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: cargo test --release --locked $TEST_CRATES
+      - name: Signing keychain
+        if: env.SIGN == 'true'
+        env:
+          CERT: ${{ secrets.MACOS_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.WB_NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.WB_NOTARY_ISSUER_ID }}
+        run: |
+          KC=$RUNNER_TEMP/signing.keychain-db
+          KCPASS=$(uuidgen)
+          security create-keychain -p "$KCPASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPASS" "$KC"
+          printf %s "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPASS" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          # The notary key in the files scripts/bundle.sh reads.
+          PKG=$RUNNER_TEMP/notary
+          mkdir -p "$PKG"
+          printf %s "$NOTARY_KEY" > "$PKG/MACOS_NOTARY_KEY.txt"
+          printf %s "$NOTARY_KEY_ID" > "$PKG/WB_NOTARY_KEY_ID.txt"
+          printf %s "$NOTARY_ISSUER_ID" > "$PKG/WB_NOTARY_ISSUER_ID.txt"
+          echo "WASHI_SIGNING_PACKAGE=$PKG" >> "$GITHUB_ENV"
+      - name: Bundle
+        run: scripts/bundle.sh
+      # The site links to releases/latest/download/Washi.dmg, so the file
+      # keeps that name; an unsigned build's artifact is marked as such
+      # and never goes to a release.
+      - name: Pack
+        id: pack
+        run: |
+          NAME=Washi-$(.github/version.sh)-macos
+          [ "$SIGN" = true ] || NAME=unsigned-$NAME
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: dist/Washi.dmg
+          if-no-files-found: error
+
+  # The iPhone/iPad app, signed for the App Store with the Apple
+  # Distribution certificate and the "Washi App Store" profile (secrets
+  # from scripts/github-ios-secrets.sh). A v* tag uploads it to TestFlight
+  # with the App Store Connect API key the macOS job notarizes with. Without
+  # the secrets (a fork's pull request) it is only compiled.
+  ios:
+    name: iPhone and iPad
+    needs: version
+    # Xcode 26: App Store Connect takes only builds made with the iOS 26 SDK.
+    runs-on: macos-26
+    env:
+      SIGN: ${{ secrets.IOS_DIST_P12 != '' && github.event_name != 'pull_request' }}
+      UPLOAD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.IOS_DIST_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install $RUST_TOOLCHAIN --profile minimal --target aarch64-apple-ios
+          rustup default $RUST_TOOLCHAIN
+          xcodebuild -version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: aarch64-apple-ios
+          workspaces: '. -> target/ios'
+      - name: Build (unsigned)
+        if: env.SIGN != 'true'
+        env:
+          CARGO_TARGET_DIR: target/ios
+          IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+        run: cargo build --release --locked -p washi-mobile --target aarch64-apple-ios
+      - name: Signing keychain
+        if: env.SIGN == 'true'
+        env:
+          CERT: ${{ secrets.IOS_DIST_P12 }}
+          CERT_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE }}
+          ASC_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          ASC_KEY_ID: ${{ secrets.WB_NOTARY_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.WB_NOTARY_ISSUER_ID }}
+        run: |
+          KC=$RUNNER_TEMP/ios-signing.keychain-db
+          uuidgen > "$RUNNER_TEMP/kcpass"
+          security create-keychain -p "$(cat "$RUNNER_TEMP/kcpass")" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$(cat "$RUNNER_TEMP/kcpass")" "$KC"
+          printf %s "$CERT" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$KC" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/dist.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$(cat "$RUNNER_TEMP/kcpass")" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          printf %s "$PROFILE" | base64 --decode > "$RUNNER_TEMP/Washi_AppStore.mobileprovision"
+          printf %s "$ASC_KEY" | base64 --decode > "$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          {
+            echo "WASHI_IOS_IDENTITY=Apple Distribution: Alex Malikov (525W3628D2)"
+            echo "WASHI_IOS_PROFILE=$RUNNER_TEMP/Washi_AppStore.mobileprovision"
+            echo "WASHI_IOS_KEYCHAIN=$KC"
+            echo "WASHI_IOS_KEYCHAIN_PASSWORD_FILE=$RUNNER_TEMP/kcpass"
+            echo "ASC_KEY_ID=$ASC_KEY_ID"
+            echo "ASC_ISSUER_ID=$ASC_ISSUER_ID"
+            echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          } >> "$GITHUB_ENV"
+      # The build number is the UTC time, as for builds made on the Mac, so
+      # every upload is newer than the one before.
+      - name: Build and sign
+        if: env.SIGN == 'true' && env.UPLOAD != 'true'
+        run: WASHI_BUILD=$(date -u +%Y%m%d%H%M) scripts/ios-device.sh
+      - name: Build, sign and upload to TestFlight
+        if: env.UPLOAD == 'true'
+        run: WASHI_BUILD=$(date -u +%Y%m%d%H%M) scripts/ios-device.sh --upload
+      - uses: actions/upload-artifact@v4
+        if: env.SIGN == 'true'
+        with:
+          name: ios-Washi-${{ needs.version.outputs.version }}
+          path: target/ios/Washi.ipa
+          retention-days: 14
+          if-no-files-found: error
+      - name: Clean up
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/ios-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP"/AuthKey_*.p8 "$RUNNER_TEMP/kcpass" "$RUNNER_TEMP/Washi_AppStore.mobileprovision"
+
+  # The Android app: an App Bundle for Play and an APK to install by hand.
+  # Signed with the upload key when the repository has it (secrets
+  # ANDROID_KEYSTORE and its passwords), otherwise with the debug key.
+  # A v* tag sends the bundle to Play's internal testing track when the
+  # repository has a Play service account (PLAY_SERVICE_ACCOUNT_JSON);
+  # without one, the release job attaches the bundle and the APK to the
+  # GitHub release instead.
+  android:
+    name: Android
+    needs: version
+    runs-on: ubuntu-24.04
+    env:
+      SIGN: ${{ secrets.ANDROID_KEYSTORE != '' && github.event_name != 'pull_request' }}
+      PLAY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.ANDROID_KEYSTORE != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    outputs:
+      play: ${{ env.PLAY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install $RUST_TOOLCHAIN --profile minimal --target aarch64-linux-android
+          rustup default $RUST_TOOLCHAIN
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: aarch64-linux-android
+          workspaces: '. -> target/android'
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - name: Upload key
+        if: env.SIGN == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf %s "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "WASHI_ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks"
+            echo "WASHI_ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "WASHI_ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "WASHI_ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      # versionCode: minutes since 1970, so each build is newer than the
+      # last and stays far below Play's limit (2100000000) for millennia.
+      - name: Build
+        id: build
+        run: |
+          export ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME
+          export WASHI_VERSION_CODE=$(( $(date -u +%s) / 60 ))
+          export GRADLE=gradle
+          scripts/android.sh --release
+          NAME=Washi-$(.github/version.sh)-android
+          [ "$SIGN" = true ] || NAME=unsigned-$NAME
+          mkdir -p out
+          cp target/android/Washi.aab "out/$NAME.aab"
+          cp target/android/Washi.apk "out/$NAME.apk"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "versionCode $WASHI_VERSION_CODE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.build.outputs.name }}
+          path: out/*
+          if-no-files-found: error
+      - name: Upload to Play (internal testing)
+        if: env.PLAY == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.malikov.washi
+          releaseFiles: out/${{ steps.build.outputs.name }}.aab
+          track: internal
+          # "draft" until the app's first release has been through review
+          # in Play Console (Play takes only drafts for such an app); then
+          # set the repository variable PLAY_RELEASE_STATUS to "completed".
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  # Mac App Store: a place for the upload lane. It needs its own signing
+  # (Apple Distribution + Mac Installer Distribution certificates, a Mac App
+  # Store profile, a sandboxed build) and a script that makes the .pkg;
+  # until those exist this job is skipped. When they do: add the secrets,
+  # build with that script here, and upload with
+  #   xcrun altool --upload-app --type macos --file Washi.pkg --apiKey ... --apiIssuer ...
+  mas:
+    name: Mac App Store
+    needs: version
+    if: startsWith(github.ref, 'refs/tags/v') && vars.MAS_ENABLED == 'true'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Not ready yet
+        run: |
+          echo "::error::the Mac App Store lane is not written yet; unset the MAS_ENABLED variable"
+          exit 1
+
+  # The desktop packages, and the Android APK, go to the tag's GitHub
+  # release; the Android bundle too while Play does not take it (no
+  # service account yet). Unsigned builds never go to a release.
+  release:
+    name: Attach to the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, macos, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Washi-*
+          merge-multiple: true
+      - name: Leave the bundle to Play
+        if: needs.android.outputs.play == 'true'
+        run: rm -f Washi-*.aab
+      # The release may already exist (made by hand, with notes); then the
+      # packages are only added to it, replacing ones of the same name.
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l Washi*
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            flags=--draft
+            case $TAG in *-*) flags="$flags --prerelease" ;; esac
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" $flags --title "Washi ${TAG#v}" --notes "Washi $TAG for macOS, Windows, Linux and Android. iPhone and iPad: TestFlight / App Store."
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber Washi*

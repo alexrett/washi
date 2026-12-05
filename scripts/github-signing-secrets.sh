@@ -1,6 +1,6 @@
 #!/bin/sh
 # Hand the macOS signing and notarization keys to GitHub Actions as the
-# repository's secrets (see .github/workflows/desktop.yml, job macos):
+# repository's secrets (see .github/workflows/build.yml, job macos):
 #
 #   scripts/github-signing-secrets.sh <folder>
 #
