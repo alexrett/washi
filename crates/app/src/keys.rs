@@ -315,11 +315,14 @@ pub fn menus(cx: &App) -> Vec<Menu> {
                 action("menu.file.export_odt", Box::new(ExportOdt)),
                 action("menu.file.export_rtf", Box::new(ExportRtf)),
             ])),
-            action("menu.file.share", Box::new(Share)),
+        ]
+        .into_iter()
+        .chain(crate::share::AVAILABLE.then(|| action("menu.file.share", Box::new(Share))))
+        .chain([
             action("menu.file.print", Box::new(Print)),
             MenuItem::separator(),
             action("menu.file.close_tab", Box::new(CloseTab)),
-        ]),
+        ])),
         Menu::new(t("menu.edit")).items([
             os_item("menu.edit.undo", Box::new(Undo), OsAction::Undo),
             os_item("menu.edit.redo", Box::new(Redo), OsAction::Redo),

@@ -1,7 +1,8 @@
 //! Pandoc for the EPUB, LaTeX, OpenDocument and RTF exports, set up from
-//! inside the app: the official macOS build from Pandoc's GitHub releases
-//! is downloaded and unpacked into Washi's data folder. No Homebrew, no
-//! password; Settings and the export ask before downloading.
+//! inside the app: the official build for this system from Pandoc's GitHub
+//! releases is downloaded and unpacked into Washi's data folder. No
+//! Homebrew, no installer, no password; Settings and the export ask before
+//! downloading.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -16,16 +17,58 @@ pub fn register() {
     note_export::pandoc::set_extra_dir(dir());
 }
 
-/// The `pandoc` binary inside an unpacked release (`pandoc-x.y/bin/pandoc`).
+/// The `pandoc` binary inside an unpacked release.
 pub fn installed_binary(dir: &Path) -> Option<PathBuf> {
-    std::fs::read_dir(dir)
-        .ok()?
-        .flatten()
-        .map(|e| e.path().join("bin/pandoc"))
-        .find(|p| p.is_file())
+    note_export::pandoc::binary_in(dir)
 }
 
-/// Download the latest release for this Mac and unpack it into [`dir`].
+/// The release file for this system: (name ending, archive name).
+fn asset_suffix() -> Option<(&'static str, &'static str)> {
+    let arm = cfg!(target_arch = "aarch64");
+    if cfg!(target_os = "macos") {
+        Some((if arm { "-arm64-macOS.zip" } else { "-x86_64-macOS.zip" }, "pandoc.zip"))
+    } else if cfg!(target_os = "linux") {
+        Some((if arm { "-linux-arm64.tar.gz" } else { "-linux-amd64.tar.gz" }, "pandoc.tar.gz"))
+    } else if cfg!(windows) && !arm {
+        Some(("-windows-x86_64.zip", "pandoc.zip"))
+    } else {
+        None
+    }
+}
+
+/// Unpack `archive` into `into`: `ditto` on macOS (it keeps the binary's
+/// permissions and signature), the system's `tar` elsewhere (Windows'
+/// own tar.exe reads zip files too).
+fn unpack(archive: &Path, into: &Path) -> Result<(), String> {
+    let mut command = if cfg!(target_os = "macos") {
+        let mut c = std::process::Command::new("/usr/bin/ditto");
+        c.args(["-x", "-k"]).arg(archive).arg(into);
+        c
+    } else {
+        let tar = if cfg!(windows) {
+            std::env::var_os("SystemRoot").map_or_else(|| "tar.exe".into(), |root| PathBuf::from(root).join("System32").join("tar.exe"))
+        } else {
+            PathBuf::from("tar")
+        };
+        let mut c = std::process::Command::new(tar);
+        c.arg("-xf").arg(archive).arg("-C").arg(into);
+        c
+    };
+    let status = quiet(&mut command).status().map_err(|e| e.to_string())?;
+    if status.success() { Ok(()) } else { Err(format!("could not unpack {}", archive.display())) }
+}
+
+/// No console window flashing up on Windows for a command-line program.
+fn quiet(command: &mut std::process::Command) -> &mut std::process::Command {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        command.creation_flags(0x0800_0000);
+    }
+    command
+}
+
+/// Download the latest release for this system and unpack it into [`dir`].
 /// Runs for a while (≈ 40 MB): call it off the main thread. `progress` gets
 /// the megabytes downloaded so far.
 pub fn install(progress: impl Fn(u64)) -> Result<PathBuf, String> {
@@ -43,22 +86,21 @@ pub fn install(progress: impl Fn(u64)) -> Result<PathBuf, String> {
         .read_to_string()
         .map_err(|e| e.to_string())?;
     let release: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-    let arch = if cfg!(target_arch = "aarch64") { "arm64" } else { "x86_64" };
-    let suffix = format!("-{arch}-macOS.zip");
+    let (suffix, archive_name) = asset_suffix().ok_or("Pandoc has no build for this system")?;
     let url = release["assets"]
         .as_array()
         .into_iter()
         .flatten()
-        .find(|a| a["name"].as_str().is_some_and(|n| n.ends_with(&suffix)))
+        .find(|a| a["name"].as_str().is_some_and(|n| n.ends_with(suffix)))
         .and_then(|a| a["browser_download_url"].as_str())
-        .ok_or_else(|| format!("no Pandoc build for this Mac ({arch})"))?
+        .ok_or_else(|| format!("no Pandoc build for this system ({suffix})"))?
         .to_string();
 
     let target = dir();
     let staging = target.with_extension("download");
     let _ = std::fs::remove_dir_all(&staging);
     std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
-    let zip = staging.join("pandoc.zip");
+    let zip = staging.join(archive_name);
     let mut response = agent.get(&url).call().map_err(|e| e.to_string())?;
     let mut reader = response.body_mut().with_config().limit(400 << 20).reader();
     let mut file = std::fs::File::create(&zip).map_err(|e| e.to_string())?;
@@ -77,19 +119,10 @@ pub fn install(progress: impl Fn(u64)) -> Result<PathBuf, String> {
         }
     }
     drop(file);
-    // `ditto` keeps the binary's permissions and signature.
-    let status = std::process::Command::new("/usr/bin/ditto")
-        .args(["-x", "-k"])
-        .arg(&zip)
-        .arg(&staging)
-        .status()
-        .map_err(|e| e.to_string())?;
-    if !status.success() {
-        return Err(format!("could not unpack {url}"));
-    }
+    unpack(&zip, &staging)?;
     let _ = std::fs::remove_file(&zip);
     let binary = installed_binary(&staging).ok_or("the download has no pandoc binary")?;
-    let check = std::process::Command::new(&binary).arg("--version").output().map_err(|e| e.to_string())?;
+    let check = quiet(std::process::Command::new(&binary).arg("--version")).output().map_err(|e| e.to_string())?;
     if !check.status.success() {
         return Err(String::from_utf8_lossy(&check.stderr).trim().to_string());
     }
@@ -101,7 +134,7 @@ pub fn install(progress: impl Fn(u64)) -> Result<PathBuf, String> {
 /// `pandoc --version`'s first line, for Settings.
 pub fn version() -> Option<String> {
     let binary = note_export::pandoc::find()?;
-    let out = std::process::Command::new(binary).arg("--version").output().ok()?;
+    let out = quiet(std::process::Command::new(binary).arg("--version")).output().ok()?;
     String::from_utf8_lossy(&out.stdout).lines().next().map(str::to_string)
 }
 

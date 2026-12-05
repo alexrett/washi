@@ -67,12 +67,61 @@ static CATALOG_LIST: LazyLock<Vec<Catalog>> = LazyLock::new(|| {
                 code,
                 texts: texts
                     .into_iter()
-                    .map(|(k, v)| (k, &*Box::leak(v.into_boxed_str())))
+                    .map(|(k, v)| (k, &*Box::leak(native_keys(v).into_boxed_str())))
                     .collect(),
             }
         })
         .collect()
 });
+
+/// Texts name shortcuts the Mac way (⌘⇧O); elsewhere they read
+/// Ctrl+Shift+O.
+fn native_keys(text: String) -> String {
+    if cfg!(any(target_os = "macos", target_os = "ios")) || !text.contains(['⌘', '⌥', '⇧', '⌃']) {
+        return text;
+    }
+    pc_keys(&text)
+}
+
+fn pc_keys(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if !matches!(c, '⌘' | '⌥' | '⇧' | '⌃') {
+            out.push(c);
+            continue;
+        }
+        let (mut ctrl, mut alt, mut shift) = (false, false, false);
+        let mut m = Some(c);
+        while let Some(c) = m {
+            match c {
+                '⌘' | '⌃' => ctrl = true,
+                '⌥' => alt = true,
+                _ => shift = true,
+            }
+            m = chars.next_if(|c| matches!(c, '⌘' | '⌥' | '⇧' | '⌃'));
+        }
+        let mods: Vec<&str> =
+            [(ctrl, "Ctrl"), (alt, "Alt"), (shift, "Shift")].into_iter().filter(|(on, _)| *on).map(|(_, n)| n).collect();
+        out.push_str(&mods.join("+"));
+        // "⌘-click": the modifier is the whole shortcut.
+        let mut rest = chars.clone();
+        if rest.next() == Some('-') && rest.next().is_some_and(char::is_alphabetic) {
+            chars.next();
+            out.push('+');
+            continue;
+        }
+        match chars.peek() {
+            Some('↩') => {
+                chars.next();
+                out.push_str("+Enter");
+            }
+            Some(c) if !c.is_whitespace() => out.push('+'),
+            _ => {}
+        }
+    }
+    out
+}
 
 const NONE: usize = usize::MAX;
 static CURRENT: AtomicUsize = AtomicUsize::new(NONE);
@@ -151,7 +200,11 @@ pub fn system_languages() -> Vec<String> {
         let list: CFArray<CFString> = unsafe { CFArray::wrap_under_create_rule(list) };
         list.iter().map(|s| s.to_string()).collect()
     }
-    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    #[cfg(windows)]
+    {
+        windows_languages()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios", windows)))]
     {
         // `LANGUAGE` lists them in order (GNU gettext; Washi's Android
         // Activity sets it from the system's), `LANG` has one.
@@ -164,6 +217,33 @@ pub fn system_languages() -> Vec<String> {
             );
         }
         languages
+    }
+}
+
+/// Windows' display languages, most preferred first (`ru-RU`, …).
+#[cfg(windows)]
+fn windows_languages() -> Vec<String> {
+    const MUI_LANGUAGE_NAME: u32 = 0x8;
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetUserPreferredUILanguages(flags: u32, count: *mut u32, buffer: *mut u16, len: *mut u32) -> i32;
+    }
+    let (mut count, mut len) = (0u32, 0u32);
+    // SAFETY: the first call only reports the buffer length; the second
+    // fills a buffer of that length with NUL-separated names.
+    unsafe {
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, std::ptr::null_mut(), &mut len) == 0 {
+            return Vec::new();
+        }
+        let mut buffer = vec![0u16; len as usize];
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, buffer.as_mut_ptr(), &mut len) == 0 {
+            return Vec::new();
+        }
+        buffer
+            .split(|&u| u == 0)
+            .filter(|name| !name.is_empty())
+            .map(String::from_utf16_lossy)
+            .collect()
     }
 }
 
@@ -295,6 +375,17 @@ mod tests {
         assert_eq!(best_match(&["nb-NO"]), "nb");
         assert_eq!(best_match(&["kk-KZ", "es-419"]), "es");
         assert_eq!(best_match(&["xx"]), "en");
+    }
+
+    #[test]
+    fn mac_shortcuts_read_as_pc_ones() {
+        assert_eq!(pc_keys("Open Folder… (⌘⇧O)"), "Open Folder… (Ctrl+Shift+O)");
+        assert_eq!(pc_keys("Zoom with ⌘+ / ⌘− / ⌘0."), "Zoom with Ctrl++ / Ctrl+− / Ctrl+0.");
+        assert_eq!(pc_keys("⌘-click to open: {url}"), "Ctrl+click to open: {url}");
+        assert_eq!(pc_keys("⌘↩ applies, Esc closes"), "Ctrl+Enter applies, Esc closes");
+        assert_eq!(pc_keys("Done. ⌘Z undoes it."), "Done. Ctrl+Z undoes it.");
+        assert_eq!(pc_keys("(⌘/ leaves the source)"), "(Ctrl+/ leaves the source)");
+        assert_eq!(pc_keys("⌥⌘F"), "Ctrl+Alt+F");
     }
 
     #[test]

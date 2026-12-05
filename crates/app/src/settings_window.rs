@@ -617,18 +617,45 @@ impl Render for SettingsWindow {
         groups.push(SettingGroup::new().title(t("settings.group.files")).items(files));
 
         let shortcuts = self.shortcuts_page(cx);
+        // Where the system draws no title bar: a strip to move the window
+        // by, with its buttons.
+        let frame = crate::decorations::window_buttons(window, cx, |window, _| window.remove_window()).map(|buttons| {
+            div()
+                .flex()
+                .flex_row()
+                .flex_none()
+                .items_center()
+                .h(px(36.))
+                .px(px(8.))
+                .child(
+                    div()
+                        .id("settings-drag")
+                        .flex_1()
+                        .h_full()
+                        .on_mouse_down(MouseButton::Left, |_, window, _| window.start_window_move())
+                        .on_mouse_down(MouseButton::Right, |event, window, _| window.show_window_menu(event.position)),
+                )
+                .child(buttons)
+        });
         div()
             .size_full()
+            .flex()
+            .flex_col()
+            .relative()
             .track_focus(&self.focus)
             .capture_key_down(cx.listener(Self::on_key))
+            .children(frame)
             .child(
-                Settings::new("settings")
-                    .page(
-                        SettingPage::new(t("settings.page.general"))
-                            .default_open(true)
-                            .groups(groups),
-                    )
-                    .page(shortcuts),
+                div().flex_1().min_h_0().child(
+                    Settings::new("settings")
+                        .page(
+                            SettingPage::new(t("settings.page.general"))
+                                .default_open(true)
+                                .groups(groups),
+                        )
+                        .page(shortcuts),
+                ),
             )
+            .children(crate::decorations::resize_edges(window))
     }
 }

@@ -3,6 +3,9 @@
 //! `cargo run -p xtask -- icon` renders `assets/icon.svg` at every size macOS
 //! wants and packs them into `assets/AppIcon.icns` (with `iconutil`).
 //!
+//! `cargo run -p xtask -- ico` packs the same picture at the sizes Windows
+//! wants into `assets/icon.ico`, which `washi.exe` carries.
+//!
 //! `cargo run -p xtask -- lproj <Resources dir>` writes a `<lang>.lproj`
 //! per UI language, so macOS lists the app's languages, localizes its own
 //! menu items in them and names our document types in Finder.
@@ -17,12 +20,13 @@ fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     match task.as_str() {
         "icon" => icon(&root),
+        "ico" => ico(&root),
         "lproj" => {
             let resources = std::env::args().nth(2).expect("usage: xtask lproj <Resources dir>");
             lproj(&root, Path::new(&resources));
         }
         _ => {
-            eprintln!("usage: cargo run -p xtask -- icon | lproj <Resources dir>");
+            eprintln!("usage: cargo run -p xtask -- icon | ico | lproj <Resources dir>");
             std::process::exit(2);
         }
     }
@@ -83,6 +87,39 @@ fn icon(root: &Path) {
     assert!(status.success(), "iconutil failed");
     let _ = std::fs::remove_dir_all(&iconset);
     println!("assets/AppIcon.icns");
+}
+
+/// A Windows icon: PNG images (Vista and later read those) from 16 to 256 px.
+fn ico(root: &Path) {
+    let svg = std::fs::read(root.join("assets/icon.svg")).expect("assets/icon.svg");
+    let tree = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("valid SVG");
+    let sizes = [16u32, 20, 24, 32, 40, 48, 64, 128, 256];
+    let images: Vec<Vec<u8>> = sizes.iter().map(|&px| pixmap(&tree, px).encode_png().expect("png")).collect();
+    let mut out = Vec::new();
+    out.extend_from_slice(&[0, 0, 1, 0]);
+    out.extend_from_slice(&(sizes.len() as u16).to_le_bytes());
+    let mut offset = 6 + 16 * sizes.len() as u32;
+    for (&px, png) in sizes.iter().zip(&images) {
+        let side = if px >= 256 { 0 } else { px as u8 };
+        out.extend_from_slice(&[side, side, 0, 0]);
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&32u16.to_le_bytes());
+        out.extend_from_slice(&(png.len() as u32).to_le_bytes());
+        out.extend_from_slice(&offset.to_le_bytes());
+        offset += png.len() as u32;
+    }
+    for png in &images {
+        out.extend_from_slice(png);
+    }
+    std::fs::write(root.join("assets/icon.ico"), out).expect("write assets/icon.ico");
+    println!("assets/icon.ico");
+}
+
+fn pixmap(tree: &usvg::Tree, px: u32) -> tiny_skia::Pixmap {
+    let mut pixmap = tiny_skia::Pixmap::new(px, px).unwrap();
+    let scale = px as f32 / tree.size().width();
+    resvg::render(tree, tiny_skia::Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    pixmap
 }
 
 fn render(tree: &usvg::Tree, px: u32, file: &Path) {

@@ -1,12 +1,13 @@
 //! File → Print: the document laid out as for PDF export, handed to the
 //! system print panel (a sheet on the window), so printers, page ranges,
-//! "Save as PDF" and the preview are all macOS's own.
+//! "Save as PDF" and the preview are all macOS's own. Elsewhere the PDF
+//! opens in the system's viewer, which prints it.
 
 use gpui_kit::*;
 
 /// Show the print panel for `pdf` (a whole PDF file) as a sheet on `window`.
 #[cfg(target_os = "macos")]
-pub fn print_pdf(pdf: &[u8], title: &str, window: &Window) -> Result<(), String> {
+pub fn print_pdf(pdf: &[u8], title: &str, window: &Window, _: &App) -> Result<(), String> {
     use objc2::{AnyThread, MainThreadMarker};
     use objc2_app_kit::{NSPrintInfo, NSView};
     use objc2_foundation::{NSData, NSString};
@@ -38,6 +39,12 @@ pub fn print_pdf(pdf: &[u8], title: &str, window: &Window) -> Result<(), String>
 }
 
 #[cfg(not(target_os = "macos"))]
-pub fn print_pdf(_: &[u8], _: &str, _: &Window) -> Result<(), String> {
-    Err("printing needs macOS".into())
+pub fn print_pdf(pdf: &[u8], title: &str, _: &Window, cx: &App) -> Result<(), String> {
+    let dir = std::env::temp_dir().join("washi-print");
+    let name: String = title.chars().map(|c| if "\\/:*?\"<>|".contains(c) || c.is_control() { '_' } else { c }).collect();
+    let name = if name.trim().is_empty() { "Washi".to_string() } else { name };
+    let file = dir.join(format!("{name}.pdf"));
+    std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&file, pdf)).map_err(|e| e.to_string())?;
+    cx.open_with_system(&file);
+    Ok(())
 }

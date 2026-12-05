@@ -8,6 +8,7 @@ extern crate gpui_kit as gpui;
 
 mod appearance;
 mod assistant;
+mod decorations;
 mod default_app;
 mod document;
 mod filetree;

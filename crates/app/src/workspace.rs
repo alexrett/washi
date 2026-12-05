@@ -1698,7 +1698,7 @@ impl Workspace {
                 .background_spawn(async move { note_export::to_pdf(&markdown, &options) })
                 .await;
             let _ = this.update_in(cx, |this, window, cx| {
-                let result = pdf.and_then(|pdf| crate::print::print_pdf(&pdf, &title, window));
+                let result = pdf.and_then(|pdf| crate::print::print_pdf(&pdf, &title, window, cx));
                 this.status = match result {
                     Ok(()) => SharedString::default(),
                     Err(e) => tf("status.print_failed", &[("error", &e)]).into(),
@@ -2054,6 +2054,12 @@ impl Workspace {
                     window.titlebar_double_click();
                 }
             })
+            // Where Washi draws the frame, the title bar's menu is ours to open.
+            .on_mouse_down(MouseButton::Right, |event, window, _| {
+                if crate::decorations::client_decorated(window) {
+                    window.show_window_menu(event.position);
+                }
+            })
     }
 
     /// The window's top bar: traffic lights, sidebar toggle, tabs, and the
@@ -2197,11 +2203,13 @@ impl Workspace {
                             .tooltip(tip(t("menu.view.present"), Some(Box::new(Present))))
                             .on_click(cx.listener(|this, _, window, cx| this.on_present(&Present, window, cx))),
                     )
-                    .child(
-                        icon_button("share", IconName::Share, false, &theme)
-                            .tooltip(tip(t("menu.file.share"), Some(Box::new(Share))))
-                            .on_click(cx.listener(|this, _, window, cx| this.on_share(&Share, window, cx))),
-                    )
+                    .when(crate::share::AVAILABLE, |d| {
+                        d.child(
+                            icon_button("share", IconName::Share, false, &theme)
+                                .tooltip(tip(t("menu.file.share"), Some(Box::new(Share))))
+                                .on_click(cx.listener(|this, _, window, cx| this.on_share(&Share, window, cx))),
+                        )
+                    })
                     .child(
                         icon_button("toggle-source", IconName::Code, source, &theme)
                             .tooltip(tip(t("menu.view.source_mode"), Some(Box::new(ToggleSource))))
@@ -2229,7 +2237,15 @@ impl Workspace {
                             .tooltip(tip(t("menu.view.assistant"), Some(Box::new(ToggleAssistant))))
                             .on_click(cx.listener(|this, _, window, cx| this.on_toggle_assistant(&ToggleAssistant, window, cx))),
                     ),
-            );
+            )
+            .children({
+                // Closing the window is quitting, as when the system closes it.
+                let this = cx.entity().downgrade();
+                crate::decorations::window_buttons(window, cx, move |_, cx| {
+                    let _ = this.update(cx, |this, cx| this.flush_blocking(cx));
+                    cx.quit();
+                })
+            });
         div()
             .id("title-bar")
             .flex()
@@ -3145,5 +3161,7 @@ impl Render for Workspace {
                     .child(sheet)
                     .children(assistant),
             )
+            .relative()
+            .children(crate::decorations::resize_edges(window))
     }
 }

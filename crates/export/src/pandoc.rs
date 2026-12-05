@@ -12,29 +12,46 @@ pub const FORMATS: &[(&str, &str)] = &[("epub", "epub"), ("latex", "tex"), ("odt
 
 static EXTRA: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 
-/// A folder holding an unpacked Pandoc release (`pandoc-x.y/bin/pandoc`),
-/// looked in first: the copy the app downloads for itself.
+/// A folder holding an unpacked Pandoc release, looked in first: the copy
+/// the app downloads for itself.
 pub fn set_extra_dir(dir: PathBuf) {
     *EXTRA.lock().unwrap_or_else(|e| e.into_inner()) = Some(dir);
 }
 
+/// The program's file name.
+const EXE: &str = if cfg!(windows) { "pandoc.exe" } else { "pandoc" };
+
+/// The program inside a folder of unpacked releases: `pandoc-x.y/bin/pandoc`
+/// (macOS, Linux) or `pandoc-x.y/pandoc.exe` (Windows).
+pub fn binary_in(dir: &std::path::Path) -> Option<PathBuf> {
+    std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .flat_map(|e| [e.path().join("bin").join(EXE), e.path().join(EXE)])
+        .find(|p| p.is_file())
+}
+
 /// The `pandoc` program: the app's own copy, then `PATH`, then where
-/// Homebrew and the installer put it (an app started from the Dock doesn't
-/// get the shell's `PATH`).
+/// Homebrew and the installers put it (an app started from the Dock or the
+/// Start menu doesn't get the shell's `PATH`).
 pub fn find() -> Option<PathBuf> {
-    let own = EXTRA.lock().unwrap_or_else(|e| e.into_inner()).clone().and_then(|dir| {
-        std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path().join("bin/pandoc")).find(|p| p.is_file())
-    });
+    let own = EXTRA.lock().unwrap_or_else(|e| e.into_inner()).clone().and_then(|dir| binary_in(&dir));
     if own.is_some() {
         return own;
     }
     let from_path = std::env::var_os("PATH")
-        .map(|p| std::env::split_paths(&p).map(|d| d.join("pandoc")).collect::<Vec<_>>())
+        .map(|p| std::env::split_paths(&p).map(|d| d.join(EXE)).collect::<Vec<_>>())
         .unwrap_or_default();
-    from_path
-        .into_iter()
-        .chain(["/opt/homebrew/bin/pandoc", "/usr/local/bin/pandoc", "/opt/local/bin/pandoc"].map(PathBuf::from))
-        .find(|p| p.is_file())
+    let usual: Vec<PathBuf> = if cfg!(windows) {
+        ["LOCALAPPDATA", "ProgramFiles"]
+            .iter()
+            .filter_map(std::env::var_os)
+            .map(|d| PathBuf::from(d).join("Pandoc").join(EXE))
+            .collect()
+    } else {
+        ["/opt/homebrew/bin/pandoc", "/usr/local/bin/pandoc", "/opt/local/bin/pandoc"].map(PathBuf::from).to_vec()
+    };
+    from_path.into_iter().chain(usual).find(|p| p.is_file())
 }
 
 /// `markdown` in Pandoc format `to` (one of [`FORMATS`]).
@@ -51,6 +68,12 @@ pub fn convert(markdown: &str, options: &Options, to: &str) -> Result<Vec<u8>, S
         .stderr(Stdio::piped());
     if let Some(dir) = &options.base_dir {
         command.arg("--resource-path").arg(dir).current_dir(dir);
+    }
+    #[cfg(windows)]
+    {
+        // No console window flashing up.
+        use std::os::windows::process::CommandExt as _;
+        command.creation_flags(0x0800_0000);
     }
     let mut child = command.spawn().map_err(|e| e.to_string())?;
     child
