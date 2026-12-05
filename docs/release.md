@@ -23,13 +23,13 @@ One pushed tag builds every app and ships what can be shipped without a person: 
 | App | Built on | Goes to |
 |---|---|---|
 | macOS | macos-15 | Signed with the Developer ID, notarized, `Washi.dmg` on the GitHub release |
-| Windows x64 | windows-2022 | `Washi-<v>-windows-x64.zip` on the release |
-| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-<v>-linux-<arch>.tar.gz` on the release |
+| Windows x64 | windows-2022 | `Washi-windows-x64.zip` on the release |
+| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-linux-<arch>.tar.gz` on the release |
 | iPhone/iPad | macos-26 (Xcode 26) | Signed for the App Store, uploaded to **TestFlight**, then attached to the editable App Store version |
 | Android | ubuntu-24.04 | `.aab` to Play **internal testing**; the `.apk` on the release. Without a Play service account, both on the release |
 | Mac App Store | — | Not planned for now; the `mas` job is a skipped placeholder |
 
-The GitHub release is created as a **draft** (and also marked as a pre-release when the tag has a `-suffix`). If a release for the tag already exists, for example one made by hand with notes, the files are added to it, replacing any with the same name.
+Files on the release have no version in their names (`Washi.dmg`, `Washi-windows-x64.zip`, `Washi-linux-x86_64.tar.gz`, `Washi-android.apk`), so the site's `releases/latest/download/…` links always fetch the newest. The GitHub release is created as a **draft** (and also marked as a pre-release when the tag has a `-suffix`). If a release for the tag already exists, for example one made by hand with notes, the files are added to it, replacing any with the same name.
 
 **Build numbers** rise by themselves:
 - iOS `CFBundleVersion` is the UTC time, `YYYYMMDDHHMM`, the same scheme as builds made on the Mac;
