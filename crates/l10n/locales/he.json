@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "מילים עם שגיאות כתיב מסומנות בנקודות אדומות; הצב את הסמן במילה כדי לראות הצעות.",
   "mobile.version": "גרסה",
+  "mobile.privacy_policy": "מדיניות פרטיות",
+  "mobile.contact": "יצירת קשר עם המפתח",
   "mobile.git.repository": "מאגר",
   "mobile.git.url": "כתובת",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

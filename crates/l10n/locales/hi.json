@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "गलत वर्तनी वाले शब्दों पर लाल बिंदु दिखते हैं; सुझाव देखने के लिए शब्द में कर्सर रखें।",
   "mobile.version": "वर्शन",
+  "mobile.privacy_policy": "गोपनीयता नीति",
+  "mobile.contact": "डेवलपर से संपर्क करें",
   "mobile.git.repository": "रिपॉज़िटरी",
   "mobile.git.url": "पता",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "拼字錯誤的字詞會顯示紅點；將游標放在字詞中即可查看建議。",
   "mobile.version": "版本",
+  "mobile.privacy_policy": "隱私權政策",
+  "mobile.contact": "聯絡開發者",
   "mobile.git.repository": "儲存庫",
   "mobile.git.url": "位址",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Cuvintele greșite au puncte roșii; pune cursorul într-un cuvânt pentru sugestii.",
   "mobile.version": "Versiune",
+  "mobile.privacy_policy": "Politica de confidențialitate",
+  "mobile.contact": "Contactează dezvoltatorul",
   "mobile.git.repository": "Depozit",
   "mobile.git.url": "Adresă",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

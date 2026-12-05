@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Từ sai chính tả có chấm đỏ; đặt con trỏ vào từ để xem gợi ý.",
   "mobile.version": "Phiên bản",
+  "mobile.privacy_policy": "Chính sách quyền riêng tư",
+  "mobile.contact": "Liên hệ nhà phát triển",
   "mobile.git.repository": "Kho",
   "mobile.git.url": "Địa chỉ",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

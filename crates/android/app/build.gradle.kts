@@ -69,10 +69,13 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("upload")
-            // The Java side is a few classes that libwashi.so calls through
-            // JNI by name: nothing to shrink, and R8 would have to be told
-            // to keep them all.
-            isMinifyEnabled = false
+            // R8 shrinks AppCompat and the Kotlin library the Java side pulls
+            // in (Play's technical quality bar counts DEX size). The classes
+            // libwashi.so calls through JNI by name are kept in
+            // proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // The library comes with its symbol table (scripts/android.sh
             // --release); the bundle keeps it as native debug symbols for
             // Play's crash reports and ships the library stripped.

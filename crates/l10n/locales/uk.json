@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Слова з помилками позначено червоними крапками; поставте в слово курсор, щоб побачити варіанти.",
   "mobile.version": "Версія",
+  "mobile.privacy_policy": "Політика конфіденційності",
+  "mobile.contact": "Зв’язатися з розробником",
   "mobile.git.repository": "Репозиторій",
   "mobile.git.url": "Адреса",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

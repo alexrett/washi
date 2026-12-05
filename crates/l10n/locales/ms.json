@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Perkataan salah eja diberi titik merah; letakkan kursor pada perkataan itu untuk cadangan.",
   "mobile.version": "Versi",
+  "mobile.privacy_policy": "Dasar Privasi",
+  "mobile.contact": "Hubungi Pembangun",
   "mobile.git.repository": "Repositori",
   "mobile.git.url": "Alamat",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

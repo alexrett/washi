@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Pogrešno napisane riječi označene su crvenim točkama; postavite kursor u riječ za prijedloge.",
   "mobile.version": "Verzija",
+  "mobile.privacy_policy": "Pravila o privatnosti",
+  "mobile.contact": "Kontaktiraj razvojnog programera",
   "mobile.git.repository": "Repozitorij",
   "mobile.git.url": "Adresa",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

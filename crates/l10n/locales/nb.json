@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Ord med skrivefeil får røde prikker. Sett markøren i et ord for å få forslag.",
   "mobile.version": "Versjon",
+  "mobile.privacy_policy": "Personvernerklæring",
+  "mobile.contact": "Kontakt utvikleren",
   "mobile.git.repository": "Arkiv",
   "mobile.git.url": "Adresse",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

@@ -52,7 +52,9 @@
 			<string>Any</string>
 		</dict>
 	</dict>
-	<!-- Only standard HTTPS (git sync, web pictures): exempt from export filings. -->
+	<!-- Encryption only protects the user's own data in transit, with standard
+	     protocols: TLS (rustls, OpenSSL) and SSH (libssh2) for git sync and web
+	     pictures. Declared exempt; the user decided this on 2026-12-05. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIApplicationSceneManifest</key>

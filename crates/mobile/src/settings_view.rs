@@ -70,6 +70,11 @@ pub struct SettingsView {
 
 const QUOTES: [&str; 5] = ["auto", "curly", "guillemets", "low", "straight"];
 
+/// site/privacy.html, the same page the App Store and Google Play listings link to.
+const PRIVACY_POLICY_URL: &str = "https://alexrett.github.io/washi/privacy/";
+/// The public contact the store listings and the privacy policy give.
+const CONTACT_URL: &str = "mailto:alex@malikov.tech?subject=Washi";
+
 fn quotes_label(style: &str) -> String {
     match style {
         "auto" => t("settings.quotes.auto").to_string(),
@@ -367,7 +372,16 @@ impl SettingsView {
         let about = ui::section(
             None,
             None,
-            vec![ui::row("version", t("mobile.version"), Some(div().text_color(theme.muted_foreground).child(env!("CARGO_PKG_VERSION")).into_any_element())).into_any_element()],
+            vec![
+                ui::row("version", t("mobile.version"), Some(div().text_color(theme.muted_foreground).child(env!("CARGO_PKG_VERSION")).into_any_element())).into_any_element(),
+                // The App Store and Google Play both want the policy reachable inside the app.
+                ui::row("privacy", t("mobile.privacy_policy"), Some(ui::disclosure("", &theme)))
+                    .on_click(|_, _, cx| cx.open_url(PRIVACY_POLICY_URL))
+                    .into_any_element(),
+                ui::row("contact", t("mobile.contact"), Some(ui::disclosure("", &theme)))
+                    .on_click(|_, _, cx| cx.open_url(CONTACT_URL))
+                    .into_any_element(),
+            ],
             &theme,
         );
         vec![

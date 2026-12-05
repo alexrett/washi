@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "スペルの誤りには赤い点が付きます。単語にカーソルを置くと候補が表示されます。",
   "mobile.version": "バージョン",
+  "mobile.privacy_policy": "プライバシーポリシー",
+  "mobile.contact": "開発者に問い合わせる",
   "mobile.git.repository": "リポジトリ",
   "mobile.git.url": "アドレス",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

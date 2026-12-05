@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Felstavade ord får röda prickar; placera markören i ett ord för att se förslag.",
   "mobile.version": "Version",
+  "mobile.privacy_policy": "Integritetspolicy",
+  "mobile.contact": "Kontakta utvecklaren",
   "mobile.git.repository": "Arkiv",
   "mobile.git.url": "Adress",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

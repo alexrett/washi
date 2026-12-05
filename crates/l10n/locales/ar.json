@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "توضع نقاط حمراء تحت الكلمات الخاطئة؛ ضع المؤشر داخل الكلمة لعرض الاقتراحات.",
   "mobile.version": "الإصدار",
+  "mobile.privacy_policy": "سياسة الخصوصية",
+  "mobile.contact": "تواصل مع المطوّر",
   "mobile.git.repository": "المستودع",
   "mobile.git.url": "العنوان",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

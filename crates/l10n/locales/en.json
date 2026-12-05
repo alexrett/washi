@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Misspelled words get red dots; put the caret in one for suggestions.",
   "mobile.version": "Version",
+  "mobile.privacy_policy": "Privacy Policy",
+  "mobile.contact": "Contact the Developer",
   "mobile.git.repository": "Repository",
   "mobile.git.url": "Address",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

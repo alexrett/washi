@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Οι λέξεις με ορθογραφικά λάθη σημειώνονται με κόκκινες τελείες· τοποθετήστε τον δρομέα σε μια λέξη για προτάσεις.",
   "mobile.version": "Έκδοση",
+  "mobile.privacy_policy": "Πολιτική απορρήτου",
+  "mobile.contact": "Επικοινωνία με τον προγραμματιστή",
   "mobile.git.repository": "Αποθετήριο",
   "mobile.git.url": "Διεύθυνση",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

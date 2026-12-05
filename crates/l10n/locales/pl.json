@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Słowa z błędami mają czerwone kropki; ustaw kursor w słowie, aby zobaczyć propozycje.",
   "mobile.version": "Wersja",
+  "mobile.privacy_policy": "Polityka prywatności",
+  "mobile.contact": "Kontakt z deweloperem",
   "mobile.git.repository": "Repozytorium",
   "mobile.git.url": "Adres",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

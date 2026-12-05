@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "คำที่สะกดผิดจะมีจุดสีแดง วางเคอร์เซอร์ในคำนั้นเพื่อดูคำแนะนำ",
   "mobile.version": "เวอร์ชัน",
+  "mobile.privacy_policy": "นโยบายความเป็นส่วนตัว",
+  "mobile.contact": "ติดต่อนักพัฒนา",
   "mobile.git.repository": "คลังเก็บ",
   "mobile.git.url": "ที่อยู่",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

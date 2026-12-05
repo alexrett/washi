@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "A hibásan írt szavakat piros pontok jelölik; javaslatokért helyezze a kurzort a szóba.",
   "mobile.version": "Verzió",
+  "mobile.privacy_policy": "Adatvédelmi irányelvek",
+  "mobile.contact": "Kapcsolat a fejlesztővel",
   "mobile.git.repository": "Tárhely",
   "mobile.git.url": "Cím",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

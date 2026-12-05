@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Woorden met spelfouten krijgen rode stippen. Zet de cursor in een woord voor suggesties.",
   "mobile.version": "Versie",
+  "mobile.privacy_policy": "Privacybeleid",
+  "mobile.contact": "Contact met de ontwikkelaar",
   "mobile.git.repository": "Repository",
   "mobile.git.url": "Adres",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Las palabras con errores se marcan con puntos rojos; coloca el cursor en una para ver sugerencias.",
   "mobile.version": "Versión",
+  "mobile.privacy_policy": "Política de privacidad",
+  "mobile.contact": "Contactar con el desarrollador",
   "mobile.git.repository": "Repositorio",
   "mobile.git.url": "Dirección",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Slová s chybami majú červené bodky; umiestnite do slova kurzor a zobrazia sa návrhy.",
   "mobile.version": "Verzia",
+  "mobile.privacy_policy": "Zásady ochrany osobných údajov",
+  "mobile.contact": "Kontaktovať vývojára",
   "mobile.git.repository": "Repozitár",
   "mobile.git.url": "Adresa",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

@@ -471,6 +471,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Yanlış yazılan kelimelerde kırmızı noktalar olur; öneriler için imleci kelimenin içine getirin.",
   "mobile.version": "Sürüm",
+  "mobile.privacy_policy": "Gizlilik Politikası",
+  "mobile.contact": "Geliştiriciyle iletişime geç",
   "mobile.git.repository": "Depo",
   "mobile.git.url": "Adres",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

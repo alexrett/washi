@@ -6,3 +6,4 @@
 /crates/android/app/build/
 /crates/android/build/
 /store/out
+__pycache__/

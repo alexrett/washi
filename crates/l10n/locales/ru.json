@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Слова с ошибками подчёркнуты красными точками; поставьте в слово курсор, чтобы увидеть варианты.",
   "mobile.version": "Версия",
+  "mobile.privacy_policy": "Политика конфиденциальности",
+  "mobile.contact": "Связаться с разработчиком",
   "mobile.git.repository": "Репозиторий",
   "mobile.git.url": "Адрес",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

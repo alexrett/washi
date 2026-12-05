@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "Virheelliset sanat merkitään punaisilla pisteillä; aseta kohdistin sanaan nähdäksesi ehdotukset.",
   "mobile.version": "Versio",
+  "mobile.privacy_policy": "Tietosuojakäytäntö",
+  "mobile.contact": "Ota yhteyttä kehittäjään",
   "mobile.git.repository": "Arkisto",
   "mobile.git.url": "Osoite",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",

@@ -457,6 +457,8 @@
   "mobile.markdown": "Markdown",
   "mobile.spell_note": "철자가 틀린 단어에는 빨간 점이 표시됩니다. 단어에 캐럿을 놓으면 추천 항목이 나타납니다.",
   "mobile.version": "버전",
+  "mobile.privacy_policy": "개인정보 처리방침",
+  "mobile.contact": "개발자에게 문의",
   "mobile.git.repository": "저장소",
   "mobile.git.url": "주소",
   "mobile.git.url_placeholder": "https://github.com/you/notes.git",
