@@ -3,9 +3,10 @@
 Connect API. Standard library and openssl only, so it runs anywhere (CI
 included).
 
-    store/tools/app_store.py version [VERSION] [--build NUMBER]
+    store/tools/app_store.py version [VERSION] [--build NUMBER] [--wait MINUTES]
         the editable version: its number (default: Cargo.toml's), copyright
-        and build (default: the newest valid build of that version)
+        and build (default: the newest valid build of that version); --wait
+        gives a fresh upload time to finish processing
     store/tools/app_store.py listing [LANG…]
         texts and screenshots in every store language
     store/tools/app_store.py details
@@ -223,10 +224,15 @@ def cmd_version(api, args):
         "versionString": number, "copyright": f"{time.gmtime().tm_year} {COPYRIGHT_HOLDER}"})
     query = (f"?filter[app]={APP_ID}&filter[preReleaseVersion.version]={number}"
              f"&filter[processingState]=VALID&sort=-uploadedDate&limit=50")
-    builds = api.get("/v1/builds", query)["data"]
-    if args.build:
-        builds = [b for b in builds if b["attributes"]["version"] == args.build]
-    builds = [b for b in builds if not b["attributes"]["expired"]]
+    deadline = time.time() + 60 * args.wait
+    while True:
+        builds = api.get("/v1/builds", query)["data"]
+        if args.build:
+            builds = [b for b in builds if b["attributes"]["version"] == args.build]
+        builds = [b for b in builds if not b["attributes"]["expired"]]
+        if builds or time.time() > deadline:
+            break
+        time.sleep(30)  # App Store Connect is still processing the upload
     if not builds:
         sys.exit(f"no valid build of {number}" + (f" numbered {args.build}" if args.build else ""))
     build = builds[0]
@@ -359,6 +365,8 @@ def main():
     p = sub.add_parser("version")
     p.add_argument("version", nargs="?")
     p.add_argument("--build")
+    p.add_argument("--wait", type=int, default=0, metavar="MINUTES",
+                   help="wait this long for the build to finish processing")
     p = sub.add_parser("listing")
     p.add_argument("langs", nargs="*")
     sub.add_parser("details")
