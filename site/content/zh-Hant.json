@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — 適用於 Mac、iPhone、iPad 和 Android 的 Markdown 筆記",
-  "meta_description": "Washi 是一款免費、開源的 Markdown 編輯器。一邊寫就能看到排版後的文字；每則筆記始終是完全屬於你的一般 .md 檔案。支援 Mac、iPhone、iPad 和 Android。",
+  "meta_title": "Washi — 適用於 Mac、Windows、Linux、iPhone、iPad 和 Android 的 Markdown 筆記",
+  "meta_description": "Washi 是一款免費、開源的 Markdown 編輯器。一邊寫就能看到排版後的文字；每則筆記始終是完全屬於你的一般 .md 檔案。支援 Mac、Windows、Linux、iPhone、iPad 和 Android。",
 
   "nav_features": "功能",
   "nav_download": "下載",
@@ -10,6 +10,7 @@
   "hero_title": "寫 Markdown，看優雅排版。",
   "hero_lead": "Washi 是一款安靜又快速的筆記 App。標題、表格、程式碼、公式和圖表在輸入時就會排版好，而每則筆記始終是完全屬於你的一般 .md 檔案。",
   "hero_free": "全平台免費，開放原始碼。",
+  "hero_all": "所有平台",
 
   "btn_mac_top": "下載適用於",
   "btn_store_top": "下載於",
@@ -35,8 +36,8 @@
   "feat_dark": "淺色和深色主題、舒適的字級，以及適合長時間寫作的安靜版面。",
   "feat_tablet": "在 iPad 和 Android 平板上，筆記清單與筆記並排顯示，並支援實體鍵盤的鍵盤快速鍵。",
 
-  "mac_title": "在 Mac 上，功能更多",
-  "mac_lead": "桌面 App 是一個完整的寫作工作室，原生執行，以 Rust 撰寫。",
+  "mac_title": "在電腦上，功能更多",
+  "mac_lead": "適用於 Mac、Windows 和 Linux 的桌面 App 是一個完整的寫作工作室，原生執行，以 Rust 撰寫。",
   "mac_export_title": "匯出",
   "mac_export": "含圖片、公式和圖表的 PDF、Word 和 HTML；透過 Pandoc 匯出 EPUB、LaTeX 和 OpenDocument。",
   "mac_ai_title": "助理",
@@ -53,6 +54,9 @@
   "platforms_title": "取得 Washi",
   "platforms_lead": "同一份筆記，到處都能用。所有 App 都免費，免帳號、無廣告。",
   "platform_mac_req": "macOS 13 或以上版本，支援 Apple silicon 和 Intel",
+  "platform_windows_req": "Windows 10 或以上版本，64 位元",
+  "platform_linux_req": "Ubuntu 22.04、Debian 12、Fedora 36 或以上版本，以及同時期的其他發行版",
+  "linux_arm": "適用於 ARM 電腦",
   "platform_ios_req": "iOS 和 iPadOS 17 或以上版本",
   "platform_android_req": "Android 12 或以上版本，手機和平板皆可",
 

@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — notatki w Markdown na Maca, iPhone’a, iPada i Androida",
-  "meta_description": "Washi to darmowy edytor Markdown o otwartym kodzie. Piszesz i od razu widzisz sformatowany tekst, a każda notatka pozostaje zwykłym plikiem .md, który należy do ciebie. Na Maca, iPhone’a, iPada i Androida.",
+  "meta_title": "Washi — notatki w Markdown na Maca, Windows, Linux, iPhone’a, iPada i Androida",
+  "meta_description": "Washi to darmowy edytor Markdown o otwartym kodzie. Piszesz i od razu widzisz sformatowany tekst, a każda notatka pozostaje zwykłym plikiem .md, który należy do ciebie. Na Maca, Windows, Linux, iPhone’a, iPada i Androida.",
 
   "nav_features": "Funkcje",
   "nav_download": "Pobierz",
@@ -10,6 +10,7 @@
   "hero_title": "Piszesz w Markdown. Widzisz piękny tekst.",
   "hero_lead": "Washi to spokojna, szybka aplikacja do notatek. Nagłówki, tabele, kod, wzory i diagramy są formatowane już podczas pisania, a każda notatka pozostaje zwykłym plikiem .md, który należy do ciebie.",
   "hero_free": "Za darmo na każdej platformie. Otwarty kod.",
+  "hero_all": "Wszystkie platformy",
 
   "btn_mac_top": "Pobierz na",
   "btn_store_top": "Pobierz z",
@@ -35,8 +36,8 @@
   "feat_dark": "Jasny i ciemny motyw, wygodny rozmiar czcionki i spokojny układ do długiego pisania.",
   "feat_tablet": "Na iPadzie i tabletach z Androidem lista notatek jest obok notatki, a z klawiaturą zewnętrzną działają skróty klawiszowe.",
 
-  "mac_title": "Na Macu jeszcze więcej",
-  "mac_lead": "Aplikacja na komputer to pełne studio pisarskie, natywne i napisane w Rust.",
+  "mac_title": "Na komputerze jeszcze więcej",
+  "mac_lead": "Aplikacja na Maca, Windows i Linux to pełne studio pisarskie, natywne i napisane w Rust.",
   "mac_export_title": "Eksport",
   "mac_export": "PDF, Word i HTML z obrazami, wzorami i diagramami; EPUB, LaTeX i OpenDocument przez Pandoc.",
   "mac_ai_title": "Asystent",
@@ -53,6 +54,9 @@
   "platforms_title": "Pobierz Washi",
   "platforms_lead": "Te same notatki wszędzie. Każda aplikacja jest darmowa, bez konta i bez reklam.",
   "platform_mac_req": "macOS 13 lub nowszy, Apple silicon i Intel",
+  "platform_windows_req": "Windows 10 lub nowszy, 64-bitowy",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 lub nowsze oraz inne dystrybucje z tego samego okresu",
+  "linux_arm": "Na komputery z procesorem ARM",
   "platform_ios_req": "iOS i iPadOS 17 lub nowszy",
   "platform_android_req": "Android 12 lub nowszy, telefony i tablety",
 

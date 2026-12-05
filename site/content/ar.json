@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — ملاحظات Markdown لأجهزة Mac وiPhone وiPad وAndroid",
-  "meta_description": "Washi محرر Markdown مجاني ومفتوح المصدر. اكتب وشاهد النص منسّقًا أثناء الكتابة، وتبقى كل ملاحظة ملفًا عاديًا بصيغة ‎.md‎ تملكه أنت. لأجهزة Mac وiPhone وiPad وAndroid.",
+  "meta_title": "Washi — ملاحظات Markdown لأجهزة Mac وWindows وLinux وiPhone وiPad وAndroid",
+  "meta_description": "Washi محرر Markdown مجاني ومفتوح المصدر. اكتب وشاهد النص منسّقًا أثناء الكتابة، وتبقى كل ملاحظة ملفًا عاديًا بصيغة ‎.md‎ تملكه أنت. لأجهزة Mac وWindows وLinux وiPhone وiPad وAndroid.",
 
   "nav_features": "الميزات",
   "nav_download": "التنزيل",
@@ -10,6 +10,7 @@
   "hero_title": "اكتب Markdown، وشاهده بتنسيق أنيق.",
   "hero_lead": "Washi تطبيق ملاحظات هادئ وسريع. تظهر العناوين والجداول والشيفرات البرمجية والمعادلات والمخططات منسّقةً أثناء الكتابة، وتبقى كل ملاحظة ملفًا عاديًا بصيغة ‎.md‎ تملكه أنت.",
   "hero_free": "مجاني على كل المنصات. مفتوح المصدر.",
+  "hero_all": "كل المنصات",
 
   "btn_mac_top": "نزّله لأجهزة",
   "btn_store_top": "حمّله من",
@@ -35,8 +36,8 @@
   "feat_dark": "سمة فاتحة وأخرى داكنة، وحجم خط مريح، وتصميم هادئ للكتابة الطويلة.",
   "feat_tablet": "على iPad والأجهزة اللوحية بنظام Android، تظهر قائمة الملاحظات بجانب الملاحظة، مع اختصارات للوحة المفاتيح الخارجية.",
 
-  "mac_title": "على Mac، المزيد",
-  "mac_lead": "تطبيق سطح المكتب استوديو كتابة متكامل، أصلي ومكتوب بلغة Rust.",
+  "mac_title": "على الكمبيوتر، المزيد",
+  "mac_lead": "تطبيق سطح المكتب لأنظمة Mac وWindows وLinux استوديو كتابة متكامل، أصلي ومكتوب بلغة Rust.",
   "mac_export_title": "التصدير",
   "mac_export": "PDF وWord وHTML مع الصور والمعادلات والمخططات؛ وEPUB وLaTeX وOpenDocument عبر Pandoc.",
   "mac_ai_title": "المساعد",
@@ -53,6 +54,9 @@
   "platforms_title": "احصل على Washi",
   "platforms_lead": "الملاحظات نفسها في كل مكان. كل التطبيقات مجانية، بلا حساب ولا إعلانات.",
   "platform_mac_req": "macOS 13 أو أحدث، Apple silicon وIntel",
+  "platform_windows_req": "Windows 10 أو أحدث، 64 بت",
+  "platform_linux_req": "Ubuntu 22.04 أو Debian 12 أو Fedora 36 أو أحدث، وتوزيعات أخرى من الجيل نفسه",
+  "linux_arm": "لأجهزة ARM",
   "platform_ios_req": "iOS وiPadOS 17 أو أحدث",
   "platform_android_req": "Android 12 أو أحدث، للهواتف والأجهزة اللوحية",
 

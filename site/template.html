@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="{{prefix}}icon.png">
 {{alternates}}
 <link rel="stylesheet" href="{{prefix}}style.css">
+{{os_detect}}
 {{redirect}}
 </head>
 <body>
@@ -41,8 +42,8 @@
         <p class="eyebrow">{{tagline}}</p>
         <h1>{{hero_title}}</h1>
         <p class="lead">{{hero_lead}}</p>
-        <div class="buttons">{{btn_mac}}{{btn_app_store}}{{btn_play}}</div>
-        <p class="free">{{hero_free}} <a href="{{repo}}">{{icon_github}}GitHub</a></p>
+        <div class="buttons desktop-pick">{{btn_mac}}{{btn_windows}}{{btn_linux}}{{btn_app_store}}{{btn_play}}</div>
+        <p class="free">{{hero_free}} <a href="#download">{{hero_all}}</a> <a href="{{repo}}">{{icon_github}}GitHub</a></p>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="shot tablet"><img src="{{hero_tablet}}" alt="" width="1200" height="1600"></div>
@@ -99,12 +100,25 @@
           <button class="brew" type="button" data-copy="{{brew}}" dir="ltr"><code>{{brew}}</code></button>
         </div>
         <div class="platform">
+          <div class="platform-icon">{{icon_windows}}</div>
+          <h3>Windows</h3>
+          <p>{{platform_windows_req}}</p>
+          {{btn_windows}}
+        </div>
+        <div class="platform">
+          <div class="platform-icon">{{icon_linux}}</div>
+          <h3>Linux</h3>
+          <p>{{platform_linux_req}}</p>
+          {{btn_linux}}
+          {{linux_arm_link}}
+        </div>
+        <div class="platform mobile">
           <div class="platform-icon">{{icon_apple}}</div>
           <h3>iPhone · iPad</h3>
           <p>{{platform_ios_req}}</p>
           {{btn_app_store}}
         </div>
-        <div class="platform">
+        <div class="platform mobile">
           <div class="platform-icon">{{icon_play}}</div>
           <h3>Android</h3>
           <p>{{platform_android_req}}</p>

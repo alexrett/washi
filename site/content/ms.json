@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Nota Markdown untuk Mac, iPhone, iPad dan Android",
-  "meta_description": "Washi ialah editor Markdown percuma dan sumber terbuka. Tulis dan lihat teks berformat semasa menaip; setiap nota kekal sebagai fail .md biasa milik anda. Untuk Mac, iPhone, iPad dan Android.",
+  "meta_title": "Washi — Nota Markdown untuk Mac, Windows, Linux, iPhone, iPad dan Android",
+  "meta_description": "Washi ialah editor Markdown percuma dan sumber terbuka. Tulis dan lihat teks berformat semasa menaip; setiap nota kekal sebagai fail .md biasa milik anda. Untuk Mac, Windows, Linux, iPhone, iPad dan Android.",
 
   "nav_features": "Ciri",
   "nav_download": "Muat turun",
@@ -10,6 +10,7 @@
   "hero_title": "Tulis Markdown. Lihat hasilnya terformat dengan cantik.",
   "hero_lead": "Washi ialah app nota yang tenang dan pantas. Tajuk, jadual, kod, formula dan rajah terus berformat semasa anda menaip, dan setiap nota kekal sebagai fail .md biasa milik anda.",
   "hero_free": "Percuma pada setiap platform. Sumber terbuka.",
+  "hero_all": "Semua platform",
 
   "btn_mac_top": "Muat turun untuk",
   "btn_store_top": "Muat turun di",
@@ -35,8 +36,8 @@
   "feat_dark": "Tema cerah dan gelap, saiz fon yang selesa dan susun atur yang tenang untuk penulisan panjang.",
   "feat_tablet": "Pada iPad dan tablet Android, senarai nota berada di sebelah nota, dengan pintasan untuk papan kekunci fizikal.",
 
-  "mac_title": "Pada Mac, lebih banyak lagi",
-  "mac_lead": "App desktop ialah studio penulisan lengkap, natif dan ditulis dalam Rust.",
+  "mac_title": "Pada komputer, lebih banyak lagi",
+  "mac_lead": "App desktop untuk Mac, Windows dan Linux ialah studio penulisan lengkap, natif dan ditulis dalam Rust.",
   "mac_export_title": "Eksport",
   "mac_export": "PDF, Word dan HTML dengan gambar, formula dan rajah; EPUB, LaTeX dan OpenDocument melalui Pandoc.",
   "mac_ai_title": "Pembantu",
@@ -53,6 +54,9 @@
   "platforms_title": "Dapatkan Washi",
   "platforms_lead": "Nota yang sama di mana-mana. Setiap app percuma, tanpa akaun dan tanpa iklan.",
   "platform_mac_req": "macOS 13 atau lebih baharu, Apple silicon dan Intel",
+  "platform_windows_req": "Windows 10 atau lebih baharu, 64-bit",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 atau lebih baharu, dan pengedaran lain yang sezaman",
+  "linux_arm": "Untuk komputer ARM",
   "platform_ios_req": "iOS dan iPadOS 17 atau lebih baharu",
   "platform_android_req": "Android 12 atau lebih baharu, telefon dan tablet",
 

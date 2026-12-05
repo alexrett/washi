@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Markdown-notities voor Mac, iPhone, iPad en Android",
-  "meta_description": "Washi is een gratis opensource Markdown-editor. Schrijf en zie opgemaakte tekst terwijl je typt; elke notitie blijft een gewoon .md-bestand van jou. Voor Mac, iPhone, iPad en Android.",
+  "meta_title": "Washi — Markdown-notities voor Mac, Windows, Linux, iPhone, iPad en Android",
+  "meta_description": "Washi is een gratis opensource Markdown-editor. Schrijf en zie opgemaakte tekst terwijl je typt; elke notitie blijft een gewoon .md-bestand van jou. Voor Mac, Windows, Linux, iPhone, iPad en Android.",
 
   "nav_features": "Functies",
   "nav_download": "Download",
@@ -10,6 +10,7 @@
   "hero_title": "Schrijf Markdown. Zie het prachtig opgemaakt.",
   "hero_lead": "Washi is een rustige, snelle notitie-app. Koppen, tabellen, code, formules en diagrammen verschijnen opgemaakt terwijl je typt, en elke notitie blijft een gewoon .md-bestand van jou.",
   "hero_free": "Gratis op elk platform. Open source.",
+  "hero_all": "Alle platforms",
 
   "btn_mac_top": "Download voor",
   "btn_store_top": "Download in de",
@@ -35,8 +36,8 @@
   "feat_dark": "Lichte en donkere thema's, een prettige lettergrootte en een rustige indeling voor lange teksten.",
   "feat_tablet": "Op iPad en Android-tablets staat de notitielijst naast de notitie, met toetscombinaties voor een hardwaretoetsenbord.",
 
-  "mac_title": "Op de Mac nog meer",
-  "mac_lead": "De desktopapp is een complete schrijfstudio, native en geschreven in Rust.",
+  "mac_title": "Op de computer nog meer",
+  "mac_lead": "De desktopapp voor Mac, Windows en Linux is een complete schrijfstudio, native en geschreven in Rust.",
   "mac_export_title": "Exporteren",
   "mac_export": "PDF, Word en HTML met afbeeldingen, formules en diagrammen; EPUB, LaTeX en OpenDocument via Pandoc.",
   "mac_ai_title": "Assistent",
@@ -53,6 +54,9 @@
   "platforms_title": "Download Washi",
   "platforms_lead": "Overal dezelfde notities. Elke app is gratis, zonder account en zonder advertenties.",
   "platform_mac_req": "macOS 13 of nieuwer, Apple silicon en Intel",
+  "platform_windows_req": "Windows 10 of nieuwer, 64-bit",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 of nieuwer, en andere distributies van dezelfde leeftijd",
+  "linux_arm": "Voor ARM-computers",
   "platform_ios_req": "iOS en iPadOS 17 of nieuwer",
   "platform_android_req": "Android 12 of nieuwer, telefoons en tablets",
 

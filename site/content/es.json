@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Notas en Markdown para Mac, iPhone, iPad y Android",
-  "meta_description": "Washi es un editor de Markdown gratuito y de código abierto. Escribe y ve el texto con formato mientras tecleas; cada nota sigue siendo un simple archivo .md que te pertenece. Para Mac, iPhone, iPad y Android.",
+  "meta_title": "Washi — Notas en Markdown para Mac, Windows, Linux, iPhone, iPad y Android",
+  "meta_description": "Washi es un editor de Markdown gratuito y de código abierto. Escribe y ve el texto con formato mientras tecleas; cada nota sigue siendo un simple archivo .md que te pertenece. Para Mac, Windows, Linux, iPhone, iPad y Android.",
 
   "nav_features": "Funciones",
   "nav_download": "Descargar",
@@ -10,6 +10,7 @@
   "hero_title": "Escribe en Markdown. Míralo con un formato precioso.",
   "hero_lead": "Washi es una app de notas tranquila y rápida. Títulos, tablas, código, fórmulas y diagramas aparecen con formato mientras escribes, y cada nota sigue siendo un simple archivo .md que te pertenece.",
   "hero_free": "Gratis en todas las plataformas. De código abierto.",
+  "hero_all": "Todas las plataformas",
 
   "btn_mac_top": "Descargar para",
   "btn_store_top": "Descárgalo en el",
@@ -35,8 +36,8 @@
   "feat_dark": "Temas claro y oscuro, un tamaño de letra cómodo y un diseño sereno para escribir largo y tendido.",
   "feat_tablet": "En iPad y tabletas Android, la lista de notas está junto a la nota, con atajos para teclado físico.",
 
-  "mac_title": "En el Mac, aún más",
-  "mac_lead": "La app de escritorio es un estudio de escritura completo, nativo y escrito en Rust.",
+  "mac_title": "En el ordenador, aún más",
+  "mac_lead": "La app de escritorio para Mac, Windows y Linux es un estudio de escritura completo, nativo y escrito en Rust.",
   "mac_export_title": "Exportar",
   "mac_export": "PDF, Word y HTML con imágenes, fórmulas y diagramas; EPUB, LaTeX y OpenDocument mediante Pandoc.",
   "mac_ai_title": "Asistente",
@@ -53,6 +54,9 @@
   "platforms_title": "Consigue Washi",
   "platforms_lead": "Las mismas notas en todas partes. Todas las apps son gratis, sin cuenta y sin anuncios.",
   "platform_mac_req": "macOS 13 o posterior, Apple silicon e Intel",
+  "platform_windows_req": "Windows 10 o posterior, 64 bits",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 o posterior, y otras distribuciones de la misma época",
+  "linux_arm": "Para ordenadores ARM",
   "platform_ios_req": "iOS y iPadOS 17 o posterior",
   "platform_android_req": "Android 12 o posterior, móviles y tabletas",
 

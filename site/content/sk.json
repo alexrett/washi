@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — poznámky v Markdowne pre Mac, iPhone, iPad a Android",
-  "meta_description": "Washi je bezplatný editor Markdownu s otvoreným zdrojovým kódom. Píšete a hneď vidíte formátovaný text; každá poznámka zostáva obyčajným súborom .md, ktorý patrí vám. Pre Mac, iPhone, iPad a Android.",
+  "meta_title": "Washi — poznámky v Markdowne pre Mac, Windows, Linux, iPhone, iPad a Android",
+  "meta_description": "Washi je bezplatný editor Markdownu s otvoreným zdrojovým kódom. Píšete a hneď vidíte formátovaný text; každá poznámka zostáva obyčajným súborom .md, ktorý patrí vám. Pre Mac, Windows, Linux, iPhone, iPad a Android.",
 
   "nav_features": "Funkcie",
   "nav_download": "Stiahnuť",
@@ -10,6 +10,7 @@
   "hero_title": "Píšte v Markdowne. Vidíte krásne formátovaný text.",
   "hero_lead": "Washi je pokojná a rýchla aplikácia na poznámky. Nadpisy, tabuľky, kód, vzorce aj diagramy sa formátujú už pri písaní a každá poznámka zostáva obyčajným súborom .md, ktorý patrí vám.",
   "hero_free": "Zadarmo na každej platforme. Otvorený zdrojový kód.",
+  "hero_all": "Všetky platformy",
 
   "btn_mac_top": "Stiahnuť pre",
   "btn_store_top": "Stiahnuť v",
@@ -35,8 +36,8 @@
   "feat_dark": "Svetlý a tmavý vzhľad, pohodlná veľkosť písma a pokojné rozloženie na dlhé písanie.",
   "feat_tablet": "Na iPade a tabletoch s Androidom je zoznam poznámok vedľa poznámky a s hardvérovou klávesnicou fungujú klávesové skratky.",
 
-  "mac_title": "Na Macu ešte viac",
-  "mac_lead": "Desktopová aplikácia je plnohodnotné štúdio na písanie, natívne a napísané v Ruste.",
+  "mac_title": "Na počítači ešte viac",
+  "mac_lead": "Desktopová aplikácia pre Mac, Windows a Linux je plnohodnotné štúdio na písanie, natívne a napísané v Ruste.",
   "mac_export_title": "Export",
   "mac_export": "PDF, Word a HTML s obrázkami, vzorcami a diagramami; EPUB, LaTeX a OpenDocument cez Pandoc.",
   "mac_ai_title": "Asistent",
@@ -53,6 +54,9 @@
   "platforms_title": "Získajte Washi",
   "platforms_lead": "Rovnaké poznámky všade. Každá aplikácia je zadarmo, bez účtu a bez reklám.",
   "platform_mac_req": "macOS 13 alebo novší, Apple silicon aj Intel",
+  "platform_windows_req": "Windows 10 alebo novší, 64-bitový",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 alebo novšie a ďalšie distribúcie z rovnakého obdobia",
+  "linux_arm": "Pre počítače s ARM",
   "platform_ios_req": "iOS a iPadOS 17 alebo novší",
   "platform_android_req": "Android 12 alebo novší, telefóny aj tablety",
 

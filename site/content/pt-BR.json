@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Notas em Markdown para Mac, iPhone, iPad e Android",
-  "meta_description": "O Washi é um editor de Markdown gratuito e de código aberto. Escreva e veja o texto formatado enquanto digita; cada nota continua sendo um arquivo .md simples e seu. Para Mac, iPhone, iPad e Android.",
+  "meta_title": "Washi — Notas em Markdown para Mac, Windows, Linux, iPhone, iPad e Android",
+  "meta_description": "O Washi é um editor de Markdown gratuito e de código aberto. Escreva e veja o texto formatado enquanto digita; cada nota continua sendo um arquivo .md simples e seu. Para Mac, Windows, Linux, iPhone, iPad e Android.",
 
   "nav_features": "Recursos",
   "nav_download": "Baixar",
@@ -10,6 +10,7 @@
   "hero_title": "Escreva em Markdown. Veja tudo lindamente formatado.",
   "hero_lead": "O Washi é um app de notas tranquilo e rápido. Títulos, tabelas, código, fórmulas e diagramas aparecem formatados enquanto você digita, e cada nota continua sendo um arquivo .md simples e seu.",
   "hero_free": "Grátis em todas as plataformas. Código aberto.",
+  "hero_all": "Todas as plataformas",
 
   "btn_mac_top": "Baixar para",
   "btn_store_top": "Baixar na",
@@ -35,8 +36,8 @@
   "feat_dark": "Temas claro e escuro, tamanho de fonte confortável e um layout tranquilo para textos longos.",
   "feat_tablet": "No iPad e em tablets Android, a lista de notas fica ao lado da nota, com atalhos para teclado físico.",
 
-  "mac_title": "No Mac, ainda mais",
-  "mac_lead": "O app para desktop é um estúdio de escrita completo, nativo e escrito em Rust.",
+  "mac_title": "No computador, ainda mais",
+  "mac_lead": "O app de desktop para Mac, Windows e Linux é um estúdio de escrita completo, nativo e escrito em Rust.",
   "mac_export_title": "Exportação",
   "mac_export": "PDF, Word e HTML com imagens, fórmulas e diagramas; EPUB, LaTeX e OpenDocument via Pandoc.",
   "mac_ai_title": "Assistente",
@@ -53,6 +54,9 @@
   "platforms_title": "Baixe o Washi",
   "platforms_lead": "As mesmas notas em todo lugar. Todos os apps são grátis, sem conta e sem anúncios.",
   "platform_mac_req": "macOS 13 ou posterior, Apple silicon e Intel",
+  "platform_windows_req": "Windows 10 ou posterior, 64 bits",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 ou posteriores, e outras distribuições da mesma época",
+  "linux_arm": "Para computadores ARM",
   "platform_ios_req": "iOS e iPadOS 17 ou posterior",
   "platform_android_req": "Android 12 ou posterior, celulares e tablets",
 

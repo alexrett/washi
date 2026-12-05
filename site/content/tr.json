@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Mac, iPhone, iPad ve Android için Markdown notları",
-  "meta_description": "Washi, ücretsiz ve açık kaynaklı bir Markdown editörüdür. Yazarken biçimlenmiş metni görün; her not size ait sade bir .md dosyası olarak kalır. Mac, iPhone, iPad ve Android için.",
+  "meta_title": "Washi — Mac, Windows, Linux, iPhone, iPad ve Android için Markdown notları",
+  "meta_description": "Washi, ücretsiz ve açık kaynaklı bir Markdown editörüdür. Yazarken biçimlenmiş metni görün; her not size ait sade bir .md dosyası olarak kalır. Mac, Windows, Linux, iPhone, iPad ve Android için.",
 
   "nav_features": "Özellikler",
   "nav_download": "İndir",
@@ -10,6 +10,7 @@
   "hero_title": "Markdown yazın. Zarifçe biçimlenmiş görün.",
   "hero_lead": "Washi sakin ve hızlı bir not uygulamasıdır. Başlıklar, tablolar, kod, formüller ve diyagramlar siz yazarken biçimlenir; her not size ait sade bir .md dosyası olarak kalır.",
   "hero_free": "Her platformda ücretsiz. Açık kaynak.",
+  "hero_all": "Tüm platformlar",
 
   "btn_mac_top": "Şunun için indirin",
   "btn_store_top": "Şuradan indirin",
@@ -35,8 +36,8 @@
   "feat_dark": "Açık ve koyu temalar, rahat bir yazı boyutu ve uzun yazılar için sakin bir düzen.",
   "feat_tablet": "iPad ve Android tabletlerde not listesi notun yanında durur; donanım klavyesi için klavye kısayolları da var.",
 
-  "mac_title": "Mac'te daha da fazlası",
-  "mac_lead": "Masaüstü uygulaması tam donanımlı bir yazı stüdyosudur; yerel ve Rust ile yazılmıştır.",
+  "mac_title": "Bilgisayarda daha da fazlası",
+  "mac_lead": "Mac, Windows ve Linux için masaüstü uygulaması tam donanımlı bir yazı stüdyosudur; yerel ve Rust ile yazılmıştır.",
   "mac_export_title": "Dışa aktarma",
   "mac_export": "Resimler, formüller ve diyagramlarla PDF, Word ve HTML; Pandoc aracılığıyla EPUB, LaTeX ve OpenDocument.",
   "mac_ai_title": "Asistan",
@@ -53,6 +54,9 @@
   "platforms_title": "Washi'yi edinin",
   "platforms_lead": "Her yerde aynı notlar. Tüm uygulamalar ücretsiz; hesap yok, reklam yok.",
   "platform_mac_req": "macOS 13 veya üstü, Apple silicon ve Intel",
+  "platform_windows_req": "Windows 10 veya üstü, 64 bit",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 veya üstü ve aynı döneme ait diğer dağıtımlar",
+  "linux_arm": "ARM bilgisayarlar için",
   "platform_ios_req": "iOS ve iPadOS 17 veya üstü",
   "platform_android_req": "Android 12 veya üstü, telefonlar ve tabletler",
 

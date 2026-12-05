@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Markdown notes for Mac, iPhone, iPad and Android",
-  "meta_description": "Washi is a free, open-source Markdown editor. Write and see formatted text as you type; every note stays a plain .md file you own. For Mac, iPhone, iPad and Android.",
+  "meta_title": "Washi — Markdown notes for Mac, Windows, Linux, iPhone, iPad and Android",
+  "meta_description": "Washi is a free, open-source Markdown editor. Write and see formatted text as you type; every note stays a plain .md file you own. For Mac, Windows, Linux, iPhone, iPad and Android.",
 
   "nav_features": "Features",
   "nav_download": "Download",
@@ -10,6 +10,7 @@
   "hero_title": "Write Markdown. See it beautifully formatted.",
   "hero_lead": "Washi is a calm, fast notes app. Headings, tables, code, formulas and diagrams appear formatted while you type, and every note stays a plain .md file you own.",
   "hero_free": "Free on every platform. Open source.",
+  "hero_all": "All platforms",
 
   "btn_mac_top": "Download for",
   "btn_store_top": "Download on the",
@@ -35,8 +36,8 @@
   "feat_dark": "Light and dark themes, a comfortable font size and a quiet layout for long writing.",
   "feat_tablet": "On iPad and Android tablets, the note list sits beside the note, with keyboard shortcuts for a hardware keyboard.",
 
-  "mac_title": "On the Mac, even more",
-  "mac_lead": "The desktop app is a full writing studio, native and written in Rust.",
+  "mac_title": "On the computer, even more",
+  "mac_lead": "The desktop app for Mac, Windows and Linux is a full writing studio, native and written in Rust.",
   "mac_export_title": "Export",
   "mac_export": "PDF, Word and HTML with pictures, formulas and diagrams; EPUB, LaTeX and OpenDocument through Pandoc.",
   "mac_ai_title": "Assistant",
@@ -53,6 +54,9 @@
   "platforms_title": "Get Washi",
   "platforms_lead": "The same notes everywhere. Every app is free, with no account and no ads.",
   "platform_mac_req": "macOS 13 or later, Apple silicon and Intel",
+  "platform_windows_req": "Windows 10 or later, 64-bit",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 or later, and other distributions of the same age",
+  "linux_arm": "For ARM computers",
   "platform_ios_req": "iOS and iPadOS 17 or later",
   "platform_android_req": "Android 12 or later, phones and tablets",
 

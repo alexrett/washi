@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Markdown-notater for Mac, iPhone, iPad og Android",
-  "meta_description": "Washi er en gratis Markdown-editor med åpen kildekode. Skriv og se formatert tekst mens du skriver; hvert notat forblir en vanlig .md-fil som du eier selv. For Mac, iPhone, iPad og Android.",
+  "meta_title": "Washi — Markdown-notater for Mac, Windows, Linux, iPhone, iPad og Android",
+  "meta_description": "Washi er en gratis Markdown-editor med åpen kildekode. Skriv og se formatert tekst mens du skriver; hvert notat forblir en vanlig .md-fil som du eier selv. For Mac, Windows, Linux, iPhone, iPad og Android.",
 
   "nav_features": "Funksjoner",
   "nav_download": "Last ned",
@@ -10,6 +10,7 @@
   "hero_title": "Skriv Markdown. Se det vakkert formatert.",
   "hero_lead": "Washi er en rolig og rask notatapp. Overskrifter, tabeller, kode, formler og diagrammer vises formatert mens du skriver, og hvert notat forblir en vanlig .md-fil som du eier selv.",
   "hero_free": "Gratis på alle plattformer. Åpen kildekode.",
+  "hero_all": "Alle plattformer",
 
   "btn_mac_top": "Last ned for",
   "btn_store_top": "Last ned fra",
@@ -35,8 +36,8 @@
   "feat_dark": "Lyst og mørkt tema, behagelig skriftstørrelse og et rolig oppsett for lange tekster.",
   "feat_tablet": "På iPad og Android-nettbrett står notatlisten ved siden av notatet, med hurtigtaster for fysisk tastatur.",
 
-  "mac_title": "Enda mer på Mac",
-  "mac_lead": "Skrivebordsappen er et komplett skrivestudio, nativt og skrevet i Rust.",
+  "mac_title": "Enda mer på datamaskinen",
+  "mac_lead": "Skrivebordsappen for Mac, Windows og Linux er et komplett skrivestudio, nativt og skrevet i Rust.",
   "mac_export_title": "Eksport",
   "mac_export": "PDF, Word og HTML med bilder, formler og diagrammer; EPUB, LaTeX og OpenDocument via Pandoc.",
   "mac_ai_title": "Assistent",
@@ -53,6 +54,9 @@
   "platforms_title": "Skaff deg Washi",
   "platforms_lead": "De samme notatene overalt. Alle appene er gratis, uten konto og uten reklame.",
   "platform_mac_req": "macOS 13 eller nyere, Apple silicon og Intel",
+  "platform_windows_req": "Windows 10 eller nyere, 64-bit",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 eller nyere, og andre distribusjoner fra samme tid",
+  "linux_arm": "For ARM-maskiner",
   "platform_ios_req": "iOS og iPadOS 17 eller nyere",
   "platform_android_req": "Android 12 eller nyere, telefoner og nettbrett",
 

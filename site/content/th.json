@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — โน้ต Markdown สำหรับ Mac, iPhone, iPad และ Android",
-  "meta_description": "Washi คือโปรแกรมแก้ไข Markdown ฟรีแบบโอเพนซอร์ส เขียนแล้วเห็นข้อความจัดรูปแบบขณะพิมพ์ ทุกโน้ตยังคงเป็นไฟล์ .md ธรรมดาที่คุณเป็นเจ้าของ สำหรับ Mac, iPhone, iPad และ Android",
+  "meta_title": "Washi — โน้ต Markdown สำหรับ Mac, Windows, Linux, iPhone, iPad และ Android",
+  "meta_description": "Washi คือโปรแกรมแก้ไข Markdown ฟรีแบบโอเพนซอร์ส เขียนแล้วเห็นข้อความจัดรูปแบบขณะพิมพ์ ทุกโน้ตยังคงเป็นไฟล์ .md ธรรมดาที่คุณเป็นเจ้าของ สำหรับ Mac, Windows, Linux, iPhone, iPad และ Android",
 
   "nav_features": "ฟีเจอร์",
   "nav_download": "ดาวน์โหลด",
@@ -10,6 +10,7 @@
   "hero_title": "เขียน Markdown เห็นรูปแบบสวยงามทันที",
   "hero_lead": "Washi คือแอปโน้ตที่เรียบง่ายและรวดเร็ว หัวข้อ ตาราง โค้ด สูตร และแผนภาพจะแสดงเป็นรูปแบบจริงขณะที่คุณพิมพ์ และทุกโน้ตยังคงเป็นไฟล์ .md ธรรมดาที่คุณเป็นเจ้าของ",
   "hero_free": "ฟรีทุกแพลตฟอร์ม โอเพนซอร์ส",
+  "hero_all": "ทุกแพลตฟอร์ม",
 
   "btn_mac_top": "ดาวน์โหลดสำหรับ",
   "btn_store_top": "ดาวน์โหลดบน",
@@ -35,8 +36,8 @@
   "feat_dark": "ธีมสว่างและมืด ขนาดตัวอักษรที่อ่านสบาย และเลย์เอาต์เรียบง่ายสำหรับการเขียนยาวๆ",
   "feat_tablet": "บน iPad และแท็บเล็ต Android รายการโน้ตจะอยู่ข้างโน้ต พร้อมปุ่มลัดเมื่อใช้คีย์บอร์ดภายนอก",
 
-  "mac_title": "บน Mac ยิ่งทำได้มากกว่า",
-  "mac_lead": "แอปเดสก์ท็อปคือสตูดิโอการเขียนครบครัน เป็นแอปเนทีฟที่เขียนด้วย Rust",
+  "mac_title": "บนคอมพิวเตอร์ ยิ่งทำได้มากกว่า",
+  "mac_lead": "แอปเดสก์ท็อปสำหรับ Mac, Windows และ Linux คือสตูดิโอการเขียนครบครัน เป็นแอปเนทีฟที่เขียนด้วย Rust",
   "mac_export_title": "ส่งออก",
   "mac_export": "PDF, Word และ HTML พร้อมรูปภาพ สูตร และแผนภาพ รวมถึง EPUB, LaTeX และ OpenDocument ผ่าน Pandoc",
   "mac_ai_title": "ผู้ช่วย",
@@ -53,6 +54,9 @@
   "platforms_title": "รับ Washi",
   "platforms_lead": "โน้ตชุดเดียวกันในทุกที่ ทุกแอปฟรี ไม่ต้องมีบัญชี และไม่มีโฆษณา",
   "platform_mac_req": "macOS 13 ขึ้นไป รองรับ Apple silicon และ Intel",
+  "platform_windows_req": "Windows 10 ขึ้นไป แบบ 64 บิต",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 ขึ้นไป และดิสทริบิวชันอื่นๆ ในรุ่นราวเดียวกัน",
+  "linux_arm": "สำหรับคอมพิวเตอร์ ARM",
   "platform_ios_req": "iOS และ iPadOS 17 ขึ้นไป",
   "platform_android_req": "Android 12 ขึ้นไป ทั้งโทรศัพท์และแท็บเล็ต",
 

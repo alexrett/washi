@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Notițe Markdown pentru Mac, iPhone, iPad și Android",
-  "meta_description": "Washi este un editor Markdown gratuit și open source. Scrii și vezi textul formatat pe măsură ce tastezi; fiecare notiță rămâne un simplu fișier .md, al tău. Pentru Mac, iPhone, iPad și Android.",
+  "meta_title": "Washi — Notițe Markdown pentru Mac, Windows, Linux, iPhone, iPad și Android",
+  "meta_description": "Washi este un editor Markdown gratuit și open source. Scrii și vezi textul formatat pe măsură ce tastezi; fiecare notiță rămâne un simplu fișier .md, al tău. Pentru Mac, Windows, Linux, iPhone, iPad și Android.",
 
   "nav_features": "Funcții",
   "nav_download": "Descarcă",
@@ -10,6 +10,7 @@
   "hero_title": "Scrie în Markdown. Vezi-l frumos formatat.",
   "hero_lead": "Washi este o aplicație de notițe liniștită și rapidă. Titlurile, tabelele, codul, formulele și diagramele apar formatate pe măsură ce tastezi, iar fiecare notiță rămâne un simplu fișier .md, al tău.",
   "hero_free": "Gratuit pe toate platformele. Open source.",
+  "hero_all": "Toate platformele",
 
   "btn_mac_top": "Descarcă pentru",
   "btn_store_top": "Descarcă din",
@@ -35,8 +36,8 @@
   "feat_dark": "Teme luminoasă și întunecată, o mărime de font confortabilă și o așezare liniștită pentru texte lungi.",
   "feat_tablet": "Pe iPad și pe tabletele Android, lista de notițe stă lângă notiță, cu comenzi rapide pentru tastatura fizică.",
 
-  "mac_title": "Pe Mac, și mai mult",
-  "mac_lead": "Aplicația desktop este un atelier complet de scris, nativ și scris în Rust.",
+  "mac_title": "Pe computer, și mai mult",
+  "mac_lead": "Aplicația desktop pentru Mac, Windows și Linux este un atelier complet de scris, nativ și scris în Rust.",
   "mac_export_title": "Export",
   "mac_export": "PDF, Word și HTML cu imagini, formule și diagrame; EPUB, LaTeX și OpenDocument prin Pandoc.",
   "mac_ai_title": "Asistent",
@@ -53,6 +54,9 @@
   "platforms_title": "Descarcă Washi",
   "platforms_lead": "Aceleași notițe peste tot. Toate aplicațiile sunt gratuite, fără cont și fără reclame.",
   "platform_mac_req": "macOS 13 sau mai nou, Apple silicon și Intel",
+  "platform_windows_req": "Windows 10 sau mai nou, pe 64 de biți",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 sau mai noi și alte distribuții din aceeași perioadă",
+  "linux_arm": "Pentru computere ARM",
   "platform_ios_req": "iOS și iPadOS 17 sau mai nou",
   "platform_android_req": "Android 12 sau mai nou, telefoane și tablete",
 

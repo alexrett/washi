@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Ghi chú Markdown cho Mac, iPhone, iPad và Android",
-  "meta_description": "Washi là trình soạn thảo Markdown miễn phí, mã nguồn mở. Viết và thấy ngay văn bản được định dạng khi gõ; mỗi ghi chú vẫn là một tệp .md thuần của riêng bạn. Dành cho Mac, iPhone, iPad và Android.",
+  "meta_title": "Washi — Ghi chú Markdown cho Mac, Windows, Linux, iPhone, iPad và Android",
+  "meta_description": "Washi là trình soạn thảo Markdown miễn phí, mã nguồn mở. Viết và thấy ngay văn bản được định dạng khi gõ; mỗi ghi chú vẫn là một tệp .md thuần của riêng bạn. Dành cho Mac, Windows, Linux, iPhone, iPad và Android.",
 
   "nav_features": "Tính năng",
   "nav_download": "Tải về",
@@ -10,6 +10,7 @@
   "hero_title": "Viết Markdown. Thấy ngay định dạng đẹp mắt.",
   "hero_lead": "Washi là ứng dụng ghi chú nhẹ nhàng và nhanh. Tiêu đề, bảng, mã, công thức và sơ đồ được định dạng ngay khi bạn gõ, và mỗi ghi chú vẫn là một tệp .md thuần của riêng bạn.",
   "hero_free": "Miễn phí trên mọi nền tảng. Mã nguồn mở.",
+  "hero_all": "Mọi nền tảng",
 
   "btn_mac_top": "Tải về cho",
   "btn_store_top": "Tải về trên",
@@ -35,8 +36,8 @@
   "feat_dark": "Giao diện sáng và tối, cỡ chữ dễ đọc và bố cục yên tĩnh cho những lúc viết dài.",
   "feat_tablet": "Trên iPad và máy tính bảng Android, danh sách ghi chú nằm cạnh ghi chú, kèm phím tắt cho bàn phím vật lý.",
 
-  "mac_title": "Trên Mac, còn nhiều hơn nữa",
-  "mac_lead": "Ứng dụng máy tính là một xưởng viết đầy đủ, chạy gốc và được viết bằng Rust.",
+  "mac_title": "Trên máy tính, còn nhiều hơn nữa",
+  "mac_lead": "Ứng dụng máy tính cho Mac, Windows và Linux là một xưởng viết đầy đủ, chạy gốc và được viết bằng Rust.",
   "mac_export_title": "Xuất",
   "mac_export": "PDF, Word và HTML kèm hình ảnh, công thức và sơ đồ; EPUB, LaTeX và OpenDocument qua Pandoc.",
   "mac_ai_title": "Trợ lý",
@@ -53,6 +54,9 @@
   "platforms_title": "Tải Washi",
   "platforms_lead": "Cùng một bộ ghi chú ở mọi nơi. Mọi ứng dụng đều miễn phí, không tài khoản, không quảng cáo.",
   "platform_mac_req": "macOS 13 trở lên, Apple silicon và Intel",
+  "platform_windows_req": "Windows 10 trở lên, bản 64-bit",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 trở lên, cùng các bản phân phối khác cùng thời",
+  "linux_arm": "Dành cho máy tính ARM",
   "platform_ios_req": "iOS và iPadOS 17 trở lên",
   "platform_android_req": "Android 12 trở lên, điện thoại và máy tính bảng",
 

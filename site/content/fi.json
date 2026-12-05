@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Markdown-muistiinpanot Macille, iPhonelle, iPadille ja Androidille",
-  "meta_description": "Washi on ilmainen avoimen lähdekoodin Markdown-editori. Kirjoita ja näe muotoiltu teksti heti; jokainen muistiinpano pysyy tavallisena .md-tiedostona, joka on sinun. Macille, iPhonelle, iPadille ja Androidille.",
+  "meta_title": "Washi — Markdown-muistiinpanot Macille, Windowsille, Linuxille, iPhonelle, iPadille ja Androidille",
+  "meta_description": "Washi on ilmainen avoimen lähdekoodin Markdown-editori. Kirjoita ja näe muotoiltu teksti heti; jokainen muistiinpano pysyy tavallisena .md-tiedostona, joka on sinun. Macille, Windowsille, Linuxille, iPhonelle, iPadille ja Androidille.",
 
   "nav_features": "Ominaisuudet",
   "nav_download": "Lataa",
@@ -10,6 +10,7 @@
   "hero_title": "Kirjoita Markdownia. Näe se kauniisti muotoiltuna.",
   "hero_lead": "Washi on rauhallinen ja nopea muistiinpanosovellus. Otsikot, taulukot, koodi, kaavat ja kaaviot muotoutuvat kirjoittaessasi, ja jokainen muistiinpano pysyy tavallisena .md-tiedostona, joka on sinun.",
   "hero_free": "Ilmainen kaikilla alustoilla. Avointa lähdekoodia.",
+  "hero_all": "Kaikki alustat",
 
   "btn_mac_top": "Lataa",
   "btn_store_top": "Lataa",
@@ -35,8 +36,8 @@
   "feat_dark": "Vaalea ja tumma teema, mukava fonttikoko ja rauhallinen asettelu pitkään kirjoittamiseen.",
   "feat_tablet": "iPadilla ja Android-tableteilla muistiinpanolista on muistiinpanon vieressä, ja fyysiselle näppäimistölle on pikanäppäimet.",
 
-  "mac_title": "Macilla vielä enemmän",
-  "mac_lead": "Työpöytäsovellus on täysi kirjoitusstudio, natiivi ja Rustilla kirjoitettu.",
+  "mac_title": "Tietokoneella vielä enemmän",
+  "mac_lead": "Työpöytäsovellus Macille, Windowsille ja Linuxille on täysi kirjoitusstudio, natiivi ja Rustilla kirjoitettu.",
   "mac_export_title": "Vienti",
   "mac_export": "PDF, Word ja HTML kuvineen, kaavoineen ja kaavioineen; EPUB, LaTeX ja OpenDocument Pandocin kautta.",
   "mac_ai_title": "Avustaja",
@@ -53,6 +54,9 @@
   "platforms_title": "Hanki Washi",
   "platforms_lead": "Samat muistiinpanot kaikkialla. Jokainen sovellus on ilmainen, ilman tiliä ja ilman mainoksia.",
   "platform_mac_req": "macOS 13 tai uudempi, Apple silicon ja Intel",
+  "platform_windows_req": "Windows 10 tai uudempi, 64-bittinen",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 tai uudempi sekä muut samanikäiset jakelut",
+  "linux_arm": "ARM-tietokoneille",
   "platform_ios_req": "iOS ja iPadOS 17 tai uudempi",
   "platform_android_req": "Android 12 tai uudempi, puhelimet ja tabletit",
 

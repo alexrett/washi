@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — poznámky v Markdownu pro Mac, iPhone, iPad a Android",
-  "meta_description": "Washi je bezplatný open-source editor Markdownu. Pište a rovnou vidíte formátovaný text; každá poznámka zůstává obyčejným souborem .md, který patří vám. Pro Mac, iPhone, iPad a Android.",
+  "meta_title": "Washi — poznámky v Markdownu pro Mac, Windows, Linux, iPhone, iPad a Android",
+  "meta_description": "Washi je bezplatný open-source editor Markdownu. Pište a rovnou vidíte formátovaný text; každá poznámka zůstává obyčejným souborem .md, který patří vám. Pro Mac, Windows, Linux, iPhone, iPad a Android.",
 
   "nav_features": "Funkce",
   "nav_download": "Stáhnout",
@@ -10,6 +10,7 @@
   "hero_title": "Pište Markdown. Vidíte krásně formátovaný text.",
   "hero_lead": "Washi je klidná a rychlá aplikace na poznámky. Nadpisy, tabulky, kód, vzorce i diagramy se formátují už při psaní a každá poznámka zůstává obyčejným souborem .md, který patří vám.",
   "hero_free": "Zdarma na všech platformách. Open source.",
+  "hero_all": "Všechny platformy",
 
   "btn_mac_top": "Stáhnout pro",
   "btn_store_top": "Stáhnout v",
@@ -35,8 +36,8 @@
   "feat_dark": "Světlý a tmavý motiv, pohodlná velikost písma a klidné rozvržení pro dlouhé psaní.",
   "feat_tablet": "Na iPadu a tabletech s Androidem je seznam poznámek vedle poznámky, s klávesovými zkratkami pro hardwarovou klávesnici.",
 
-  "mac_title": "Na Macu ještě víc",
-  "mac_lead": "Desktopová aplikace je plnohodnotné studio pro psaní, nativní a napsané v Rustu.",
+  "mac_title": "Na počítači ještě víc",
+  "mac_lead": "Desktopová aplikace pro Mac, Windows a Linux je plnohodnotné studio pro psaní, nativní a napsané v Rustu.",
   "mac_export_title": "Export",
   "mac_export": "PDF, Word a HTML s obrázky, vzorci a diagramy; EPUB, LaTeX a OpenDocument přes Pandoc.",
   "mac_ai_title": "Asistent",
@@ -53,6 +54,9 @@
   "platforms_title": "Získejte Washi",
   "platforms_lead": "Stejné poznámky všude. Všechny aplikace jsou zdarma, bez účtu a bez reklam.",
   "platform_mac_req": "macOS 13 nebo novější, Apple silicon i Intel",
+  "platform_windows_req": "Windows 10 nebo novější, 64bitový",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 nebo novější a další stejně staré distribuce",
+  "linux_arm": "Pro počítače ARM",
   "platform_ios_req": "iOS a iPadOS 17 nebo novější",
   "platform_android_req": "Android 12 nebo novější, telefony i tablety",
 

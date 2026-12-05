@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — заметки в Markdown для Mac, iPhone, iPad и Android",
-  "meta_description": "Washi — бесплатный редактор Markdown с открытым исходным кодом. Пишите и сразу видите оформленный текст; каждая заметка остаётся обычным файлом .md, и он ваш. Для Mac, iPhone, iPad и Android.",
+  "meta_title": "Washi — заметки в Markdown для Mac, Windows, Linux, iPhone, iPad и Android",
+  "meta_description": "Washi — бесплатный редактор Markdown с открытым исходным кодом. Пишите и сразу видите оформленный текст; каждая заметка остаётся обычным файлом .md, и он ваш. Для Mac, Windows, Linux, iPhone, iPad и Android.",
 
   "nav_features": "Возможности",
   "nav_download": "Скачать",
@@ -10,6 +10,7 @@
   "hero_title": "Пишите в Markdown. Видите красиво оформленный текст.",
   "hero_lead": "Washi — спокойное и быстрое приложение для заметок. Заголовки, таблицы, код, формулы и диаграммы оформляются прямо при наборе, а каждая заметка остаётся обычным файлом .md, который принадлежит вам.",
   "hero_free": "Бесплатно на всех платформах. Открытый исходный код.",
+  "hero_all": "Все платформы",
 
   "btn_mac_top": "Загрузить для",
   "btn_store_top": "Загрузите в",
@@ -35,8 +36,8 @@
   "feat_dark": "Светлая и тёмная темы, удобный размер шрифта и спокойная вёрстка для долгой работы с текстом.",
   "feat_tablet": "На iPad и Android-планшетах список заметок — рядом с заметкой, а для внешней клавиатуры есть сочетания клавиш.",
 
-  "mac_title": "На Mac — ещё больше",
-  "mac_lead": "Настольное приложение — полноценная студия для письма: нативное и написанное на Rust.",
+  "mac_title": "На компьютере — ещё больше",
+  "mac_lead": "Настольное приложение для Mac, Windows и Linux — полноценная студия для письма: нативное и написанное на Rust.",
   "mac_export_title": "Экспорт",
   "mac_export": "PDF, Word и HTML с картинками, формулами и диаграммами; EPUB, LaTeX и OpenDocument через Pandoc.",
   "mac_ai_title": "Ассистент",
@@ -53,6 +54,9 @@
   "platforms_title": "Скачать Washi",
   "platforms_lead": "Одни и те же заметки везде. Все приложения бесплатны, без аккаунта и без рекламы.",
   "platform_mac_req": "macOS 13 или новее, Apple silicon и Intel",
+  "platform_windows_req": "Windows 10 или новее, 64-битная",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 или новее, а также другие дистрибутивы тех же лет",
+  "linux_arm": "Для компьютеров на ARM",
   "platform_ios_req": "iOS и iPadOS 17 или новее",
   "platform_android_req": "Android 12 или новее, телефоны и планшеты",
 

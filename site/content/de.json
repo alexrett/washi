@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Markdown-Notizen für Mac, iPhone, iPad und Android",
-  "meta_description": "Washi ist ein kostenloser Open-Source-Markdown-Editor. Schreib und sieh formatierten Text beim Tippen; jede Notiz bleibt eine einfache .md-Datei, die dir gehört. Für Mac, iPhone, iPad und Android.",
+  "meta_title": "Washi — Markdown-Notizen für Mac, Windows, Linux, iPhone, iPad und Android",
+  "meta_description": "Washi ist ein kostenloser Open-Source-Markdown-Editor. Schreib und sieh formatierten Text beim Tippen; jede Notiz bleibt eine einfache .md-Datei, die dir gehört. Für Mac, Windows, Linux, iPhone, iPad und Android.",
 
   "nav_features": "Funktionen",
   "nav_download": "Download",
@@ -10,6 +10,7 @@
   "hero_title": "Schreib Markdown. Sieh es wunderschön formatiert.",
   "hero_lead": "Washi ist eine ruhige, schnelle Notiz-App. Überschriften, Tabellen, Code, Formeln und Diagramme erscheinen formatiert, während du tippst, und jede Notiz bleibt eine einfache .md-Datei, die dir gehört.",
   "hero_free": "Kostenlos auf jeder Plattform. Open Source.",
+  "hero_all": "Alle Plattformen",
 
   "btn_mac_top": "Download für",
   "btn_store_top": "Laden im",
@@ -35,8 +36,8 @@
   "feat_dark": "Helles und dunkles Design, eine angenehme Schriftgröße und ein ruhiges Layout für lange Texte.",
   "feat_tablet": "Auf dem iPad und Android-Tablets steht die Notizliste neben der Notiz, mit Tastaturkurzbefehlen für eine Hardwaretastatur.",
 
-  "mac_title": "Auf dem Mac noch mehr",
-  "mac_lead": "Die Desktop-App ist ein komplettes Schreibstudio, nativ und in Rust geschrieben.",
+  "mac_title": "Auf dem Computer noch mehr",
+  "mac_lead": "Die Desktop-App für Mac, Windows und Linux ist ein komplettes Schreibstudio, nativ und in Rust geschrieben.",
   "mac_export_title": "Export",
   "mac_export": "PDF, Word und HTML mit Bildern, Formeln und Diagrammen; EPUB, LaTeX und OpenDocument über Pandoc.",
   "mac_ai_title": "Assistent",
@@ -53,6 +54,9 @@
   "platforms_title": "Washi holen",
   "platforms_lead": "Dieselben Notizen überall. Jede App ist kostenlos, ohne Konto und ohne Werbung.",
   "platform_mac_req": "macOS 13 oder neuer, Apple silicon und Intel",
+  "platform_windows_req": "Windows 10 oder neuer, 64-Bit",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 oder neuer und andere gleich alte Distributionen",
+  "linux_arm": "Für ARM-Rechner",
   "platform_ios_req": "iOS und iPadOS 17 oder neuer",
   "platform_android_req": "Android 12 oder neuer, Smartphones und Tablets",
 

@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Notes en Markdown per a Mac, iPhone, iPad i Android",
-  "meta_description": "El Washi és un editor de Markdown gratuït i de codi obert. Escriu i veu el text amb format mentre tecleges; cada nota continua sent un simple fitxer .md que és teu. Per a Mac, iPhone, iPad i Android.",
+  "meta_title": "Washi — Notes en Markdown per a Mac, Windows, Linux, iPhone, iPad i Android",
+  "meta_description": "El Washi és un editor de Markdown gratuït i de codi obert. Escriu i veu el text amb format mentre tecleges; cada nota continua sent un simple fitxer .md que és teu. Per a Mac, Windows, Linux, iPhone, iPad i Android.",
 
   "nav_features": "Funcions",
   "nav_download": "Baixa",
@@ -10,6 +10,7 @@
   "hero_title": "Escriu en Markdown. Veu-ho amb un format preciós.",
   "hero_lead": "El Washi és una app de notes tranquil·la i ràpida. Títols, taules, codi, fórmules i diagrames apareixen amb format mentre escrius, i cada nota continua sent un simple fitxer .md que és teu.",
   "hero_free": "Gratuït a totes les plataformes. De codi obert.",
+  "hero_all": "Totes les plataformes",
 
   "btn_mac_top": "Baixa per a",
   "btn_store_top": "Descarrega-ho a l'",
@@ -35,8 +36,8 @@
   "feat_dark": "Temes clar i fosc, una mida de lletra còmoda i un disseny serè per escriure llargament.",
   "feat_tablet": "A l'iPad i a les tauletes Android, la llista de notes és al costat de la nota, amb dreceres per a teclat físic.",
 
-  "mac_title": "Al Mac, encara més",
-  "mac_lead": "L'app d'escriptori és un estudi d'escriptura complet, natiu i escrit en Rust.",
+  "mac_title": "A l'ordinador, encara més",
+  "mac_lead": "L'app d'escriptori per a Mac, Windows i Linux és un estudi d'escriptura complet, natiu i escrit en Rust.",
   "mac_export_title": "Exporta",
   "mac_export": "PDF, Word i HTML amb imatges, fórmules i diagrames; EPUB, LaTeX i OpenDocument mitjançant Pandoc.",
   "mac_ai_title": "Assistent",
@@ -53,6 +54,9 @@
   "platforms_title": "Aconsegueix el Washi",
   "platforms_lead": "Les mateixes notes a tot arreu. Totes les apps són gratuïtes, sense compte i sense anuncis.",
   "platform_mac_req": "macOS 13 o posterior, Apple silicon i Intel",
+  "platform_windows_req": "Windows 10 o posterior, 64 bits",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 o posterior, i altres distribucions de la mateixa època",
+  "linux_arm": "Per a ordinadors ARM",
   "platform_ios_req": "iOS i iPadOS 17 o posterior",
   "platform_android_req": "Android 12 o posterior, mòbils i tauletes",
 

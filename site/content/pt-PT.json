@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Notas em Markdown para Mac, iPhone, iPad e Android",
-  "meta_description": "O Washi é um editor de Markdown gratuito e de código aberto. Escreva e veja o texto formatado enquanto escreve; cada nota continua a ser um ficheiro .md simples que lhe pertence. Para Mac, iPhone, iPad e Android.",
+  "meta_title": "Washi — Notas em Markdown para Mac, Windows, Linux, iPhone, iPad e Android",
+  "meta_description": "O Washi é um editor de Markdown gratuito e de código aberto. Escreva e veja o texto formatado enquanto escreve; cada nota continua a ser um ficheiro .md simples que lhe pertence. Para Mac, Windows, Linux, iPhone, iPad e Android.",
 
   "nav_features": "Funcionalidades",
   "nav_download": "Transferir",
@@ -10,6 +10,7 @@
   "hero_title": "Escreva em Markdown. Veja-o lindamente formatado.",
   "hero_lead": "O Washi é uma app de notas calma e rápida. Títulos, tabelas, código, fórmulas e diagramas aparecem formatados enquanto escreve, e cada nota continua a ser um ficheiro .md simples que lhe pertence.",
   "hero_free": "Gratuito em todas as plataformas. Código aberto.",
+  "hero_all": "Todas as plataformas",
 
   "btn_mac_top": "Descarregar para",
   "btn_store_top": "Descarregar na",
@@ -35,8 +36,8 @@
   "feat_dark": "Temas claro e escuro, um tamanho de letra confortável e um layout calmo para textos longos.",
   "feat_tablet": "No iPad e em tablets Android, a lista de notas fica ao lado da nota, com atalhos para teclado físico.",
 
-  "mac_title": "No Mac, ainda mais",
-  "mac_lead": "A app para computador é um estúdio de escrita completo, nativo e escrito em Rust.",
+  "mac_title": "No computador, ainda mais",
+  "mac_lead": "A app de computador para Mac, Windows e Linux é um estúdio de escrita completo, nativo e escrito em Rust.",
   "mac_export_title": "Exportação",
   "mac_export": "PDF, Word e HTML com imagens, fórmulas e diagramas; EPUB, LaTeX e OpenDocument através do Pandoc.",
   "mac_ai_title": "Assistente",
@@ -53,6 +54,9 @@
   "platforms_title": "Obtenha o Washi",
   "platforms_lead": "As mesmas notas em todo o lado. Todas as apps são gratuitas, sem conta e sem anúncios.",
   "platform_mac_req": "macOS 13 ou posterior, Apple silicon e Intel",
+  "platform_windows_req": "Windows 10 ou posterior, 64 bits",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 ou posterior, e outras distribuições da mesma época",
+  "linux_arm": "Para computadores ARM",
   "platform_ios_req": "iOS e iPadOS 17 ou posterior",
   "platform_android_req": "Android 12 ou posterior, telemóveis e tablets",
 

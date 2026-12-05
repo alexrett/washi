@@ -1,6 +1,6 @@
 {
-  "meta_title": "Washi — Mac, iPhone, iPad, Android용 마크다운 노트",
-  "meta_description": "Washi는 무료 오픈 소스 마크다운 편집기입니다. 입력하는 동안 서식이 적용된 텍스트를 보며 쓰고, 모든 노트는 내가 소유하는 일반 .md 파일로 남습니다. Mac, iPhone, iPad, Android 지원.",
+  "meta_title": "Washi — Mac, Windows, Linux, iPhone, iPad, Android용 마크다운 노트",
+  "meta_description": "Washi는 무료 오픈 소스 마크다운 편집기입니다. 입력하는 동안 서식이 적용된 텍스트를 보며 쓰고, 모든 노트는 내가 소유하는 일반 .md 파일로 남습니다. Mac, Windows, Linux, iPhone, iPad, Android 지원.",
 
   "nav_features": "기능",
   "nav_download": "다운로드",
@@ -10,6 +10,7 @@
   "hero_title": "마크다운으로 쓰고, 아름다운 서식으로 보세요.",
   "hero_lead": "Washi는 차분하고 빠른 노트 앱입니다. 제목, 표, 코드, 수식, 다이어그램이 입력하는 즉시 서식대로 보이고, 모든 노트는 내가 소유하는 일반 .md 파일로 남습니다.",
   "hero_free": "모든 플랫폼에서 무료. 오픈 소스.",
+  "hero_all": "모든 플랫폼",
 
   "btn_mac_top": "다운로드",
   "btn_store_top": "다운로드하기",
@@ -35,8 +36,8 @@
   "feat_dark": "라이트 테마와 다크 테마, 편안한 글자 크기, 긴 글에 어울리는 차분한 레이아웃.",
   "feat_tablet": "iPad와 Android 태블릿에서는 노트 옆에 노트 목록이 보이고, 하드웨어 키보드용 단축키를 지원합니다.",
 
-  "mac_title": "Mac에서는 더 많이",
-  "mac_lead": "데스크톱 앱은 Rust로 만든 네이티브 앱이자 완전한 글쓰기 작업실입니다.",
+  "mac_title": "컴퓨터에서는 더 많이",
+  "mac_lead": "Mac, Windows, Linux용 데스크톱 앱은 Rust로 만든 네이티브 앱이자 완전한 글쓰기 작업실입니다.",
   "mac_export_title": "내보내기",
   "mac_export": "사진, 수식, 다이어그램까지 담은 PDF, Word, HTML. Pandoc을 통해 EPUB, LaTeX, OpenDocument로도.",
   "mac_ai_title": "어시스턴트",
@@ -53,6 +54,9 @@
   "platforms_title": "Washi 받기",
   "platforms_lead": "어디서나 같은 노트. 모든 앱이 무료이며 계정도 광고도 없습니다.",
   "platform_mac_req": "macOS 13 이상, Apple silicon 및 Intel",
+  "platform_windows_req": "Windows 10 이상, 64비트",
+  "platform_linux_req": "Ubuntu 22.04, Debian 12, Fedora 36 이상 및 비슷한 시기의 다른 배포판",
+  "linux_arm": "ARM 컴퓨터용",
   "platform_ios_req": "iOS 및 iPadOS 17 이상",
   "platform_android_req": "Android 12 이상, 휴대폰 및 태블릿",
 
