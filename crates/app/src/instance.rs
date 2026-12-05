@@ -183,7 +183,8 @@ mod tests {
     #[test]
     fn options_are_not_paths() {
         let args = ["-AppleLanguages", "(de)", "-psn_0_123", "/a.md", "--", "-odd.md"].map(PathBuf::from);
-        assert_eq!(paths_in(args), vec![PathBuf::from("/a.md"), std::path::absolute("-odd.md").unwrap()]);
+        let absolute = |p: &str| std::path::absolute(p).unwrap();
+        assert_eq!(paths_in(args), vec![absolute("/a.md"), absolute("-odd.md")]);
     }
 
     #[test]

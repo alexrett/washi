@@ -864,7 +864,7 @@ impl Document {
         Ok(if relative {
             format!("assets/{name}")
         } else {
-            target.to_string_lossy().replace(' ', "%20")
+            loose_link(&target)
         })
     }
 
@@ -886,7 +886,7 @@ impl Document {
         Ok(if relative {
             format!("assets/{name}")
         } else {
-            file.to_string_lossy().replace(' ', "%20")
+            loose_link(&file)
         })
     }
 
@@ -1013,6 +1013,15 @@ impl Document {
     }
 }
 
+/// The absolute link to a picture in the app's assets folder: with `/`
+/// on Windows too (which Windows reads as well), so `adopt_loose_images`
+/// finds it, and spaces as `%20`.
+fn loose_link(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    let text = if cfg!(windows) { text.replace('\\', "/") } else { text.into_owned() };
+    text.replace(' ', "%20")
+}
+
 /// Move images from the app's assets folder (pasted into an untitled
 /// document) into `assets/` next to `path`, rewriting their links to
 /// relative ones. Returns whether anything changed.
@@ -1026,7 +1035,7 @@ pub fn save_web_picture(url: &str, doc: Option<&Path>) -> Result<String, String>
     };
     let target = washi_shared::markup::download_picture(url, &dir)?;
     let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    Ok(if relative { format!("assets/{name}") } else { target.to_string_lossy().replace(' ', "%20") })
+    Ok(if relative { format!("assets/{name}") } else { loose_link(&target) })
 }
 
 
@@ -1037,7 +1046,7 @@ use washi_shared::markup::{relative_link, unique_path};
 
 fn adopt_loose_images(text: &mut String, path: &Path) -> bool {
     let loose = crate::data_dir().join("assets");
-    let prefix = loose.to_string_lossy().replace(' ', "%20");
+    let prefix = loose_link(&loose);
     let Some(dir) = path.parent() else { return false };
     let mut changed = false;
     while let Some(start) = text.find(&format!("{prefix}/")) {
@@ -1059,7 +1068,7 @@ fn adopt_loose_images(text: &mut String, path: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{adopt_loose_images, relative_link};
+    use super::{adopt_loose_images, loose_link, relative_link};
     use std::path::Path;
 
     #[test]
@@ -1077,7 +1086,7 @@ mod tests {
         std::fs::write(loose.join(&name), b"png").unwrap();
         let doc_dir = std::env::temp_dir().join(format!("nw-adopt-{}", std::process::id()));
         std::fs::create_dir_all(&doc_dir).unwrap();
-        let link = loose.join(&name).to_string_lossy().replace(' ', "%20");
+        let link = loose_link(&loose.join(&name));
         let mut text = format!("Текст ![]({link}) и [ссылка](https://e.com)\n");
         assert!(adopt_loose_images(&mut text, &doc_dir.join("note.md")));
         assert_eq!(text, format!("Текст ![](assets/{name}) и [ссылка](https://e.com)\n"));
