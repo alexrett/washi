@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Washi
+GenericName=Markdown Editor
+Comment=WYSIWYG Markdown editor
+Exec=washi %F
+Icon=dev.malikov.washi
+Terminal=false
+Categories=Office;TextEditor;Utility;
+MimeType=text/markdown;text/x-markdown;
+Keywords=markdown;notes;editor;
+StartupWMClass=dev.malikov.washi

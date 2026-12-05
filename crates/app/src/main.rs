@@ -1,7 +1,7 @@
 //! Washi: a native WYSIWYG Markdown editor.
 
 // No console window behind the app on Windows (debug builds keep it for logs).
-#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+#![cfg_attr(all(windows, not(debug_assertions), not(test)), windows_subsystem = "windows")]
 
 // GPUI macros expand to `gpui::...` paths; resolve them through the Kit.
 extern crate gpui_kit as gpui;

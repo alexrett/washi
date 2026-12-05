@@ -1,0 +1,8 @@
+# Windows builds link the C runtime statically, so washi.exe runs without
+# the Visual C++ Redistributable. Applies when --target is given (as CI
+# does), which keeps build scripts and proc macros on the default runtime.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
