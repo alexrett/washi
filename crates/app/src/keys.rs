@@ -161,10 +161,8 @@ pub const GROUPS: &[Group] = &[
 /// Written the macOS way: `cmd` becomes Ctrl on Linux and Windows (see
 /// [`bind`]).
 pub fn default_bindings() -> Vec<KeyBinding> {
-    vec![
+    let mut bindings = vec![
         bind("cmd-q", Quit, None),
-        bind("cmd-h", Hide, None),
-        bind("alt-cmd-h", HideOthers, None),
         bind("cmd-n", NewFile, None),
         bind("cmd-t", NewFile, None),
         bind("cmd-o", Open, None),
@@ -224,7 +222,14 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         bind("alt-cmd-p", Present, None),
         // Only in the document: ⌘↩ in a text field is that field's.
         bind("cmd-enter", OpenLink, Some("BlockEditor")),
-    ]
+    ];
+    if cfg!(target_os = "macos") {
+        bindings.extend([bind("cmd-h", Hide, None), bind("alt-cmd-h", HideOthers, None)]);
+    } else {
+        // Windows' and Linux's usual Redo.
+        bindings.push(KeyBinding::new("ctrl-y", Redo, None));
+    }
+    bindings
 }
 
 /// A binding whose `cmd` is ⌘ on macOS and Ctrl elsewhere. (GPUI's own
@@ -268,17 +273,26 @@ pub fn menus(cx: &App) -> Vec<Menu> {
     };
     let app = &[("app", &APP_NAME as &dyn std::fmt::Display)];
     vec![
-        Menu::new(APP_NAME).items([
-            action("menu.app.settings", Box::new(OpenSettings)),
-            MenuItem::separator(),
-            MenuItem::os_submenu(t("menu.app.services"), SystemMenuType::Services),
-            MenuItem::separator(),
-            MenuItem::action(tf("menu.app.hide", app), Hide),
-            action("menu.app.hide_others", Box::new(HideOthers)),
-            action("menu.app.show_all", Box::new(ShowAll)),
-            MenuItem::separator(),
-            MenuItem::action(tf("menu.app.quit", app), Quit),
-        ]),
+        // Services and hiding are macOS things; elsewhere this menu ends up
+        // at the bottom of the title bar's ☰ menu.
+        Menu::new(APP_NAME).items(if cfg!(target_os = "macos") {
+            vec![
+                action("menu.app.settings", Box::new(OpenSettings)),
+                MenuItem::separator(),
+                MenuItem::os_submenu(t("menu.app.services"), SystemMenuType::Services),
+                MenuItem::separator(),
+                MenuItem::action(tf("menu.app.hide", app), Hide),
+                action("menu.app.hide_others", Box::new(HideOthers)),
+                action("menu.app.show_all", Box::new(ShowAll)),
+                MenuItem::separator(),
+                MenuItem::action(tf("menu.app.quit", app), Quit),
+            ]
+        } else {
+            vec![
+                action("menu.app.settings", Box::new(OpenSettings)),
+                MenuItem::action(tf("menu.app.quit", app), Quit),
+            ]
+        }),
         Menu::new(t("menu.file")).items([
             action("menu.file.new_tab", Box::new(NewFile)),
             action("menu.file.new_presentation", Box::new(NewPresentation)),

@@ -12,7 +12,8 @@ use std::time::Duration;
 
 use futures::StreamExt as _;
 use gpui_kit::assets::IconName;
-use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenu, PopupMenuItem};
+use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::menu::{ContextMenuExt as _, DropdownMenu as _, PopupMenu, PopupMenuItem};
 use gpui_kit::component::{ActiveTheme, Icon};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -2170,6 +2171,7 @@ impl Workspace {
             .min_w_0()
             .items_center()
             .h_full()
+            .when(!cfg!(target_os = "macos"), |d| d.child(self.render_app_menu(cx)))
             .child(
                 icon_button(
                     "toggle-sidebar",
@@ -2240,6 +2242,27 @@ impl Workspace {
             .child(self.drag_area("drag-lights", cx).w(lights).flex_none())
             .child(bar)
             .into_any_element()
+    }
+
+    /// Windows and Linux have no menu bar: there the app's menus open from
+    /// ☰ at the start of the title bar.
+    fn render_app_menu(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        // Commands go where the caret is: the document's editor (the
+        // workspace's own commands reach the workspace from there too).
+        let target = self.active_doc().map(|doc| doc.read(cx).focus_handle(cx));
+        let anchor = if washi_shared::direction::rtl() { Anchor::TopRight } else { Anchor::TopLeft };
+        Button::new("app-menu")
+            .icon(Icon::new(IconName::Menu).size(px(16.)))
+            .ghost()
+            .margin_e(px(2.))
+            .dropdown_menu_with_anchor(anchor, move |menu, window, cx| {
+                let menus = cx.get_menus().unwrap_or_default();
+                let menu = match &target {
+                    Some(target) => menu.action_context(target.clone()),
+                    None => menu,
+                };
+                app_menu(menu, &menus, window, cx)
+            })
     }
 
     fn render_conflict(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -2611,6 +2634,43 @@ fn tab_menu(menu: PopupMenu, this: &WeakEntity<Workspace>, ix: usize, count: usi
         .item(item("menu.tab.close_left", Some(CloseWhich::Left), ix > 0))
         .separator()
         .item(item("menu.tab.close_all", Some(CloseWhich::All), true))
+}
+
+/// The ☰ menu: File, Edit… as submenus, then the app menu's own items
+/// (Settings, Quit) at the bottom.
+fn app_menu(mut menu: PopupMenu, menus: &[OwnedMenu], window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    let Some((app, rest)) = menus.split_first() else { return menu };
+    for sub in rest {
+        let items = sub.items.clone();
+        menu = menu.submenu(sub.name.clone(), window, cx, move |menu, window, cx| {
+            menu_items(menu, &items, window, cx)
+        });
+    }
+    menu_items(menu.separator(), &app.items, window, cx)
+}
+
+/// A menu bar menu's items, as a popup menu's.
+fn menu_items(mut menu: PopupMenu, items: &[OwnedMenuItem], window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    for item in items {
+        menu = match item {
+            OwnedMenuItem::Separator => menu.separator(),
+            OwnedMenuItem::Submenu(sub) => {
+                let items = sub.items.clone();
+                menu.submenu(sub.name.clone(), window, cx, move |menu, window, cx| {
+                    menu_items(menu, &items, window, cx)
+                })
+            }
+            OwnedMenuItem::Action { name, action, checked, disabled, .. } => menu.item(
+                PopupMenuItem::new(name.clone())
+                    .action(action.boxed_clone())
+                    .checked(*checked)
+                    .disabled(*disabled),
+            ),
+            // The system's own menus (Services) exist only on macOS.
+            OwnedMenuItem::SystemMenu(_) => menu,
+        };
+    }
+    menu
 }
 
 /// The tabs a "close…" command takes, relative to one tab.

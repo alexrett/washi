@@ -973,6 +973,14 @@ impl Document {
         }
     }
 
+    /// The focus of whichever editor shows this document.
+    pub fn focus_handle(&self, cx: &App) -> FocusHandle {
+        match &self.source_view {
+            Some(view) => view.state.read(cx).focus_handle(cx),
+            None => self.editor.read(cx).focus_handle(cx),
+        }
+    }
+
     pub fn focus(doc: &Entity<Self>, window: &mut Window, cx: &mut App) {
         if let Some(view) = &doc.read(cx).source_view {
             let handle = view.state.read(cx).focus_handle(cx);
