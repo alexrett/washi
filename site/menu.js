@@ -26,3 +26,19 @@ document.querySelectorAll("[data-copy]").forEach(function (b) {
     });
   });
 });
+
+// Docs: show shortcuts for the Mac or for Windows and Linux; remembered.
+var keyButtons = document.querySelectorAll(".keys-switch button");
+function showKeys(k) {
+  document.documentElement.setAttribute("data-keys", k);
+  keyButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.keys === k)); });
+}
+if (keyButtons.length) {
+  showKeys(document.documentElement.getAttribute("data-keys") || "mac");
+  keyButtons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      showKeys(b.dataset.keys);
+      try { localStorage.setItem("washi-keys", b.dataset.keys); } catch (e) {}
+    });
+  });
+}
