@@ -38,6 +38,10 @@ on:
         description: Only the tests (Linux, Windows, macOS), no builds
         type: boolean
         default: false
+      app_store:
+        description: Upload the iOS build to TestFlight and the App Store version (off while a version is in review)
+        type: boolean
+        default: true
 
 concurrency:
   group: build-${{ github.ref }}${{ inputs.release && '-release' || '' }}
@@ -529,7 +533,7 @@ jobs:
   testflight:
     name: Upload to TestFlight
     needs: [version, linux, windows, macos, ios, android]
-    if: ${{ needs.version.outputs.tag != '' && needs.ios.outputs.signed == 'true' }}
+    if: ${{ needs.version.outputs.tag != '' && needs.ios.outputs.signed == 'true' && inputs.app_store != false }}
     runs-on: macos-26
     env:
       WASHI_BUILD: ${{ needs.ios.outputs.build }}

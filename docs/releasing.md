@@ -30,6 +30,8 @@ Play testing.
 
    Or Actions → Build → Run workflow on `main` with **release** ticked. Add
    `-f suffix=rc1` for a pre-release tagged `v<version>-rc1`.
+   Add `-f app_store=false` to leave the iOS build out of TestFlight and
+   App Store Connect, for example while a version is in review.
 
 5. **Watch it** with `gh run watch -R alexrett/washi`.
 
