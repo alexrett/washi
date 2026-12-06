@@ -158,41 +158,53 @@ Nothing is submitted automatically (see [Uploading from CI](#uploading-from-ci-l
 ### Properties
 
 - Category: **Productivity**.
-- Privacy policy URL: `https://washi.malikov.tech/privacy/` (the Store
-  requires one for every Win32 app; policy 10.5.1).
+- Personal data: **yes** (Washi reads the user's files and can sign in to
+  GitHub), with the privacy policy URL
+  `https://washi.malikov.tech/privacy/`. The Store requires one for every
+  Win32 app (policy 10.5.1).
 - Website: `https://washi.malikov.tech/`
 - Support contact info: `https://github.com/alexrett/washi/issues`
 - System requirements: keyboard and mouse recommended.
-- Product declarations: leave the defaults. Washi has no purchases and
-  needs no account.
+- Product declarations:
+  - keep "install on alternate drives" and "OneDrive backups";
+  - turn off "record and broadcast clips", which is for games only;
+  - turn on "generative AI features", since the listing offers the AI
+    assistant.
 
 ### Age ratings
 
 Fill in the IARC questionnaire:
 
-- Category: an app that is not a game, in the productivity or utility
-  group (not social networking, not a browser).
-- Violence, sexual content, crude humour, drugs, gambling: none.
+- Category: **All other app types** (not a game, not social networking
+  or communication).
+- Restricted content in the package: **no**.
 - Users interact or share content with each other in the app: **no**.
   Notes stay on the computer or go to the user's own Git repository.
-- The app shares the user's location: **no**.
-- Digital purchases: **no**.
-- Unrestricted internet access, such as a built-in web browser: **no**.
-  Washi shows pictures a note links to and opens links in the user's
-  browser.
+- Content from outside the package: **yes**, because the questionnaire
+  names AI-generated content. The follow-ups (violence, sexual content,
+  language, drugs) are all **no**.
+- Age-restricted goods, location sharing, digital purchases, cash
+  rewards, web browser or search engine, news or education: all **no**.
+- Ratings from a board directly, or physical media: **no**.
 
-The expected result is the lowest rating in every system (IARC 3+, ESRB
-Everyone, PEGI 3).
+Result of the first submission: IARC 3+, ESRB Everyone, PEGI 3, USK 0.
+Saving the ratings needs a tick confirming that you accept the IARC terms
+and are of age, which only the account owner may give.
 
 ### Packages
 
-Upload `Washi-<version>-windows-x64.msix`. Device families: Windows 10/11
-Desktop only.
+Upload `Washi-<version>-windows-x64.msix`. Partner Center warns that
+`runFullTrust` needs approval; the reason goes in Submission options.
+Device families: Windows 10/11 Desktop only.
 
 ### Store listing (English, United States)
 
-Add the other languages later if wanted, with texts adapted from
-`store/content/<lang>/store.json`.
+The package declares the app's 34 UI languages, so Partner Center lists
+all of them under Store listings and wants a listing for each. For now,
+remove every language except English (United States) under **Add or
+remove languages**: customers in other languages see the English listing,
+and the app itself still runs in their language. Add other languages
+later, with texts adapted from `store/content/<lang>/store.json`.
 
 **Description** (the Pandoc note must stay near the top):
 
@@ -247,10 +259,12 @@ Export to PDF, Word, HTML and slides
 34 languages, right-to-left scripts included
 ```
 
-**Search terms** (at most seven):
+**Search terms** (at most seven; type each and press Enter. The field
+rejects a bare "markdown", which is in the product name, so it takes
+"markdown editor"):
 
 ```text
-markdown, notes, editor, md, writing, git, latex
+markdown editor, notes, editor, md, writing, git, latex
 ```
 
 **Copyright and trademark info:** `© 2026 Alex Malikov`
@@ -283,14 +297,17 @@ theme), sets the window to 1600×900 and captures it. Captions, from
 
 ### Submission options
 
+Publishing: as soon as it passes certification (the default).
+
 **Restricted capabilities** (runFullTrust), the reason Partner Center asks
-for:
+for. The field takes at most 500 characters:
 
 ```text
-Washi is a desktop (Win32) application written in Rust; washi.exe is the whole app and runs as an ordinary desktop program, so it is packaged as a full-trust app. Full trust is needed to: open, edit and save Markdown files and folders wherever the user keeps them, including files opened from File Explorer or the command line; save pictures next to the note that uses them; sync a notes folder with the user's Git repository through the system's Git credential helpers and SSH agent; run, when the user asks, command-line tools the user installed (Pandoc for export; AI tools such as Claude Code, Codex, Gemini CLI or Ollama); print through the system's PDF viewer; and hand files opened from Explorer to the already running window over a local loopback connection. Washi installs no services or drivers, does not start with Windows and changes no system settings.
+Washi is a Win32 desktop Markdown editor written in Rust; washi.exe is the whole app, so it is packaged as full trust. It needs this to open and save .md files and folders wherever the user keeps them (including files opened from File Explorer or the command line), sync notes with the user's own Git repository through their Git credentials and SSH agent, run tools the user installed (Pandoc, AI command-line tools) when asked, and print. No services, drivers, autostart or system changes.
 ```
 
-**Notes for certification:**
+**Notes for certification** go under Product management → Additional
+testing info (Submission options only links there):
 
 ```text
 Washi is a free, open-source Markdown editor (https://github.com/alexrett/washi, Apache 2.0). No account or sign-in is needed: use File > New, or File > Open on any .md file. Optional features need the tester's own setup: Git sync needs a Git repository; the AI assistant needs an AI command-line tool installed by the user. EPUB, LaTeX, OpenDocument and RTF export use Pandoc: if it is not installed, Washi asks before downloading the official Pandoc release from https://github.com/jgm/pandoc/releases into its own data folder (disclosed in the description). PDF, Word, HTML and slide export work without it.
