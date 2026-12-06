@@ -92,6 +92,8 @@ gh workflow run build.yml -R alexrett/washi -r <branch>
   curl -sL https://github.com/alexrett/washi/releases/download/v<version>/Washi.dmg | shasum -a 256
   ```
 
+- **winget:** submit the new version to `microsoft/winget-pkgs` (see
+  [winget](#winget)).
 - **Website:** when a store page goes live, set its entry in `LIVE` in
   `site/build.py` to `True`.
 - **App Store:** update the listing with `store/tools/app_store.py listing`,
@@ -106,6 +108,69 @@ gh workflow run build.yml -R alexrett/washi -r <branch>
 > upload, `play.py rollout`, `play.py listing`) also sends all pending
 > Console changes for review. Submit or discard unfinished Console changes
 > before a release, or turn managed publishing on.
+
+## winget
+
+For the Windows Package Manager, Washi is the package `AlexMalikov.Washi`.
+Its manifests go to the community repository, `microsoft/winget-pkgs`; a
+version merged there installs with:
+
+```powershell
+winget install AlexMalikov.Washi
+```
+
+winget checks the MSI's SHA-256 and does not mark the file as downloaded
+from the internet, so SmartScreen does not stop the unsigned installer.
+The UAC prompt still names an unknown publisher until the MSI is signed.
+
+`packaging/winget/` holds the manifests of the newest release (version,
+installer and en-US locale; schema 1.28.0). In `winget-pkgs` they live in
+`manifests/a/AlexMalikov/Washi/<version>/`. The installer points to the
+versioned release URL,
+`https://github.com/alexrett/washi/releases/download/v<version>/Washi-windows-x64.msi`,
+not to `releases/latest`, because winget checks the hash. Publish the draft
+GitHub release before submitting: a draft's URL does not download.
+
+For each release, update in all three files `PackageVersion`, and in the
+installer manifest:
+
+- `InstallerUrl`: the new tag.
+- `InstallerSha256`: the MSI's hash, upper case. GitHub shows it as the
+  asset's digest:
+
+  ```sh
+  gh release view v<version> -R alexrett/washi --json assets --jq '.assets[] | select(.name == "Washi-windows-x64.msi") | .digest | ltrimstr("sha256:") | ascii_upcase'
+  ```
+
+- `ProductCode`, in both places: WiX gives every build a new one. Read it
+  with `msiinfo export Washi-windows-x64.msi Property | grep ProductCode`
+  (`brew install msitools`). `UpgradeCode` never changes.
+- `ReleaseDate`, and `ReleaseNotes` and `ReleaseNotesUrl` in the locale
+  manifest.
+
+[Komac](https://github.com/russellbanks/Komac) (`brew install komac`, runs on
+macOS) and [wingetcreate](https://github.com/microsoft/winget-create)
+(Windows) do all of this from the package's last version in `winget-pkgs`
+and open the pull request from your fork of it. This works once the first
+version is merged there:
+
+```sh
+komac update AlexMalikov.Washi --version <version> --urls https://github.com/alexrett/washi/releases/download/v<version>/Washi-windows-x64.msi --submit
+```
+
+```powershell
+wingetcreate update AlexMalikov.Washi --version <version> --urls https://github.com/alexrett/washi/releases/download/v<version>/Washi-windows-x64.msi --submit
+```
+
+Both need a GitHub token (`komac token add`; wingetcreate asks to sign in).
+Copy the files they write back into `packaging/winget/`.
+
+The first version, and any edited by hand, is submitted from
+`packaging/winget/` as it is: `komac submit packaging/winget` or
+`wingetcreate submit packaging/winget`. On Windows,
+`winget validate --manifest packaging/winget` checks the files first. In
+`winget-pkgs`, a bot checks the pull request and installs the package in a
+clean VM, then a moderator merges it.
 
 ## Secrets
 
