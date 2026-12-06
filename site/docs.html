@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{lang}}" dir="{{dir}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,13 +16,17 @@
 <body>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="{{prefix}}"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="30" height="30"><span>Washi</span></a>
+    <a class="brand" href="{{home}}"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="30" height="30"><span>Washi</span></a>
     <nav class="links">
-      <a href="{{prefix}}#features">Features</a>
-      <a href="{{prefix}}#download">Download</a>
-      <a href="{{docs}}" aria-current="page">Docs</a>
-      <a href="{{repo}}">Source code</a>
+      <a href="{{home}}#features">{{nav_features}}</a>
+      <a href="{{home}}#download">{{nav_download}}</a>
+      <a href="{{docs}}" aria-current="page">{{nav_docs}}</a>
+      <a href="{{repo}}">{{nav_source}}</a>
     </nav>
+    <details class="langs">
+      <summary>{{icon_globe}}<span class="sr-only">{{nav_language}}: </span><span>{{current_language}}</span></summary>
+      <ul>{{languages}}</ul>
+    </details>
   </div>
 </header>
 
@@ -36,23 +40,24 @@
   </section>
 
   <div class="wrap docs">
-    <nav class="docs-nav" aria-label="Documentation">
+    <nav class="docs-nav" aria-label="{{docs_contents}}">
       <ul class="docs-menu">{{nav}}</ul>
-      <div class="keys-switch" role="group" aria-label="Show shortcuts for">
+      <div class="keys-switch" role="group" aria-label="{{docs_keys_label}}">
         <button type="button" data-keys="mac">Mac</button>
-        <button type="button" data-keys="pc">Windows, Linux</button>
+        <button type="button" data-keys="pc">{{docs_keys_pc}}</button>
       </div>
     </nav>
     <article class="prose">
       {{body}}
-      <nav class="pager" aria-label="Next and previous pages">{{pager}}</nav>
+      <nav class="pager" aria-label="{{docs_pager}}">{{pager}}</nav>
     </article>
   </div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <ul class="fine"><li class="fine-brand"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="20" height="20" loading="lazy"> Washi</li><li><a href="{{license_url}}">Apache 2.0 license</a></li><li><a href="{{prefix}}privacy/">Privacy</a></li><li><a href="{{repo}}">GitHub</a></li><li><a href="{{repo}}/issues">Report a problem</a></li></ul>
+    <ul class="foot-langs">{{languages}}</ul>
+    <ul class="fine"><li class="fine-brand"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="20" height="20" loading="lazy"> Washi</li><li><a href="{{license_url}}">{{footer_license}}</a></li><li><a href="{{prefix}}privacy/">{{footer_privacy}}</a></li><li><a href="{{repo}}">GitHub</a></li><li><a href="{{repo}}/issues">{{docs_report}}</a></li></ul>
     <ul class="fine foot-pages">{{page_links}}</ul>
   </div>
 </footer>
