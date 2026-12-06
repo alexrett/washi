@@ -20,6 +20,7 @@ mod instance;
 mod keys;
 mod pandoc_setup;
 mod pasteboard;
+mod preview;
 mod presenter;
 mod print;
 mod quick_open;
@@ -29,15 +30,15 @@ mod share;
 mod spelling;
 mod tip;
 mod watch;
+mod windows;
 mod workspace;
 
 use std::path::PathBuf;
 
-use gpui_kit::*;
-use note_core::session::SessionStore;
+use note_core::session::{Session, SessionStore};
 
 use crate::actions::*;
-use crate::workspace::Workspace;
+use crate::windows::Windows;
 
 /// Bundle id; also names the folder in Application Support.
 pub(crate) const APP_ID: &str = "dev.malikov.washi";
@@ -139,7 +140,14 @@ pub(crate) mod actions {
             ExportEpub,
             ExportLatex,
             ExportOdt,
-            ExportRtf
+            ExportRtf,
+            NewWindow,
+            CloseWindow,
+            MoveTabToNewWindow,
+            OpenBesideTab,
+            OpenBesideMarkdown,
+            OpenBesidePreview,
+            CloseSplit
         ]
     );
 
@@ -225,44 +233,49 @@ fn main() {
         // Snapshot every default binding, apply keymap.json, build menus.
         keys::Keymap::init(data_dir.join("keymap.json"), cx);
 
-        let window_bounds = match loaded.session.ui.window {
-            Some(r) if r.width >= 300. && r.height >= 200. => WindowBounds::Windowed(Bounds::new(
-                point(px(r.x), px(r.y)),
-                size(px(r.width), px(r.height)),
-            )),
-            _ => WindowBounds::centered(None, size(px(1100.), px(780.)), cx),
-        };
-        let options = WindowOptions {
-            window_bounds: Some(window_bounds),
-            // No system title bar on macOS: the workspace draws its own top
-            // bar with the traffic lights in it, and moves the window itself.
-            // Linux and Windows keep the system's (with its window buttons)
-            // until Washi draws its own there too.
-            titlebar: Some(TitlebarOptions {
-                title: (!cfg!(target_os = "macos")).then(|| APP_NAME.into()),
-                appears_transparent: cfg!(target_os = "macos"),
-                traffic_light_position: cfg!(target_os = "macos").then(|| point(px(14.), px(13.))),
-            }),
-            app_owns_titlebar_drag: cfg!(target_os = "macos"),
-            window_min_size: Some(size(px(480.), px(320.))),
-            // Wayland app_id / X11 WM_CLASS: ties the window to dev.malikov.washi.desktop.
-            app_id: Some(APP_ID.into()),
-            ..Default::default()
-        };
-        let (window, workspace) = gpui_kit::open_window(options, cx, |window, cx| {
-            cx.new(|cx| Workspace::restore(store, loaded, open_paths, window, cx))
-        })
-        .expect("failed to open window");
+        let note_core::session::Loaded { session, recovered } = loaded;
+        Windows::init(store, &session, cx);
+        cx.on_action(|_: &NewWindow, cx| Windows::open_new(Vec::new(), Vec::new(), None, cx));
+        let mut status = (!recovered.is_empty()).then(|| l10n::tf("status.recovered", &[("count", &recovered.len())]));
+        let mut records = session.windows;
+        if records.is_empty() {
+            records.push(Session::default());
+        }
+        let front = session.front.min(records.len() - 1);
+        // Files given at launch open in the window that was in front.
+        let mut open_paths = Some(open_paths);
+        let mut front_window = None;
+        for (i, record) in records.into_iter().enumerate() {
+            let paths = if i == front { open_paths.take().unwrap_or_default() } else { Vec::new() };
+            let handle = Windows::open(record, paths, status.take(), cx);
+            if i == front {
+                front_window = handle;
+            }
+        }
+        // Every window is back: buffers no tab owns can go.
+        Windows::collect_garbage(cx);
+        if let Some(handle) = front_window {
+            let _ = handle.update(cx, |_, window, _| window.activate_window());
+        }
         cx.activate(true);
 
         cx.spawn(async move |cx| {
             use futures::StreamExt as _;
             while let Some(batch) = open_rx.next().await {
-                let _ = cx.update_window(window, |_, window, cx| {
-                    workspace.update(cx, |workspace, cx| workspace.open_paths(batch, window, cx));
-                    window.activate_window();
+                let _ = cx.update(|cx| {
+                    match Windows::front(cx) {
+                        Some((handle, workspace)) => {
+                            let _ = handle.update(cx, |_, window, cx| {
+                                if let Some(workspace) = workspace.upgrade() {
+                                    workspace.update(cx, |workspace, cx| workspace.open_paths(batch, window, cx));
+                                }
+                                window.activate_window();
+                            });
+                        }
+                        None => Windows::open_new(Vec::new(), batch, None, cx),
+                    }
+                    cx.activate(true);
                 });
-                cx.update(|cx| cx.activate(true));
             }
         })
         .detach();
