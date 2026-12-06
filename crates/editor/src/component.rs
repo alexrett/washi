@@ -389,4 +389,43 @@ mod tests {
             format!("Z{source}")
         );
     }
+
+    /// Fork: in a long note, only the blocks near the screen are measured
+    /// after a zoom; the caret at the end still ends up in view once the
+    /// blocks around it replace their estimates.
+    #[gpui::test]
+    fn long_note_keeps_the_caret_in_view_through_zoom(cx: &mut TestAppContext) {
+        cx.update(crate::init_for_tests);
+        let source = (0..2000)
+            .map(|i| format!("paragraph {i} one two three four five six seven eight nine ten"))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let (root, cx) = cx.add_window_view(|window, cx| {
+            Harness(cx.new(|cx| BlockEditorState::new(window, cx).with_source(&source)), 20.)
+        });
+        let editor = root.read_with(cx, |root, _| root.0.clone());
+        draw(cx);
+        let scroll = editor.read_with(cx, |state, _| state.scroll_handle().unwrap());
+        editor.update(cx, |state, cx| {
+            let last = state.model().document().leaves().last().unwrap();
+            let caret = BlockPosition::new(last.id(), last.text().unwrap().len());
+            state.set_selection(BlockSelection::caret(caret), cx).unwrap();
+        });
+        for _ in 0..4 {
+            draw(cx);
+        }
+        assert!(scroll.bounds().contains(&caret(&editor, cx).center()));
+
+        cx.update(|window, _| window.set_rem_size(px(24.)));
+        root.update(cx, |root, cx| {
+            root.1 = 14.;
+            cx.notify();
+        });
+        for _ in 0..6 {
+            draw(cx);
+        }
+        assert!(scroll.bounds().contains(&caret(&editor, cx).center()));
+        let measured = editor.read_with(cx, |state, _| state.cull.borrow().heights.len());
+        assert!(measured < 600, "measured {measured} of 2000 blocks");
+    }
 }

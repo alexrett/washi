@@ -758,6 +758,42 @@ fn culled_blocks_are_navigable(cx: &mut TestAppContext) {
     assert!(source(&editor, cx).ends_with("xparagraph 599"));
 }
 
+/// Fork: a long note's first frame lays out about a screen, not every
+/// block (opening a 1 MB note took over a second), the blocks below get
+/// estimated heights, and a change of zoom does not lay it all out again.
+/// A short note is still measured whole on its first frame.
+#[gpui::test]
+fn long_note_first_frame_and_zoom_stay_culled(cx: &mut TestAppContext) {
+    let doc: String = (0..3000).map(|i| format!("paragraph {i}\n\n")).collect();
+    let (editor, cx) = open(cx, doc.trim_end());
+    let measured = |cx: &VisualTestContext| editor.read_with(cx, |e, _| e.cull.borrow().heights.len());
+    let first = measured(cx);
+    assert!(first < 300, "measured {first} of 3000 blocks on opening");
+    // Unmeasured blocks take room from their estimates, not 28 px each.
+    let (total, estimated) = editor.read_with(cx, |e, _| {
+        let cull = e.cull.borrow();
+        (cull.index.prefix(cull.index.len()), cull.estimates.len())
+    });
+    assert!(estimated > 2500, "{estimated} estimates");
+    assert!(total > px(3000. * 20.), "{total:?}");
+
+    // The caret near the end stays in view through a zoom.
+    caret_at(&editor, cx, 2990, 0);
+    draw(cx);
+    draw(cx);
+    cx.update(|window, _| window.set_rem_size(px(24.)));
+    editor.update(cx, |_, cx| cx.notify());
+    for _ in 0..4 {
+        draw(cx);
+    }
+    let after = measured(cx);
+    assert!(after < 600, "measured {after} of 3000 blocks after zooming");
+    assert_eq!(caret_leaf(&editor, cx), Some(2990));
+
+    let (short, cx) = open(cx, "a\n\nb\n\nc");
+    assert_eq!(short.read_with(cx, |e, _| e.cull.borrow().heights.len()), 3);
+}
+
 /// A long top-level list is culled in chunks; up/down crosses culled items
 /// and ordered numbering continues across chunks.
 #[gpui::test]
@@ -968,15 +1004,18 @@ fn culled_spacers_keep_block_positions(cx: &mut TestAppContext) {
     });
     caret_at(&editor, cx, target, 0);
     draw(cx);
-    // A frame with culling off (no visible span yet) lays out everything.
+    // A frame with culling off lays out everything.
     editor.update(cx, |e, cx| {
-        e.cull.borrow_mut().visible = None;
+        let mut cull = e.cull.borrow_mut();
+        cull.visible = None;
+        cull.layout_all = true;
         cx.notify();
     });
     cx.update(|window, cx| {
         let _ = window.draw(cx);
     });
     let full = editor.read_with(cx, |e, _| {
+        e.cull.borrow_mut().layout_all = false;
         e.frame.borrow().leaf(id).map(|l| l.bounds().top())
     });
     let full = full.expect("unculled frame");

@@ -38,3 +38,5 @@ gpui-pre-wgpu = { path = "vendor/gpui-pre-wgpu" }
 gpui-base = { path = "vendor/gpui-base" }
 # A number opening a right-to-left line was dropped (vendor/cosmic-text/WASHI.md).
 cosmic-text = { path = "vendor/cosmic-text" }
+# Parsing grew with the square of a note's table cells (vendor/markdown/WASHI.md).
+markdown = { path = "vendor/markdown" }
