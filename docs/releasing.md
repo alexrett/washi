@@ -32,6 +32,9 @@ Play testing.
    `-f suffix=rc1` for a pre-release tagged `v<version>-rc1`.
    Add `-f app_store=false` to leave the iOS build out of TestFlight and
    App Store Connect, for example while a version is in review.
+   Add `-f desktop_only=true` to release only macOS, Windows and Linux:
+   iOS and Android are not built, nothing goes to the stores, and the
+   GitHub release has no APK.
 
 5. **Watch it** with `gh run watch -R alexrett/washi`.
 
