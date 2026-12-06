@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -106,6 +107,21 @@ def formats(kind):
 
 
 PLAY_GROUP = "washi-testers@googlegroups.com"
+# Store links carry where the visitor came from: the page language and the
+# button's place on the page. Apple counts these in App Analytics > Campaigns
+# (pt is the provider ID of the developer account), Google Play in its
+# acquisition reports by UTM. Nothing is added to the site itself.
+APPLE_PROVIDER = "119710375"
+
+
+def store_link(kind, lang, place):
+    campaign = f"site-{lang.lower()}-{place}"
+    if kind == "app_store":
+        return f"{LINKS['app_store']}?pt={APPLE_PROVIDER}&ct={campaign}&mt=8"
+    referrer = quote(f"utm_source=washi.malikov.tech&utm_medium={place}&utm_campaign=site-{lang.lower()}", safe="")
+    return f"{LINKS['play']}&referrer={referrer}"
+
+
 # Flip to True once a store listing or release is live; until then its button
 # says "Coming soon" and does not link.
 LIVE = {"app_store": True, "play": False, "windows": True, "linux": True}
@@ -339,10 +355,16 @@ def render(lang, template, out, en, en_pages):
         "mac": button("mac", t["btn_mac_top"], "macOS", LINKS["mac"], t["soon"], "apple"),
         "windows": button("windows", t["btn_mac_top"], "Windows", live("windows"), t["soon"], "windows"),
         "linux": button("linux", t["btn_mac_top"], "Linux", live("linux"), t["soon"], "linux"),
+        "app_store_hero": button("app_store", t["btn_store_top"], "App Store",
+                                 store_link("app_store", lang, "hero") if LIVE["app_store"] else None,
+                                 t["soon"], "apple"),
         "app_store": button("app_store", t["btn_store_top"], "App Store",
-                            LINKS["app_store"] if LIVE["app_store"] else None, t["soon"], "apple"),
+                            store_link("app_store", lang, "platforms") if LIVE["app_store"] else None,
+                            t["soon"], "apple"),
+        "play_hero": button("play", t["btn_play_top"], "Google Play",
+                            store_link("play", lang, "hero") if LIVE["play"] else None, t["soon"], "play"),
         "play": button("play", t["btn_play_top"], "Google Play",
-                       LINKS["play"] if LIVE["play"] else None, t["soon"], "play"),
+                       store_link("play", lang, "platforms") if LIVE["play"] else None, t["soon"], "play"),
     }
     play_beta = PLAY_BETA and not LIVE["play"]
     beta = ""
@@ -415,8 +437,9 @@ def render(lang, template, out, en, en_pages):
         "cap_tablet": esc(cap["tablet"]),
         "btn_mac": buttons["mac"],
         "btn_app_store": buttons["app_store"],
+        "btn_app_store_hero": buttons["app_store_hero"],
         "btn_play": buttons["play"],
-        "btn_play_hero": buttons.get("play_hero", buttons["play"]),
+        "btn_play_hero": buttons["play_hero"],
         "play_beta": beta,
         "btn_windows": buttons["windows"],
         "btn_linux": buttons["linux"],
