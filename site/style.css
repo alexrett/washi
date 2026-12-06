@@ -367,7 +367,11 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 :root:not([data-os="windows"], [data-os="linux"]) .platform[data-row="mac"] .p-act .btn,
 [data-os="windows"] .platform[data-row="windows"] .p-act .btn,
 [data-os="linux"] .platform[data-row="linux"] .p-act .btn { --btn-bg: var(--primary); --btn-fg: var(--on-primary); }
-.alt-link { font-size: .88rem; font-weight: 600; text-align: center; }
+.alt-links { flex-basis: 100%; margin: 0; display: flex; flex-direction: column; gap: 2px;
+  font-size: .82rem; color: var(--ink-2); text-align: center; }
+.alt-links a { font-weight: 600; }
+.sub-hero .alt-links { margin-top: 4px; align-items: flex-start; text-align: start; color: inherit; opacity: .85; }
+.sub-hero .alt-links a { color: inherit; text-decoration: underline; }
 .brew-hint { margin-top: 12px; color: var(--ink-2); font-size: .88rem; }
 .brew {
   position: relative; margin-top: 6px; max-width: 100%; text-align: start; cursor: pointer;

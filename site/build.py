@@ -72,14 +72,37 @@ LINKS = {
     "app_store": "https://apps.apple.com/app/id6842877409",
     "play": "https://play.google.com/store/apps/details?id=dev.malikov.washi",
     # Release files must keep these names for the links to work.
-    "windows": "https://github.com/alexrett/washi/releases/latest/download/Washi-windows-x64.zip",
-    "linux": "https://github.com/alexrett/washi/releases/latest/download/Washi-linux-x86_64.tar.gz",
-    "linux_arm": "https://github.com/alexrett/washi/releases/latest/download/Washi-linux-aarch64.tar.gz",
+    "windows": "https://github.com/alexrett/washi/releases/latest/download/Washi-windows-x64.msi",
+    "linux": "https://github.com/alexrett/washi/releases/latest/download/Washi-linux-x86_64.deb",
+    "linux_arm": "https://github.com/alexrett/washi/releases/latest/download/Washi-linux-aarch64.deb",
     "license": "https://github.com/alexrett/washi/blob/main/LICENSE",
     # Google Play's closed test: join the group, then accept on Play.
     "play_group": "https://groups.google.com/g/washi-testers",
     "play_test": "https://play.google.com/apps/testing/dev.malikov.washi",
 }
+# Every download format, for the small links under the Windows and Linux
+# buttons: (label, file on the latest release).
+RELEASE = "https://github.com/alexrett/washi/releases/latest/download/"
+FORMATS = {
+    "windows": [("", [(".msi", "Washi-windows-x64.msi"), (".zip", "Washi-windows-x64.zip")])],
+    "linux": [("x86_64", [(".deb", "Washi-linux-x86_64.deb"), (".rpm", "Washi-linux-x86_64.rpm"),
+                          (".tar.gz", "Washi-linux-x86_64.tar.gz")]),
+              ("ARM", [(".deb", "Washi-linux-aarch64.deb"), (".rpm", "Washi-linux-aarch64.rpm"),
+                       (".tar.gz", "Washi-linux-aarch64.tar.gz")])],
+}
+
+
+def formats(kind):
+    """Links to every package of a platform, one line per architecture."""
+    if not LIVE[kind]:
+        return ""
+    lines = []
+    for label, files in FORMATS[kind]:
+        links = " · ".join(f'<a href="{esc(RELEASE + name)}">{esc(ext)}</a>' for ext, name in files)
+        lines.append(f'<span>{esc(label) + " " if label else ""}{links}</span>')
+    return f'<p class="alt-links" dir="ltr">{"".join(lines)}</p>'
+
+
 PLAY_GROUP = "washi-testers@googlegroups.com"
 # Flip to True once a store listing or release is live; until then its button
 # says "Coming soon" and does not link.
@@ -386,8 +409,8 @@ def render(lang, template, out, en, en_pages):
         "play_beta": beta,
         "btn_windows": buttons["windows"],
         "btn_linux": buttons["linux"],
-        "linux_arm_link": (f'<a class="alt-link" href="{esc(LINKS["linux_arm"])}">{esc(t["linux_arm"])}</a>'
-                           if LIVE["linux"] else ""),
+        "windows_formats": formats("windows"),
+        "linux_formats": formats("linux"),
         "os_detect": OS_DETECT,
         "brew": esc(BREW),
         "ribbon": ribbon,
@@ -450,11 +473,12 @@ def render_page(lang, key, path, kind, template, out, en, en_pages):
     if key == "mac":
         buttons = hero_btn("mac", "macOS", "apple")
     elif key == "windows":
-        buttons = hero_btn("windows", "Windows", "windows")
+        buttons = hero_btn("windows", "Windows", "windows") + formats("windows")
     elif key == "linux":
         buttons = (hero_btn("linux", "Linux", "linux")
                    + f'<a class="btn store beta" href="{esc(LINKS["linux_arm"])}" data-kind="linux_arm">{ICONS["linux"]}'
-                   f'<span><small>{esc(t["linux_arm"])}</small><b>Linux ARM</b></span></a>')
+                   f'<span><small>{esc(t["linux_arm"])}</small><b>Linux ARM</b></span></a>'
+                   + formats("linux"))
     else:
         pick = " desktop-pick"
         buttons = (hero_btn("mac", "macOS", "apple") + hero_btn("windows", "Windows", "windows")
