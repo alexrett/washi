@@ -411,8 +411,8 @@ pub fn to_typst(markdown: &str, options: &Options) -> (String, Files, Vec<String
 
 fn preamble(w: &mut Writer, options: &Options, global: &Global) {
     let family = options.slides.font_family.as_deref().or(options.font_family.as_deref());
-    let text = font_list(family, &["Helvetica Neue", "Arial", "Liberation Sans", "Noto Sans", "DejaVu Sans", "PT Sans", "Libertinus Serif"]);
-    let mono = font_list(options.mono_font_family.as_deref(), &["Menlo", "SF Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono"]);
+    let text = font_list(family, &["Helvetica Neue", "Arial", "Liberation Sans", "Noto Sans", "DejaVu Sans", "PT Sans", "Source Sans Pro", "Libertinus Serif"]);
+    let mono = font_list(options.mono_font_family.as_deref(), &["Menlo", "SF Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Droid Sans Mono"]);
     let (width, height) = global.size;
     let heading = if global.theme == Theme::Uncover { "1.7em" } else { "1.8em" };
     w.out.push_str(&format!(
