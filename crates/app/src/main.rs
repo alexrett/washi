@@ -178,10 +178,10 @@ pub(crate) fn back_chevron() -> gpui_kit::assets::IconName {
 fn migrate_data_dir() {
     let Some(support) = dirs_data_dir() else { return };
     let (old, new) = (support.join(OLD_APP_ID), support.join(APP_ID));
-    if old.is_dir() && !new.exists() {
-        if let Err(e) = std::fs::rename(&old, &new) {
-            eprintln!("washi: cannot move {} to {}: {e}", old.display(), new.display());
-        }
+    if old.is_dir() && !new.exists()
+        && let Err(e) = std::fs::rename(&old, &new)
+    {
+        eprintln!("washi: cannot move {} to {}: {e}", old.display(), new.display());
     }
 }
 
@@ -271,7 +271,7 @@ fn main() {
         cx.spawn(async move |cx| {
             use futures::StreamExt as _;
             while let Some(batch) = open_rx.next().await {
-                let _ = cx.update(|cx| {
+                cx.update(|cx| {
                     match Windows::front(cx) {
                         Some((handle, workspace)) => {
                             let _ = handle.update(cx, |_, window, cx| {

@@ -52,6 +52,7 @@ android {
         versionCode = cargoVersionCode
         versionName = cargoVersion
         ndk { abiFilters += listOf("arm64-v8a") }
+        manifestPlaceholders["appLabel"] = "Washi"
     }
 
     signingConfigs {
@@ -67,6 +68,12 @@ android {
     }
 
     buildTypes {
+        // The debug app installs beside the one from Google Play (a debug
+        // key can't update it), as the desktop's debug app does.
+        debug {
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Washi Dev"
+        }
         release {
             signingConfig = signingConfigs.findByName("upload")
             // R8 shrinks AppCompat and the Kotlin library the Java side pulls

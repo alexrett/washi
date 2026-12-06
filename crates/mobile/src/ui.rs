@@ -309,14 +309,14 @@ pub fn is_wide(window: &Window) -> bool {
 static TABLET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub fn note_device(window: &Window, cx: &App) {
+    let _ = cx;
     #[cfg(target_os = "ios")]
-    {
-        let _ = cx;
-        TABLET.store(crate::ios::is_pad(window), std::sync::atomic::Ordering::Relaxed);
-    }
+    TABLET.store(crate::ios::is_pad(window), std::sync::atomic::Ordering::Relaxed);
+    // The window's own size, in points and without the keyboard: Android's
+    // display size is only nominal (1920x1080), so every phone was a tablet.
     #[cfg(not(target_os = "ios"))]
-    if let Some(display) = window.display(cx) {
-        let size = display.bounds().size;
+    {
+        let size = window.window_bounds().get_bounds().size;
         TABLET.store(size.width.min(size.height) >= px(600.), std::sync::atomic::Ordering::Relaxed);
     }
 }

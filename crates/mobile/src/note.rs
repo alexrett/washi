@@ -68,6 +68,9 @@ pub struct Note {
     /// The keyboard's height at the last render: when it grows, the caret
     /// is scrolled out from under it.
     keyboard: Pixels,
+    /// The window's height at the last render. Android doesn't report the
+    /// keyboard as an inset: the window gets shorter instead.
+    height: Pixels,
     /// The height of the chips row over the format bar (spelling guesses,
     /// link and table actions), zero when there is none.
     chips: Pixels,
@@ -153,6 +156,7 @@ impl Note {
             disk_stamp: None,
             _watch: Task::ready(()),
             keyboard: Pixels::ZERO,
+            height: Pixels::ZERO,
             chips: Pixels::ZERO,
             _subscriptions: vec![subscription],
         };
@@ -585,11 +589,13 @@ impl Render for Note {
         let insets = window.insets();
         let settings = Prefs::settings(cx).clone();
         let focused = self.editor.read(cx).focus_handle(cx).is_focused(window);
-        if insets.ime.bottom > self.keyboard && focused {
+        let height = window.viewport_size().height;
+        if (insets.ime.bottom > self.keyboard || height < self.height) && focused {
             let editor = self.editor.clone();
             window.defer(cx, move |_, cx| editor.update(cx, |state, cx| state.reveal_caret(cx)));
         }
         self.keyboard = insets.ime.bottom;
+        self.height = height;
         // The format bar and the keyboard cover the bottom of the screen:
         // leave that much room so the caret can be scrolled above them.
         let bottom = insets.ime.bottom.max(insets.safe_area.bottom) + px(96.);

@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "store" / "content"
 OUT = ROOT / "store" / "out" / "raw"
 BUNDLE_IOS = "dev.malikov.washi.mobile"
-PACKAGE = "dev.malikov.washi"
+# The debug app (run-as needs it), installed beside the store app.
+PACKAGE = "dev.malikov.washi.dev"
 ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 
 DEVICES = {
@@ -185,7 +186,7 @@ def android_shoot(home: Path, out: Path, tablet: bool):
     run(ADB, "push", str(home), remote)
     run(ADB, "shell", "am", "force-stop", PACKAGE)
     run(ADB, "shell", f"run-as {PACKAGE} sh {remote}/setup.sh")
-    run(ADB, "shell", "am", "start", "-n", f"{PACKAGE}/.MainActivity")
+    run(ADB, "shell", "am", "start", "-n", f"{PACKAGE}/dev.malikov.washi.MainActivity")
     time.sleep(5)
     with open(out, "wb") as f:
         subprocess.run([ADB, "exec-out", "screencap", "-p"], check=True, stdout=f)

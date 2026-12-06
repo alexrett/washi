@@ -42,6 +42,10 @@ on:
         description: Upload the iOS build to TestFlight and the App Store version (off while a version is in review)
         type: boolean
         default: true
+      desktop_only:
+        description: Only the desktop apps (macOS, Windows, Linux) - no iOS or Android build, nothing to the stores
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}${{ inputs.release && '-release' || '' }}
@@ -357,7 +361,7 @@ jobs:
   ios:
     name: iPhone and iPad
     needs: version
-    if: ${{ !inputs.tests_only }}
+    if: ${{ !inputs.tests_only && !inputs.desktop_only }}
     # Xcode 26: App Store Connect takes only builds made with the iOS 26 SDK.
     runs-on: macos-26
     env:
@@ -449,7 +453,7 @@ jobs:
   android:
     name: Android
     needs: version
-    if: ${{ !inputs.tests_only }}
+    if: ${{ !inputs.tests_only && !inputs.desktop_only }}
     runs-on: ubuntu-24.04
     env:
       SIGN: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && github.event_name != 'pull_request' }}
@@ -624,14 +628,15 @@ jobs:
   # service account yet). Unsigned builds never go to a release.
   release:
     name: Attach to the release
-    # Only when every build passed. A refused Play upload does not stop it:
-    # the bundle then goes to the GitHub release.
+    # Only when every build passed (the mobile ones are skipped in a
+    # desktop-only release). A refused Play upload does not stop it: the
+    # bundle then goes to the GitHub release.
     if: >-
       always() && needs.version.outputs.tag != '' &&
       needs.linux.result == 'success' && needs.windows.result == 'success' &&
-      needs.macos.result == 'success' && needs.ios.result == 'success' &&
-      needs.android.result == 'success' && needs.play.result != 'failure' &&
-      needs.play.result != 'cancelled'
+      needs.macos.result == 'success' &&
+      (inputs.desktop_only || (needs.ios.result == 'success' && needs.android.result == 'success')) &&
+      needs.play.result != 'failure' && needs.play.result != 'cancelled'
     needs: [version, linux, windows, macos, ios, android, play]
     runs-on: ubuntu-latest
     permissions:
@@ -658,11 +663,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
+          DESKTOP_ONLY: ${{ inputs.desktop_only || false }}
         run: |
           ls -l Washi*
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             flags=--draft
             case $TAG in *-*) flags="$flags --prerelease" ;; esac
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag $flags --title "Washi ${TAG#v}" --notes "Washi $TAG for macOS, Windows, Linux and Android. iPhone and iPad: TestFlight / App Store. The Android APK here is signed with a different key than the Google Play app, so one cannot update the other."
+            if [ "$DESKTOP_ONLY" = true ]; then
+              notes="Washi $TAG for macOS, Windows and Linux. The phone apps are not part of this release."
+            else
+              notes="Washi $TAG for macOS, Windows, Linux and Android. iPhone and iPad: TestFlight / App Store. The Android APK here is signed with a different key than the Google Play app, so one cannot update the other."
+            fi
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag $flags --title "Washi ${TAG#v}" --notes "$notes"
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber Washi*

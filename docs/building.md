@@ -123,6 +123,9 @@ scripts/android.sh --install    # debug APK, installed on the running device
 scripts/android.sh --release    # signed .aab and .apk for release
 ```
 
+The debug app has its own application id (`dev.malikov.washi.dev`) and is
+called Washi Dev, so it installs beside the app from Google Play.
+
 `ANDROID_HOME` defaults to `~/Library/Android/sdk`. A release build needs
 the upload key; see [Releasing](releasing.md#android-upload-key).
 

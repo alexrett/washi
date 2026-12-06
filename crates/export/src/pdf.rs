@@ -150,9 +150,9 @@ impl<'a> Writer<'a> {
     fn preamble(&mut self) {
         let text = font_list(
             self.options.font_family.as_deref(),
-            &["Helvetica Neue", "Arial", "Liberation Sans", "Noto Sans", "DejaVu Sans", "PT Sans", "Libertinus Serif"],
+            &["Helvetica Neue", "Arial", "Liberation Sans", "Noto Sans", "DejaVu Sans", "PT Sans", "Source Sans Pro", "Libertinus Serif"],
         );
-        let mono = font_list(self.options.mono_font_family.as_deref(), &["Menlo", "SF Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono"]);
+        let mono = font_list(self.options.mono_font_family.as_deref(), &["Menlo", "SF Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Droid Sans Mono"]);
         let _ = write!(
             self.out,
             r##"#set document(title: {title})

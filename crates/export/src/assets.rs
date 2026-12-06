@@ -202,10 +202,13 @@ pub fn math(tex: &str, display: bool, color: &str) -> Option<Picture> {
     })
 }
 
-/// Font folders the font crates don't know: on iOS they look for
-/// fontconfig and find nothing. In the simulator the system lives under
-/// the runtime's root.
+/// Font folders the font crates don't know: on iOS and Android they look
+/// for fontconfig and find nothing, and the PDF had no text at all. In the
+/// iOS simulator the system lives under the runtime's root.
 pub(crate) fn extra_font_dirs() -> Vec<std::path::PathBuf> {
+    if cfg!(target_os = "android") {
+        return vec!["/system/fonts".into()];
+    }
     if !cfg!(target_os = "ios") {
         return Vec::new();
     }
