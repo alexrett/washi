@@ -327,13 +327,11 @@ pub(crate) fn parse_ssh_config(text: &str, host: &str, home: &Path, out: &mut Ss
             }
             "user" if active && out.user.is_none() => out.user = Some(value.to_string()),
             "port" if active && out.port.is_none() => out.port = value.parse().ok(),
-            "identityfile" if active => {
-                if !value.eq_ignore_ascii_case("none") {
-                    let path = expand(value, home, &host);
-                    let path = if path.is_absolute() { path } else { home.join(path) };
-                    if !out.identity_files.contains(&path) {
-                        out.identity_files.push(path);
-                    }
+            "identityfile" if active && !value.eq_ignore_ascii_case("none") => {
+                let path = expand(value, home, &host);
+                let path = if path.is_absolute() { path } else { home.join(path) };
+                if !out.identity_files.contains(&path) {
+                    out.identity_files.push(path);
                 }
             }
             _ => {}

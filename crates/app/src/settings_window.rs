@@ -402,7 +402,6 @@ impl Render for SettingsWindow {
                         min: S::FONT_SIZE_RANGE.0 as f64,
                         max: S::FONT_SIZE_RANGE.1 as f64,
                         step: 1.0,
-                        ..Default::default()
                     },
                     |cx: &App| AppSettings::get(cx).font_size as f64,
                     |value: f64, cx: &mut App| AppSettings::update(cx, |s| s.font_size = value as f32),
@@ -416,7 +415,6 @@ impl Render for SettingsWindow {
                         min: S::WIDTH_RANGE.0 as f64,
                         max: S::WIDTH_RANGE.1 as f64,
                         step: 2.0,
-                        ..Default::default()
                     },
                     |cx: &App| AppSettings::get(cx).content_width as f64,
                     |value: f64, cx: &mut App| AppSettings::update(cx, |s| s.content_width = value as f32),
