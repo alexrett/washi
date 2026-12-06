@@ -33,6 +33,12 @@ Play testing.
 
 5. **Watch it** with `gh run watch -R alexrett/washi`.
 
+Nothing is published unless every build passes. The uploads to TestFlight
+and Google Play and the GitHub release are separate jobs that wait for all
+six builds (macOS, Windows, Linux x86_64 and aarch64, iOS, Android); if
+any of them fails, nothing goes to the stores or to GitHub. Fix the cause
+and start the release again on the same commit: the tag is reused.
+
 The first job tags the commit `v<version>`. If that tag already points to
 another commit, the run stops without building: bump the version, use a
 suffix, or delete the old tag. A release run does not run the tests.
@@ -47,12 +53,13 @@ releases, but it saves no caches.
 | App | Runner | Result |
 |---|---|---|
 | macOS | macos-15 | Signed with Developer ID, notarized: `Washi.dmg` |
-| Windows x64 | windows-2022 | `Washi-windows-x64.zip` |
-| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-linux-<arch>.tar.gz` |
+| Windows x64 | windows-2022 | `Washi-windows-x64.msi` and `.zip` |
+| Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-linux-<arch>.deb`, `.rpm` and `.tar.gz` |
 | iPhone, iPad | macos-26 | Uploaded to TestFlight and attached to the App Store version being prepared |
 | Android | ubuntu-24.04 | `.aab` to Google Play internal testing; `Washi-android.apk` |
 
-Release files have no version in their names, so the website's
+Each desktop package is installed and started on a clean runner before it
+is published. Release files have no version in their names, so the website's
 `releases/latest/download/…` links always get the newest release. The
 GitHub release is created as a draft.
 

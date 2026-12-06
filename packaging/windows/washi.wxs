@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The Windows installer, built with WiX 5 (packaging/windows/build-msi.ps1):
+
+    wix build washi.wxs -arch x64 -d Version=1.6.1 -d Exe=<washi.exe> -d Root=<repository> -o Washi.msi
+
+  It installs washi.exe for every user in Program Files\Washi, adds a Start
+  menu shortcut, and offers Washi for .md and .markdown files (Open with and
+  Default apps) without taking the default from another app. A newer
+  version replaces the installed one; UpgradeCode must never change.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Washi"
+           Manufacturer="Alex Malikov"
+           Version="$(var.Version)"
+           UpgradeCode="D19387BB-4381-40FC-91CE-1BFA8CB26238"
+           Scope="perMachine"
+           Language="1033">
+    <SummaryInformation Description="Washi, a Markdown editor" />
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Washi is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="WashiIcon" SourceFile="$(var.Root)\assets\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="WashiIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://washi.malikov.tech/" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/alexrett/washi/issues" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Washi">
+        <Component Id="App">
+          <File Id="WashiExe" Source="$(var.Exe)" Name="washi.exe" KeyPath="yes">
+            <Shortcut Id="StartMenuShortcut"
+                      Directory="ProgramMenuFolder"
+                      Name="Washi"
+                      Description="Markdown editor"
+                      WorkingDirectory="INSTALLFOLDER" />
+          </File>
+          <File Id="License" Source="$(var.Root)\LICENSE" Name="LICENSE.txt" />
+
+          <!-- A file type Washi can open: listed under Open with. -->
+          <RegistryValue Root="HKLM" Key="Software\Classes\Washi.Markdown" Type="string" Value="Markdown document" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\Washi.Markdown\DefaultIcon" Type="string" Value="[#WashiExe],0" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\Washi.Markdown\shell\open\command" Type="string" Value="&quot;[#WashiExe]&quot; &quot;%1&quot;" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.md\OpenWithProgids" Name="Washi.Markdown" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.markdown\OpenWithProgids" Name="Washi.Markdown" Type="string" Value="" />
+
+          <!-- Settings → Apps → Default apps. -->
+          <RegistryValue Root="HKLM" Key="Software\Washi\Capabilities" Name="ApplicationName" Type="string" Value="Washi" />
+          <RegistryValue Root="HKLM" Key="Software\Washi\Capabilities" Name="ApplicationDescription" Type="string" Value="Markdown editor" />
+          <RegistryValue Root="HKLM" Key="Software\Washi\Capabilities\FileAssociations" Name=".md" Type="string" Value="Washi.Markdown" />
+          <RegistryValue Root="HKLM" Key="Software\Washi\Capabilities\FileAssociations" Name=".markdown" Type="string" Value="Washi.Markdown" />
+          <RegistryValue Root="HKLM" Key="Software\RegisteredApplications" Name="Washi" Type="string" Value="Software\Washi\Capabilities" />
+
+          <!-- `start washi` from Run and the command prompt. -->
+          <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\washi.exe" Type="string" Value="[#WashiExe]" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentRef Id="App" />
+    </Feature>
+  </Package>
+</Wix>

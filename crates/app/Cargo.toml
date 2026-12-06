@@ -1,5 +1,9 @@
 [package]
 name = "washi"
+description = "A native Markdown editor that shows formatted text as you type"
+homepage = "https://washi.malikov.tech/"
+repository = "https://github.com/alexrett/washi"
+authors = ["Alex Malikov <alex@malikov.tech>"]
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -49,3 +53,44 @@ windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Globalizati
 arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 spellbook = "0.4"
 dirs = "6"
+
+# Linux packages (packaging/linux/build-packages.sh). Paths are relative to
+# this folder; target/release/ becomes the --target build's folder. Both
+# tools find the libraries the binary needs and make them its dependencies.
+[package.metadata.deb]
+name = "washi"
+section = "editors"
+extended-description = """\
+Washi edits Markdown in place: headings, lists, tables, code, math and \
+diagrams are shown formatted while the file stays plain Markdown. \
+Unsaved tabs survive quitting and crashes."""
+# Vulkan and EGL are loaded at run time, so $auto cannot see them.
+depends = "$auto, libvulkan1, libegl1, xdg-desktop-portal"
+recommends = "git"
+assets = [
+    ["target/release/washi", "usr/bin/", "755"],
+    ["../../packaging/linux/dev.malikov.washi.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/linux/dev.malikov.washi.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../assets/icon.svg", "usr/share/icons/hicolor/scalable/apps/dev.malikov.washi.svg", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "washi"
+summary = "Markdown editor that shows formatted text as you type"
+url = "https://washi.malikov.tech/"
+auto-req = "builtin"
+assets = [
+    { source = "target/release/washi", dest = "/usr/bin/washi", mode = "755" },
+    { source = "../../packaging/linux/dev.malikov.washi.desktop", dest = "/usr/share/applications/dev.malikov.washi.desktop", mode = "644" },
+    { source = "../../packaging/linux/dev.malikov.washi.metainfo.xml", dest = "/usr/share/metainfo/dev.malikov.washi.metainfo.xml", mode = "644" },
+    { source = "../../assets/icon.svg", dest = "/usr/share/icons/hicolor/scalable/apps/dev.malikov.washi.svg", mode = "644" },
+    { source = "../../LICENSE", dest = "/usr/share/licenses/washi/LICENSE", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.requires]
+vulkan-loader = "*"
+libglvnd-egl = "*"
+xdg-desktop-portal = "*"
+
+[package.metadata.generate-rpm.recommends]
+git = "*"

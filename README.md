@@ -45,14 +45,18 @@ no web view: text, tables, math and diagrams are drawn natively.
 | Platform | How |
 |---|---|
 | macOS 13+ (Apple silicon) | `brew install --cask alexrett/tap/washi`, or `Washi.dmg` from [Releases](https://github.com/alexrett/washi/releases/latest) |
-| Windows 10+ (x64) | `Washi-windows-x64.zip` from [Releases](https://github.com/alexrett/washi/releases/latest) |
-| Linux (x86_64, aarch64) | `Washi-linux-<arch>.tar.gz` from [Releases](https://github.com/alexrett/washi/releases/latest), then `./install.sh` |
+| Windows 10+ (x64) | `Washi-windows-x64.msi` (installer) or `Washi-windows-x64.zip` (portable) from [Releases](https://github.com/alexrett/washi/releases/latest) |
+| Linux (x86_64, aarch64) | `.deb` (Debian, Ubuntu), `.rpm` (Fedora, openSUSE) or `.tar.gz` from [Releases](https://github.com/alexrett/washi/releases/latest) |
 | iPhone and iPad (iOS 17+) | App Store (coming soon) |
 | Android 12+ | `Washi-android.apk` from [Releases](https://github.com/alexrett/washi/releases/latest); Google Play is in closed testing |
 
-The Windows build is not code-signed yet: on first launch, SmartScreen asks
-you to confirm (More info → Run anyway). Linux needs glibc 2.35 or newer
-(Ubuntu 22.04, Debian 12, Fedora 36 and later).
+On Linux, install a package with `sudo apt install ./Washi-linux-x86_64.deb`
+or `sudo dnf install ./Washi-linux-x86_64.rpm`; the archive has an
+`install.sh` that installs for your user only. Linux needs glibc 2.35 or
+newer (Ubuntu 22.04, Debian 12, Fedora 36 and later).
+
+The Windows build is not code-signed yet: SmartScreen asks you to confirm
+the first time (More info → Run anyway).
 
 ## Build from source
 
