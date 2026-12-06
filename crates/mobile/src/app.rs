@@ -3,7 +3,7 @@
 
 use crate::ui::Mirror as _;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::input::{Editor, InputEvent, InputState};
@@ -283,6 +283,43 @@ pub fn plain_line(line: &str) -> String {
     out.trim().to_string()
 }
 
+/// The split as it was left, in `state.json` beside the settings: a wide
+/// screen opens it again at launch. Paths are relative to the notes' root
+/// (the app's container moves between installs).
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+struct SplitState {
+    /// The note written in.
+    note: PathBuf,
+    /// "note", "source" or "preview".
+    kind: String,
+    /// The note beside it, for "note".
+    other: Option<PathBuf>,
+    /// Whether the note written in is in the start pane (two notes).
+    active_first: bool,
+    /// The start pane's share of the width, without a fold.
+    share: f32,
+}
+
+impl SplitState {
+    fn path() -> PathBuf {
+        settings::support_dir().join("state.json")
+    }
+
+    fn load() -> Option<Self> {
+        serde_json::from_slice(&std::fs::read(Self::path()).ok()?).ok()
+    }
+}
+
+/// The narrowest a pane of a split gets, as a share of the screen.
+const SHARE_MIN: f32 = 0.25;
+/// How wide the line between the panes is to a finger.
+const HANDLE_WIDTH: Pixels = px(44.);
+/// A finger that moves less than this on the line taps it.
+const TAP_SLOP: Pixels = px(8.);
+/// Two taps on the line this close together halve the screen again.
+const DOUBLE_TAP: Duration = Duration::from_millis(400);
+
 /// A screen set up at launch for a store screenshot (see `play_scene`).
 #[derive(Default, serde::Deserialize)]
 #[serde(default)]
@@ -366,6 +403,13 @@ pub struct Washi {
     pub page: Page,
     /// On a wide screen: what shows beside the note instead of the list.
     pub beside: Option<Beside>,
+    /// The start pane's share of a split without a fold.
+    split_share: f32,
+    /// A finger is on the line between the panes: the share when it came
+    /// down.
+    split_drag: Option<f32>,
+    /// When the line was last tapped.
+    split_tapped: Option<Instant>,
     pub sheet: Option<Sheet>,
     pub find: Option<Find>,
     pub chips: ContextChips,
@@ -396,6 +440,7 @@ impl Washi {
                     for note in this.open_notes() {
                         note.update(cx, |n, cx| n.save_now(cx));
                     }
+                    this.remember_split(cx);
                 }
             }),
             cx.observe_global::<crate::sync::SyncState>(|this, cx| {
@@ -423,7 +468,10 @@ impl Washi {
             })
             .detach();
         }
-        cx.defer_in(window, |this, window, cx| this.play_scene(window, cx));
+        cx.defer_in(window, |this, window, cx| {
+            this.restore_split(window, cx);
+            this.play_scene(window, cx);
+        });
         Self {
             entries: list_folder(&root),
             dir: root.clone(),
@@ -433,6 +481,9 @@ impl Washi {
             sidebar: true,
             page: Page::List,
             beside: None,
+            split_share: 0.5,
+            split_drag: None,
+            split_tapped: None,
             sheet: None,
             find: None,
             chips: ContextChips::default(),
@@ -650,6 +701,104 @@ impl Washi {
                 false
             }
         }
+    }
+
+    /// Keep the split for the next launch (the app may not come back from
+    /// the background); without one, forget it.
+    fn remember_split(&self, cx: &App) {
+        let relative = |note: &Entity<Note>| note.read(cx).path.strip_prefix(&self.root).ok().map(Path::to_path_buf);
+        let state = match (&self.note, &self.beside) {
+            (Some(note), Some(beside)) => {
+                let (kind, other, active_first) = match beside {
+                    Beside::Note { other, active_first } => ("note", relative(other), *active_first),
+                    Beside::Source => ("source", None, true),
+                    Beside::Preview(_) => ("preview", None, true),
+                    Beside::Pick => ("", None, true),
+                };
+                relative(note).filter(|_| !kind.is_empty()).map(|note| SplitState {
+                    note,
+                    kind: kind.into(),
+                    other,
+                    active_first,
+                    share: self.split_share,
+                })
+            }
+            _ => None,
+        };
+        let path = SplitState::path();
+        match state.and_then(|s| serde_json::to_vec_pretty(&s).ok()) {
+            Some(json) => {
+                // Not there before the settings are first saved.
+                if let Some(dir) = path.parent() {
+                    let _ = std::fs::create_dir_all(dir);
+                }
+                if let Err(e) = fsio::write_atomic(&path, &json) {
+                    log::warn!("split state: {e}");
+                }
+            }
+            None => {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+
+    /// At launch on a wide screen: the split left last time, if its notes
+    /// are still there.
+    fn restore_split(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(state) = SplitState::load() else { return };
+        if state.share.is_finite() {
+            self.split_share = state.share.clamp(SHARE_MIN, 1. - SHARE_MIN);
+        }
+        let note = self.root.join(&state.note);
+        if !ui::is_wide(window) || state.note.as_os_str().is_empty() || !note.is_file() {
+            return;
+        }
+        let other = state.other.map(|other| self.root.join(other)).filter(|other| other.is_file() && *other != note);
+        match (state.kind.as_str(), other) {
+            ("note", Some(other)) => {
+                self.open_note(note, window, cx);
+                let other = cx.new(|cx| Note::open(other, window, cx));
+                self.beside = Some(Beside::Note { other, active_first: state.active_first });
+            }
+            ("source", _) => {
+                self.open_note(note, window, cx);
+                self.open_beside(BesideKind::Source, window, cx);
+            }
+            ("preview", _) => {
+                self.open_note(note, window, cx);
+                self.open_beside(BesideKind::Preview, window, cx);
+            }
+            _ => {}
+        }
+        cx.notify();
+    }
+
+    /// A finger on the line between the panes, in a row `bounds` wide: it
+    /// moves the line, and two taps halve the screen again.
+    fn drag_split(&mut self, event: &TouchDragEvent, bounds: Bounds<Pixels>, cx: &mut Context<Self>) {
+        let Some(from) = self.split_drag else { return };
+        let width = f32::from(bounds.size.width);
+        let moved = event.position - event.start_position;
+        let dx = f32::from(if ui::rtl() { -moved.x } else { moved.x });
+        match event.phase {
+            TouchPhase::Started => {}
+            TouchPhase::Moved if width > 0. => {
+                self.split_share = (from + dx / width).clamp(SHARE_MIN, 1. - SHARE_MIN);
+            }
+            TouchPhase::Moved => {}
+            TouchPhase::Ended | TouchPhase::Cancelled => {
+                self.split_drag = None;
+                let tap = event.phase == TouchPhase::Ended && moved.x.abs() < TAP_SLOP && moved.y.abs() < TAP_SLOP;
+                if !tap {
+                    self.split_tapped = None;
+                } else if self.split_tapped.take().is_some_and(|at| at.elapsed() < DOUBLE_TAP) {
+                    self.split_share = 0.5;
+                } else {
+                    self.split_tapped = Some(Instant::now());
+                }
+            }
+        }
+        cx.notify();
     }
 
     /// Whether the open note's pane is the one beside the Duo's status
@@ -1720,9 +1869,75 @@ impl Washi {
                 .child(pane(start).flex_none().w(width))
                 .child(div().flex_none().w(gap).h_full().flex().justify_center().child(div().w(px(1.)).h_full().bg(theme.border)))
                 .child(pane(end).flex_1()),
-            None => row.child(pane(start).flex_1().border_e1().border_color(theme.border)).child(pane(end).flex_1()),
+            None => {
+                let share = self.split_share;
+                row.relative()
+                    .child(pane(start).flex_none().w(relative(share)).border_e1().border_color(theme.border))
+                    .child(pane(end).flex_1())
+                    .child(self.split_handle(share, cx))
+            }
         }
         .into_any_element()
+    }
+
+    /// The line between the panes, to drag (a double tap halves the
+    /// screen again): a grip on it, and a finger's width around it. The
+    /// finger is followed here: taken from the panes, it makes no tap.
+    fn split_handle(&self, share: f32, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = cx.theme().clone();
+        let this = cx.entity().downgrade();
+        // The row's bounds, for the finger's place along it.
+        let watch = canvas(
+            |bounds, _, _| bounds,
+            move |_, bounds, window, _| {
+                window.on_mouse_event(move |event: &TouchDragEvent, phase, window, cx| {
+                    if !phase.bubble() {
+                        return;
+                    }
+                    let Some(this) = this.upgrade() else { return };
+                    if event.phase == TouchPhase::Started {
+                        let line = if ui::rtl() {
+                            bounds.right() - bounds.size.width * share
+                        } else {
+                            bounds.left() + bounds.size.width * share
+                        };
+                        if window.default_prevented()
+                            || !bounds.contains(&event.start_position)
+                            || (event.start_position.x - line).abs() > HANDLE_WIDTH / 2.
+                        {
+                            return;
+                        }
+                        this.update(cx, |this, _| this.split_drag = Some(this.split_share));
+                    } else if this.read(cx).split_drag.is_none() {
+                        return;
+                    }
+                    // The pane under the finger doesn't scroll or select.
+                    window.prevent_default();
+                    cx.stop_propagation();
+                    this.update(cx, |this, cx| this.drag_split(event, bounds, cx));
+                });
+            },
+        )
+        .absolute()
+        .inset_0();
+        let grip = div()
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .inset_s(relative(share))
+            .margin_s(-HANDLE_WIDTH / 4.)
+            .w(HANDLE_WIDTH / 2.)
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(
+                div()
+                    .w(px(5.))
+                    .h(px(40.))
+                    .rounded_full()
+                    .bg(if self.split_drag.is_some() { theme.primary } else { theme.muted_foreground.opacity(0.45) }),
+            );
+        div().absolute().inset_0().child(watch).child(grip)
     }
 
     /// The × that closes what is beside the note.

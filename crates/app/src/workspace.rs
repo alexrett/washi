@@ -7,7 +7,7 @@ use crate::forward_chevron;
 use l10n::{t, tf};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
 use futures::StreamExt as _;
@@ -18,7 +18,7 @@ use gpui_kit::component::{ActiveTheme, Icon};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use markdown_editor::BlockEditor;
-use note_core::session::{Loaded, RECENT_FILES, RECENT_FOLDERS, Session, SessionStore, UiState, WindowRect};
+use note_core::session::{Beside as BesideRecord, Session, SessionStore, UiState, WindowRect};
 use note_core::stats::TextStats;
 
 use crate::actions::*;
@@ -30,6 +30,7 @@ use crate::quick_open::{QuickOpen as QuickOpenPalette, QuickOpenEvent};
 use crate::presenter::snippets::Layout;
 use crate::tip::tip;
 use crate::watch::Watcher;
+use crate::windows::{FlushJob, Persist, Windows};
 
 const FLUSH_DELAY: Duration = Duration::from_millis(300);
 /// Height of the window's top bar (traffic lights, tabs, buttons).
@@ -49,48 +50,6 @@ const SHEET_MIN: f32 = 320.;
 /// Typing pauses this long before the word count updates.
 const STATS_DELAY: Duration = Duration::from_millis(250);
 
-/// The session store shared with background writes. `last` is the number
-/// of the newest job written, so an older job that runs late is skipped.
-struct Persist {
-    store: SessionStore,
-    last: Mutex<u64>,
-}
-
-/// One batch of session writes, built on the main thread.
-struct FlushJob {
-    seq: u64,
-    buffers: Vec<(String, String)>,
-    bases: Vec<(String, String)>,
-    session: Session,
-    remove: Vec<String>,
-}
-
-impl FlushJob {
-    fn run(self, persist: &Persist) -> Result<(), String> {
-        let mut last = persist.last.lock().unwrap_or_else(|e| e.into_inner());
-        if self.seq < *last {
-            return Ok(());
-        }
-        *last = self.seq;
-        let store = &persist.store;
-        let err = |e: std::io::Error| e.to_string();
-        // Buffers first: a buffer on disk makes its tab unsaved on restore
-        // even if the crash comes before session.json is written.
-        for (id, text) in &self.bases {
-            store.write_base(id, text).map_err(err)?;
-        }
-        for (id, text) in &self.buffers {
-            store.write_buffer(id, text).map_err(err)?;
-        }
-        store.save(&self.session).map_err(err)?;
-        // Only now that session.json no longer needs them.
-        for id in &self.remove {
-            store.remove_buffer(id).map_err(err)?;
-        }
-        Ok(())
-    }
-}
-
 /// A right-clicked misspelled word and what to offer for it.
 struct SpellMenu {
     doc: WeakEntity<Document>,
@@ -106,7 +65,27 @@ struct SpellMenu {
 enum Panel {
     Sidebar,
     Assistant,
+    /// The line between the panes of a split window.
+    Split,
 }
+
+/// What a split window shows beside the active tab.
+enum Beside {
+    /// The window's other tabs, to choose one.
+    Pick,
+    /// Another tab, an editor too: a click in it makes it the active tab.
+    /// `active_start`: the active tab is in the start pane.
+    Tab { other: Entity<Document>, active_start: bool },
+    /// The active tab's Markdown, editable (the document's mirror).
+    Markdown,
+    /// The active tab's PDF pages.
+    Preview(Entity<crate::preview::Preview>),
+}
+
+/// The share of a split window a pane keeps at least.
+const SPLIT_MIN: f32 = 0.2;
+/// Pixels a pane keeps at least.
+const PANE_MIN: f32 = 260.;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SidebarTab {
@@ -156,21 +135,33 @@ pub struct Workspace {
     lang_picker: Option<Entity<washi_shared::code_lang::LangPicker>>,
     /// The superscript / subscript settings the open documents were read with.
     scripts: (bool, bool),
+    /// Split view: what shows beside the active tab.
+    beside: Option<Beside>,
+    /// Quick Open was opened to choose what goes beside the active tab.
+    quick_open_beside: bool,
+    /// The window is closing once its unsaved tabs are dealt with.
+    closing: bool,
+    /// The window closed (not the app): nothing more to write.
+    gone: bool,
     _subscriptions: Vec<Subscription>,
 }
 
 impl Workspace {
-    pub fn restore(
-        store: SessionStore,
-        loaded: Loaded,
+    /// A window with `session`'s tabs and looks, then `open_paths` opened
+    /// in it; `status` shows in its status bar.
+    pub fn new(
+        session: Session,
         open_paths: Vec<PathBuf>,
+        status: Option<String>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let (watcher, mut changes) = Watcher::new();
         let mut subscriptions = Vec::new();
+        Windows::register(cx.entity().downgrade(), window.window_handle(), session.clone(), cx);
         subscriptions.push(cx.observe_window_activation(window, |this, window, cx| {
             if window.is_window_active() {
+                Windows::set_front(cx.entity_id(), cx);
                 // Pick up keymap.json edited in another app.
                 crate::keys::Keymap::reload_if_changed(cx);
                 this.git.update(cx, |git, cx| git.refresh(cx));
@@ -184,17 +175,17 @@ impl Workspace {
             crate::appearance::apply(Some(dark), cx);
         }));
 
-        // Closing the window is quitting: hot exit, no questions.
+        // Closing the last window is quitting: hot exit, no questions.
+        // Another one asks about its unsaved tabs first.
         let handle = cx.entity().downgrade();
-        window.on_window_should_close(cx, move |_, cx| {
-            if let Some(this) = handle.upgrade() {
-                this.update(cx, |this, cx| this.flush_blocking(cx));
-            }
-            cx.defer(|cx| cx.quit());
-            true
+        window.on_window_should_close(cx, move |window, cx| {
+            handle.upgrade().is_none_or(|this| this.update(cx, |this, cx| this.request_close(window, cx)))
         });
+        subscriptions.push(cx.on_app_quit(|this, cx| {
+            this.flush_blocking(cx);
+            async {}
+        }));
 
-        let Loaded { session, recovered } = loaded;
         let weak = cx.entity().downgrade();
         let assistant = cx.new(|cx| crate::assistant::Assistant::new(weak, window, cx));
         let git = cx.new(|cx| crate::git_panel::GitPanel::new(window, cx));
@@ -220,10 +211,7 @@ impl Workspace {
             this.open_search_result(path.clone(), query.clone(), *case_sensitive, range.clone(), window, cx);
         }));
         let mut this = Self {
-            persist: Arc::new(Persist {
-                store,
-                last: Mutex::new(0),
-            }),
+            persist: Windows::persist(cx),
             docs: Vec::new(),
             active: 0,
             ui: session.ui.clone(),
@@ -253,6 +241,10 @@ impl Workspace {
                 let s = crate::appearance::AppSettings::get(cx);
                 (s.superscript, s.subscript)
             },
+            beside: None,
+            quick_open_beside: false,
+            closing: false,
+            gone: false,
             _subscriptions: subscriptions,
         };
 
@@ -265,16 +257,14 @@ impl Workspace {
             }
         }
         this.active = session.active.min(this.docs.len().saturating_sub(1));
-        // Nothing to lose any more: tabs that came back own their buffers.
-        let kept = this.session(cx);
-        this.persist.store.collect_garbage(&kept);
+        this.restore_beside(session.ui.beside.as_ref(), window, cx);
 
         this.open_paths(open_paths, window, cx);
         if this.docs.is_empty() {
             this.new_tab(window, cx);
         }
-        if !recovered.is_empty() {
-            this.status = tf("status.recovered", &[("count", &recovered.len())]).into();
+        if let Some(status) = status {
+            this.status = status.into();
         } else if !missing.is_empty() {
             this.status = tf("status.missing", &[("list", &missing.join(", "))]).into();
         }
@@ -311,7 +301,6 @@ impl Workspace {
         let root = this.tree.as_ref().map(|t| t.root.clone());
         this.git.update(cx, |git, cx| git.set_root(root.clone(), cx));
         this.folder_search.update(cx, |s, cx| s.set_root(root, cx));
-        this.sync_recent(cx);
         this.focus_active(window, cx);
         this.flush(cx);
         this
@@ -463,13 +452,28 @@ impl Workspace {
 
     // ---- hot exit ---------------------------------------------------------
 
+    /// This window's part of the session.
     fn session(&self, cx: &App) -> Session {
+        let mut ui = self.ui.clone();
+        ui.beside = match &self.beside {
+            Some(Beside::Tab { other, active_start }) => {
+                Some(BesideRecord::Tab { id: other.read(cx).id.clone(), active_start: *active_start })
+            }
+            Some(Beside::Markdown) => Some(BesideRecord::Markdown),
+            Some(Beside::Preview(_)) => Some(BesideRecord::Preview),
+            Some(Beside::Pick) | None => None,
+        };
         Session {
             tabs: self.docs.iter().map(|d| d.read(cx).record(cx)).collect(),
             active: self.active,
-            ui: self.ui.clone(),
+            ui,
             ..Default::default()
         }
+    }
+
+    /// How this window looks (for a new one opened from it).
+    pub fn window_ui(&self) -> UiState {
+        self.ui.clone()
     }
 
     /// Flush soon. Called on every edit; a flush already scheduled covers
@@ -550,6 +554,9 @@ impl Workspace {
         let window_width = f32::from(window.viewport_size().width);
         // Right to left, the sidebar is on the right: measure from there.
         let x = if washi_shared::direction::rtl() { window_width - f32::from(x) } else { f32::from(x) };
+        if panel == Panel::Split {
+            return self.resize_split(x, window, cx);
+        }
         let sidebar = if self.ui.sidebar_visible { self.ui.sidebar_width } else { 0. };
         let assistant = if self.ui.assistant_visible { self.ui.assistant_width } else { 0. };
         let (width, current) = match panel {
@@ -561,6 +568,7 @@ impl Workspace {
                 let room = window_width - sidebar - SHEET_MIN;
                 ((window_width - x).min(room).clamp(ASSISTANT_MIN, ASSISTANT_MAX), &mut self.ui.assistant_width)
             }
+            Panel::Split => return,
         };
         if (width - *current).abs() >= 0.5 {
             *current = width.round();
@@ -594,6 +602,7 @@ impl Workspace {
         let (id, default) = match panel {
             Panel::Sidebar => ("sidebar-resize", SIDEBAR_DEFAULT),
             Panel::Assistant => ("assistant-resize", ASSISTANT_DEFAULT),
+            Panel::Split => ("split-resize", 0.5),
         };
         div()
             .id(id)
@@ -614,6 +623,7 @@ impl Workspace {
                     match panel {
                         Panel::Sidebar => this.ui.sidebar_width = default,
                         Panel::Assistant => this.ui.assistant_width = default,
+                        Panel::Split => this.ui.split = default,
                     }
                     this.schedule_flush(cx);
                     cx.notify();
@@ -623,11 +633,15 @@ impl Workspace {
 
     fn build_job(&mut self, cx: &mut Context<Self>) -> FlushJob {
         self.flush_seq += 1;
+        let record = self.session(cx);
+        let (seq, session) = Windows::session(cx.entity_id(), record, cx);
         let mut job = FlushJob {
-            seq: self.flush_seq,
+            seq,
+            window: cx.entity_id().as_u64(),
+            window_seq: self.flush_seq,
             buffers: Vec::new(),
             bases: Vec::new(),
-            session: self.session(cx),
+            session,
             remove: std::mem::take(&mut self.closed),
         };
         for doc in &self.docs {
@@ -653,6 +667,9 @@ impl Workspace {
 
     /// Write the session in the background, after any write in flight.
     fn flush(&mut self, cx: &mut Context<Self>) {
+        if self.gone {
+            return;
+        }
         let job = self.build_job(cx);
         let persist = self.persist.clone();
         let previous = self.flush_chain.take();
@@ -675,9 +692,446 @@ impl Workspace {
     /// Write the session now, on this thread (quit, window close).
     fn flush_blocking(&mut self, cx: &mut Context<Self>) {
         self.flush_timer = None;
+        if self.gone {
+            return;
+        }
         let job = self.build_job(cx);
         if let Err(e) = job.run(&self.persist) {
             eprintln!("washi: session flush failed: {e}");
+        }
+    }
+
+    // ---- split view -------------------------------------------------------
+
+    /// What the session says was beside the active tab.
+    fn restore_beside(&mut self, record: Option<&BesideRecord>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(record) = record else { return };
+        let Some(doc) = self.active_doc().cloned() else { return };
+        self.beside = match record {
+            BesideRecord::Tab { id, active_start } => self
+                .docs
+                .iter()
+                .find(|d| d.read(cx).id == *id && **d != doc)
+                .map(|other| Beside::Tab { other: other.clone(), active_start: *active_start }),
+            BesideRecord::Markdown if doc.read(cx).text_only.is_none() => {
+                doc.update(cx, |doc, cx| doc.open_mirror(window, cx));
+                Some(Beside::Markdown)
+            }
+            BesideRecord::Markdown => None,
+            BesideRecord::Preview => Some(Beside::Preview(cx.new(|cx| crate::preview::Preview::new(doc, window, cx)))),
+        };
+    }
+
+    /// Open another tab, the Markdown or the PDF pages beside the active tab.
+    fn open_beside(&mut self, kind: BesideKind, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        self.close_beside(window, cx);
+        self.beside = match kind {
+            // With one other tab there is nothing to choose.
+            BesideKind::Tab => match self.docs.iter().filter(|d| **d != doc).collect::<Vec<_>>().as_slice() {
+                [other] => Some(Beside::Tab { other: (*other).clone(), active_start: true }),
+                _ => Some(Beside::Pick),
+            },
+            BesideKind::Markdown => {
+                if doc.read(cx).text_only.is_some() {
+                    self.status = t("status.text_only").into();
+                    None
+                } else {
+                    doc.update(cx, |doc, cx| doc.open_mirror(window, cx));
+                    Some(Beside::Markdown)
+                }
+            }
+            BesideKind::Preview => Some(Beside::Preview(cx.new(|cx| crate::preview::Preview::new(doc, window, cx)))),
+        };
+        self.schedule_flush(cx);
+        cx.notify();
+    }
+
+    /// Tab `ix` beside the active one.
+    fn show_beside(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(other) = self.docs.get(ix).cloned() else { return };
+        if ix == self.active {
+            return;
+        }
+        self.close_beside(window, cx);
+        self.beside = Some(Beside::Tab { other, active_start: true });
+        self.schedule_flush(cx);
+        cx.notify();
+    }
+
+    /// A file chosen in Quick Open goes beside the active tab.
+    fn open_path_beside(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(current) = self.active_doc().cloned() else { return };
+        self.open_paths(vec![path], window, cx);
+        let Some(opened) = self.active_doc().cloned() else { return };
+        if opened == current {
+            return;
+        }
+        if let Some(ix) = self.docs.iter().position(|d| *d == current) {
+            self.active = ix;
+        }
+        self.beside = Some(Beside::Tab { other: opened, active_start: true });
+        self.focus_active(window, cx);
+        self.schedule_flush(cx);
+        cx.notify();
+    }
+
+    fn close_beside(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.beside.take() {
+            Some(Beside::Markdown) => {
+                for doc in &self.docs {
+                    doc.update(cx, |doc, cx| doc.close_mirror(cx));
+                }
+            }
+            Some(Beside::Preview(preview)) => preview.update(cx, |p, _| p.release(window)),
+            Some(Beside::Tab { .. } | Beside::Pick) | None => {}
+        }
+        self.schedule_flush(cx);
+        cx.notify();
+    }
+
+    /// Close pane `start` (or the end one) of a split: the other one stays.
+    fn close_pane(&mut self, start: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(Beside::Tab { other, active_start }) = &self.beside
+            && start == *active_start
+            && let Some(ix) = self.docs.iter().position(|d| d == other)
+        {
+            // The active tab's pane closes: the one beside takes over.
+            self.beside = None;
+            self.activate(ix, window, cx);
+        }
+        self.close_beside(window, cx);
+        self.focus_active(window, cx);
+    }
+
+    /// What is beside follows the active tab: the tab beside it can't be the
+    /// active one, the Markdown and the pages show the active tab.
+    fn sync_beside(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else {
+            self.beside = None;
+            return;
+        };
+        match &self.beside {
+            Some(Beside::Tab { other, .. }) if *other == doc || !self.docs.contains(other) => self.beside = None,
+            Some(Beside::Pick) if self.docs.len() < 2 => self.beside = None,
+            Some(Beside::Markdown) => {
+                if doc.read(cx).text_only.is_some() || doc.read(cx).is_source_mode() {
+                    self.close_beside(window, cx);
+                    return;
+                }
+                for other in &self.docs {
+                    if *other != doc && other.read(cx).mirror.is_some() {
+                        other.update(cx, |other, cx| other.close_mirror(cx));
+                    }
+                }
+                if doc.read(cx).mirror.is_none() {
+                    doc.update(cx, |doc, cx| doc.open_mirror(window, cx));
+                }
+            }
+            Some(Beside::Preview(preview)) => {
+                let preview = preview.clone();
+                preview.update(cx, |p, cx| p.set_doc(doc, cx));
+            }
+            _ => {}
+        }
+    }
+
+    /// The split's line moved to `x`.
+    fn resize_split(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
+        let window_width = f32::from(window.viewport_size().width);
+        let (sidebar, assistant) = self.panel_widths(window_width, self.ui.typewriter);
+        let width = window_width - sidebar - assistant;
+        if width <= 2. * PANE_MIN {
+            return;
+        }
+        let low = SPLIT_MIN.max(PANE_MIN / width);
+        let split = ((x - sidebar) / width).clamp(low, 1. - low);
+        if (split - self.ui.split).abs() > 0.001 {
+            self.ui.split = split;
+            cx.notify();
+        }
+    }
+
+    /// The active tab and what is beside it, side by side; the line between
+    /// them drags.
+    fn render_split(
+        &self,
+        active: AnyElement,
+        doc_view: &dyn Fn(&Document) -> AnyElement,
+        rem: Pixels,
+        (column, mirror_size): (Rems, Rems),
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let Some(beside) = &self.beside else { return active };
+        let theme = cx.theme().clone();
+        let active_title: SharedString = self.active_doc().map(|d| d.read(cx).title()).unwrap_or_default().into();
+        let (title, body, extra, active_start): (SharedString, AnyElement, Option<AnyElement>, bool) = match beside {
+            Beside::Tab { other, active_start } => {
+                let doc = other.read(cx);
+                let title = doc.title().into();
+                let view = crate::rem_scope::rem_scope(rem, doc_view(doc));
+                let ix = self.docs.iter().position(|d| d == other);
+                // A click in it writes there: it becomes the active tab.
+                let body = div()
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .flex_col()
+                    .child(view)
+                    .capture_any_mouse_down(cx.listener(move |this, _, window, cx| {
+                        if let Some(ix) = ix
+                            && ix != this.active
+                        {
+                            this.activate(ix, window, cx);
+                        }
+                    }));
+                (title, body.into_any_element(), None, *active_start)
+            }
+            Beside::Markdown => {
+                let state = self.active_doc().and_then(|d| d.read(cx).mirror.as_ref().map(|m| m.state.clone()));
+                let body = div()
+                    .id("mirror")
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .justify_center()
+                    .py(rems(1.))
+                    .children(state.map(|state| {
+                        div().w_full().max_w(column).h_full().px(rems(1.)).child(
+                            gpui_kit::component::input::Editor::new(&state)
+                                .h_full()
+                                .bordered(false)
+                                .text_size(mirror_size),
+                        )
+                    }));
+                ("Markdown".into(), crate::rem_scope::rem_scope(rem, body).into_any_element(), None, true)
+            }
+            Beside::Preview(preview) => {
+                let export = icon_button("export-preview", IconName::Share, false, &theme)
+                    .size(px(24.))
+                    .tooltip(tip(t("command.export_pdf"), Some(Box::new(ExportPdf))))
+                    .on_click(|_, window, cx| window.dispatch_action(Box::new(ExportPdf), cx));
+                let body = div().flex_1().min_h_0().flex().flex_col().child(preview.clone());
+                (t("menu.view.beside_preview").into(), body.into_any_element(), Some(export.into_any_element()), true)
+            }
+            Beside::Pick => (t("menu.view.open_beside").into(), self.render_pick(cx), None, true),
+        };
+        let pane = |header: Div, body: AnyElement| div().flex().flex_col().min_w_0().h_full().child(header).child(body);
+        let active_pane = pane(self.pane_header(active_start, active_title, true, None, cx), active);
+        let other_pane = pane(self.pane_header(!active_start, title, false, extra, cx), body);
+        let (start, end) = if active_start { (active_pane, other_pane) } else { (other_pane, active_pane) };
+        let split = self.ui.split;
+        div()
+            .relative()
+            .flex()
+            .row_dir()
+            .flex_1()
+            .min_h_0()
+            .child(start.flex_none().w(relative(split)).border_e1().border_color(theme.border))
+            .child(end.flex_1())
+            .child(self.resize_handle(Panel::Split, cx).inset_s(relative(split)).margin_s(px(-3.)))
+            .into_any_element()
+    }
+
+    /// A pane's title, and × to close it (the other pane stays).
+    fn pane_header(&self, start: bool, title: SharedString, on: bool, extra: Option<AnyElement>, cx: &mut Context<Self>) -> Div {
+        let theme = cx.theme().clone();
+        div()
+            .flex()
+            .row_dir()
+            .flex_none()
+            .items_center()
+            .gap(px(2.))
+            .h(px(30.))
+            .pad_s(px(14.))
+            .pad_e(px(4.))
+            .border_b_1()
+            .border_color(theme.border)
+            .text_size(px(12.))
+            .text_color(if on { theme.foreground } else { theme.muted_foreground })
+            .child(div().flex_1().min_w_0().truncate().child(title))
+            .children(extra)
+            .child(
+                icon_button(if start { "close-start-pane" } else { "close-end-pane" }, IconName::X, false, &theme)
+                    .size(px(24.))
+                    .tooltip(tip(t("split.close_pane"), None))
+                    .on_click(cx.listener(move |this, _, window, cx| this.close_pane(start, window, cx))),
+            )
+    }
+
+    /// Beside, before something is chosen: the other tabs, and Quick Open
+    /// for a file not open yet.
+    fn render_pick(&self, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let row = |id: ElementId, label: SharedString, hint: Option<String>| {
+            div()
+                .id(id)
+                .flex()
+                .row_dir()
+                .items_center()
+                .gap(px(10.))
+                .px(px(12.))
+                .py(px(7.))
+                .rounded(px(7.))
+                .cursor_pointer()
+                .text_size(px(13.))
+                .hover(|s| s.bg(theme.secondary))
+                .child(div().flex_1().min_w_0().truncate().child(label))
+                .children(hint.map(|hint| {
+                    div()
+                        .flex_none()
+                        .max_w(px(220.))
+                        .truncate()
+                        .text_size(px(11.5))
+                        .text_color(theme.muted_foreground)
+                        .child(hint)
+                }))
+        };
+        let mut list = div()
+            .id("pick-beside")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap(px(2.))
+            .p(px(12.))
+            .child(div().px(px(12.)).py(px(8.)).text_size(px(12.)).text_color(theme.muted_foreground).child(t("split.pick_hint")));
+        for (ix, doc) in self.docs.iter().enumerate() {
+            if ix == self.active {
+                continue;
+            }
+            let doc = doc.read(cx);
+            let hint = doc.path.as_deref().and_then(Path::parent).map(tilde);
+            list = list.child(
+                row(("pick-tab", ix).into(), doc.title().into(), hint)
+                    .on_click(cx.listener(move |this, _, window, cx| this.show_beside(ix, window, cx))),
+            );
+        }
+        list.child(div().h(px(1.)).my(px(6.)).mx(px(12.)).bg(theme.border))
+            .child(row("pick-quick-open".into(), t("menu.file.quick_open").into(), None).on_click(cx.listener(
+                |this, _, window, cx| {
+                    // What is chosen there goes beside.
+                    this.quick_open = None;
+                    this.on_quick_open(&QuickOpen, window, cx);
+                    this.quick_open_beside = true;
+                },
+            )))
+            .into_any_element()
+    }
+
+    fn on_open_beside_tab(&mut self, _: &OpenBesideTab, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_beside(BesideKind::Tab, window, cx);
+    }
+
+    fn on_open_beside_markdown(&mut self, _: &OpenBesideMarkdown, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_beside(BesideKind::Markdown, window, cx);
+    }
+
+    fn on_open_beside_preview(&mut self, _: &OpenBesidePreview, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_beside(BesideKind::Preview, window, cx);
+    }
+
+    fn on_close_split(&mut self, _: &CloseSplit, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_beside(window, cx);
+        self.focus_active(window, cx);
+    }
+
+    // ---- windows ----------------------------------------------------------
+
+    /// The window's close button, or ⇧⌘W. The last window quits (hot exit,
+    /// everything comes back); another one asks about its unsaved tabs and
+    /// closes once each is saved or let go. Whether it may close now.
+    fn request_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if Windows::count(cx) <= 1 {
+            self.flush_blocking(cx);
+            cx.defer(|cx| cx.quit());
+            return true;
+        }
+        let dirty: Vec<_> = self.docs.iter().filter(|d| d.read(cx).is_dirty()).cloned().collect();
+        if dirty.is_empty() {
+            self.forget_window(cx);
+            return true;
+        }
+        self.closing = true;
+        self.close_dirty_in_turn(dirty, None, window, cx);
+        false
+    }
+
+    /// The questions about unsaved tabs are answered: close the window if
+    /// none is left (a Save As panel may still be open for one).
+    fn finish_closing(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.closing || self.docs.iter().any(|d| d.read(cx).is_dirty()) {
+            return;
+        }
+        self.forget_window(cx);
+        window.remove_window();
+    }
+
+    /// This window leaves the session, with its tabs' buffers.
+    fn forget_window(&mut self, cx: &mut Context<Self>) {
+        self.closing = false;
+        for doc in std::mem::take(&mut self.docs) {
+            self.closed.push(doc.read(cx).id.clone());
+        }
+        Windows::unregister(cx.entity_id(), cx);
+        self.flush_blocking(cx);
+        // Writes still queued finish after the window is gone: they remove
+        // the buffers of tabs closed just before.
+        if let Some(chain) = self.flush_chain.take() {
+            chain.detach();
+        }
+        self.gone = true;
+        self.update_watches(cx);
+    }
+
+    fn on_close_window(&mut self, _: &CloseWindow, window: &mut Window, cx: &mut Context<Self>) {
+        if self.request_close(window, cx) {
+            window.remove_window();
+        }
+    }
+
+    /// Tab `ix` goes to a window of its own, with its unsaved text, caret
+    /// and mode (not its undo history).
+    fn move_to_new_window(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.docs.get(ix).cloned() else { return };
+        if self.docs.len() < 2 {
+            return;
+        }
+        let mut record = doc.read(cx).record(cx);
+        record.id = SessionStore::new_id();
+        let written = {
+            let doc = doc.read(cx);
+            let store = &self.persist.store;
+            if !doc.is_dirty() {
+                Ok(())
+            } else if doc.path.is_some() {
+                store.write_base(&record.id, &doc.base).and_then(|()| store.write_buffer(&record.id, &doc.source(cx)))
+            } else {
+                store.write_buffer(&record.id, &doc.source(cx))
+            }
+        };
+        if let Err(e) = written {
+            self.status = tf("status.session_save_failed", &[("error", &e)]).into();
+            cx.notify();
+            return;
+        }
+        self.remove_tab(ix, window, cx);
+        cx.defer(move |cx| Windows::open_new(vec![record], Vec::new(), None, cx));
+    }
+
+    /// File or folder `path` in a new window. A file open in this window
+    /// moves there; one open in another window is shown there.
+    fn open_in_new_window(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        let path = std::fs::canonicalize(&path).unwrap_or(path);
+        if path.is_dir() {
+            cx.defer(move |cx| Windows::open_new(Vec::new(), Vec::new(), Some(path), cx));
+        } else if let Some(ix) = self.tab_of(&path, cx) {
+            self.move_to_new_window(ix, window, cx);
+        } else if let Some((handle, workspace, ix)) = Windows::find_path(&path, cx.entity_id(), cx) {
+            cx.defer(move |cx| Windows::show_tab(handle, workspace, ix, cx));
+        } else {
+            cx.defer(move |cx| Windows::open_new(Vec::new(), vec![path], None, cx));
         }
     }
 
@@ -705,12 +1159,14 @@ impl Workspace {
 
     pub fn open_path(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         let path = std::fs::canonicalize(&path).unwrap_or(path);
-        if let Some(ix) = self
-            .docs
-            .iter()
-            .position(|d| d.read(cx).path.as_deref() == Some(path.as_path()))
-        {
+        if let Some(ix) = self.tab_of(&path, cx) {
             self.activate(ix, window, cx);
+            return;
+        }
+        // A file has one tab in the app: open in another window, that one
+        // comes forward.
+        if let Some((handle, workspace, ix)) = Windows::find_path(&path, cx.entity_id(), cx) {
+            cx.defer(move |cx| Windows::show_tab(handle, workspace, ix, cx));
             return;
         }
         let id = SessionStore::new_id();
@@ -735,8 +1191,7 @@ impl Workspace {
                     tree.reveal(&path);
                 }
                 self.hovered_link = None;
-                UiState::remember(&mut self.ui.recent_files, &path, RECENT_FILES);
-                self.sync_recent(cx);
+                Windows::remember_file(&path, cx);
                 self.status = SharedString::default();
             }
             Err(e) => self.status = tf("status.open_failed", &[("error", &e)]).into(),
@@ -745,6 +1200,16 @@ impl Workspace {
         self.focus_active(window, cx);
         self.schedule_flush(cx);
         cx.notify();
+    }
+
+    /// The tab showing file `path`.
+    pub fn tab_of(&self, path: &Path, cx: &App) -> Option<usize> {
+        self.docs.iter().position(|d| d.read(cx).path.as_deref() == Some(path))
+    }
+
+    /// Show tab `ix`: its file was asked for in another window.
+    pub fn show_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.activate(ix, window, cx);
     }
 
     fn new_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -767,6 +1232,14 @@ impl Workspace {
 
     fn activate(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         if ix < self.docs.len() {
+            // The tab beside becomes the active one; the active one goes
+            // beside, each staying in its pane.
+            if let (Some(Beside::Tab { other, active_start }), Some(current)) = (self.beside.as_mut(), self.docs.get(self.active))
+                && self.docs[ix] == *other
+            {
+                *other = current.clone();
+                *active_start = !*active_start;
+            }
             self.active = ix;
             self.hovered_link = None;
             self.focus_active(window, cx);
@@ -846,6 +1319,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         if rest.is_empty() {
+            self.finish_closing(window, cx);
             return;
         }
         let doc = rest.remove(0);
@@ -869,7 +1343,10 @@ impl Workspace {
                     match choice {
                         0 => this.save_doc(ix, false, true, window, cx),
                         1 => this.remove_tab(ix, window, cx),
-                        _ => return,
+                        _ => {
+                            this.closing = false;
+                            return;
+                        }
                     }
                 }
                 if rest.is_empty()
@@ -935,7 +1412,11 @@ impl Workspace {
         let target = cx.prompt_for_new_path(&dir, Some(&name));
         let doc = doc.downgrade();
         cx.spawn_in(window, async move |this, cx| {
-            let Ok(Ok(Some(path))) = target.await else { return };
+            let Ok(Ok(Some(path))) = target.await else {
+                // Not saved: a window waiting to close stays.
+                let _ = this.update(cx, |this, _| this.closing = false);
+                return;
+            };
             let _ = this.update_in(cx, |this, window, cx| {
                 if let Some(doc) = doc.upgrade() {
                     this.finish_save(&doc, path, close, window, cx);
@@ -953,8 +1434,12 @@ impl Workspace {
                     self.remove_tab(ix, window, cx);
                 }
             }
-            Err(e) => self.status = tf("status.save_failed", &[("error", &e)]).into(),
+            Err(e) => {
+                self.status = tf("status.save_failed", &[("error", &e)]).into();
+                self.closing = false;
+            }
         }
+        self.finish_closing(window, cx);
         self.git.update(cx, |git, cx| git.refresh(cx));
         self.update_watches(cx);
         self.flush(cx);
@@ -969,8 +1454,7 @@ impl Workspace {
         self.tree = Some(tree);
         self.git.update(cx, |git, cx| git.set_root(Some(root.clone()), cx));
         self.folder_search.update(cx, |s, cx| s.set_root(Some(root.clone()), cx));
-        UiState::remember(&mut self.ui.recent_folders, &root, RECENT_FOLDERS);
-        self.sync_recent(cx);
+        Windows::remember_folder(&root, cx);
         self.ui.sidebar_root = Some(root);
         self.ui.sidebar_visible = true;
         self.ui.sidebar_tab = "files".into();
@@ -1128,7 +1612,7 @@ impl Workspace {
     }
 
     fn on_quit(&mut self, _: &Quit, _: &mut Window, cx: &mut Context<Self>) {
-        self.flush_blocking(cx);
+        // Every window writes its session as the app quits (`on_app_quit`).
         cx.quit();
     }
 
@@ -1145,6 +1629,10 @@ impl Workspace {
                 self.status = t("status.text_only").into();
                 cx.notify();
                 return;
+            }
+            // Source mode shows the Markdown in place of the page.
+            if matches!(self.beside, Some(Beside::Markdown)) {
+                self.close_beside(window, cx);
             }
             doc.update(cx, |doc, cx| doc.toggle_source(window, cx));
             // The other view has its own search: run the query there.
@@ -1257,16 +1745,19 @@ impl Workspace {
 
     fn on_quick_open(&mut self, _: &QuickOpen, window: &mut Window, cx: &mut Context<Self>) {
         if self.quick_open.take().is_some() {
+            self.quick_open_beside = false;
             self.focus_active(window, cx);
             cx.notify();
             return;
         }
         let root = self.tree.as_ref().map(|t| t.root.clone());
-        let recent = self.ui.recent_files.clone();
+        let recent = Windows::recent_files(cx);
         let palette = cx.new(|cx| QuickOpenPalette::new(root, recent, window, cx));
         self._subscriptions.push(cx.subscribe_in(&palette, window, |this, _, event: &QuickOpenEvent, window, cx| {
             this.quick_open = None;
+            let beside = std::mem::take(&mut this.quick_open_beside);
             match event {
+                QuickOpenEvent::Open(path) if beside => this.open_path_beside(path.clone(), window, cx),
                 QuickOpenEvent::Open(path) => this.open_paths(vec![path.clone()], window, cx),
                 QuickOpenEvent::Dismiss => this.focus_active(window, cx),
             }
@@ -1279,9 +1770,8 @@ impl Workspace {
     fn on_open_recent(&mut self, action: &OpenRecent, window: &mut Window, cx: &mut Context<Self>) {
         let path = PathBuf::from(&action.path);
         if !path.exists() {
-            self.ui.recent_files.retain(|p| *p != path);
-            self.ui.recent_folders.retain(|p| *p != path);
-            self.sync_recent(cx);
+            Windows::forget_recent(&path, cx);
+            self.schedule_flush(cx);
             self.status = tf("status.open_failed", &[("error", &tilde(&path))]).into();
             cx.notify();
             return;
@@ -1290,9 +1780,7 @@ impl Workspace {
     }
 
     fn on_clear_recent(&mut self, _: &ClearRecent, _: &mut Window, cx: &mut Context<Self>) {
-        self.ui.recent_files.clear();
-        self.ui.recent_folders.clear();
-        self.sync_recent(cx);
+        Windows::clear_recent(cx);
         self.schedule_flush(cx);
     }
 
@@ -1491,11 +1979,6 @@ impl Workspace {
         out
     }
 
-    /// File → Open Recent shows what the session remembers.
-    fn sync_recent(&self, cx: &mut Context<Self>) {
-        crate::keys::RecentMenu::set(self.ui.recent_files.clone(), self.ui.recent_folders.clone(), cx);
-    }
-
     // ---- links --------------------------------------------------------------
 
     /// ⌘-click on a link in `doc`: web pages in the browser, other notes as
@@ -1616,24 +2099,7 @@ impl Workspace {
 
     /// The active document's Markdown and how to export it.
     fn export_input(&self, cx: &App) -> Option<(String, note_export::Options)> {
-        let doc = self.active_doc()?.read(cx);
-        let title = doc
-            .path
-            .as_deref()
-            .and_then(Path::file_stem)
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_else(|| suggested_name(&doc.source(cx)).trim_end_matches(".md").to_string());
-        let settings = crate::appearance::AppSettings::get(cx);
-        let options = note_export::Options {
-            base_dir: doc.path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
-            title,
-            font_family: settings.font_family.clone(),
-            mono_font_family: settings.mono_font_family.clone(),
-            slides: settings.slides.clone(),
-        };
-        let text = note_core::links::expand_wiki_links(&doc.file_text(cx));
-        let text = note_core::scripts::expand(&text, settings.superscript, settings.subscript);
-        Some((text, options))
+        Some(export_input(self.active_doc()?.read(cx), cx))
     }
 
     fn export(&mut self, format: ExportFormat, window: &mut Window, cx: &mut Context<Self>) {
@@ -2080,9 +2546,16 @@ impl Workspace {
             .overflow_x_scroll();
         let this = cx.entity().downgrade();
         let count = self.docs.len();
-        for (ix, doc) in self.docs.iter().enumerate() {
-            let doc = doc.read(cx);
+        let current = self.active;
+        let beside_tab = match &self.beside {
+            Some(Beside::Tab { other, .. }) => Some(other.clone()),
+            _ => None,
+        };
+        for (ix, entity) in self.docs.iter().enumerate() {
+            let doc = entity.read(cx);
             let active = ix == self.active;
+            // The tab shown in the other pane of the split.
+            let beside = beside_tab.as_ref() == Some(entity);
             let dirty = doc.is_dirty();
             // Dirty: a dot that turns into the close button on hover.
             let close = div()
@@ -2145,6 +2618,7 @@ impl Workspace {
                         d.text_color(theme.tab_foreground)
                             .hover(|s| s.bg(theme.secondary).text_color(theme.foreground))
                     })
+                    .when(beside, |d| d.bg(theme.secondary).text_color(theme.foreground))
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, _, window, cx| this.activate(ix, window, cx)),
@@ -2158,7 +2632,7 @@ impl Workspace {
                     .child(close)
                     .context_menu({
                         let this = this.clone();
-                        move |menu, _, _| tab_menu(menu, &this, ix, count)
+                        move |menu, _, _| tab_menu(menu, &this, ix, count, current)
                     }),
             );
         }
@@ -2466,6 +2940,7 @@ impl Workspace {
         };
         let root_name = tree.root_name();
         let rows = tree.rows();
+        let this = cx.entity().downgrade();
         let mut list = div()
             .id("files")
             .flex_1()
@@ -2516,6 +2991,17 @@ impl Workspace {
         for (ix, row) in rows.into_iter().enumerate() {
             let selected = active_path.as_deref() == Some(row.entry.path.as_path());
             let path = row.entry.path.clone();
+            let menu = {
+                let this = this.clone();
+                let path = path.clone();
+                move |menu: PopupMenu, _: &mut Window, _: &mut Context<PopupMenu>| {
+                    let this = this.clone();
+                    let path = path.clone();
+                    menu.item(PopupMenuItem::new(t("menu.files.open_in_new_window")).on_click(move |_, window, cx| {
+                        let _ = this.update(cx, |this, cx| this.open_in_new_window(path.clone(), window, cx));
+                    }))
+                }
+            };
             let is_dir = row.entry.is_dir;
             let marker = {
                 let git = self.git.read(cx);
@@ -2567,7 +3053,8 @@ impl Workspace {
                     }))
                     .child(Icon::new(icon).size(px(14.)).flex_none().text_color(theme.muted_foreground))
                     .child(div().flex_1().min_w_0().truncate().child(row.entry.name))
-                    .children(marker),
+                    .children(marker)
+                    .context_menu(menu),
             );
         }
         div()
@@ -2634,7 +3121,7 @@ impl Workspace {
 }
 
 /// Right-click on tab `ix` of `count`: Chrome's close commands.
-fn tab_menu(menu: PopupMenu, this: &WeakEntity<Workspace>, ix: usize, count: usize) -> PopupMenu {
+fn tab_menu(menu: PopupMenu, this: &WeakEntity<Workspace>, ix: usize, count: usize, active: usize) -> PopupMenu {
     let item = |label: &'static str, which: Option<CloseWhich>, enabled: bool| {
         let this = this.clone();
         PopupMenuItem::new(t(label)).disabled(!enabled).on_click(move |_, window, cx| {
@@ -2644,7 +3131,21 @@ fn tab_menu(menu: PopupMenu, this: &WeakEntity<Workspace>, ix: usize, count: usi
             });
         })
     };
-    menu.item(item("menu.file.close_tab", None, true))
+    let beside = this.clone();
+    let this = this.clone();
+    menu.item(
+        // Beside the active tab: not the active tab itself.
+        PopupMenuItem::new(t("menu.tab.open_beside")).disabled(ix == active).on_click(move |_, window, cx| {
+            let _ = beside.update(cx, |this, cx| this.show_beside(ix, window, cx));
+        }),
+    )
+    .item(
+        PopupMenuItem::new(t("menu.tab.move_to_new_window")).disabled(count < 2).on_click(move |_, window, cx| {
+            let _ = this.update(cx, |this, cx| this.move_to_new_window(ix, window, cx));
+        }),
+    )
+    .separator()
+    .item(item("menu.file.close_tab", None, true))
         .item(item("menu.tab.close_others", Some(CloseWhich::Others), count > 1))
         .item(item("menu.tab.close_right", Some(CloseWhich::Right), ix + 1 < count))
         .item(item("menu.tab.close_left", Some(CloseWhich::Left), ix > 0))
@@ -2690,6 +3191,36 @@ fn menu_items(mut menu: PopupMenu, items: &[OwnedMenuItem], window: &mut Window,
 }
 
 /// The tabs a "close…" command takes, relative to one tab.
+/// What an export of `doc` starts from: its text, links and scripts
+/// expanded, and the options.
+pub(crate) fn export_input(doc: &Document, cx: &App) -> (String, note_export::Options) {
+    let title = doc
+        .path
+        .as_deref()
+        .and_then(Path::file_stem)
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| suggested_name(&doc.source(cx)).trim_end_matches(".md").to_string());
+    let settings = crate::appearance::AppSettings::get(cx);
+    let options = note_export::Options {
+        base_dir: doc.path.as_deref().and_then(Path::parent).map(Path::to_path_buf),
+        title,
+        font_family: settings.font_family.clone(),
+        mono_font_family: settings.mono_font_family.clone(),
+        slides: settings.slides.clone(),
+    };
+    let text = note_core::links::expand_wiki_links(&doc.file_text(cx));
+    let text = note_core::scripts::expand(&text, settings.superscript, settings.subscript);
+    (text, options)
+}
+
+/// What View → Open Beside offers.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BesideKind {
+    Tab,
+    Markdown,
+    Preview,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum CloseWhich {
     Others,
@@ -2781,6 +3312,7 @@ fn suggested_name(source: &str) -> String {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sync_beside(window, cx);
         let bounds = window.bounds();
         self.ui.window = Some(WindowRect {
             x: f32::from(bounds.origin.x),
@@ -2856,8 +3388,8 @@ impl Render for Workspace {
         } else {
             rems(2.).into()
         };
-        let editor = self.active_doc().map(|doc| {
-            let doc = doc.read(cx);
+        // One tab's page, or its Markdown in source mode.
+        let doc_view = |doc: &Document| -> AnyElement {
             if let Some(view) = &doc.source_view {
                 return div()
                     .id(SharedString::from(format!("src-{}", doc.id)))
@@ -2906,7 +3438,17 @@ impl Render for Workspace {
                         .child(div().w_full().max_w(column).min_h_full().child(editor)),
                 )
                 .into_any_element()
-        });
+        };
+        let editor = self.active_doc().map(|doc| crate::rem_scope::rem_scope(doc_rem, doc_view(doc.read(cx))).into_any_element());
+        // A split shows something beside the active tab (not while typing
+        // in typewriter mode).
+        let editor = match editor {
+            Some(editor) if self.beside.is_some() && !zen => {
+                let mirror = (column, text_size * 0.9);
+                Some(self.render_split(editor, &doc_view, doc_rem, mirror, cx))
+            }
+            editor => editor,
+        };
         let mut status = match self.active_doc().map(|d| d.read(cx).is_dirty()) {
             Some(true) => t("status.edited").to_string(),
             _ => t("status.clean").to_string(),
@@ -2988,7 +3530,7 @@ impl Render for Workspace {
             .children(offer)
             .children(conflict)
             .children(self.find.clone())
-            .children(editor.map(|editor| crate::rem_scope::rem_scope(doc_rem, editor)))
+            .children(editor)
             .children(status_bar)
             // The panel for the link / picture / HTML at the caret, over the
             // text, under the caret.
@@ -3097,6 +3639,10 @@ impl Render for Workspace {
                 this.drop_paths(paths.paths().to_vec(), false, window, cx);
             }))
             .on_action(cx.listener(Self::on_print))
+            .on_action(cx.listener(Self::on_open_beside_tab))
+            .on_action(cx.listener(Self::on_open_beside_markdown))
+            .on_action(cx.listener(Self::on_open_beside_preview))
+            .on_action(cx.listener(Self::on_close_split))
             .on_action(cx.listener(Self::on_export_epub))
             .on_action(cx.listener(Self::on_export_latex))
             .on_action(cx.listener(Self::on_export_odt))
@@ -3127,6 +3673,8 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_show_files))
             .on_action(cx.listener(Self::on_show_outline))
             .on_action(cx.listener(Self::on_quit))
+            .on_action(cx.listener(Self::on_close_window))
+            .on_action(cx.listener(|this, _: &MoveTabToNewWindow, window, cx| this.move_to_new_window(this.active, window, cx)))
             .on_action(cx.listener(Self::on_toggle_theme))
             .on_action(cx.listener(Self::on_toggle_source))
             .on_action(cx.listener(Self::on_toggle_typewriter))

@@ -1,6 +1,7 @@
 //! One open document: an editor, its file and its save state. A tab.
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use gpui_kit::component::input::{EditorState, InputEvent, RangeDecoration, RangeDecorationCollection, RangeDecorationStyle};
 use gpui_kit::*;
@@ -67,6 +68,22 @@ pub struct Document {
     pub inspector: Option<Entity<crate::inspector::Inspector>>,
     /// Find in source mode.
     source_find: Option<SourceFind>,
+    /// The Markdown beside the page in a split window.
+    pub mirror: Option<Mirror>,
+}
+
+/// How long typing pauses before the Markdown beside the page and the page
+/// catch up with each other.
+const MIRROR_DELAY: Duration = Duration::from_millis(300);
+
+/// The Markdown beside the page, editable: typed in, it goes into the page
+/// after a pause; the page edited, it follows.
+pub struct Mirror {
+    pub state: Entity<EditorState>,
+    /// Typed in, and not yet in the page.
+    leads: bool,
+    task: Option<Task<()>>,
+    _subscription: Subscription,
 }
 
 /// A search over the source view's text.
@@ -102,6 +119,7 @@ impl Document {
         cx.subscribe_in(&editor, window, |this, _, event: &BlockEditorEvent, window, cx| match event {
             BlockEditorEvent::Changed { revision, .. } => {
                 this.revision = *revision;
+                this.refresh_mirror(window, cx);
                 cx.emit(DocumentEvent::Edited);
                 cx.emit(DocumentEvent::CaretMoved);
                 this.sync_inspector(false, window, cx);
@@ -144,6 +162,7 @@ impl Document {
             spelling: String::new(),
             inspector: None,
             source_find: None,
+            mirror: None,
         }
     }
 
@@ -579,6 +598,87 @@ impl Document {
             saved_seq: 0,
             _subscription: subscription,
         });
+    }
+
+    // ---- the Markdown beside the page ----------------------------------------
+
+    /// Show the Markdown beside the page (a split window). Not in source
+    /// mode, which shows it instead of the page.
+    pub fn open_mirror(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.mirror.is_some() || self.text_only.is_some() {
+            return;
+        }
+        if self.source_view.is_some() {
+            self.toggle_source(window, cx);
+        }
+        let text = self.file_text(cx);
+        let state = cx.new(|cx| {
+            let mut state = EditorState::new(window, cx).language("markdown").line_number(false).soft_wrap(true);
+            state.set_value(text, window, cx);
+            state
+        });
+        let subscription = cx.subscribe_in(&state, window, |this, state, event: &InputEvent, window, cx| {
+            // Typed here, not filled in from the page.
+            if let InputEvent::Change = event
+                && state.read(cx).focus_handle(cx).is_focused(window)
+                && let Some(mirror) = this.mirror.as_mut()
+            {
+                mirror.leads = true;
+                mirror.task = Some(cx.spawn(async move |this, cx| {
+                    cx.background_executor().timer(MIRROR_DELAY).await;
+                    let _ = this.update(cx, |this, cx| this.apply_mirror(cx));
+                }));
+            }
+        });
+        self.mirror = Some(Mirror { state, leads: false, task: None, _subscription: subscription });
+        cx.notify();
+    }
+
+    pub fn close_mirror(&mut self, cx: &mut Context<Self>) {
+        self.apply_mirror(cx);
+        self.mirror = None;
+        cx.notify();
+    }
+
+    /// The Markdown typed beside the page, into the page.
+    fn apply_mirror(&mut self, cx: &mut Context<Self>) {
+        let Some(mirror) = self.mirror.as_mut() else { return };
+        if !std::mem::take(&mut mirror.leads) {
+            return;
+        }
+        let text = mirror.state.read(cx).value().to_string();
+        self.set_text(&text, cx);
+        // The file is written as typed there, as source mode would.
+        self.spelling = text.clone();
+        if self.revision == self.saved_revision && text != self.base {
+            self.restored_dirty = true;
+        }
+        cx.emit(DocumentEvent::Edited);
+        cx.notify();
+    }
+
+    /// The page changed: the Markdown beside it follows, unless it is being
+    /// typed in.
+    fn refresh_mirror(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(mirror) = self.mirror.as_mut() else { return };
+        if mirror.leads || mirror.state.read(cx).focus_handle(cx).is_focused(window) {
+            return;
+        }
+        let state = mirror.state.clone();
+        mirror.task = Some(cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor().timer(MIRROR_DELAY).await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                if this.mirror.as_ref().is_none_or(|m| m.leads) {
+                    return;
+                }
+                let text = this.file_text(cx);
+                state.update(cx, |state, cx| {
+                    if state.value() != text.as_str() {
+                        state.set_value(text, window, cx);
+                    }
+                });
+            });
+        }));
     }
 
     /// Switch between WYSIWYG and source. Source shows the text exactly as
