@@ -113,13 +113,13 @@ impl SettingsView {
                 auth,
                 url: field(repo.url, url_placeholder(auth), false, window, cx),
                 branch: field(repo.branch, "mobile.git.branch_placeholder", false, window, cx),
-                username: field(repo.username, "mobile.git.username_placeholder", false, window, cx),
+                username: field(repo.username, "git.username_placeholder", false, window, cx),
                 token: field(String::new(), crate::ui::on_device("mobile.git.token_placeholder"), true, window, cx),
-                passphrase: field(String::new(), "mobile.git.ssh_passphrase_placeholder", true, window, cx),
+                passphrase: field(String::new(), "git.ssh_passphrase_placeholder", true, window, cx),
                 name: field(repo.author_name, "mobile.git.author_placeholder", false, window, cx),
                 email: field(repo.author_email, "mobile.git.email_placeholder", false, window, cx),
-                filter: field(String::new(), "mobile.github.filter", false, window, cx),
-                new_name: field("notes".into(), "mobile.github.new_name", false, window, cx),
+                filter: field(String::new(), "git.github.filter", false, window, cx),
+                new_name: field("notes".into(), "git.github.new_name", false, window, cx),
                 creating: false,
                 private: true,
             });
@@ -186,7 +186,7 @@ impl SettingsView {
         window.blur(cx);
         let Some((repo, token)) = self.form_repo(cx) else { return };
         if repo.auth == GitAuth::Ssh && !crate::sync::has_ssh_key(cx) {
-            SyncState::say(cx, t("mobile.git.ssh_needed"));
+            SyncState::say(cx, t("git.ssh_needed"));
             cx.notify();
             return;
         }
@@ -218,7 +218,7 @@ impl SettingsView {
         let text = crate::ios::pasteboard_text().unwrap_or_default();
         let passphrase = self.git.as_ref().map(|f| f.passphrase.read(cx).value().to_string()).unwrap_or_default();
         if !crate::sync::import_ssh_key(&text, &passphrase, cx) {
-            SyncState::say(cx, t("mobile.git.ssh_not_key"));
+            SyncState::say(cx, t("git.ssh_not_key"));
         }
         cx.notify();
     }
@@ -514,8 +514,7 @@ impl SettingsView {
     /// What the last clone or sync said, or its progress.
     fn status_line(cx: &App) -> Option<AnyElement> {
         let theme = cx.theme();
-        let state = cx.global::<SyncState>();
-        let status = state.progress.clone().or(state.last.clone())?;
+        let status = crate::sync::status_text(cx)?;
         Some(div().px(px(20.)).pt(px(16.)).text_size(px(15.)).text_color(theme.muted_foreground).child(status).into_any_element())
     }
 
@@ -535,19 +534,19 @@ impl SettingsView {
         let busy = SyncState::busy(cx);
         let value = |text: String| div().max_w(px(220.)).truncate().text_color(theme.muted_foreground).child(text).into_any_element();
         let login = match (&repo.github, repo.auth) {
-            (Some(login), _) => tf("mobile.git.via_github", &[("login", login)]),
-            (None, GitAuth::Ssh) => t("mobile.git.ssh").to_string(),
-            (None, GitAuth::Token) => t("mobile.git.token").to_string(),
+            (Some(login), _) => tf("git.via_github", &[("login", login)]),
+            (None, GitAuth::Ssh) => t("git.ssh").to_string(),
+            (None, GitAuth::Token) => t("git.token").to_string(),
         };
         let address = repo.url.trim_start_matches("https://").trim_end_matches(".git").to_string();
         let auto = repo.auto_sync;
         let mut out = vec![
             ui::section(
-                Some(t("mobile.git.repository").into()),
+                Some(t("git.repository").into()),
                 None,
                 vec![
-                    ui::row("git-address", t("mobile.git.url"), Some(value(address))).into_any_element(),
-                    ui::row("git-login", t("mobile.git.auth"), Some(value(login))).into_any_element(),
+                    ui::row("git-address", t("git.url"), Some(value(address))).into_any_element(),
+                    ui::row("git-login", t("git.auth"), Some(value(login))).into_any_element(),
                     ui::row("git-folder", t("mobile.git.folder_label"), Some(value(repo.folder.clone()))).into_any_element(),
                 ],
                 &theme,
@@ -645,9 +644,9 @@ impl SettingsView {
                                 .items_center()
                                 .gap(px(6.))
                                 .child(div().text_size(px(34.)).font_weight(FontWeight::SEMIBOLD).font_family(theme.mono_font_family.clone()).child(user_code.clone()))
-                                .child(div().text_size(px(15.)).text_color(theme.muted_foreground).child(t("mobile.github.waiting")))
+                                .child(div().text_size(px(15.)).text_color(theme.muted_foreground).child(t("git.github.waiting")))
                                 .into_any_element(),
-                            Self::action("github-open", Some("external-link"), t("mobile.github.copy_open"), theme.primary)
+                            Self::action("github-open", Some("external-link"), t("git.github.copy_open"), theme.primary)
                                 .on_click(cx.listener(move |_, _, _, cx| {
                                     crate::ios::set_pasteboard(&user_code, None);
                                     cx.open_url(&url);
@@ -663,11 +662,11 @@ impl SettingsView {
                 );
             }
             (None, None) => {
-                let label = if loading { t("mobile.git.connecting") } else { t("mobile.github.sign_in") };
+                let label = if loading { t("git.connecting") } else { t("git.github.sign_in") };
                 out.push(
                     ui::section(
                         Some("GitHub".into()),
-                        Some(t("mobile.github.note").into()),
+                        Some(t("git.github.note").into()),
                         vec![Self::action("github-sign-in", Some("github"), label, theme.primary)
                             .when(loading, |d| d.opacity(0.6))
                             .on_click(cx.listener(|_, _, _, cx| {
@@ -692,7 +691,7 @@ impl SettingsView {
                                     .id("github-sign-out")
                                     .text_color(theme.primary)
                                     .text_size(px(17.))
-                                    .child(t("mobile.github.sign_out"))
+                                    .child(t("git.github.sign_out"))
                                     .on_click(cx.listener(|_, _, _, cx| crate::github::sign_out(cx))),
                             )
                             .into_any_element()],
@@ -709,8 +708,8 @@ impl SettingsView {
         out.extend(Self::status_line(cx));
         out.push(
             ui::section(
-                Some(t("mobile.git.other").into()),
-                Some(t("mobile.git.manual_note").into()),
+                Some(t("git.other").into()),
+                Some(t("git.other_note").into()),
                 vec![ui::row("git-manual", t("mobile.git.manual"), Some(ui::disclosure("", &theme)))
                     .on_click(cx.listener(|this, _, window, cx| this.go(Page::GitManual, window, cx)))
                     .into_any_element()],
@@ -728,11 +727,11 @@ impl SettingsView {
         let mut rows = Vec::new();
         if form.creating {
             let private = form.private;
-            rows.push(Self::field("mobile.github.new_name", &form.new_name, &theme));
+            rows.push(Self::field("git.github.new_name", &form.new_name, &theme));
             rows.push(
                 ui::row(
                     "github-private",
-                    t("mobile.github.private"),
+                    t("git.github.private"),
                     Some(
                         Switch::new("github-private-switch")
                             .checked(private)
@@ -748,7 +747,7 @@ impl SettingsView {
                 .into_any_element(),
             );
             rows.push(
-                Self::action("github-create", Some("plus"), t("mobile.github.create"), theme.primary)
+                Self::action("github-create", Some("plus"), t("git.github.create"), theme.primary)
                     .when(busy, |d| d.opacity(0.6))
                     .on_click(cx.listener(|this, _, window, cx| {
                         window.blur(cx);
@@ -763,7 +762,7 @@ impl SettingsView {
             );
         } else {
             rows.push(
-                Self::action("github-new", Some("plus"), t("mobile.github.new"), theme.primary)
+                Self::action("github-new", Some("plus"), t("git.github.new"), theme.primary)
                     .on_click(cx.listener(|this, _, _, cx| {
                         if let Some(form) = this.git.as_mut() {
                             form.creating = true;
@@ -775,15 +774,15 @@ impl SettingsView {
         }
         match repos {
             None if crate::github::state(cx).loading => {
-                rows.push(ui::row("github-loading", t("mobile.github.loading"), None).text_color(theme.muted_foreground).into_any_element())
+                rows.push(ui::row("github-loading", t("git.github.loading"), None).text_color(theme.muted_foreground).into_any_element())
             }
             None => rows.push(
-                Self::action("github-retry", Some("refresh-cw"), t("mobile.github.retry"), theme.primary)
+                Self::action("github-retry", Some("refresh-cw"), t("git.github.retry"), theme.primary)
                     .on_click(cx.listener(|_, _, _, cx| crate::github::load_repos(cx)))
                     .into_any_element(),
             ),
             Some(repos) if repos.is_empty() => {
-                rows.push(ui::row("github-empty", t("mobile.github.empty"), None).text_color(theme.muted_foreground).into_any_element())
+                rows.push(ui::row("github-empty", t("git.github.empty"), None).text_color(theme.muted_foreground).into_any_element())
             }
             Some(repos) => {
                 if repos.len() > 6 {
@@ -825,7 +824,7 @@ impl SettingsView {
                 }
             }
         }
-        ui::section(Some(t("mobile.github.pick").into()), Some(t("mobile.github.pick_note").into()), rows, &theme).into_any_element()
+        ui::section(Some(t("git.github.pick").into()), Some(t("mobile.github.pick_note").into()), rows, &theme).into_any_element()
     }
 
     /// Any server: the address, how to sign in, the commit author.
@@ -840,35 +839,35 @@ impl SettingsView {
         let auth = form.auth;
 
         let mut methods = div().flex().row_dir().gap(px(6.));
-        for (id, value, label) in [("auth-token", GitAuth::Token, "mobile.git.token"), ("auth-ssh", GitAuth::Ssh, "mobile.git.ssh")] {
+        for (id, value, label) in [("auth-token", GitAuth::Token, "git.token"), ("auth-ssh", GitAuth::Ssh, "git.ssh")] {
             methods = methods.child(
                 ui::chip(id, t(label), auth == value, &theme).on_click(cx.listener(move |this, _, window, cx| this.set_auth(value, window, cx))),
             );
         }
         let mut out = vec![ui::section(
-            Some(t("mobile.git.auth").into()),
+            Some(t("git.auth").into()),
             None,
             vec![div().px(px(16.)).py(px(10.)).child(methods).into_any_element()],
             &theme,
         )
         .into_any_element()];
 
-        let mut fields = vec![Self::field("mobile.git.url", &form.url, &theme), Self::field("mobile.git.branch", &form.branch, &theme)];
+        let mut fields = vec![Self::field("git.url", &form.url, &theme), Self::field("mobile.git.branch", &form.branch, &theme)];
         let note = match auth {
             GitAuth::Token => {
-                fields.push(Self::field("mobile.git.username", &form.username, &theme));
-                fields.push(Self::field("mobile.git.token", &form.token, &theme));
+                fields.push(Self::field("git.username", &form.username, &theme));
+                fields.push(Self::field("git.token", &form.token, &theme));
                 Some(t(crate::ui::on_device("mobile.git.token_note")).into())
             }
             GitAuth::Ssh => None,
         };
-        out.push(ui::section(Some(t("mobile.git.repository").into()), note, fields, &theme).into_any_element());
+        out.push(ui::section(Some(t("git.repository").into()), note, fields, &theme).into_any_element());
 
         if auth == GitAuth::Ssh {
             let mut rows = Vec::new();
             match &public_key {
                 Some(public) => {
-                    let text = if public.is_empty() { t("mobile.git.ssh_no_public").to_string() } else { public.clone() };
+                    let text = if public.is_empty() { t("git.ssh_no_public").to_string() } else { public.clone() };
                     rows.push(
                         div()
                             .px(px(16.))
@@ -882,36 +881,36 @@ impl SettingsView {
                     if !public.is_empty() {
                         let copy = public.clone();
                         rows.push(
-                            Self::action("ssh-copy", Some("copy"), t("mobile.git.ssh_copy"), theme.primary)
+                            Self::action("ssh-copy", Some("copy"), t("git.ssh_copy"), theme.primary)
                                 .on_click(cx.listener(move |_, _, _, cx| {
                                     crate::ios::set_pasteboard(&copy, None);
-                                    SyncState::say(cx, t("mobile.git.ssh_copied"));
+                                    SyncState::say(cx, t("git.ssh_copied"));
                                     cx.refresh_windows();
                                 }))
                                 .into_any_element(),
                         );
                     }
                     rows.push(
-                        Self::action("ssh-delete", Some("trash"), t("mobile.git.ssh_delete"), theme.danger)
+                        Self::action("ssh-delete", Some("trash"), t("git.ssh_delete"), theme.danger)
                             .on_click(cx.listener(|_, _, _, cx| crate::sync::delete_ssh_key(cx)))
                             .into_any_element(),
                     );
                 }
                 None => {
                     rows.push(
-                        Self::action("ssh-create", Some("key-round"), t("mobile.git.ssh_create"), theme.primary)
+                        Self::action("ssh-create", Some("key-round"), t("git.ssh_create"), theme.primary)
                             .on_click(cx.listener(|_, _, _, cx| crate::sync::create_ssh_key(cx)))
                             .into_any_element(),
                     );
                     rows.push(
-                        Self::action("ssh-paste", Some("clipboard-paste"), t("mobile.git.ssh_paste"), theme.primary)
+                        Self::action("ssh-paste", Some("clipboard-paste"), t("git.ssh_paste"), theme.primary)
                             .on_click(cx.listener(|this, _, _, cx| this.paste_ssh_key(cx)))
                             .into_any_element(),
                     );
-                    rows.push(Self::field("mobile.git.ssh_passphrase", &form.passphrase, &theme));
+                    rows.push(Self::field("git.ssh_passphrase", &form.passphrase, &theme));
                 }
             }
-            out.push(ui::section(Some(t("mobile.git.ssh").into()), Some(t("mobile.git.ssh_note").into()), rows, &theme).into_any_element());
+            out.push(ui::section(Some(t("git.ssh").into()), Some(t("git.ssh_note").into()), rows, &theme).into_any_element());
         }
 
         out.push(
@@ -959,22 +958,14 @@ impl SettingsView {
 
 fn url_placeholder(auth: GitAuth) -> &'static str {
     match auth {
-        GitAuth::Token => "mobile.git.url_placeholder",
-        GitAuth::Ssh => "mobile.git.url_placeholder_ssh",
+        GitAuth::Token => "git.url_placeholder",
+        GitAuth::Ssh => "git.url_placeholder_ssh",
     }
 }
 
 /// A folder in Documents for a new clone of `url`, not taken yet.
 pub fn free_folder(url: &str) -> String {
-    let base = crate::sync::folder_for(url);
-    let docs = crate::settings::local_dir();
-    (1..)
-        .map(|n| if n == 1 { base.clone() } else { format!("{base} {n}") })
-        .find(|name| {
-            let dir = docs.join(name);
-            !dir.exists() || std::fs::read_dir(&dir).map(|mut d| d.next().is_none()).unwrap_or(false)
-        })
-        .unwrap_or(base)
+    washi_shared::git::free_folder(&crate::settings::local_dir(), url)
 }
 
 /// The main page's sections, in reading order.
@@ -1006,7 +997,7 @@ impl Render for SettingsView {
             Page::Font => t("settings.font"),
             Page::Quotes => t("settings.quotes"),
             Page::Git => t("mobile.storage.git"),
-            Page::GitManual => t("mobile.git.other"),
+            Page::GitManual => t("git.other"),
         };
         // A spread keeps the main page on the left: the bar's Back always
         // leads to the notes, and an open page has its own on the right.

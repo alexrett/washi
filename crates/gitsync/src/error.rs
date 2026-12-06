@@ -22,6 +22,12 @@ pub enum Error {
     HostKey(String),
     /// The folder isn't the top of a git repository.
     NotARepo,
+    /// A merge, rebase or similar, started by another git app, isn't
+    /// finished.
+    InProgress,
+    /// The repository keeps files in Git LFS, which Washi can't read or
+    /// write; syncing would break those files.
+    Lfs,
     /// Anything else, as a presentable sentence.
     Other(String),
 }
@@ -38,6 +44,10 @@ impl fmt::Display for Error {
             Error::Network(msg) => write!(f, "Couldn't reach the remote: {msg}."),
             Error::HostKey(host) => write!(f, "The SSH key of {host} isn't the one it had before, so Washi didn't connect."),
             Error::NotARepo => f.write_str("This folder isn't a git repository."),
+            Error::InProgress => f.write_str(
+                "A merge or rebase is in progress in this folder. Finish or abort it with git first.",
+            ),
+            Error::Lfs => f.write_str("This repository uses Git LFS, which Washi doesn't support."),
             Error::Other(msg) => f.write_str(msg),
         }
     }

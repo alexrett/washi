@@ -128,9 +128,13 @@ pub fn is_ssh_url(url: &str) -> bool {
     if url.contains("://") {
         return false;
     }
-    // `host:path` with no slash before the colon (else it's a local path).
+    // `host:path` with no slash before the colon (else it's a local path),
+    // and not a Windows drive (`C:\notes`, `C:/notes`).
     match url.split_once(':') {
-        Some((host, path)) => !host.is_empty() && !host.contains('/') && !path.is_empty(),
+        Some((host, path)) => {
+            let drive = host.len() == 1 && host.as_bytes()[0].is_ascii_alphabetic() && path.starts_with(['\\', '/']);
+            !host.is_empty() && !host.contains(['/', '\\']) && !path.is_empty() && !drive
+        }
         None => false,
     }
 }
@@ -181,6 +185,16 @@ const PINNED: &[(&str, &[&str])] = &[
             "p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM",
         ],
     ),
+    // GitHub over port 443 (`Host github.com / HostName ssh.github.com`),
+    // with the same keys.
+    (
+        "ssh.github.com",
+        &[
+            "+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU",
+            "uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s",
+            "p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM",
+        ],
+    ),
     (
         "gitlab.com",
         &[
@@ -198,6 +212,12 @@ const PINNED: &[(&str, &[&str])] = &[
         ],
     ),
 ];
+
+/// Whether `host` is checked against published keys.
+pub(crate) fn is_pinned(host: &str) -> bool {
+    let host = host.trim().to_lowercase();
+    PINNED.iter().any(|(h, _)| *h == host)
+}
 
 /// Checks the key `host` presented (its SHA-256) and returns `false` when
 /// it isn't the one expected: not a published key of a known host, or not
@@ -276,6 +296,9 @@ mod tests {
         assert!(!is_ssh_url("/tmp/notes"));
         assert!(!is_ssh_url("file:///tmp/notes"));
         assert!(!is_ssh_url("./a:b"));
+        assert!(!is_ssh_url("C:\\Users\\me\\notes"));
+        assert!(!is_ssh_url("C:/Users/me/notes"));
+        assert!(is_ssh_url("box:notes.git"));
     }
 
     #[test]

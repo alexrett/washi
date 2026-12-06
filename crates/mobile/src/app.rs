@@ -70,7 +70,6 @@ fn start(app: Application) {
             markdown_editor::init(cx);
             Prefs::init(cx);
             crate::sync::init(cx);
-            crate::github::init(cx);
             gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
                 settings::apply(window, cx);
                 // After `apply`, so the samples come in the app's language.
@@ -443,7 +442,7 @@ impl Washi {
                     this.remember_split(cx);
                 }
             }),
-            cx.observe_global::<crate::sync::SyncState>(|this, cx| {
+            cx.observe_global::<washi_shared::git::Hub>(|this, cx| {
                 // A sync may have changed files: the list and a clean note follow.
                 this.refresh(cx);
                 for note in this.open_notes() {

@@ -18,16 +18,18 @@ const GITLINK: u32 = 0o160000;
 pub(crate) struct Merged {
     /// Commits that arrived (0 when already up to date or only ahead).
     pub(crate) pulled: usize,
-    /// Files whose two versions were kept side by side (repo-relative).
-    pub(crate) conflicts: Vec<PathBuf>,
+    /// Files whose two versions were kept (repo-relative), each with the
+    /// copy holding the other side's version, when one was made.
+    pub(crate) conflicts: Vec<(PathBuf, Option<PathBuf>)>,
 }
 
-/// Brings `theirs` (the fetched remote branch) into `refs/heads/<branch>`,
+/// Brings `theirs` (the fetched `remote_branch`) into `refs/heads/<branch>`,
 /// whose commit is `ours` (`None` before the first commit), updating the
 /// working tree. The working tree must be clean (everything committed).
 pub(crate) fn integrate(
     repo: &Repository,
     branch: &str,
+    remote_branch: &str,
     ours: Option<Oid>,
     theirs: Oid,
     sig: &Signature<'_>,
@@ -56,10 +58,10 @@ pub(crate) fn integrate(
         Vec::new()
     };
     let tree = repo.find_tree(index.write_tree_to(repo)?)?;
-    let mut message = format!("Merge {remote_name}/{branch}");
+    let mut message = format!("Merge {remote_name}/{remote_branch}");
     match conflicts.as_slice() {
         [] => {}
-        [one] => message.push_str(&format!("\n\nKept both versions of {}.", one.display())),
+        [(one, _)] => message.push_str(&format!("\n\nKept both versions of {}.", one.display())),
         many => message.push_str(&format!("\n\nKept both versions of {} files.", many.len())),
     }
     let merge = repo.commit(None, sig, sig, &message, &tree, &[&our_commit, &their_commit])?;
@@ -104,8 +106,12 @@ pub(crate) fn count_commits(repo: &Repository, tip: Oid, hide: Option<Oid>) -> R
 ///   next to it as `<stem> (conflict <their short hash>).<ext>`;
 /// - one side deleted a file the other changed: the changed version stays.
 ///
-/// Returns the conflicted paths (repo-relative).
-fn keep_both(repo: &Repository, index: &mut Index, theirs: &Commit<'_>) -> Result<Vec<PathBuf>, Error> {
+/// Returns the conflicted paths (repo-relative), each with its copy.
+fn keep_both(
+    repo: &Repository,
+    index: &mut Index,
+    theirs: &Commit<'_>,
+) -> Result<Vec<(PathBuf, Option<PathBuf>)>, Error> {
     let tag = theirs.as_object().short_id()?.as_str().unwrap_or("theirs").to_string();
     let conflicts = index.conflicts()?.collect::<Result<Vec<_>, _>>()?;
     let mut taken: HashSet<Vec<u8>> = index.iter().map(|e| e.path).collect();
@@ -121,6 +127,7 @@ fn keep_both(repo: &Repository, index: &mut Index, theirs: &Commit<'_>) -> Resul
             continue;
         };
         index.conflict_remove(&bytes_to_path(&path))?;
+        let mut copy = None;
         match (conflict.our, conflict.their) {
             (Some(our), Some(mut their)) => {
                 taken.insert(our.path.clone());
@@ -131,6 +138,7 @@ fn keep_both(repo: &Repository, index: &mut Index, theirs: &Commit<'_>) -> Resul
                             || workdir.as_ref().is_some_and(|w| w.join(bytes_to_path(candidate)).exists())
                     });
                     taken.insert(their.path.clone());
+                    copy = Some(bytes_to_path(&their.path));
                     index.add(&stage0(their))?;
                 }
             }
@@ -140,7 +148,7 @@ fn keep_both(repo: &Repository, index: &mut Index, theirs: &Commit<'_>) -> Resul
             }
             (None, None) => {}
         }
-        paths.push(bytes_to_path(&path));
+        paths.push((bytes_to_path(&path), copy));
     }
     if index.has_conflicts() {
         return Err(Error::other("Couldn't settle the merge conflicts."));

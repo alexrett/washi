@@ -3,7 +3,7 @@ name = "washi-gitsync"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Git sync for Washi without a git binary (iOS): clone, commit, fetch, merge and push through libgit2 over HTTPS or SSH, and the GitHub API for signing in and picking a repository."
+description = "Git sync for Washi without a git binary (phone and desktop): clone, commit, fetch, merge and push through libgit2 over HTTPS or SSH, and the GitHub API for signing in and picking a repository."
 
 [lib]
 name = "gitsync"
@@ -25,6 +25,13 @@ base64 = "0.22"
 ureq = "3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# On Windows libssh2 would use WinCNG, which reads neither Ed25519 keys nor
+# OpenSSH's key format (the keys Washi makes, and most people have): use
+# OpenSSL there too, built from source (needs Perl, as on the CI image).
+# HTTPS stays on WinHTTP.
+[target.'cfg(windows)'.dependencies]
+libssh2-sys = { version = "0.3", features = ["openssl-on-win32", "vendored-openssl"] }
 
 # Android's OpenSSL is built without file access (openssl-src's `no-stdio`),
 # so the system's CA certificates are handed to libgit2 from memory.

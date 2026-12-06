@@ -26,7 +26,9 @@ use crate::document::{Conflict, Document, DocumentEvent};
 use crate::filetree::FileTree;
 use crate::find::{FindBar, FindEvent};
 use crate::folder_search::{FolderSearch, FolderSearchEvent};
+use crate::git_panel::GitPanelEvent;
 use crate::quick_open::{QuickOpen as QuickOpenPalette, QuickOpenEvent};
+use crate::sync_setup::{SetupEvent, SetupKind, SyncSetup};
 use crate::presenter::snippets::Layout;
 use crate::tip::tip;
 use crate::watch::Watcher;
@@ -125,6 +127,8 @@ pub struct Workspace {
     folder_search: Entity<FolderSearch>,
     /// Quick Open (⌘P), while it shows.
     quick_open: Option<Entity<QuickOpenPalette>>,
+    /// Setting git sync up, while it shows.
+    sync_setup: Option<Entity<crate::sync_setup::SyncSetup>>,
     /// The completion list at the caret (`[[` notes, `:` emoji).
     completion: Option<washi_shared::complete::Completion>,
     /// The open folder's notes, for `[[` completion: (root, notes).
@@ -164,7 +168,7 @@ impl Workspace {
                 Windows::set_front(cx.entity_id(), cx);
                 // Pick up keymap.json edited in another app.
                 crate::keys::Keymap::reload_if_changed(cx);
-                this.git.update(cx, |git, cx| git.refresh(cx));
+                this.git.update(cx, |git, cx| git.activated(cx));
                 crate::default_app::refresh(cx);
             } else {
                 this.flush(cx);
@@ -189,6 +193,15 @@ impl Workspace {
         let weak = cx.entity().downgrade();
         let assistant = cx.new(|cx| crate::assistant::Assistant::new(weak, window, cx));
         let git = cx.new(|cx| crate::git_panel::GitPanel::new(window, cx));
+        // The status bar shows how syncing went.
+        subscriptions.push(cx.observe(&git, |_, _, cx| cx.notify()));
+        subscriptions.push(cx.subscribe_in(&git, window, |this, _, event: &GitPanelEvent, window, cx| match event {
+            GitPanelEvent::Setup(kind) => this.open_sync_setup(kind.clone(), window, cx),
+            GitPanelEvent::OpenConflict { file, copy } => {
+                this.open_path(file.clone(), window, cx);
+                this.open_path_beside(copy.clone(), window, cx);
+            }
+        }));
         let folder_search = cx.new(|cx| FolderSearch::new(window, cx));
         // Open notes with unsaved edits are searched as they are now.
         let weak = cx.entity().downgrade();
@@ -233,6 +246,7 @@ impl Workspace {
             find: None,
             folder_search,
             quick_open: None,
+            sync_setup: None,
             completion: None,
             notes_cache: None,
             spell_menu: None,
@@ -1427,6 +1441,7 @@ impl Workspace {
     }
 
     fn finish_save(&mut self, doc: &Entity<Document>, path: PathBuf, close: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let saved = path.clone();
         match doc.update(cx, |doc, cx| doc.save_to(path, cx)) {
             Ok(()) => {
                 self.status = t("status.saved").into();
@@ -1440,7 +1455,7 @@ impl Workspace {
             }
         }
         self.finish_closing(window, cx);
-        self.git.update(cx, |git, cx| git.refresh(cx));
+        self.git.update(cx, |git, cx| git.saved(&saved, cx));
         self.update_watches(cx);
         self.flush(cx);
         cx.notify();
@@ -1612,8 +1627,9 @@ impl Workspace {
     }
 
     fn on_quit(&mut self, _: &Quit, _: &mut Window, cx: &mut Context<Self>) {
-        // Every window writes its session as the app quits (`on_app_quit`).
-        cx.quit();
+        // Every window writes its session as the app quits (`on_app_quit`);
+        // repositories that sync by themselves send what was saved first.
+        crate::git_sync::quit(cx);
     }
 
     fn on_toggle_theme(&mut self, _: &ToggleTheme, _: &mut Window, cx: &mut Context<Self>) {
@@ -1764,6 +1780,35 @@ impl Workspace {
             cx.notify();
         }));
         self.quick_open = Some(palette);
+        cx.notify();
+    }
+
+    fn on_clone_repository(&mut self, _: &CloneRepository, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_sync_setup(SetupKind::Clone, window, cx);
+    }
+
+    /// The card that sets git sync up: cloning, syncing the folder, signing
+    /// in again.
+    fn open_sync_setup(&mut self, kind: SetupKind, window: &mut Window, cx: &mut Context<Self>) {
+        self.quick_open = None;
+        let card = cx.new(|cx| SyncSetup::new(kind, window, cx));
+        self._subscriptions.push(cx.subscribe_in(&card, window, |this, _, event: &SetupEvent, window, cx| {
+            this.sync_setup = None;
+            match event {
+                SetupEvent::Dismiss => {}
+                // Into this window when it has no folder, else a new one.
+                SetupEvent::Cloned(dest) if this.tree.is_none() => this.set_tree_root(dest.clone(), cx),
+                SetupEvent::Cloned(dest) => {
+                    let dest = dest.clone();
+                    cx.defer(move |cx| Windows::open_new(Vec::new(), Vec::new(), Some(dest), cx));
+                }
+                SetupEvent::Connected => this.git.update(cx, |git, cx| git.connected(cx)),
+                SetupEvent::SignedIn => this.git.update(cx, |git, cx| git.signed_in(cx)),
+            }
+            this.focus_active(window, cx);
+            cx.notify();
+        }));
+        self.sync_setup = Some(card);
         cx.notify();
     }
 
@@ -2936,6 +2981,15 @@ impl Workspace {
                         .on_click(cx.listener(|this, _, window, cx| this.on_open_folder(&OpenFolder, window, cx)))
                         .child(t("sidebar.open_folder")),
                 )
+                .child(
+                    div()
+                        .id("clone-repository")
+                        .mt(px(6.))
+                        .text_color(theme.link)
+                        .cursor_pointer()
+                        .on_click(cx.listener(|this, _, window, cx| this.on_clone_repository(&CloneRepository, window, cx)))
+                        .child(t("menu.file.clone_repo")),
+                )
                 .into_any_element();
         };
         let root_name = tree.root_name();
@@ -3006,12 +3060,11 @@ impl Workspace {
             let marker = {
                 let git = self.git.read(cx);
                 if is_dir {
-                    git.dir_has_changes(&path).then(|| {
+                    git.dir_has_changes(&path, cx).then(|| {
                         div().flex_none().size(px(6.)).rounded_full().bg(theme.warning).into_any_element()
                     })
                 } else {
-                    git.state_of(&path).map(|state| {
-                        let (letter, color) = crate::git_panel::marker(state, &theme);
+                    git.marker_of(&path, cx).map(|(letter, color)| {
                         div()
                             .flex_none()
                             .text_size(px(11.))
@@ -3465,6 +3518,24 @@ impl Render for Workspace {
             status = tf("status.link", &[("url", url)]);
         }
         let zoom_label = ((self.ui.zoom - 1.).abs() > 0.001).then(|| format!("{:.0}%", self.ui.zoom * 100.));
+        let sync_label = self.git.read(cx).status_label(cx).map(|(text, error)| {
+            div()
+                .id("git-status")
+                .flex_none()
+                .flex()
+                .row_dir()
+                .items_center()
+                .gap(px(4.))
+                .px(px(6.))
+                .rounded(px(4.))
+                .cursor_pointer()
+                .when(error, |d| d.text_color(theme.danger))
+                .hover(|s| s.bg(theme.secondary).text_color(theme.foreground))
+                .tooltip(tip(t("git.sync_now"), None))
+                .on_click(cx.listener(|this, _, _, cx| this.git.update(cx, |git, cx| git.status_clicked(cx))))
+                .child(Icon::new(IconName::RefreshCw).size(px(11.)))
+                .child(text)
+        });
         self.refresh_stats(cx);
         let stats = self.stats_label(cx);
         let status_bar = (!zen).then(|| {
@@ -3480,6 +3551,7 @@ impl Render for Workspace {
                 .text_color(theme.muted_foreground)
                 .child(div().flex_1().min_w_0().truncate().child(status))
                 .children(stats.map(|s| div().min_w_0().truncate().child(s)))
+                .children(sync_label)
                 .children(zoom_label.map(|z| {
                     div()
                         .id("zoom-reset")
@@ -3542,6 +3614,10 @@ impl Render for Workspace {
         let quick_open = self.quick_open.clone().map(|q| {
             let x = ((window.viewport_size().width - px(580.)) / 2.).max(px(8.));
             deferred(anchored().position(point(x, px(64.))).snap_to_window_with_margin(px(8.)).child(q)).with_priority(2)
+        });
+        let sync_setup = self.sync_setup.clone().map(|card| {
+            let x = ((window.viewport_size().width - px(520.)) / 2.).max(px(8.));
+            deferred(anchored().position(point(x, px(64.))).snap_to_window_with_margin(px(8.)).child(card)).with_priority(2)
         });
         let completion = self.completion.as_ref().and_then(|completion| {
             let doc = self.active_doc()?;
@@ -3623,6 +3699,7 @@ impl Render for Workspace {
             .key_context("Workspace")
             .children(code_lang)
             .children(quick_open)
+            .children(sync_setup)
             .children(completion)
             .children(spell_menu)
             .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
@@ -3664,6 +3741,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_open))
             .on_action(cx.listener(Self::on_open_folder))
             .on_action(cx.listener(Self::on_close_folder))
+            .on_action(cx.listener(Self::on_clone_repository))
             .on_action(cx.listener(Self::on_save))
             .on_action(cx.listener(Self::on_save_as))
             .on_action(cx.listener(Self::on_close_tab))

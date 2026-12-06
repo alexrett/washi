@@ -73,17 +73,8 @@ pub struct MobilePrefs {
     pub list_at_fold: bool,
 }
 
-/// Who is signed in to GitHub.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct GitHubAccount {
-    pub login: String,
-    pub id: u64,
-    /// For commits: the profile name (or the login) and GitHub's private
-    /// address.
-    pub name: String,
-    pub email: String,
-}
+/// Who is signed in to GitHub (shared with the desktop).
+pub use washi_shared::git::Account as GitHubAccount;
 
 pub struct Prefs {
     pub settings: Settings,

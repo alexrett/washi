@@ -84,7 +84,7 @@ CI runs the tests of the crates that build on every desktop system:
 
 ```sh
 cargo test --locked -p washi -p note-core -p editor -p note-l10n -p note-render \
-  -p note-export -p washi-ai -p washi-git -p washi-shared
+  -p note-export -p washi-ai -p washi-gitsync -p washi-shared
 ```
 
 `roundtrip_check` opens real notes and reports any that a save without edits

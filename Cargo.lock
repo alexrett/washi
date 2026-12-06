@@ -10664,7 +10664,7 @@ dependencies = [
  "spellbook",
  "ureq",
  "washi-ai",
- "washi-git",
+ "washi-gitsync",
  "washi-shared",
  "windows 0.62.2",
 ]
@@ -10684,19 +10684,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "washi-git"
-version = "1.6.2"
-dependencies = [
- "tempfile",
-]
-
-[[package]]
 name = "washi-gitsync"
 version = "1.6.2"
 dependencies = [
  "base64 0.22.1",
  "git2",
  "libgit2-sys",
+ "libssh2-sys",
  "openssl-sys",
  "ring",
  "serde",
@@ -10746,8 +10740,10 @@ dependencies = [
  "gpui-kit",
  "note-core",
  "note-l10n",
+ "serde",
  "serde_json",
  "ureq",
+ "washi-gitsync",
 ]
 
 [[package]]

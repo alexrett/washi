@@ -1,10 +1,13 @@
 //! Git sync for Washi's notes folder without a `git` binary, built on
-//! libgit2, for iOS (where `crates/git`, which drives the git CLI, can't run).
+//! libgit2, for the phone and the desktop alike.
 //!
 //! Remotes are reached over HTTPS with a username and a personal access token,
 //! or over SSH with a key ([`Credentials`], [`generate_ssh_key`]). Local paths
-//! and `file://` URLs work too (used by the tests). [`github`] signs in to
-//! GitHub and lists or creates repositories. Every call blocks; run them on a background
+//! and `file://` URLs work too (used by the tests). On a computer,
+//! [`Credentials::system`] also uses what git and ssh are set up with there
+//! (credential helpers, the SSH agent, `~/.ssh/config` and `known_hosts`).
+//! [`github`] signs in to GitHub and lists or creates repositories. Every
+//! call blocks; run them on a background
 //! thread. Servers that don't connect within 30 s or stop answering for 2 min
 //! fail the call with [`Error::Network`].
 //!
@@ -32,6 +35,7 @@ pub mod github;
 mod merge;
 mod net;
 mod ssh;
+mod system;
 #[cfg(test)]
 mod tests;
 
@@ -62,6 +66,11 @@ pub struct Credentials {
     /// are checked against their published keys instead. Without the file
     /// every other server is trusted.
     pub known_hosts: Option<std::path::PathBuf>,
+    /// Also use the computer's own git and ssh setup (desktop only): git's
+    /// credential helpers for HTTPS; the SSH agent, `~/.ssh/config` and the
+    /// key files it names or ssh's default ones; `~/.ssh/known_hosts`. Tried
+    /// after the token or key above.
+    pub system: bool,
 }
 
 /// Who commits are attributed to.
@@ -82,8 +91,16 @@ pub enum Progress {
     CheckingOut { files: usize, total: usize },
 }
 
+/// How a file differs from the last commit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Change {
+    Modified,
+    New,
+    Deleted,
+}
+
 /// Uncommitted changes in the working tree, as [`sync`] would commit them
-/// (ignored files don't count).
+/// (ignored files don't count), and where the branch stands.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Status {
     /// The current branch, also before its first commit; `None` when HEAD is
@@ -97,6 +114,16 @@ pub struct Status {
     pub deleted: usize,
     /// All of the above, relative to the repository folder, sorted.
     pub files: Vec<PathBuf>,
+    /// The same files with how each changed.
+    pub changes: Vec<(PathBuf, Change)>,
+    /// Commits not on the remote yet (as far as the last sync knows).
+    pub ahead: usize,
+    /// Whether there is a remote to sync with.
+    pub has_remote: bool,
+    /// A merge, rebase or similar started by another git app isn't finished.
+    pub in_progress: bool,
+    /// The repository uses Git LFS (see [`Error::Lfs`]).
+    pub lfs: bool,
 }
 
 impl Status {
@@ -125,6 +152,9 @@ pub struct Outcome {
     /// `<stem> (conflict <hash>).<ext>`. When the other side deleted the file
     /// (or this side did), the changed version was kept.
     pub conflicts: Vec<PathBuf>,
+    /// For the conflicts that got a copy: the file and the copy holding the
+    /// remote's version (absolute paths).
+    pub copies: Vec<(PathBuf, PathBuf)>,
     /// One short English line, e.g. "Committed 2 files, pulled 1 commit,
     /// pushed 2 commits" or "Already up to date".
     pub summary: String,
@@ -215,17 +245,7 @@ fn clone_into(
 
     let branch = match branch {
         Some(b) => b.to_string(),
-        None => heads
-            .default
-            .clone()
-            .or_else(|| {
-                ["main", "master"]
-                    .into_iter()
-                    .find(|b| heads.branches.iter().any(|(name, _)| name == b))
-                    .map(String::from)
-            })
-            .or_else(|| heads.branches.first().map(|(name, _)| name.clone()))
-            .unwrap_or_else(|| "main".into()),
+        None => heads.pick_branch(),
     };
     let head_ref = format!("refs/heads/{branch}");
     if heads.branches.is_empty() {
@@ -252,10 +272,36 @@ pub fn is_repo(dir: &Path) -> bool {
     open(dir).is_ok()
 }
 
-/// The URL of the remote [`sync`] uses (`origin`, or the only remote).
+/// The top folder of the git working tree `dir` is in (`dir` itself or a
+/// folder above it), spelled like `dir` (symbolic links aren't resolved
+/// in the part they share). `None` outside a repository.
+pub fn discover(dir: &Path) -> Option<PathBuf> {
+    let repo = Repository::discover(dir).ok()?;
+    let workdir = repo.workdir()?;
+    let workdir: PathBuf = workdir.components().collect();
+    if dir.starts_with(&workdir) {
+        return Some(workdir);
+    }
+    // The same folder by another name (a link, /var vs /private/var): go up
+    // from `dir` as many levels as it is below the top.
+    let real_dir = dir.canonicalize().ok()?;
+    let real_top = workdir.canonicalize().ok()?;
+    let below = real_dir.strip_prefix(&real_top).ok()?.components().count();
+    let mut top = dir.to_path_buf();
+    for _ in 0..below {
+        top.pop();
+    }
+    Some(top)
+}
+
+/// The URL of the remote [`sync`] uses (the branch's upstream, else
+/// `origin`, else the only remote).
 pub fn remote_url(dir: &Path) -> Option<String> {
     let repo = open(dir).ok()?;
-    let name = net::default_remote(&repo)?;
+    let name = match branch_name(&repo) {
+        Some(branch) => net::upstream(&repo, &branch)?.0,
+        None => net::default_remote(&repo)?,
+    };
     let remote = repo.find_remote(&name).ok()?;
     remote.url().ok().map(String::from)
 }
@@ -266,7 +312,62 @@ pub fn current_branch(dir: &Path) -> Option<String> {
     branch_name(&open(dir).ok()?)
 }
 
-/// The uncommitted changes in `dir`.
+/// The commit author git is set up with (`user.name` and `user.email` of
+/// the repository, the user's or the system's config), when both are set.
+pub fn configured_author(dir: &Path) -> Option<Author> {
+    let config = open(dir).ok()?.config().ok()?;
+    let name = config.get_string("user.name").ok().filter(|s| !s.trim().is_empty())?;
+    let email = config.get_string("user.email").ok().filter(|s| !s.trim().is_empty())?;
+    Some(Author { name, email })
+}
+
+/// Whether Washi syncs `dir` by itself (`washi.autosync` in the
+/// repository's own config); `None` when it was never said.
+pub fn autosync(dir: &Path) -> Option<bool> {
+    let repo = open(dir).ok()?;
+    let config = repo.config().ok()?.open_level(git2::ConfigLevel::Local).ok()?;
+    config.get_bool("washi.autosync").ok()
+}
+
+/// Sets [`autosync`].
+pub fn set_autosync(dir: &Path, on: bool) -> Result<(), Error> {
+    let repo = open(dir)?;
+    let mut config = repo.config()?.open_level(git2::ConfigLevel::Local)?;
+    config.set_bool("washi.autosync", on)?;
+    Ok(())
+}
+
+/// Whether the repository keeps files in Git LFS (its `.gitattributes`
+/// names the `lfs` filter).
+pub fn uses_lfs(dir: &Path) -> bool {
+    fs::read_to_string(dir.join(".gitattributes")).is_ok_and(|text| {
+        text.lines().any(|line| !line.trim_start().starts_with('#') && line.contains("filter=lfs"))
+    })
+}
+
+/// For a copy [`sync`] kept of a file changed on both sides
+/// (`name (conflict 1a2b3c4).md`, see [`Outcome::copies`]): the file it is a
+/// copy of. `None` for other files.
+pub fn conflict_original(path: &Path) -> Option<PathBuf> {
+    let name = path.file_name()?.to_str()?;
+    let (stem, ext) = match name.rfind('.') {
+        Some(i) if i > 0 => name.split_at(i),
+        _ => (name, ""),
+    };
+    let inner = stem.strip_suffix(')')?;
+    let at = inner.rfind(" (conflict ")?;
+    let mut tag = inner[at + " (conflict ".len()..].split(' ');
+    // The commit's short hash, then a number when that name was taken.
+    tag.next().filter(|h| !h.is_empty() && h.chars().all(|c| c.is_ascii_hexdigit()))?;
+    match (tag.next(), tag.next()) {
+        (None, _) => {}
+        (Some(n), None) if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) => {}
+        _ => return None,
+    }
+    (at > 0).then(|| path.with_file_name(format!("{}{ext}", &inner[..at])))
+}
+
+/// The uncommitted changes in `dir`, and where its branch stands.
 pub fn status(dir: &Path) -> Result<Status, Error> {
     let repo = open(dir)?;
     let mut opts = StatusOptions::new();
@@ -277,19 +378,71 @@ pub fn status(dir: &Path) -> Result<Status, Error> {
     let mut status = Status { branch: branch_name(&repo), ..Status::default() };
     for entry in repo.statuses(Some(&mut opts))?.iter() {
         let s = entry.status();
-        if s.intersects(FileStatus::WT_NEW | FileStatus::INDEX_NEW) && !s.contains(FileStatus::WT_DELETED) {
+        let change = if s.intersects(FileStatus::WT_NEW | FileStatus::INDEX_NEW) && !s.contains(FileStatus::WT_DELETED) {
             status.new += 1;
+            Change::New
         } else if s.intersects(FileStatus::WT_DELETED | FileStatus::INDEX_DELETED) {
             status.deleted += 1;
+            Change::Deleted
         } else if s.is_ignored() || s.is_empty() {
             continue;
         } else {
             status.modified += 1;
-        }
-        status.files.push(bytes_to_path(entry.path_bytes()));
+            Change::Modified
+        };
+        let path = bytes_to_path(entry.path_bytes());
+        status.files.push(path.clone());
+        status.changes.push((path, change));
     }
     status.files.sort();
+    status.changes.sort_by(|a, b| a.0.cmp(&b.0));
+    status.in_progress = repo.state() != RepositoryState::Clean;
+    status.lfs = uses_lfs(dir);
+    let target = match &status.branch {
+        Some(branch) => net::upstream(&repo, branch),
+        None => None,
+    };
+    status.has_remote = target.is_some() || net::default_remote(&repo).is_some();
+    if let (Some(head), Some((remote, remote_branch))) = (head_commit(&repo), target) {
+        status.ahead = match repo.refname_to_id(&format!("refs/remotes/{remote}/{remote_branch}")) {
+            Ok(theirs) => merge::count_commits(&repo, head, Some(theirs)).unwrap_or(0),
+            Err(_) => count_unpublished(&repo, head, &remote).unwrap_or(0),
+        };
+    }
     Ok(status)
+}
+
+/// Sets `dir` up to sync with `url`: makes it a repository if it isn't one,
+/// points `origin` at `url`, and (before the first commit) starts on the
+/// remote's default branch. Checks that the remote can be reached and
+/// logged in to; the next [`sync`] commits the folder and merges the
+/// remote's files in (both versions are kept where the same file differs).
+/// On failure a repository made here is removed again.
+pub fn connect(dir: &Path, url: &str, creds: &Credentials) -> Result<(), Error> {
+    net::init();
+    let (repo, made) = match open(dir) {
+        Ok(repo) => (repo, false),
+        Err(_) if dir.join(".git").exists() => return Err(Error::NotARepo),
+        Err(_) => (Repository::init(dir)?, true),
+    };
+    let result = (|| {
+        if repo.find_remote("origin").is_ok() {
+            repo.remote_set_url("origin", url)?;
+        } else {
+            repo.remote("origin", url)?;
+        }
+        let auth = Auth::new(creds);
+        let heads = net::list_heads(&repo, "origin", &auth)?;
+        if head_commit(&repo).is_none() {
+            repo.set_head(&format!("refs/heads/{}", heads.pick_branch()))?;
+        }
+        Ok(())
+    })();
+    if result.is_err() && made {
+        drop(repo);
+        let _ = fs::remove_dir_all(dir.join(".git"));
+    }
+    result
 }
 
 /// Commits all changes, merges the remote's, and pushes.
@@ -306,29 +459,41 @@ pub fn status(dir: &Path) -> Result<Status, Error> {
 /// Works on an empty remote (the first sync publishes the branch) and in a
 /// repository without commits. Without a remote it only commits.
 pub fn sync(dir: &Path, creds: &Credentials, author: &Author) -> Result<Outcome, Error> {
+    sync_with_message(dir, creds, author, None)
+}
+
+/// [`sync`], committing local changes with `message` when it is given (and
+/// not blank) instead of one naming the files.
+pub fn sync_with_message(
+    dir: &Path,
+    creds: &Credentials,
+    author: &Author,
+    message: Option<&str>,
+) -> Result<Outcome, Error> {
     net::init();
     let repo = open(dir)?;
     if repo.state() != RepositoryState::Clean {
-        return Err(Error::other(
-            "A merge or rebase is in progress in this folder. Finish or abort it with git on a computer.",
-        ));
+        return Err(Error::InProgress);
+    }
+    if uses_lfs(dir) {
+        return Err(Error::Lfs);
     }
     let branch = branch_name(&repo)
         .ok_or_else(|| Error::other("The folder isn't on a branch (detached HEAD)."))?;
     let sig = signature(&repo, author)?;
-    let mut outcome = Outcome { committed: commit_all(&repo, &sig)?, ..Outcome::default() };
+    let mut outcome = Outcome { committed: commit_all(&repo, &sig, message)?, ..Outcome::default() };
 
-    let Some(remote) = net::default_remote(&repo) else {
+    let Some((remote, remote_branch)) = net::upstream(&repo, &branch) else {
         outcome.summary = summary(&outcome, Some("no remote to sync with"));
         return Ok(outcome);
     };
     let auth = Auth::new(creds);
     let mut conflicts = Vec::new();
     for attempt in 0..2 {
-        let theirs = net::fetch_branch(&repo, &remote, &branch, &auth)?;
+        let theirs = net::fetch_branch(&repo, &remote, &remote_branch, &auth)?;
         let mut ours = head_commit(&repo);
         if let Some(theirs) = theirs {
-            let merged = merge::integrate(&repo, &branch, ours, theirs, &sig, &remote)?;
+            let merged = merge::integrate(&repo, &branch, &remote_branch, ours, theirs, &sig, &remote)?;
             outcome.pulled += merged.pulled;
             conflicts.extend(merged.conflicts);
             ours = head_commit(&repo);
@@ -340,12 +505,16 @@ pub fn sync(dir: &Path, creds: &Credentials, author: &Author) -> Result<Outcome,
             Some(theirs) => merge::count_commits(&repo, ours, Some(theirs))?,
             None => count_unpublished(&repo, ours, &remote)?,
         };
-        match net::push_branch(&repo, &remote, &branch, &auth)? {
+        match net::push_branch(&repo, &remote, &branch, &remote_branch, &auth)? {
             Pushed::Done => {
                 outcome.pushed += pushing;
-                repo.reference(&format!("refs/remotes/{remote}/{branch}"), ours, true, "sync: push")?;
-                if let Ok(mut local) = repo.find_branch(&branch, BranchType::Local) {
-                    let _ = local.set_upstream(Some(&format!("{remote}/{branch}")));
+                repo.reference(&format!("refs/remotes/{remote}/{remote_branch}"), ours, true, "sync: push")?;
+                // Like `git push -u` the first time; an upstream set up
+                // before stays as it was.
+                if !net::has_upstream(&repo, &branch)
+                    && let Ok(mut local) = repo.find_branch(&branch, BranchType::Local)
+                {
+                    let _ = local.set_upstream(Some(&format!("{remote}/{remote_branch}")));
                 }
                 break;
             }
@@ -359,7 +528,8 @@ pub fn sync(dir: &Path, creds: &Credentials, author: &Author) -> Result<Outcome,
     }
     conflicts.sort();
     conflicts.dedup();
-    outcome.conflicts = conflicts.iter().map(|p| dir.join(p)).collect();
+    outcome.conflicts = conflicts.iter().map(|(p, _)| dir.join(p)).collect();
+    outcome.copies = conflicts.iter().filter_map(|(p, copy)| Some((dir.join(p), dir.join(copy.as_ref()?)))).collect();
     outcome.summary = summary(&outcome, None);
     Ok(outcome)
 }
@@ -417,7 +587,7 @@ fn signature(repo: &Repository, author: &Author) -> Result<Signature<'static>, E
 }
 
 /// Stages every change and commits it; returns the number of files.
-fn commit_all(repo: &Repository, sig: &Signature<'_>) -> Result<usize, Error> {
+fn commit_all(repo: &Repository, sig: &Signature<'_>, message: Option<&str>) -> Result<usize, Error> {
     let mut index = repo.index()?;
     index.add_all(["*"], IndexAddOption::DEFAULT, None)?;
     index.update_all(["*"], None)?;
@@ -440,7 +610,11 @@ fn commit_all(repo: &Repository, sig: &Signature<'_>) -> Result<usize, Error> {
     }
     let tree = repo.find_tree(index.write_tree()?)?;
     let parents: Vec<&git2::Commit<'_>> = parent.iter().collect();
-    repo.commit(Some("HEAD"), sig, sig, &commit_message(&files), &tree, &parents)?;
+    let message = match message.map(str::trim).filter(|m| !m.is_empty()) {
+        Some(message) => message.to_string(),
+        None => commit_message(&files),
+    };
+    repo.commit(Some("HEAD"), sig, sig, &message, &tree, &parents)?;
     Ok(files.len())
 }
 
