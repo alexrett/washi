@@ -6,6 +6,9 @@
 //! `cargo run -p xtask -- ico` packs the same picture at the sizes Windows
 //! wants into `assets/icon.ico`, which `washi.exe` carries.
 //!
+//! `cargo run -p xtask -- msix-assets` renders the logos the Microsoft Store
+//! package needs into `packaging/windows/msix/Assets`.
+//!
 //! `cargo run -p xtask -- lproj <Resources dir>` writes a `<lang>.lproj`
 //! per UI language, so macOS lists the app's languages, localizes its own
 //! menu items in them and names our document types in Finder.
@@ -21,12 +24,13 @@ fn main() {
     match task.as_str() {
         "icon" => icon(&root),
         "ico" => ico(&root),
+        "msix-assets" => msix_assets(&root),
         "lproj" => {
             let resources = std::env::args().nth(2).expect("usage: xtask lproj <Resources dir>");
             lproj(&root, Path::new(&resources));
         }
         _ => {
-            eprintln!("usage: cargo run -p xtask -- icon | ico | lproj <Resources dir>");
+            eprintln!("usage: cargo run -p xtask -- icon | ico | msix-assets | lproj <Resources dir>");
             std::process::exit(2);
         }
     }
@@ -113,6 +117,50 @@ fn ico(root: &Path) {
     }
     std::fs::write(root.join("assets/icon.ico"), out).expect("write assets/icon.ico");
     println!("assets/icon.ico");
+}
+
+/// The Store package's logos (`packaging/windows/msix/AppxManifest.xml`
+/// names them without qualifiers; `resources.pri` picks the file). The
+/// rounded tile is drawn larger than in the macOS icon, whose empty margin
+/// would make it look small next to other Windows icons; tiles on the Start
+/// menu keep a margin, as Windows' own do.
+fn msix_assets(root: &Path) {
+    let svg = std::fs::read(root.join("assets/icon.svg")).expect("assets/icon.svg");
+    let tree = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("valid SVG");
+    let dir = root.join("packaging/windows/msix/Assets");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let scales = [100u32, 125, 150, 200, 400];
+    let mut files = 0;
+    let mut write = |name: String, px: u32, fill: f32| {
+        tile(&tree, px, fill).save_png(dir.join(&name)).expect("write png");
+        files += 1;
+    };
+    // (logo, size at 100 %, share of the image the tile fills)
+    for (logo, size, fill) in [("Square44x44Logo", 44, 0.92), ("Square150x150Logo", 150, 0.66), ("StoreLogo", 50, 0.92)] {
+        for scale in scales {
+            write(format!("{logo}.scale-{scale}.png"), size * scale / 100, fill);
+        }
+    }
+    // The taskbar, Start's app list and Explorer ask for exact sizes (and
+    // scale the nearest). The tile has its own background, so the unplated
+    // form (no accent-coloured plate behind it) is the same picture.
+    for px in [16u32, 24, 32, 48, 256] {
+        for form in ["", "_altform-unplated"] {
+            write(format!("Square44x44Logo.targetsize-{px}{form}.png"), px, 0.92);
+        }
+    }
+    println!("{files} files in packaging/windows/msix/Assets");
+}
+
+/// The icon at `px` square, its rounded tile (824 of the drawing's 1024
+/// units) filling `fill` of the width.
+fn tile(tree: &usvg::Tree, px: u32, fill: f32) -> tiny_skia::Pixmap {
+    let mut pixmap = tiny_skia::Pixmap::new(px, px).unwrap();
+    let scale = px as f32 * fill / 824.0;
+    let shift = px as f32 / 2.0 - 512.0 * scale;
+    resvg::render(tree, tiny_skia::Transform::from_row(scale, 0.0, 0.0, scale, shift, shift), &mut pixmap.as_mut());
+    pixmap
 }
 
 fn pixmap(tree: &usvg::Tree, px: u32) -> tiny_skia::Pixmap {

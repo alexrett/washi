@@ -40,7 +40,8 @@ pub fn print_pdf(pdf: &[u8], title: &str, window: &Window, _: &App) -> Result<()
 
 #[cfg(not(target_os = "macos"))]
 pub fn print_pdf(pdf: &[u8], title: &str, _: &Window, cx: &App) -> Result<(), String> {
-    let dir = std::env::temp_dir().join("washi-print");
+    // The viewer is another program: a Store copy's %TEMP% is out of its sight.
+    let dir = crate::packaged::shared_temp_dir().join("washi-print");
     let name: String = title.chars().map(|c| if "\\/:*?\"<>|".contains(c) || c.is_control() { '_' } else { c }).collect();
     let name = if name.trim().is_empty() { "Washi".to_string() } else { name };
     let file = dir.join(format!("{name}.pdf"));

@@ -46,6 +46,14 @@ on:
         description: Only the desktop apps (macOS, Windows, Linux) - no iOS or Android build, nothing to the stores
         type: boolean
         default: false
+      windows_only:
+        description: Only the Windows build and its installer test (not a release)
+        type: boolean
+        default: false
+      windows_shots:
+        description: Also take the Microsoft Store screenshots of the Windows app (store-shots-windows artifact)
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}${{ inputs.release && '-release' || '' }}
@@ -88,6 +96,7 @@ jobs:
           RELEASE: ${{ inputs.release || false }}
           SUFFIX: ${{ inputs.suffix }}
           TESTS_ONLY: ${{ inputs.tests_only || false }}
+          WINDOWS_ONLY: ${{ inputs.windows_only || false }}
         run: |
           VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
           [ -n "$VERSION" ] || { echo "::error::no version in Cargo.toml's [workspace.package]"; exit 1; }
@@ -105,6 +114,7 @@ jobs:
               [ "$RELEASE" = true ] || exit 0
               [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::a release starts on main, where the caches are (this run is on $GITHUB_REF)"; exit 1; }
               [ "$TESTS_ONLY" != true ] || { echo "::error::release and tests_only together"; exit 1; }
+              [ "$WINDOWS_ONLY" != true ] || { echo "::error::release and windows_only together"; exit 1; }
               case $SUFFIX in
                 '') TAG=v$VERSION ;;
                 *[!A-Za-z0-9.]*) echo "::error::the suffix may have only letters, digits and dots: $SUFFIX"; exit 1 ;;
@@ -129,7 +139,7 @@ jobs:
   linux:
     name: Linux ${{ matrix.arch }}
     needs: version
-    if: ${{ !inputs.tests_only }}
+    if: ${{ !inputs.tests_only && !inputs.windows_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -201,7 +211,7 @@ jobs:
   test:
     name: Tests ${{ matrix.name }}
     needs: version
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release && (inputs.tests || inputs.tests_only) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release && !inputs.windows_only && (inputs.tests || inputs.tests_only) }}
     strategy:
       fail-fast: false
       matrix:
@@ -285,6 +295,50 @@ jobs:
           name: msi-logs
           path: msi-*.log
           if-no-files-found: ignore
+      # The Microsoft Store package (docs/msstore.md): the same washi.exe in
+      # an MSIX, unsigned, as Partner Center takes it (the Store signs it).
+      # Its artifact is not named Washi-*, so it stays out of the GitHub
+      # release: nobody could install an unsigned package. The test installs
+      # a copy signed with a throwaway certificate, starts and removes it.
+      - name: Store package
+        id: msix
+        shell: bash
+        run: |
+          NAME=Washi-$(.github/version.sh)-windows-x64
+          pwsh packaging/windows/build-msix.ps1 -Exe "target/$TARGET/release/washi.exe" -Out "$NAME.msix"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+      # Windows PowerShell: its Appx module installs packages.
+      - name: Install and start the Store package
+        shell: powershell
+        run: packaging/windows/test-msix.ps1 -Msix "${{ steps.msix.outputs.name }}.msix" -File "$PWD\README.md" -Shot "$PWD\windows-x64-msix.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msstore-${{ steps.msix.outputs.name }}
+          path: ${{ steps.msix.outputs.name }}.msix
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-windows-x64-msix
+          path: windows-x64-msix.png
+          if-no-files-found: ignore
+      # Screenshots for the Store listing, only when asked (even if a
+      # package test above failed): the demo notes of store/content/en in
+      # the built washi.exe at 1600x900.
+      - name: Store screenshots
+        if: ${{ !cancelled() && inputs.windows_shots }}
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python -m pip install --quiet --disable-pip-version-check pillow
+          python store/tools/shoot_windows.py --exe "target/$TARGET/release/washi.exe" en
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && inputs.windows_shots }}
+        with:
+          name: store-shots-windows
+          path: store/out/raw/windows/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -295,7 +349,7 @@ jobs:
   macos:
     name: macOS
     needs: version
-    if: ${{ !inputs.tests_only }}
+    if: ${{ !inputs.tests_only && !inputs.windows_only }}
     runs-on: macos-15
     env:
       # Signed with the Developer ID and notarized only for a release, and
@@ -361,7 +415,7 @@ jobs:
   ios:
     name: iPhone and iPad
     needs: version
-    if: ${{ !inputs.tests_only && !inputs.desktop_only }}
+    if: ${{ !inputs.tests_only && !inputs.desktop_only && !inputs.windows_only }}
     # Xcode 26: App Store Connect takes only builds made with the iOS 26 SDK.
     runs-on: macos-26
     env:
@@ -453,7 +507,7 @@ jobs:
   android:
     name: Android
     needs: version
-    if: ${{ !inputs.tests_only && !inputs.desktop_only }}
+    if: ${{ !inputs.tests_only && !inputs.desktop_only && !inputs.windows_only }}
     runs-on: ubuntu-24.04
     env:
       SIGN: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && github.event_name != 'pull_request' }}

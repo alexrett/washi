@@ -19,6 +19,8 @@ mod git_sync;
 mod inspector;
 mod instance;
 mod keys;
+#[cfg(not(target_os = "macos"))]
+mod packaged;
 mod pandoc_setup;
 mod pasteboard;
 mod preview;
