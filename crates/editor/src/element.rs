@@ -232,20 +232,26 @@ impl RenderOnce for BlockEditor {
         let node_cx = render_cx
             .with_markdown_extensions(extensions)
             .with_body_font_size(typography.font_size.to_pixels(window.rem_size()));
-        let (cull, revision) = {
+        let (cull, revision, first_span) = {
             let state = self.state.read(cx);
-            (state.cull.clone(), state.model.revision())
+            // Fork: before anything was measured, the visible span is about
+            // a window from the scroll position.
+            let top = state
+                .scroll_handle
+                .as_ref()
+                .map_or(px(0.), |handle| (-handle.offset().y).max(px(0.)));
+            (
+                state.cull.clone(),
+                state.model.revision(),
+                (top, top + window.viewport_size().height),
+            )
         };
+        let font_size = typography.font_size.to_pixels(window.rem_size());
+        let line_height = typography.line_height_in_pixels(window.rem_size());
         let mut children: Vec<AnyElement> = Vec::new();
         {
             let mut cull_state = cull.borrow_mut();
             cull_state.measured.clear();
-            let window_span = cull_state.visible.map(|(top, bottom)| {
-                // Overscan two viewports each way, so a fast scroll stays
-                // within laid-out blocks until the next frame catches up.
-                let margin = ((bottom - top) * 2.).max(px(600.));
-                (top - margin, bottom + margin)
-            });
             let cull_state = &mut *cull_state;
             if let Some(list_items) = list_items {
                 // Cull units: each top-level node, except that a long
@@ -284,6 +290,35 @@ impl RenderOnce for BlockEditor {
                         node_ix += 1;
                     }
                 }
+                // Fork: a height for each unit not measured yet.
+                let metrics = super::cull::Metrics {
+                    width: f32::from(cull_state.width().unwrap_or_else(|| {
+                        (window.viewport_size().width * 0.8).min(font_size * 45.)
+                    })),
+                    font_size: f32::from(font_size),
+                    line_height: f32::from(line_height),
+                };
+                for unit in &units {
+                    if cull_state.heights.contains_key(&unit.id)
+                        || cull_state.estimates.contains_key(&unit.id)
+                    {
+                        continue;
+                    }
+                    let node = &snapshot.blocks[unit.block].nodes[unit.node];
+                    let height = match (&unit.items, node) {
+                        (Some((range, _)), BlockNode::List { children, .. }) => children
+                            .get(range.clone())
+                            .map_or(0., |items| {
+                                items.iter().map(|item| super::cull::estimate(item, &metrics)).sum()
+                            }),
+                        _ => super::cull::estimate(node, &metrics),
+                    };
+                    cull_state.estimates.insert(unit.id, px(height.max(0.)));
+                }
+                if cull_state.estimates.len() > units.len() * 2 {
+                    let live: std::collections::HashSet<BlockId> = units.iter().map(|u| u.id).collect();
+                    cull_state.estimates.retain(|id, _| live.contains(id));
+                }
                 cull_state.index.rebuild(
                     revision,
                     units.iter().map(|u| {
@@ -294,10 +329,22 @@ impl RenderOnce for BlockEditor {
                         (u.id, covered)
                     }),
                     &cull_state.heights,
+                    &cull_state.estimates,
                 );
                 cull_state.units = units;
                 cull_state.node_count = nodes.len();
             }
+            let visible = match cull_state.visible {
+                None if cull_state.layout_all || !cull_state.is_long() => None,
+                None => Some(first_span),
+                span => span,
+            };
+            let window_span = visible.map(|(top, bottom)| {
+                // Overscan two viewports each way, so a fast scroll stays
+                // within laid-out blocks until the next frame catches up.
+                let margin = ((bottom - top) * 2.).max(px(600.));
+                (top - margin, bottom + margin)
+            });
             let units = &cull_state.units;
             let count = cull_state.node_count;
             let index = &cull_state.index;
@@ -583,6 +630,13 @@ impl EditorRoot {
         } else {
             return;
         }
+        // Fork: in a long note the blocks this scroll brings in may replace
+        // estimates above the caret and move it; prepaint reveals again
+        // for a few frames while things move (see `CullState::moved`).
+        let mut cull = state.cull.borrow_mut();
+        if cull.is_long() && cull.settling == 0 {
+            cull.settling = super::cull::REVEAL_SETTLE_FRAMES;
+        }
         handle.set_offset(offset);
         window.refresh();
     }
@@ -672,7 +726,19 @@ impl Element for EditorRoot {
             } else {
                 self.reveal_caret(bounds, window, cx);
             }
-            if geometry_changed || cull.borrow_mut().finish_frame(content, mask) {
+            let request = geometry_changed || cull.borrow_mut().finish_frame(content, mask);
+            // Fork: after a reveal scrolled a long note, reveal again while
+            // the blocks it brought in move things; settled otherwise.
+            let again = {
+                let mut cull = cull.borrow_mut();
+                let again = cull.settling > 0 && cull.moved;
+                cull.settling = if again { cull.settling - 1 } else { 0 };
+                again
+            };
+            if again {
+                self.state.read(cx).reveal.set(true);
+            }
+            if request || again {
                 // Geometry changed or scrolling left the laid-out span.
                 let state = self.state.clone();
                 window.on_next_frame(move |_, cx| state.update(cx, |_, cx| cx.notify()));
