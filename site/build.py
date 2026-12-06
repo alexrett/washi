@@ -294,11 +294,14 @@ def load_pages(lang, en_pages):
     return {**en_pages, **{k: v for k, v in own.items() if v}}
 
 
-def page_links(p, home, prefix, docs=None):
+def page_links(p, home, prefix, docs=None, lang="en"):
     """Links to every page, for the footer; home is the language's root,
-    docs the guide's address (the English one where it isn't translated)."""
+    docs the guide's address (the English one where it isn't translated).
+    The About page is the language's own where it is translated."""
+    about = prefix + ("" if lang == "en" or lang not in about_langs() else lang + "/") + "about/"
     return ("".join(f'<li><a href="{home}{path}">{esc(p["link_" + key])}</a></li>' for key, path, _ in PAGES)
-            + f'<li><a href="{docs or prefix + "docs/"}">{esc(p["link_docs"])}</a></li>')
+            + f'<li><a href="{docs or prefix + "docs/"}">{esc(p["link_docs"])}</a></li>'
+            + f'<li><a href="{about}">{esc(p["link_about"])}</a></li>')
 
 
 def language_links(lang, path, prefix):
@@ -449,7 +452,7 @@ def render(lang, template, out, en, en_pages):
         "icon_windows": ICONS["windows"],
         "icon_linux": ICONS["linux"],
         "icon_globe": ICONS["globe"],
-        "page_links": page_links(pages, "", prefix, docs),
+        "page_links": page_links(pages, "", prefix, docs, lang),
         "nav_docs": esc(pages["link_docs"]),
         "docs_url": docs,
         "redirect": REDIRECT if lang == "en" else "",
@@ -572,7 +575,7 @@ def render_page(lang, key, path, kind, template, out, en, en_pages):
         "more": more,
         "languages": language_links(lang, path, prefix),
         "current_language": esc(dict(LANGUAGES)[lang]),
-        "page_links": page_links(p, home, prefix, docs),
+        "page_links": page_links(p, home, prefix, docs, lang),
         "nav_docs": esc(p["link_docs"]),
         "docs_url": docs,
         "repo": LINKS["repo"],
@@ -692,7 +695,7 @@ def render_docs(code, out, en, en_pages, langs):
             "pager": pager,
             "repo": LINKS["repo"],
             "license_url": LINKS["license"],
-            "page_links": page_links(p, home, prefix, docs),
+            "page_links": page_links(p, home, prefix, docs, code),
             "languages": languages,
             "current_language": esc(dict(LANGUAGES)[code]),
             "icon_globe": ICONS["globe"],
@@ -743,6 +746,80 @@ def docs_head(code, slug, title, desc, prefix, graph, langs):
         '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>",
     ]
     return "\n".join(lines)
+
+
+def about_langs():
+    """Languages the About page is in: site/about/<lang>.md."""
+    return [c for c, _ in LANGUAGES if (SITE / "about" / f"{c}.md").exists()]
+
+
+def render_about(code, out, en, en_pages, langs):
+    """The About page in one language, from site/about/<lang>.md."""
+    import markdown
+    template = (SITE / "about.html").read_text("utf-8")
+    t, _ = load(code)
+    t = {**en, **{k: v for k, v in t.items() if v}}
+    p = load_pages(code, en_pages)
+    depth = 0 if code == "en" else 1
+    prefix = "../" * (depth + 1)
+    home = "../"
+    page = markdown.convert((SITE / "about" / f"{code}.md").read_text("utf-8"), prefix, code, p["docs_anchor"])
+    meta = page.meta
+    url = page_url(code, "about/")
+    docs = "../docs/" if code in docs_langs() else prefix + "docs/"
+    sep = ' <span aria-hidden="true">/</span> '
+    crumbs = f'<a href="{home}">Washi</a>{sep}<span aria-current="page">{esc(meta["nav"])}</span>'
+    lang_tag = TAGS.get(code, code)
+    graph = [{"@type": "AboutPage", "name": meta["h1"], "description": meta["description"], "url": url,
+              "inLanguage": lang_tag, "about": {"@id": f"{SITE_URL}#app"},
+              "isPartOf": {"@type": "WebSite", "name": "Washi", "url": SITE_URL}},
+             {"@type": "BreadcrumbList", "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Washi", "item": page_url(code)},
+                 {"@type": "ListItem", "position": 2, "name": meta["nav"], "item": url}]}]
+    head_html = docs_head(code, "index", meta["title"], meta["description"], prefix, graph, langs)
+    # docs_head speaks of the guide's addresses: point them at this page.
+    for c in [code, *langs, "en"]:
+        head_html = head_html.replace(f'href="{docs_url(c, "index")}"', f'href="{page_url(c, "about/")}"')
+        head_html = head_html.replace(f'content="{docs_url(c, "index")}"', f'content="{page_url(c, "about/")}"')
+    languages = "".join(
+        f'<li><a href="{prefix}{"" if c == "en" else c + "/"}about/" hreflang="{TAGS.get(c, c)}" '
+        f'lang="{TAGS.get(c, c)}"{CURRENT if c == code else ""}>{esc(name)}</a></li>'
+        for c, name in LANGUAGES if c in langs)
+    values = {
+        "lang": lang_tag,
+        "dir": "rtl" if code in RTL else "ltr",
+        "meta_title": esc(meta["title"]),
+        "meta_description": esc(meta["description"]),
+        "head": head_html,
+        "styles": styles(prefix),
+        "os_detect": OS_DETECT,
+        "prefix": prefix,
+        "home": home,
+        "docs": docs,
+        "crumbs": crumbs,
+        "h1": esc(meta["h1"]),
+        "lead": esc(meta["lead"]),
+        "body": page.body,
+        "repo": LINKS["repo"],
+        "license_url": LINKS["license"],
+        "page_links": page_links(p, home, prefix, docs, code),
+        "languages": languages,
+        "current_language": esc(dict(LANGUAGES)[code]),
+        "icon_globe": ICONS["globe"],
+        **{k: esc(t[k]) for k in ("nav_features", "nav_download", "nav_source", "nav_language",
+                                   "footer_license", "footer_privacy")},
+        **{k: esc(p[k]) for k in ("docs_report",)},
+        "nav_docs": esc(p["link_docs"]),
+    }
+
+    def fill(m):
+        k = m.group(1)
+        if k not in values:
+            sys.exit(f"about.html asks for unknown key {k!r}")
+        return values[k]
+    dst = out / ("" if code == "en" else code) / "about" / "index.html"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(re.sub(r"\{\{(\w+)\}\}", fill, template), "utf-8")
 
 
 FEATURE_SIZES = "(max-width: 640px) 38vw, (max-width: 1000px) 26vw, 210px"
@@ -907,6 +984,10 @@ def main():
     for code in langs:
         if not args.langs or code in args.langs:
             render_docs(code, out, en, en_pages, langs)
+    langs = about_langs()
+    for code in langs:
+        if not args.langs or code in args.langs:
+            render_about(code, out, en, en_pages, langs)
     # The privacy policy the stores link to: one English page, /privacy/.
     (out / "privacy").mkdir(exist_ok=True)
     shutil.copy(SITE / "privacy.html", out / "privacy" / "index.html")
@@ -964,6 +1045,12 @@ def write_extras(out):
             alts = "".join(f'<xhtml:link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{docs_url(c, d)}"/>' for c in langs)
             alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{docs_url("en", d)}"/>'
         urls += "".join(f"<url><loc>{docs_url(c, d)}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for c in langs)
+    langs = about_langs()
+    alts = ""
+    if len(langs) > 1:
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{page_url(c, "about/")}"/>' for c in langs)
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en", "about/")}"/>'
+    urls += "".join(f"<url><loc>{page_url(c, 'about/')}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for c in langs)
     urls += f"<url><loc>{SITE_URL}privacy/</loc><lastmod>{today}</lastmod></url>\n"
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

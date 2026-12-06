@@ -119,6 +119,7 @@ def convert(source, prefix, lang="en", anchor="Link to this section", faq=False)
             part = re.sub(r"<kbd>(.+?)</kbd>([.,:;!?)]*)", keep, part)
             part = html.escape(part, quote=False)
             part = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", part)
+            part = re.sub(r"~~(.+?)~~", r"<del>\1</del>", part)
             part = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", part)
 
             def link(m):

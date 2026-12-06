@@ -109,42 +109,48 @@ def doc_parts(text):
 
 
 def check_docs(lang):
-    """The guide in lang (site/docs/<lang>/*.md) against the English one."""
-    folder = DOCS / lang
-    if not folder.exists():
-        return []
+    """The guide in lang (site/docs/<lang>/*.md) and the About page
+    (site/about/<lang>.md) against the English ones."""
     problems = []
-    for en_path in sorted((DOCS / "en").glob("*.md")):
-        path = folder / en_path.name
-        name = f"docs/{lang}/{en_path.name}"
-        if not path.exists():
-            problems.append(f"{name} is missing")
-            continue
-        en_meta, en_parts = doc_parts(en_path.read_text("utf-8"))
-        try:
-            meta, parts = doc_parts(path.read_text("utf-8"))
-        except (ValueError, IndexError):
-            problems.append(f"{name}: no front matter")
-            continue
-        for key in DOC_KEYS + (("faq",) if "faq" in en_meta else ()):
-            if not meta.get(key, "").strip():
-                problems.append(f"{name}: no {key}")
-            elif lang != "en" and key != "faq" and meta[key] == en_meta[key]:
-                problems.append(f"{name}: {key} is still English")
-        if len(meta.get("title", "")) > TITLE_MAX:
-            problems.append(f"{name}: title is {len(meta['title'])} characters, over {TITLE_MAX}")
-        if len(meta.get("description", "")) > DESCRIPTION_MAX:
-            problems.append(f"{name}: description is {len(meta['description'])} characters, over {DESCRIPTION_MAX}")
-        if parts["headings without an id"]:
-            problems.append(f"{name}: headings without {{#id}}: {parts['headings without an id'][:3]}")
-        for what in ("headings", "keys", "links", "code fences", "table rows"):
-            if parts[what] != en_parts[what]:
-                if isinstance(en_parts[what], int):
-                    problems.append(f"{name}: {parts[what]} {what}, English has {en_parts[what]}")
-                    continue
-                lost = [x for x in en_parts[what] if x not in parts[what]]
-                extra = [x for x in parts[what] if x not in en_parts[what]]
-                problems.append(f"{name}: {what} differ; missing {lost[:4]}, extra {extra[:4]}")
+    folder = DOCS / lang
+    if folder.exists():
+        for en_path in sorted((DOCS / "en").glob("*.md")):
+            problems += check_page(en_path, folder / en_path.name, f"docs/{lang}/{en_path.name}", lang)
+    about = DOCS.parent / "about"
+    if (about / f"{lang}.md").exists():
+        problems += check_page(about / "en.md", about / f"{lang}.md", f"about/{lang}.md", lang)
+    return problems
+
+
+def check_page(en_path, path, name, lang):
+    """One translated Markdown page against its English one."""
+    problems = []
+    if not path.exists():
+        return [f"{name} is missing"]
+    en_meta, en_parts = doc_parts(en_path.read_text("utf-8"))
+    try:
+        meta, parts = doc_parts(path.read_text("utf-8"))
+    except (ValueError, IndexError):
+        return [f"{name}: no front matter"]
+    for key in DOC_KEYS + (("faq",) if "faq" in en_meta else ()):
+        if not meta.get(key, "").strip():
+            problems.append(f"{name}: no {key}")
+        elif lang != "en" and key != "faq" and meta[key] == en_meta[key]:
+            problems.append(f"{name}: {key} is still English")
+    if len(meta.get("title", "")) > TITLE_MAX:
+        problems.append(f"{name}: title is {len(meta['title'])} characters, over {TITLE_MAX}")
+    if len(meta.get("description", "")) > DESCRIPTION_MAX:
+        problems.append(f"{name}: description is {len(meta['description'])} characters, over {DESCRIPTION_MAX}")
+    if parts["headings without an id"]:
+        problems.append(f"{name}: headings without {{#id}}: {parts['headings without an id'][:3]}")
+    for what in ("headings", "keys", "links", "code fences", "table rows"):
+        if parts[what] != en_parts[what]:
+            if isinstance(en_parts[what], int):
+                problems.append(f"{name}: {parts[what]} {what}, English has {en_parts[what]}")
+                continue
+            lost = [x for x in en_parts[what] if x not in parts[what]]
+            extra = [x for x in parts[what] if x not in en_parts[what]]
+            problems.append(f"{name}: {what} differ; missing {lost[:4]}, extra {extra[:4]}")
     return problems
 
 

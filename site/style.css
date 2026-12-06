@@ -587,6 +587,7 @@ picture.sub-art img { filter: drop-shadow(0 30px 60px rgb(0 0 0 / .45)); }
 }
 .keys-switch button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgb(20 20 90 / .18); }
 
+.about { padding-block: 48px 72px; }
 .prose { max-width: 760px; min-width: 0; }
 .prose > * + * { margin-top: 16px; }
 .prose h2 { font-size: clamp(1.6rem, 2.6vw, 2.05rem); margin-top: 56px; }
