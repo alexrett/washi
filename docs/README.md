@@ -7,6 +7,7 @@
 | [Architecture](architecture.md) | Crates, vendored dependencies, saving and session recovery |
 | [Releasing](releasing.md) | The release workflow, its secrets, and the steps after it |
 | [Store listings](store-listings.md) | Screenshots and texts for the App Store and Google Play |
+| [Microsoft Store](msstore.md) | The Windows Store package (MSIX), and submitting it in Partner Center |
 
 Elsewhere in the repository:
 

@@ -78,6 +78,13 @@ shortcut, and offers Washi for `.md` files under Open with and in Default
 apps. `packaging/windows/test-msi.ps1` installs it, starts the installed
 app and uninstalls it.
 
+The Microsoft Store package is an MSIX of the same `washi.exe`, made with
+the Windows SDK's `makeappx` (see [Microsoft Store](msstore.md)):
+
+```powershell
+packaging/windows/build-msix.ps1 -Exe target/x86_64-pc-windows-msvc/release/washi.exe -Out Washi.msix
+```
+
 ## Tests
 
 CI runs the tests of the crates that build on every desktop system:

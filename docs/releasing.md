@@ -58,7 +58,7 @@ releases, but it saves no caches.
 | App | Runner | Result |
 |---|---|---|
 | macOS | macos-15 | Signed with Developer ID, notarized: `Washi.dmg` |
-| Windows x64 | windows-2022 | `Washi-windows-x64.msi` and `.zip` |
+| Windows x64 | windows-2022 | `Washi-windows-x64.msi` and `.zip`; the Microsoft Store package as the run's `msstore-…` artifact ([Microsoft Store](msstore.md)) |
 | Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-linux-<arch>.deb`, `.rpm` and `.tar.gz` |
 | iPhone, iPad | macos-26 | Uploaded to TestFlight and attached to the App Store version being prepared |
 | Android | ubuntu-24.04 | `.aab` to Google Play internal testing; `Washi-android.apk` |
@@ -100,6 +100,9 @@ gh workflow run build.yml -R alexrett/washi -r <branch>
 - **Google Play:** roll out the internal testing draft (in Play Console, or
   `store/tools/play.py rollout internal`), then promote it to production in
   Play Console.
+- **Microsoft Store:** download the run's `msstore-Washi-<version>-windows-x64`
+  artifact and submit the `.msix` in Partner Center (see
+  [Microsoft Store](msstore.md#submitting)).
 
 > [!WARNING]
 > While managed publishing is off in Play Console, every API commit (the CI
