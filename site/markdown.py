@@ -8,7 +8,9 @@ Linux way, so the page can show the visitor's own; `<kbd>alt-left|ctrl-left</kbd
 gives the two when they differ by more than ⌘ and Ctrl, and `mac:ctrl-a` or
 `pc:ctrl-y` a key that only one system has.
 
-A link to `/path` is to the site's root and comes out relative to the page.
+A link to `/path` is to the site's root (in the page's language) and comes
+out relative to the page. Headings carry their ids, `## Text {#id}`, so a
+translation keeps the English ones and links between pages still land.
 """
 
 import html
@@ -85,9 +87,12 @@ class Page:
         self.faq = faq  # [(question, answer text)] on a FAQ page
 
 
-def convert(source, prefix, faq=False):
-    """A Page from Markdown; prefix leads from the page to the site root.
+def convert(source, prefix, lang="en", anchor="Link to this section", faq=False):
+    """A Page from Markdown; prefix leads from the page to the site root,
+    and links to the site go to lang's version of each page (the privacy
+    policy is English only). anchor labels a heading's # link.
     With faq, every ### is a question that opens to its answer."""
+    local = "" if lang == "en" else lang + "/"
     meta = {}
     lines = source.split("\n")
     if lines[0] == "---":
@@ -119,7 +124,8 @@ def convert(source, prefix, faq=False):
             def link(m):
                 href = m.group(2)
                 if href.startswith("/"):
-                    href = prefix + href[1:]
+                    path = href[1:]
+                    href = prefix + ("" if path.startswith("privacy/") else local) + path
                 return f'<a href="{html.escape(href)}">{m.group(1)}</a>'
             part = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, part)
             part = re.sub(r"\x00(\d+)\x00", lambda m: keys[int(m.group(1))], part)
@@ -168,7 +174,7 @@ def convert(source, prefix, faq=False):
                 if level == 2:
                     toc.append((hid, plain(inline(text))))
                 html_out.append(f'<h{level} id="{hid}">{inline(text)}'
-                                f'<a class="anchor" href="#{hid}" aria-label="Link to this section">#</a></h{level}>')
+                                f'<a class="anchor" href="#{hid}" aria-label="{html.escape(anchor)}">#</a></h{level}>')
             i += 1
             continue
         if line.startswith("|"):

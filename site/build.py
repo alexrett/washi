@@ -294,11 +294,11 @@ def load_pages(lang, en_pages):
     return {**en_pages, **{k: v for k, v in own.items() if v}}
 
 
-def page_links(p, home, prefix):
+def page_links(p, home, prefix, docs=None):
     """Links to every page, for the footer; home is the language's root,
-    prefix the site's (the docs are only in English, at its root)."""
+    docs the guide's address (the English one where it isn't translated)."""
     return ("".join(f'<li><a href="{home}{path}">{esc(p["link_" + key])}</a></li>' for key, path, _ in PAGES)
-            + f'<li><a href="{prefix}docs/">{esc(p["link_docs"])}</a></li>')
+            + f'<li><a href="{docs or prefix + "docs/"}">{esc(p["link_docs"])}</a></li>')
 
 
 def language_links(lang, path, prefix):
@@ -324,6 +324,7 @@ def render(lang, template, out, en, en_pages):
     t = {**en, **{k: v for k, v in t.items() if v}}  # a missing string falls back to English
     cap = store["captions"]
     prefix = "" if lang == "en" else "../"
+    docs = "docs/" if lang in docs_langs() else prefix + "docs/"  # the guide, in English if not in lang
 
     def title(key):
         return cap[key[4:]] if key.startswith("cap:") else t[key]
@@ -448,9 +449,9 @@ def render(lang, template, out, en, en_pages):
         "icon_windows": ICONS["windows"],
         "icon_linux": ICONS["linux"],
         "icon_globe": ICONS["globe"],
-        "page_links": page_links(pages, "", prefix),
+        "page_links": page_links(pages, "", prefix, docs),
         "nav_docs": esc(pages["link_docs"]),
-        "docs_url": prefix + "docs/",
+        "docs_url": docs,
         "redirect": REDIRECT if lang == "en" else "",
     }
 
@@ -473,6 +474,7 @@ def render_page(lang, key, path, kind, template, out, en, en_pages):
     p = load_pages(lang, en_pages)
     prefix = "../" if lang == "en" else "../../"
     home = "../"  # the language's landing
+    docs = home + "docs/" if lang in docs_langs() else prefix + "docs/"
 
     def val(k):
         return esc(k[1:]) if k.startswith("=") else esc(p[k])
@@ -570,9 +572,9 @@ def render_page(lang, key, path, kind, template, out, en, en_pages):
         "more": more,
         "languages": language_links(lang, path, prefix),
         "current_language": esc(dict(LANGUAGES)[lang]),
-        "page_links": page_links(p, home, prefix),
+        "page_links": page_links(p, home, prefix, docs),
         "nav_docs": esc(p["link_docs"]),
-        "docs_url": prefix + "docs/",
+        "docs_url": docs,
         "repo": LINKS["repo"],
         "license_url": LINKS["license"],
         "icon_github": ICONS["github"],
@@ -601,22 +603,38 @@ KEYS_DETECT = """<script>
 </script>"""
 
 
-def render_docs(out, en_pages):
-    """The user guide: every page of DOCS, from Markdown."""
+def docs_langs():
+    """Languages the guide is in: English and every translation that has
+    all of DOCS."""
+    return [c for c, _ in LANGUAGES
+            if all((SITE / "docs" / c / f"{slug}.md").exists() for slug in DOCS)]
+
+
+def docs_url(code, slug):
+    return page_url(code, "docs/" if slug == "index" else f"docs/{slug}/")
+
+
+def render_docs(code, out, en, en_pages, langs):
+    """The user guide in one language: every page of DOCS, from Markdown."""
     import markdown
     template = (SITE / "docs.html").read_text("utf-8")
+    t, _ = load(code)
+    t = {**en, **{k: v for k, v in t.items() if v}}
+    p = load_pages(code, en_pages)
+    depth = 0 if code == "en" else 1
     pages = {}
     for slug in DOCS:
-        prefix = "../" if slug == "index" else "../../"
-        src = (SITE / "docs" / f"{slug}.md").read_text("utf-8")
-        pages[slug] = markdown.convert(src, prefix)
+        prefix = "../" * (depth + (1 if slug == "index" else 2))
+        src = (SITE / "docs" / code / f"{slug}.md").read_text("utf-8")
+        pages[slug] = markdown.convert(src, prefix, code, p["docs_anchor"])
     for n, slug in enumerate(DOCS):
         page = pages[slug]
         meta = page.meta
-        path = "docs/" if slug == "index" else f"docs/{slug}/"
-        prefix = "../" if slug == "index" else "../../"
+        rel = "docs/" if slug == "index" else f"docs/{slug}/"
+        prefix = "../" * (depth + (1 if slug == "index" else 2))
+        home = "../" if slug == "index" else "../../"  # the language's landing
         docs = "./" if slug == "index" else "../"
-        url = SITE_URL + path
+        url = docs_url(code, slug)
 
         def href(other):
             return docs if other == "index" else f"{docs}{other}/"
@@ -625,38 +643,46 @@ def render_docs(out, en_pages):
             current = CURRENT if other == slug else ""
             nav += f'<li><a href="{href(other)}"{current}>{esc(pages[other].meta["nav"])}</a>'
             if other == slug and page.toc and not page.faq:
-                nav += "<ul>" + "".join(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in page.toc) + "</ul>"
+                nav += "<ul>" + "".join(f'<li><a href="#{i}">{esc(x)}</a></li>' for i, x in page.toc) + "</ul>"
             nav += "</li>"
         pager = ""
         if n > 0:
             prev = DOCS[n - 1]
-            pager += f'<a class="prev" href="{href(prev)}"><small>Previous</small>{esc(pages[prev].meta["nav"])}</a>'
+            pager += f'<a class="prev" href="{href(prev)}"><small>{esc(p["docs_prev"])}</small>{esc(pages[prev].meta["nav"])}</a>'
         if n + 1 < len(DOCS):
             nxt = DOCS[n + 1]
-            pager += f'<a class="next" href="{href(nxt)}"><small>Next</small>{esc(pages[nxt].meta["nav"])}</a>'
-        crumbs = f'<a href="{prefix}">Washi</a> <span aria-hidden="true">/</span> '
-        trail = [{"@type": "ListItem", "position": 1, "name": "Washi", "item": SITE_URL},
-                 {"@type": "ListItem", "position": 2, "name": "Docs", "item": SITE_URL + "docs/"}]
+            pager += f'<a class="next" href="{href(nxt)}"><small>{esc(p["docs_next"])}</small>{esc(pages[nxt].meta["nav"])}</a>'
+        sep = ' <span aria-hidden="true">/</span> '
+        crumbs = f'<a href="{home}">Washi</a>{sep}'
+        trail = [{"@type": "ListItem", "position": 1, "name": "Washi", "item": page_url(code)},
+                 {"@type": "ListItem", "position": 2, "name": p["link_docs"], "item": docs_url(code, "index")}]
         if slug == "index":
-            crumbs += '<span aria-current="page">Docs</span>'
+            crumbs += f'<span aria-current="page">{esc(p["link_docs"])}</span>'
         else:
-            crumbs += (f'<a href="{docs}">Docs</a> <span aria-hidden="true">/</span> '
-                       f'<span aria-current="page">{esc(meta["nav"])}</span>')
+            crumbs += f'<a href="{docs}">{esc(p["link_docs"])}</a>{sep}<span aria-current="page">{esc(meta["nav"])}</span>'
             trail.append({"@type": "ListItem", "position": 3, "name": meta["nav"], "item": url})
+        lang_tag = TAGS.get(code, code)
         graph = [{"@type": "TechArticle", "headline": meta["h1"], "description": meta["description"],
-                  "url": url, "inLanguage": "en", "dateModified": datetime.date.today().isoformat(),
+                  "url": url, "inLanguage": lang_tag, "dateModified": datetime.date.today().isoformat(),
                   "about": {"@id": f"{SITE_URL}#app"}, "isPartOf": {"@type": "WebSite", "name": "Washi", "url": SITE_URL}},
                  {"@type": "BreadcrumbList", "itemListElement": trail}]
         if page.faq:
-            graph.append(faq_node("en", page.faq))
+            graph.append(faq_node(code, page.faq))
+        languages = "".join(
+            f'<li><a href="{"../" * (depth + (1 if slug == "index" else 2))}{"" if c == "en" else c + "/"}{rel}" '
+            f'hreflang="{TAGS.get(c, c)}" lang="{TAGS.get(c, c)}"{CURRENT if c == code else ""}>{esc(name)}</a></li>'
+            for c, name in LANGUAGES if c in langs)
         values = {
+            "lang": lang_tag,
+            "dir": "rtl" if code in RTL else "ltr",
             "meta_title": esc(meta["title"]),
             "meta_description": esc(meta["description"]),
-            "head": docs_head(meta["title"], meta["description"], prefix, url, graph),
+            "head": docs_head(code, slug, meta["title"], meta["description"], prefix, graph, langs),
             "styles": styles(prefix),
             "os_detect": OS_DETECT,
             "keys_detect": KEYS_DETECT,
             "prefix": prefix,
+            "home": home,
             "docs": docs,
             "crumbs": crumbs,
             "h1": esc(meta["h1"]),
@@ -666,7 +692,14 @@ def render_docs(out, en_pages):
             "pager": pager,
             "repo": LINKS["repo"],
             "license_url": LINKS["license"],
-            "page_links": page_links(en_pages, prefix, prefix),
+            "page_links": page_links(p, home, prefix, docs),
+            "languages": languages,
+            "current_language": esc(dict(LANGUAGES)[code]),
+            "icon_globe": ICONS["globe"],
+            **{k: esc(t[k]) for k in ("nav_features", "nav_download", "nav_source", "nav_language",
+                                       "footer_license", "footer_privacy")},
+            **{k: esc(p[k]) for k in ("docs_contents", "docs_keys_label", "docs_keys_pc", "docs_pager", "docs_report")},
+            "nav_docs": esc(p["link_docs"]),
         }
 
         def fill(m):
@@ -674,24 +707,29 @@ def render_docs(out, en_pages):
             if k not in values:
                 sys.exit(f"docs.html asks for unknown key {k!r}")
             return values[k]
-        dst = out / path / "index.html"
+        dst = out / ("" if code == "en" else code) / rel / "index.html"
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(re.sub(r"\{\{(\w+)\}\}", fill, template), "utf-8")
 
 
-def docs_head(title, desc, prefix, url, graph):
-    """head() for an English-only page: no language alternates."""
+def docs_head(code, slug, title, desc, prefix, graph, langs):
+    """head() for a page of the guide: alternates only to the languages
+    the guide is in."""
+    url = docs_url(code, slug)
     title, desc = esc(title), esc(desc)
-    og_image = og_image_url("en")
+    og_image = og_image_url(code)
     ld = {"@context": "https://schema.org", "@graph": graph}
-    return "\n".join([
-        f'<link rel="canonical" href="{url}">',
+    lines = [f'<link rel="canonical" href="{url}">']
+    if len(langs) > 1:
+        lines += [f'<link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{docs_url(c, slug)}">' for c in langs]
+        lines.append(f'<link rel="alternate" hreflang="x-default" href="{docs_url("en", slug)}">')
+    lines += [
         '<meta property="og:type" content="article">',
         '<meta property="og:site_name" content="Washi">',
         f'<meta property="og:url" content="{url}">',
         f'<meta property="og:title" content="{title}">',
         f'<meta property="og:description" content="{desc}">',
-        '<meta property="og:locale" content="en_US">',
+        f'<meta property="og:locale" content="{OG_LOCALE[code]}">',
         f'<meta property="og:image" content="{og_image}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
@@ -703,7 +741,8 @@ def docs_head(title, desc, prefix, url, graph):
         f'<link rel="apple-touch-icon" href="{prefix}img/icons/icon-180.png">',
         f'<link rel="manifest" href="{prefix}manifest.webmanifest">',
         '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>",
-    ])
+    ]
+    return "\n".join(lines)
 
 
 FEATURE_SIZES = "(max-width: 640px) 38vw, (max-width: 1000px) 26vw, 210px"
@@ -864,8 +903,10 @@ def main():
         for key, path, kind in PAGES:
             render_page(code, key, path, kind, page_template, out, en, en_pages)
         built.append(code)
-    if not args.langs or "en" in args.langs:
-        render_docs(out, en_pages)
+    langs = docs_langs()
+    for code in langs:
+        if not args.langs or code in args.langs:
+            render_docs(code, out, en, en_pages, langs)
     # The privacy policy the stores link to: one English page, /privacy/.
     (out / "privacy").mkdir(exist_ok=True)
     shutil.copy(SITE / "privacy.html", out / "privacy" / "index.html")
@@ -916,8 +957,13 @@ def write_extras(out):
         alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en", path)}"/>'
         urls += "".join(f"<url><loc>{page_url(c, path)}</loc><lastmod>{today}</lastmod>{alts}</url>\n"
                         for c, _ in LANGUAGES)
-    urls += "".join(f"<url><loc>{SITE_URL}docs/{'' if d == 'index' else d + '/'}</loc><lastmod>{today}</lastmod></url>\n"
-                    for d in DOCS)
+    langs = docs_langs()
+    for d in DOCS:
+        alts = ""
+        if len(langs) > 1:
+            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{docs_url(c, d)}"/>' for c in langs)
+            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{docs_url("en", d)}"/>'
+        urls += "".join(f"<url><loc>{docs_url(c, d)}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for c in langs)
     urls += f"<url><loc>{SITE_URL}privacy/</loc><lastmod>{today}</lastmod></url>\n"
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
