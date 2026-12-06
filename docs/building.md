@@ -37,9 +37,22 @@ sudo apt-get install pkg-config cmake libxkbcommon-dev libxkbcommon-x11-dev \
   libx11-xcb-dev libxcb1-dev
 ```
 
-`packaging/linux/package.sh <washi> <name>` packs a built binary with its
-installer, menu entry and icon into `<name>.tar.gz`. In a virtual machine
-without GPU support, start Washi with `WGPU_BACKEND=gl`.
+In a virtual machine without GPU support, start Washi with
+`WGPU_BACKEND=gl`.
+
+Packages, from a release build for `<target>` (for example
+`x86_64-unknown-linux-gnu`):
+
+```sh
+cargo install cargo-deb cargo-generate-rpm
+packaging/linux/package.sh target/<target>/release/washi <name>   # <name>.tar.gz
+packaging/linux/build-packages.sh <target> <name>                 # <name>.deb, <name>.rpm
+```
+
+The package metadata (files, dependencies, description) is in
+`crates/app/Cargo.toml`; both tools add the shared libraries the binary
+links to as dependencies. `packaging/linux/test-packages.sh <name>` installs
+and removes both packages, the `.rpm` in a Fedora container.
 
 ### Windows
 
@@ -51,6 +64,19 @@ the C runtime is linked statically (see `.cargo/config.toml`), which lets
 ```sh
 cargo build --release --locked --target x86_64-pc-windows-msvc -p washi
 ```
+
+The installer is built with [WiX](https://wixtoolset.org/) 5 from
+`packaging/windows/washi.wxs`:
+
+```powershell
+dotnet tool install --global wix --version 5.0.2
+packaging/windows/build-msi.ps1 -Exe target/x86_64-pc-windows-msvc/release/washi.exe -Out Washi.msi
+```
+
+It installs Washi for all users in Program Files, adds a Start menu
+shortcut, and offers Washi for `.md` files under Open with and in Default
+apps. `packaging/windows/test-msi.ps1` installs it, starts the installed
+app and uninstalls it.
 
 ## Tests
 

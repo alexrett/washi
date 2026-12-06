@@ -2,10 +2,10 @@
 # desktop): macOS, Windows and Linux are started and packed; the
 # iPhone/iPad app is built and signed; the Android app is built.
 #
-# A release (see docs/release.md) is a run started by hand on main with
+# A release (see docs/releasing.md) is a run started by hand on main with
 # `release` set: it tags the commit v<version> (or v<version>-<suffix>),
-# with <version> the one in Cargo.toml's [workspace.package], and ships
-# what it can by itself:
+# with <version> the one in Cargo.toml's [workspace.package], and, only if
+# every build passed, ships what it can by itself:
 # - the desktop packages go to the tag's GitHub release;
 # - the iPhone/iPad build goes to TestFlight;
 # - the Android bundle goes to Play's internal testing track, or, until the
@@ -141,13 +141,17 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends \
             pkg-config cmake libxkbcommon-dev libxkbcommon-x11-dev libfontconfig-dev \
             libfreetype-dev libwayland-dev libvulkan-dev libx11-xcb-dev libxcb1-dev \
-            xvfb xdotool dbus-x11 imagemagick libgl1-mesa-dri libegl1 fonts-noto-core
+            xvfb xdotool dbus-x11 imagemagick libgl1-mesa-dri libegl1 fonts-noto-core \
+            dpkg-dev desktop-file-utils appstream
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
           save-if: ${{ env.SAVE_CACHE }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb,cargo-generate-rpm
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }} -p washi
       - name: Start the app
@@ -161,11 +165,19 @@ jobs:
         run: |
           NAME=Washi-$(.github/version.sh)-linux-${{ matrix.arch }}
           packaging/linux/package.sh target/${{ matrix.target }}/release/washi "$NAME"
+          packaging/linux/build-packages.sh ${{ matrix.target }} "$NAME"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
+      # The .deb on this Ubuntu, the .rpm in a Fedora container: each must
+      # install with its dependencies, find every library and uninstall.
+      - name: Install the packages
+        run: packaging/linux/test-packages.sh ${{ steps.pack.outputs.name }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.name }}
-          path: ${{ steps.pack.outputs.name }}.tar.gz
+          path: |
+            ${{ steps.pack.outputs.name }}.tar.gz
+            ${{ steps.pack.outputs.name }}.deb
+            ${{ steps.pack.outputs.name }}.rpm
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
@@ -234,8 +246,11 @@ jobs:
       # SDK's fxc.exe, which the runner has.
       - name: Build
         run: cargo build --release --locked --target $env:TARGET -p washi
-      - name: Start the app
-        run: packaging/windows/smoke.ps1 -Exe "$PWD\target\$env:TARGET\release\washi.exe" -File "$PWD\README.md" -Shot "$PWD\windows-x64.png"
+      # WiX 5 (MS-RL), for the installer.
+      - name: WiX
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
       - name: Pack
         id: pack
         shell: bash
@@ -244,12 +259,24 @@ jobs:
           mkdir "$NAME"
           cp target/$TARGET/release/washi.exe packaging/windows/README.txt LICENSE "$NAME/"
           7z a -tzip "$NAME.zip" "$NAME" > /dev/null
+          pwsh packaging/windows/build-msi.ps1 -Exe "target/$TARGET/release/washi.exe" -Out "$NAME.msi"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
+      # Install the MSI, start the installed app, uninstall.
+      - name: Install and start the app
+        run: packaging/windows/test-msi.ps1 -Msi "${{ steps.pack.outputs.name }}.msi" -File "$PWD\README.md" -Shot "$PWD\windows-x64.png"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.name }}
-          path: ${{ steps.pack.outputs.name }}.zip
+          path: |
+            ${{ steps.pack.outputs.name }}.zip
+            ${{ steps.pack.outputs.name }}.msi
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: msi-logs
+          path: msi-*.log
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -320,9 +347,9 @@ jobs:
 
   # The iPhone/iPad app, signed for the App Store with the Apple
   # Distribution certificate and the "Washi App Store" profile (secrets
-  # from scripts/github-ios-secrets.sh). A release uploads it to TestFlight
-  # with the App Store Connect API key the macOS job notarizes with. Without
-  # the secrets (a fork's pull request) it is only compiled.
+  # from scripts/github-ios-secrets.sh). The testflight job uploads it, once
+  # every build has passed. Without the secrets (a fork's pull request) it
+  # is only compiled.
   ios:
     name: iPhone and iPad
     needs: version
@@ -331,7 +358,9 @@ jobs:
     runs-on: macos-26
     env:
       SIGN: ${{ secrets.IOS_DIST_P12 != '' && github.event_name != 'pull_request' }}
-      UPLOAD: ${{ needs.version.outputs.tag != '' && secrets.IOS_DIST_P12 != '' }}
+    outputs:
+      signed: ${{ env.SIGN }}
+      build: ${{ steps.number.outputs.build }}
     steps:
       - uses: actions/checkout@v4
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
@@ -384,19 +413,14 @@ jobs:
       # The build number is the UTC time, as for builds made on the Mac, so
       # every upload is newer than the one before.
       - name: Build number
-        run: echo "WASHI_BUILD=$(date -u +%Y%m%d%H%M)" >> "$GITHUB_ENV"
+        id: number
+        run: |
+          BUILD=$(date -u +%Y%m%d%H%M)
+          echo "WASHI_BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
       - name: Build and sign
-        if: env.SIGN == 'true' && env.UPLOAD != 'true'
+        if: env.SIGN == 'true'
         run: scripts/ios-device.sh
-      - name: Build, sign and upload to TestFlight
-        if: env.UPLOAD == 'true'
-        run: scripts/ios-device.sh --upload
-      # The build goes on the editable App Store version (its number set
-      # from Cargo.toml), waiting while App Store Connect processes it.
-      # Submitting for review stays a person's step.
-      - name: Attach the build to the App Store version
-        if: env.UPLOAD == 'true'
-        run: python3 store/tools/app_store.py version --build "$WASHI_BUILD" --wait 30
       - uses: actions/upload-artifact@v4
         if: env.SIGN == 'true'
         with:
@@ -414,9 +438,10 @@ jobs:
   # Signed with the Play upload key (secrets ANDROID_UPLOAD_KEYSTORE_B64 and
   # ANDROID_UPLOAD_KEYSTORE_PASSWORD, from scripts/github-android-secrets.sh);
   # without them (a fork's pull request) only a debug APK is built.
-  # A release sends the bundle to Play's internal testing track when the
-  # repository has a Play service account (PLAY_SERVICE_ACCOUNT_JSON);
-  # without one, the release job attaches the bundle to the GitHub release.
+  # The play job sends the bundle to Play's internal testing track, once
+  # every build has passed, when the repository has a Play service account
+  # (PLAY_SERVICE_ACCOUNT_JSON); without one, the release job attaches the
+  # bundle to the GitHub release.
   android:
     name: Android
     needs: version
@@ -424,10 +449,11 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       SIGN: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && github.event_name != 'pull_request' }}
-      PLAY: ${{ needs.version.outputs.tag != '' && secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      PLAY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
       WASHI_TAG: ${{ needs.version.outputs.tag }}
     outputs:
-      play: ${{ steps.play.outcome == 'success' }}
+      name: ${{ steps.build.outputs.name }}
+      play: ${{ env.PLAY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -494,6 +520,62 @@ jobs:
           name: ${{ steps.build.outputs.name }}
           path: out/*
           if-no-files-found: error
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  # The stores get a release only when every build of it has passed: a
+  # failed job above (or a skipped one) stops both uploads.
+  testflight:
+    name: Upload to TestFlight
+    needs: [version, linux, windows, macos, ios, android]
+    if: ${{ needs.version.outputs.tag != '' && needs.ios.outputs.signed == 'true' }}
+    runs-on: macos-26
+    env:
+      WASHI_BUILD: ${{ needs.ios.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-Washi-${{ needs.version.outputs.version }}
+      - name: App Store Connect key
+        env:
+          ASC_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          ASC_KEY_ID: ${{ secrets.WB_NOTARY_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.WB_NOTARY_ISSUER_ID }}
+        run: |
+          printf %s "$ASC_KEY" | base64 --decode > "$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          {
+            echo "ASC_KEY_ID=$ASC_KEY_ID"
+            echo "ASC_ISSUER_ID=$ASC_ISSUER_ID"
+            echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          } >> "$GITHUB_ENV"
+      - name: Upload to TestFlight
+        run: |
+          xcrun altool --upload-app --type ios --file Washi.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --p8-file-path "$ASC_KEY_PATH"
+      # The build goes on the editable App Store version (its number set
+      # from Cargo.toml), waiting while App Store Connect processes it.
+      # Submitting for review stays a person's step.
+      - name: Attach the build to the App Store version
+        run: python3 store/tools/app_store.py version --build "$WASHI_BUILD" --wait 30
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
+
+  play:
+    name: Upload to Google Play
+    needs: [version, linux, windows, macos, ios, android]
+    if: ${{ needs.version.outputs.tag != '' && needs.android.outputs.play == 'true' }}
+    runs-on: ubuntu-latest
+    outputs:
+      uploaded: ${{ steps.play.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.android.outputs.name }}
+          path: out
       # "draft" until the app's first release has been through review in
       # Play Console (Play takes only drafts for such an app); then set the
       # repository variable PLAY_RELEASE_STATUS to "completed".
@@ -502,7 +584,6 @@ jobs:
       # don't run store/tools/play.py by hand while this step runs.
       - name: Upload to Play (internal testing)
         id: play
-        if: env.PLAY == 'true'
         continue-on-error: true
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -511,16 +592,13 @@ jobs:
         # upload) is committed meanwhile: try again a few minutes later.
         run: |
           for try in 1 2 3; do
-            python3 store/tools/play.py upload "out/${{ steps.build.outputs.name }}.aab" internal --status "$STATUS" && exit 0
+            python3 store/tools/play.py upload "out/${{ needs.android.outputs.name }}.aab" internal --status "$STATUS" && exit 0
             [ $try = 3 ] || { echo "retrying in 3 minutes"; sleep 180; }
           done
           exit 1
-      - name: Clean up
-        if: always()
-        run: rm -f "$RUNNER_TEMP/upload.jks"
 
   # Mac App Store: not planned for now (the sandbox would cost features;
-  # see docs/mac-app-store.md). The Mac ships as the Developer ID DMG above.
+  # see docs/releasing.md). The Mac ships as the Developer ID DMG above.
   # This job only keeps the lane's place: if it is ever built, sign with
   # Apple Distribution + Mac Installer Distribution, make the .pkg, upload
   # it with `xcrun altool --upload-app --type macos` and the iOS job's API
@@ -542,11 +620,15 @@ jobs:
   # service account yet). Unsigned builds never go to a release.
   release:
     name: Attach to the release
-    # The desktop packages go out even when the Android job failed.
+    # Only when every build passed. A refused Play upload does not stop it:
+    # the bundle then goes to the GitHub release.
     if: >-
       always() && needs.version.outputs.tag != '' &&
-      needs.linux.result == 'success' && needs.windows.result == 'success' && needs.macos.result == 'success'
-    needs: [version, linux, windows, macos, android]
+      needs.linux.result == 'success' && needs.windows.result == 'success' &&
+      needs.macos.result == 'success' && needs.ios.result == 'success' &&
+      needs.android.result == 'success' && needs.play.result != 'failure' &&
+      needs.play.result != 'cancelled'
+    needs: [version, linux, windows, macos, ios, android, play]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -556,11 +638,11 @@ jobs:
           pattern: Washi-*
           merge-multiple: true
       - name: Leave the bundle to Play
-        if: needs.android.outputs.play == 'true'
+        if: needs.play.outputs.uploaded == 'true'
         run: rm -f Washi-*.aab
       # On the release the files have no version in their names, so the
       # site's releases/latest/download/<name> links always fetch the
-      # newest: Washi-windows-x64.zip, Washi-linux-x86_64.tar.gz, ...
+      # newest: Washi-windows-x64.msi, Washi-linux-x86_64.deb, ...
       - name: Names without the version
         env:
           VERSION: ${{ needs.version.outputs.tag }}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream data: lets software centers show Washi with its description. -->
+<component type="desktop-application">
+  <id>dev.malikov.washi</id>
+  <name>Washi</name>
+  <summary>Markdown editor that shows formatted text as you type</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="tech.malikov">
+    <name>Alex Malikov</name>
+  </developer>
+  <description>
+    <p>
+      Washi edits Markdown in place. Headings, lists, tasks, tables, code,
+      math and Mermaid diagrams are shown formatted while the file stays
+      plain Markdown, and parts you did not edit are saved back unchanged.
+    </p>
+    <ul>
+      <li>Unsaved tabs survive quitting and crashes</li>
+      <li>Find and replace, search in a folder, wiki links and footnotes</li>
+      <li>Export to HTML, Word, PDF and slides</li>
+      <li>Git: commit, pull, push and sync from the sidebar</li>
+      <li>An assistant that uses the AI command-line tool you already have</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">dev.malikov.washi.desktop</launchable>
+  <url type="homepage">https://washi.malikov.tech/</url>
+  <url type="bugtracker">https://github.com/alexrett/washi/issues</url>
+  <categories>
+    <category>Utility</category>
+    <category>TextEditor</category>
+  </categories>
+  <provides>
+    <binary>washi</binary>
+    <mediatype>text/markdown</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+</component>
