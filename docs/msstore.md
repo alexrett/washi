@@ -138,7 +138,7 @@ therefore a new release (1.7.0 → 1.7.1), not a rebuild of the same version.
 
 ## Submitting
 
-Nothing is submitted automatically. For each release:
+Nothing is submitted automatically (see [Uploading from CI](#uploading-from-ci-later)). For each release:
 
 1. Download the `.msix` (see [Builds](#builds)).
 2. Partner Center → Apps and games → Washi — Markdown Notes → start a
@@ -261,7 +261,25 @@ markdown, notes, editor, md, writing, git, latex
 notes.
 
 **Screenshots:** at least one, 1366×768 or larger, of the Windows app (not
-the Mac one); four or more are better.
+the Mac one); four or more are better. CI takes them (there is no Windows
+machine at hand): run the Windows build with `windows_shots`,
+
+```sh
+gh workflow run build.yml -R alexrett/washi -r <branch> -f windows_only=true -f windows_shots=true
+```
+
+and download the `store-shots-windows` artifact. `store/tools/shoot_windows.py`
+opens the demo notes of `store/content/en` in the built `washi.exe`, as
+`shoot_mac.py` does on a Mac (same scenes: writing, tables, formulas, dark
+theme), sets the window to 1600×900 and captures it. Captions, from
+`store/content/en/store.json`:
+
+| Shot | Caption |
+|---|---|
+| `01-write.png` | Write Markdown, see it formatted |
+| `02-tables.png` | Tables, tasks and code |
+| `03-math.png` | Formulas and diagrams |
+| `04-dark.png` | Easy on the eyes, day and night |
 
 ### Submission options
 
@@ -277,6 +295,28 @@ Washi is a desktop (Win32) application written in Rust; washi.exe is the whole a
 ```text
 Washi is a free, open-source Markdown editor (https://github.com/alexrett/washi, Apache 2.0). No account or sign-in is needed: use File > New, or File > Open on any .md file. Optional features need the tester's own setup: Git sync needs a Git repository; the AI assistant needs an AI command-line tool installed by the user. EPUB, LaTeX, OpenDocument and RTF export use Pandoc: if it is not installed, Washi asks before downloading the official Pandoc release from https://github.com/jgm/pandoc/releases into its own data folder (disclosed in the description). PDF, Word, HTML and slide export work without it.
 ```
+
+## Uploading from CI (later)
+
+CI only builds the package; a person uploads it. Uploads can be automated
+once the app is live in the Store: the Store submission API (and the
+`msstore` CLI on top of it) works only for an app whose first submission
+was made and published in Partner Center. It then needs:
+
+1. An app registration in Microsoft Entra ID, associated with the Partner
+   Center account (Account settings → Tenants), added under Account
+   settings → Users with the **Manager** role.
+2. Repository secrets with its tenant ID, client ID and client secret, and
+   the account's seller ID.
+3. A job after the Windows build that runs
+   `msstore publish Washi-<version>-windows-x64.msix -id 9NPTHDZB5XG0`
+   (Microsoft's action is `microsoft/microsoft-store-apppublisher`). Without
+   `--noCommit` it sends the submission to certification; with it, the
+   submission stays a draft to check in Partner Center.
+
+Microsoft's pages don't say whether an individual developer account (which
+signs in with a personal Microsoft account) can associate an Entra ID
+tenant; try it under Account settings → Tenants after the first release.
 
 ## Policies to keep in mind
 

@@ -53,12 +53,13 @@ def window_id_tool() -> Path:
     return WINDOW_ID
 
 
-def stage(lang: str, note_key: str, theme: str) -> tuple[Path, Path]:
-    """A temporary folder with the notes and the app's data; returns (temp, session dir)."""
-    meta = json.loads((CONTENT / lang / "store.json").read_text())
+def stage(lang: str, note_key: str, theme: str, width: int = WIDTH, height: int = HEIGHT) -> tuple[Path, Path]:
+    """A temporary folder with the notes and the app's data; returns (temp, session dir).
+    Also used by shoot_windows.py."""
+    meta = json.loads((CONTENT / lang / "store.json").read_text(encoding="utf-8"))
     tmp = Path(tempfile.mkdtemp(prefix="washi-mac-shot-"))
     # The sidebar shows the folder's name: use the app's own word for notes.
-    words = json.loads((L10N / f"{lang}.json").read_text())
+    words = json.loads((L10N / f"{lang}.json").read_text(encoding="utf-8"))
     notes = tmp / words.get("mobile.notes", "Notes")
     shutil.copytree(CONTENT / lang / "notes", notes)
     shutil.copytree(CONTENT / "shared", notes / "assets")
@@ -66,7 +67,7 @@ def stage(lang: str, note_key: str, theme: str) -> tuple[Path, Path]:
     session = data / "session"
     session.mkdir(parents=True)
     settings = {"theme": theme, "language": lang, "font_size": 16.0, "content_width": 48.0, "spell_check": False}
-    (data / "settings.json").write_text(json.dumps(settings))
+    (data / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
     note = str(notes / meta["files"][note_key])
     state = {
         "version": 1,
@@ -79,7 +80,7 @@ def stage(lang: str, note_key: str, theme: str) -> tuple[Path, Path]:
             "sidebar_root": str(notes),
             "sidebar_tab": "files",
             "sidebar_width": 240.0,
-            "window": {"x": 120.0, "y": 60.0, "width": float(WIDTH), "height": float(HEIGHT)},
+            "window": {"x": 120.0, "y": 60.0, "width": float(width), "height": float(height)},
             "typewriter": False,
             "focus_mode": False,
             "assistant_visible": False,
@@ -88,7 +89,7 @@ def stage(lang: str, note_key: str, theme: str) -> tuple[Path, Path]:
             "recent_folders": [str(notes)],
         },
     }
-    (session / "session.json").write_text(json.dumps(state, ensure_ascii=False))
+    (session / "session.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     return tmp, session
 
 
