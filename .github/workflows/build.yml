@@ -268,6 +268,10 @@ jobs:
       - name: WiX
         run: |
           dotnet tool install --global wix --version 5.0.2
+          foreach ($ext in 'WixToolset.UI.wixext/5.0.2', 'WixToolset.Util.wixext/5.0.2') {
+            & "$env:USERPROFILE\.dotnet\tools\wix.exe" extension add -g $ext
+            if ($LASTEXITCODE) { throw "wix extension add $ext failed" }
+          }
           "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
       - name: Pack
         id: pack
@@ -343,7 +347,9 @@ jobs:
         if: always()
         with:
           name: screenshot-windows-x64
-          path: windows-x64.png
+          path: |
+            windows-x64.png
+            setup-*.png
           if-no-files-found: ignore
 
   macos:

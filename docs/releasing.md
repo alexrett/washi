@@ -77,6 +77,9 @@ number modulo 1000.
 Run the workflow without **release** to build without publishing. Such a
 run creates no tag and uploads nothing; it runs the tests unless
 `-f tests=false` is given. `-f tests_only=true` runs only the tests.
+`-f windows_only=true` builds only the Windows app and runs its installer
+test (screenshots of each setup window are in the run's
+`screenshot-windows-x64` artifact).
 
 ```sh
 gh workflow run build.yml -R alexrett/washi -r <branch>
