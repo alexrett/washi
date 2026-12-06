@@ -433,6 +433,7 @@ impl Washi {
                 if window.is_window_active() {
                     // Back from another app: files may have changed (Files,
                     // iCloud), and a git clone syncs.
+                    this.follow_root(window, cx);
                     this.refresh(cx);
                     crate::sync::sync_if_auto(cx);
                 } else {
@@ -442,8 +443,11 @@ impl Washi {
                     this.remember_split(cx);
                 }
             }),
-            cx.observe_global::<washi_shared::git::Hub>(|this, cx| {
+            // Settings › Keep Notes, a clone or a disconnect may move the notes.
+            cx.observe_global_in::<Prefs>(window, |this, window, cx| this.follow_root(window, cx)),
+            cx.observe_global_in::<washi_shared::git::Hub>(window, |this, window, cx| {
                 // A sync may have changed files: the list and a clean note follow.
+                this.follow_root(window, cx);
                 this.refresh(cx);
                 for note in this.open_notes() {
                     note.update(cx, |n, cx| n.reload_if_clean(cx));
@@ -545,6 +549,28 @@ impl Washi {
             _ => self.sheet.take(),
         };
         cx.notify();
+    }
+
+    /// The notes moved to another folder: the notes open belong to the old
+    /// one, so they are saved there and closed, and the list shows the new.
+    fn follow_root(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if storage_root(cx) == self.root {
+            return;
+        }
+        self.close_beside(window, cx);
+        if let Some(note) = self.note.take() {
+            note.update(cx, |n, cx| n.save_now(cx));
+        }
+        self.note_subscription = None;
+        self.history.clear();
+        self.find = None;
+        self.completion = None;
+        if matches!(self.page, Page::Note) {
+            self.page = Page::List;
+            self.sheet = None;
+            window.blur(cx);
+        }
+        self.refresh(cx);
     }
 
     /// Read the folder again (and the storage root, if it changed).
