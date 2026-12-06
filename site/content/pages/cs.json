@@ -67,7 +67,7 @@
   "mac_p6": "Mějte poznámky v repozitáři: commit, pull, push a synchronizace jedním tlačítkem, přímo v postranním panelu.",
   "mac_step1": "Stáhněte Washi.dmg, otevřete ho a přetáhněte Washi do složky Aplikace.",
   "mac_step2": "Nebo nainstalujte přes Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Chcete-li otevírat soubory .md ve Washi dvojitým kliknutím, stiskněte Make Default v pruhu, který Washi zobrazí při prvním spuštění.",
+  "mac_step3": "Chcete-li otevírat soubory .md ve Washi dvojitým kliknutím, stiskněte „Nastavit jako výchozí“ v pruhu, který Washi zobrazí při prvním spuštění.",
   "mac_faq1_q": "Je Washi pro Mac zdarma?",
   "mac_faq1_a": "Ano. Washi je zdarma a open source pod licencí Apache 2.0, bez předplatného, bez nákupů v aplikaci a bez účtu.",
   "mac_faq2_q": "Otevře Washi mé stávající poznámky?",

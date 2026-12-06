@@ -62,7 +62,7 @@ Sotto ogni risposta ci sono i pulsanti adatti:
 
 - **Sostituisci** mette il risultato di un'azione al posto della selezione o della nota.
 - **Inserisci dopo** lo aggiunge dopo il testo, per **Continua a scrivere**.
-- **Apri in una nuova scheda** lo mette in una nuova nota, come fa **In diapositive** con la sua presentazione.
+- **Apri in un nuovo pannello** lo mette in una nuova nota, come fa **In diapositive** con la sua presentazione.
 - **Inserisci** mette la risposta a una domanda nella posizione del cursore, o al posto della selezione.
 - **Copia** la copia.
 

@@ -62,7 +62,7 @@ Pod každou odpovědí jsou tlačítka, která se k ní hodí:
 
 - **Nahradit** dá výsledek akce místo výběru nebo poznámky.
 - **Vložit za** ho přidá za text, pro **Pokračovat v psaní**.
-- **Otevřít v nové kartě** ho dá do nové poznámky, jako to dělá **Do snímků** se svou prezentací.
+- **Otevřít v novém panelu** ho dá do nové poznámky, jako to dělá **Do snímků** se svou prezentací.
 - **Vložit** vloží odpověď na otázku na místo kurzoru, nebo místo výběru.
 - **Kopírovat** ji zkopíruje.
 

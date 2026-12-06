@@ -67,7 +67,7 @@
   "mac_p6": "Čuvajte bilješke u repozitoriju: commit, pull, push i sinkronizacija jednim gumbom, izravno u bočnoj traci.",
   "mac_step1": "Preuzmite Washi.dmg, otvorite ga i povucite Washi u mapu Aplikacije.",
   "mac_step2": "Ili ga instalirajte putem Homebrewa: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Da bi se .md datoteke otvarale u Washiju dvostrukim klikom, pritisnite Make Default na traci koju Washi prikaže pri prvom pokretanju.",
+  "mac_step3": "Da bi se .md datoteke otvarale u Washiju dvostrukim klikom, pritisnite „Postavi kao zadano“ na traci koju Washi prikaže pri prvom pokretanju.",
   "mac_faq1_q": "Je li Washi za Mac besplatan?",
   "mac_faq1_a": "Da. Washi je besplatan i otvorenog koda pod licencom Apache 2.0, bez pretplate, bez kupnji u aplikaciji i bez računa.",
   "mac_faq2_q": "Hoće li Washi otvoriti moje postojeće bilješke?",

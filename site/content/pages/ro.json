@@ -67,7 +67,7 @@
   "mac_p6": "Păstrează notițele într-un depozit: commit, pull, push și sincronizare dintr-un singur buton, direct în bara laterală.",
   "mac_step1": "Descarcă Washi.dmg, deschide-l și trage Washi în Aplicații.",
   "mac_step2": "Sau instalează-l cu Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Ca fișierele .md să se deschidă în Washi cu dublu clic, apasă Make Default în banda pe care Washi o afișează la prima pornire.",
+  "mac_step3": "Ca fișierele .md să se deschidă în Washi cu dublu clic, apasă „Setează ca implicită” în banda pe care Washi o afișează la prima pornire.",
   "mac_faq1_q": "Washi pentru Mac este gratuit?",
   "mac_faq1_a": "Da. Washi este gratuit și open source, sub licența Apache 2.0, fără abonament, fără achiziții în aplicație și fără cont.",
   "mac_faq2_q": "Washi îmi va deschide notițele existente?",

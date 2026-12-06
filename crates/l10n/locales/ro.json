@@ -506,7 +506,7 @@
   "mobile.git.folder": "Dosar în Documente: {folder}",
   "mobile.git.not_found": "Depozitul nu există sau tokenul nu are acces la el.",
   "mobile.git.synced": "Sincronizat: {sent} trimise, {received} primite",
-  "mobile.git.conflicts": "Păstrate ambele versiuni ale a {count} fișiere",
+  "mobile.git.conflicts": "Fișiere cu ambele versiuni păstrate: {count}",
   "mobile.git.host_key": "Cheia SSH a lui {host} nu este cea pe care o avea înainte, așa că Washi nu s-a conectat.",
   "mobile.git.other": "Alt server",
   "mobile.git.manual": "Configurează manual",

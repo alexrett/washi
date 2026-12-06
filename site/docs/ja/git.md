@@ -95,7 +95,7 @@ Washiに「Gitがリモートにサインインできませんでした。」と
 
 ### GitHubでサインイン {#sign-in-with-github}
 
-1. 設定 → **メモの保存場所** → **Gitリポジトリ**を開きます。
+1. 設定 → **ノートの保存場所** → **Gitリポジトリ**を開きます。
 2. **GitHubでサインイン**をタップし、続けて**コードをコピーしてGitHubを開く**をタップします。
 3. GitHubのページにコードを貼り付けて、アクセスを許可します。Washiは待機し、自動的に続行します。
 4. ノート用のリポジトリを選ぶか、**新規リポジトリ**をタップして作成します。非公開にもできます。
@@ -124,5 +124,5 @@ Washiはリポジトリをデバイス上のフォルダにクローンし、ノ
 
 ## Gitを使わない場合 {#without-git}
 
-- **iCloud Drive**（iPhone、iPad、Mac）：iOSでは、設定 → メモの保存場所 → **iCloud Drive**を選びます。Macでは、ファイル → フォルダを開くで、WashiでiCloud Driveのフォルダを開きます。
+- **iCloud Drive**（iPhone、iPad、Mac）：iOSでは、設定 → ノートの保存場所 → **iCloud Drive**を選びます。Macでは、ファイル → フォルダを開くで、WashiでiCloud Driveのフォルダを開きます。
 - **同期されている任意のフォルダ**：Dropbox、OneDrive、Google Drive、Syncthingのフォルダは、コンピュータのほかのフォルダと同じように使えます。ファイル → フォルダを開くで開いてください。

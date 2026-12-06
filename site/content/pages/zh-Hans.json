@@ -67,7 +67,7 @@
   "mac_p6": "把笔记放在仓库里：提交、拉取、推送和一键同步，都在侧边栏中完成。",
   "mac_step1": "下载 Washi.dmg，打开后将 Washi 拖到“应用程序”文件夹。",
   "mac_step2": "或用 Homebrew 安装：`brew install --cask alexrett/tap/washi`",
-  "mac_step3": "要双击 .md 文件即用 Washi 打开，请在 Washi 首次启动时显示的横幅中点按 Make Default。",
+  "mac_step3": "要双击 .md 文件即用 Washi 打开，请在 Washi 首次启动时显示的横幅中点按 “设为默认”。",
   "mac_faq1_q": "Washi Mac 版免费吗？",
   "mac_faq1_a": "是的。Washi 基于 Apache 2.0 许可证免费开源，没有订阅、没有 App 内购买，也无需账户。",
   "mac_faq2_q": "Washi 能打开我现有的笔记吗？",

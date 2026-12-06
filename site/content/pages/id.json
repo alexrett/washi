@@ -67,7 +67,7 @@
   "mac_p6": "Simpan catatan di repositori: commit, pull, push, dan sinkron dengan satu tombol, langsung dari bilah samping.",
   "mac_step1": "Unduh Washi.dmg, buka, lalu seret Washi ke Applications.",
   "mac_step2": "Atau pasang dengan Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Agar file .md terbuka di Washi dengan klik ganda, tekan Make Default pada banner yang muncul saat Washi pertama kali dibuka.",
+  "mac_step3": "Agar file .md terbuka di Washi dengan klik ganda, tekan “Jadikan default” pada banner yang muncul saat Washi pertama kali dibuka.",
   "mac_faq1_q": "Apakah Washi untuk Mac gratis?",
   "mac_faq1_a": "Ya. Washi gratis dan open source dengan lisensi Apache 2.0, tanpa langganan, tanpa pembelian dalam app, dan tanpa akun.",
   "mac_faq2_q": "Apakah Washi bisa membuka catatan saya yang sudah ada?",

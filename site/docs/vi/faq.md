@@ -77,7 +77,7 @@ Nhấn <kbd>cmd-shift-v</kbd>.
 
 ### Các từ bị gạch dưới màu đỏ. Làm sao để tắt kiểm tra chính tả? {#words-are-underlined-in-red-how-do-i-turn-off-spell-checking}
 
-Tắt Cài đặt → **Kiểm tra chính tả**. Để chấp nhận một từ, bấm chuột phải vào từ đó và chọn **Tìm hiểu chính tả**.
+Tắt Cài đặt → **Kiểm tra chính tả**. Để chấp nhận một từ, bấm chuột phải vào từ đó và chọn **Học chính tả**.
 
 ### Kiểm tra chính tả không hoạt động trên Linux. {#spell-checking-doesnt-work-on-linux}
 

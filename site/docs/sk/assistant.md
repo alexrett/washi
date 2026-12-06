@@ -62,7 +62,7 @@ Pod každou odpoveďou sú tlačidlá, ktoré sa k nej hodia:
 
 - **Nahradiť** vloží výsledok akcie namiesto výberu alebo poznámky.
 - **Vložiť za** ho pridá za text, pri akcii **Pokračovať v písaní**.
-- **Otvoriť na novej karte** ho vloží do novej poznámky, ako to robí **Do snímok** so svojou prezentáciou.
+- **Otvoriť v novom paneli** ho vloží do novej poznámky, ako to robí **Do snímok** so svojou prezentáciou.
 - **Vložiť** vloží odpoveď na otázku na miesto kurzora alebo namiesto výberu.
 - **Kopírovať** ju skopíruje.
 

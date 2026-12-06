@@ -95,7 +95,7 @@ Washi 會執行電腦上已安裝的 `git` 指令，因此你自己的 Git 設�
 
 ### 使用 GitHub 登入 {#sign-in-with-github}
 
-1. 開啟「設定 → **備忘錄儲存位置** → **Git 儲存庫**」。
+1. 開啟「設定 → **筆記儲存位置** → **Git 儲存庫**」。
 2. 點一下 **使用 GitHub 登入**，再點一下 **拷貝代碼並打開 GitHub**。
 3. 在 GitHub 頁面上貼上代碼並允許存取。Washi 會等待，然後自動繼續。
 4. 為筆記挑選一個儲存庫，或點一下 **新增儲存庫** 建立一個；它可以是私人的。
@@ -124,5 +124,5 @@ Washi 會把儲存庫複製到裝置上的資料夾，並把你的筆記存放�
 
 ## 不使用 Git {#without-git}
 
-- **iCloud Drive**（iPhone、iPad 和 Mac）：在 iOS 上，選擇「設定 → 備忘錄儲存位置 → **iCloud 雲碟**」。在 Mac 上，用「檔案 → 打開檔案夾」在 Washi 中開啟 iCloud Drive 資料夾。
+- **iCloud Drive**（iPhone、iPad 和 Mac）：在 iOS 上，選擇「設定 → 筆記儲存位置 → **iCloud 雲碟**」。在 Mac 上，用「檔案 → 打開檔案夾」在 Washi 中開啟 iCloud Drive 資料夾。
 - **任何同步資料夾**：Dropbox、OneDrive、Google Drive 或 Syncthing 資料夾，和電腦上的其他資料夾一樣都能使用。用「檔案 → 打開檔案夾」開啟它們。

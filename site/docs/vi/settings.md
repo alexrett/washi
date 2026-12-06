@@ -39,7 +39,7 @@ Ví dụ: với Cỡ chữ 18 và Độ rộng cột 40, chữ to hơn và dòng
 | Dấu câu thông minh | Bật | Đổi ký hiệu kiểu máy đánh chữ thành ký hiệu typographic. Không bao giờ áp dụng trong mã. | `--` → —, `...` → …, `it's` → it’s |
 | Dấu ngoặc kép | Theo ngôn ngữ | Dấu ngoặc kép mà dấu câu thông minh sẽ gõ. | xem bên dưới |
 | Mã viết tắt emoji | Bật | Đổi mã nằm giữa hai dấu hai chấm thành emoji, và hiện danh sách khi bạn gõ. | `:tada:` → 🎉 |
-| Kiểm tra chính tả | Bật | Gạch dưới từ sai chính tả bằng chấm đỏ. Bấm chuột phải vào từ để xem gợi ý, **Tìm hiểu chính tả** hoặc **Bỏ qua chính tả**. | |
+| Kiểm tra chính tả | Bật | Gạch dưới từ sai chính tả bằng chấm đỏ. Bấm chuột phải vào từ để xem gợi ý, **Học chính tả** hoặc **Bỏ qua chính tả**. | |
 
 ### Dấu ngoặc kép {#quotes}
 

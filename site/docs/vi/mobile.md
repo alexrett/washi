@@ -39,7 +39,7 @@ Thanh phía trên bàn phím có:
 - **Kiểu văn bản**: văn bản thường hoặc tiêu đề từ 1 đến 6;
 - **Chèn**: bảng, khối mã, khối công thức toán, đường kẻ ngang, liên kết hoặc ảnh từ bảng nhớ tạm;
 - trong bảng, **+ Hàng**, **+ Cột**, **− Hàng** và **− Cột**;
-- trên từ sai chính tả, các gợi ý, **Tìm hiểu chính tả** và **Bỏ qua chính tả**.
+- trên từ sai chính tả, các gợi ý, **Học chính tả** và **Bỏ qua chính tả**.
 
 Để thêm ảnh, hãy sao chép ảnh trước (trong Ảnh: Chia sẻ → Sao chép), rồi chọn **Chèn → Ảnh từ bảng nhớ tạm**.
 

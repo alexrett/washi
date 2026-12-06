@@ -67,7 +67,7 @@
   "mac_p6": "Bewaar notities in een repository: commit, pull, push en synchroniseren met één knop, gewoon in de zijbalk.",
   "mac_step1": "Download Washi.dmg, open het en sleep Washi naar Apps.",
   "mac_step2": "Of installeer met Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Wil je .md-bestanden met een dubbelklik in Washi openen, klik dan op Make Default in de balk die Washi bij de eerste start toont.",
+  "mac_step3": "Wil je .md-bestanden met een dubbelklik in Washi openen, klik dan op ‘Maak standaard’ in de balk die Washi bij de eerste start toont.",
   "mac_faq1_q": "Is Washi voor Mac gratis?",
   "mac_faq1_a": "Ja. Washi is gratis en open source onder de Apache 2.0-licentie, zonder abonnement, zonder in-app-aankopen en zonder account.",
   "mac_faq2_q": "Opent Washi mijn bestaande notities?",

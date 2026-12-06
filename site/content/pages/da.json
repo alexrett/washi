@@ -67,7 +67,7 @@
   "mac_p6": "Gem noter i et repository: commit, pull, push og synkronisering med én knap, direkte i sidepanelet.",
   "mac_step1": "Hent Washi.dmg, åbn den, og træk Washi til Programmer.",
   "mac_step2": "Eller installer med Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Hvis .md-filer skal åbnes i Washi med et dobbeltklik, så tryk på Make Default i det banner, Washi viser første gang, du starter den.",
+  "mac_step3": "Hvis .md-filer skal åbnes i Washi med et dobbeltklik, så tryk på “Gør til standard” i det banner, Washi viser første gang, du starter den.",
   "mac_faq1_q": "Er Washi til Mac gratis?",
   "mac_faq1_a": "Ja. Washi er gratis og åben kildekode under Apache 2.0-licensen, uden abonnement, uden køb i appen og uden konto.",
   "mac_faq2_q": "Kan Washi åbne mine eksisterende noter?",

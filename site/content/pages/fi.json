@@ -67,7 +67,7 @@
   "mac_p6": "Säilytä muistiinpanot repositoriossa: commit, pull, push ja synkronointi yhdellä painikkeella suoraan sivupalkissa.",
   "mac_step1": "Lataa Washi.dmg, avaa se ja vedä Washi Ohjelmat-kansioon.",
   "mac_step2": "Tai asenna Homebrew’lla: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Jos haluat avata .md-tiedostot Washissa kaksoisosoittamalla, paina Make Default -painiketta bannerissa, jonka Washi näyttää ensimmäisellä käynnistyskerralla.",
+  "mac_step3": "Jos haluat avata .md-tiedostot Washissa kaksoisosoittamalla, paina ”Aseta oletukseksi” -painiketta bannerissa, jonka Washi näyttää ensimmäisellä käynnistyskerralla.",
   "mac_faq1_q": "Onko Washi Macille ilmainen?",
   "mac_faq1_a": "Kyllä. Washi on ilmainen ja avointa lähdekoodia Apache 2.0 -lisenssillä: ei tilausta, ei sovelluksen sisäisiä ostoja eikä tiliä.",
   "mac_faq2_q": "Avaako Washi nykyiset muistiinpanoni?",

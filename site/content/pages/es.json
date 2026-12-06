@@ -67,7 +67,7 @@
   "mac_p6": "Guarda las notas en un repositorio: commit, pull, push y sincronización con un botón, en la propia barra lateral.",
   "mac_step1": "Descarga Washi.dmg, ábrelo y arrastra Washi a Aplicaciones.",
   "mac_step2": "O instálalo con Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Para abrir los archivos .md en Washi con doble clic, pulsa Make Default en el aviso que Washi muestra la primera vez que lo abres.",
+  "mac_step3": "Para abrir los archivos .md en Washi con doble clic, pulsa «Usar por omisión» en el aviso que Washi muestra la primera vez que lo abres.",
   "mac_faq1_q": "¿Washi para Mac es gratis?",
   "mac_faq1_a": "Sí. Washi es gratis y de código abierto con licencia Apache 2.0, sin suscripción, sin compras dentro de la app y sin cuenta.",
   "mac_faq2_q": "¿Washi abrirá mis notas de siempre?",
