@@ -2,7 +2,7 @@
 //! system's dictionaries on macOS); results are cached by paragraph text, so
 //! a paragraph is checked again only when it changes. The word being typed
 //! is left alone, as is code and link text. A right click on a dotted word
-//! asks the host for its menu (`BlockEditorEvent::SpellingMenu`).
+//! brings its guesses into the host's menu (`BlockEditorEvent::ContextMenu`).
 
 use std::{cell::RefCell, collections::HashMap, ops::Range, rc::Rc};
 

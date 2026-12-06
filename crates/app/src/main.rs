@@ -150,7 +150,9 @@ pub(crate) mod actions {
             OpenBesideMarkdown,
             OpenBesidePreview,
             CloseSplit,
-            CloneRepository
+            CloneRepository,
+            InsertPicture,
+            ExitTypewriter
         ]
     );
 
