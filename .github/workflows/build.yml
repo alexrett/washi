@@ -56,7 +56,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   # The crates the desktop app is made of (not the mobile ones).
-  TEST_CRATES: -p washi -p note-core -p editor -p note-l10n -p note-render -p note-export -p washi-ai -p washi-git -p washi-shared
+  TEST_CRATES: -p washi -p note-core -p editor -p note-l10n -p note-render -p note-export -p washi-ai -p washi-gitsync -p washi-shared
   # Caches are saved only by runs on main, and every run reads main's (a
   # tag's run can read no other branch's). Each build job's cache is
   # 1-2 GB, and GitHub keeps 10 GB per repository.

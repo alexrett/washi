@@ -11,14 +11,13 @@ the Markdown core and the renderers; each platform adds its own shell.
 | `crates/mobile` | `washi-mobile` | iPhone, iPad and Android app: note list, editor, storage and sync settings |
 | `crates/android` | `washi-android` | `libwashi.so` and the Gradle project that wraps it in an Android app |
 | `crates/editor` | `editor` | Block-based WYSIWYG Markdown editor, a fork of `gpui-kit-markdown-editor` |
-| `crates/shared` | `washi-shared` | GPUI pieces used by desktop and mobile: themes, pictures, HTTP, text direction, completion |
+| `crates/shared` | `washi-shared` | GPUI pieces used by desktop and mobile: themes, pictures, HTTP, text direction, completion, git sync and GitHub sign-in |
 | `crates/core` | `note-core` | No GUI: files, session, settings, keymap, source-preserving saves, HTML to Markdown, search |
 | `crates/render` | `note-render` | No GUI: Mermaid (merman) and math (RaTeX) to SVG |
 | `crates/export` | `note-export` | No GUI: HTML, Word, PDF (Typst) and slides |
 | `crates/l10n` | `note-l10n` | Interface texts, one JSON file per language |
 | `crates/ai` | `washi-ai` | No GUI: runs installed assistant CLIs (Claude Code, Codex, Gemini CLI, Ollama) |
-| `crates/git` | `washi-git` | No GUI: Git through the `git` command, for the desktop |
-| `crates/gitsync` | `washi-gitsync` | No GUI: Git through libgit2 and the GitHub API, for the mobile apps |
+| `crates/gitsync` | `washi-gitsync` | No GUI: Git through libgit2 and the GitHub API (no `git` command needed); on a computer it also uses git's and ssh's own setup |
 | `crates/xtask` | `xtask` | Build helpers: icons, macOS language folders |
 
 The GUI-free crates are tested with plain `cargo test`; they do not depend

@@ -22,7 +22,7 @@ editor = { path = "../editor" }
 note-core = { path = "../core" }
 note-l10n = { path = "../l10n" }
 washi-ai = { path = "../ai" }
-washi-git = { path = "../git" }
+washi-gitsync = { path = "../gitsync" }
 note-export = { path = "../export" }
 washi-shared = { path = "../shared" }
 anyhow.workspace = true
@@ -66,7 +66,6 @@ diagrams are shown formatted while the file stays plain Markdown. \
 Unsaved tabs survive quitting and crashes."""
 # Vulkan and EGL are loaded at run time, so $auto cannot see them.
 depends = "$auto, libvulkan1, libegl1, xdg-desktop-portal"
-recommends = "git"
 assets = [
     ["target/release/washi", "usr/bin/", "755"],
     ["../../packaging/linux/dev.malikov.washi.desktop", "usr/share/applications/", "644"],
@@ -91,6 +90,3 @@ assets = [
 vulkan-loader = "*"
 libglvnd-egl = "*"
 xdg-desktop-portal = "*"
-
-[package.metadata.generate-rpm.recommends]
-git = "*"

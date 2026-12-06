@@ -15,6 +15,7 @@ mod filetree;
 mod find;
 mod folder_search;
 mod git_panel;
+mod git_sync;
 mod inspector;
 mod instance;
 mod keys;
@@ -28,6 +29,7 @@ mod rem_scope;
 mod settings_window;
 mod share;
 mod spelling;
+mod sync_setup;
 mod tip;
 mod watch;
 mod windows;
@@ -147,7 +149,8 @@ pub(crate) mod actions {
             OpenBesideTab,
             OpenBesideMarkdown,
             OpenBesidePreview,
-            CloseSplit
+            CloseSplit,
+            CloneRepository
         ]
     );
 
@@ -165,6 +168,11 @@ pub(crate) mod actions {
 /// (left in Arabic and Hebrew).
 pub(crate) fn forward_chevron() -> gpui_kit::assets::IconName {
     if washi_shared::direction::rtl() { gpui_kit::assets::IconName::ChevronLeft } else { gpui_kit::assets::IconName::ChevronRight }
+}
+
+/// The chevron of a button that goes back: it points to the start edge.
+pub(crate) fn back_chevron() -> gpui_kit::assets::IconName {
+    if washi_shared::direction::rtl() { gpui_kit::assets::IconName::ChevronRight } else { gpui_kit::assets::IconName::ChevronLeft }
 }
 
 fn migrate_data_dir() {
@@ -229,6 +237,7 @@ fn main() {
         default_app::init(cx);
         let _ = DATA_DIR.set(data_dir.clone());
         appearance::AppSettings::init(data_dir.join("settings.json"), data_dir.join("themes"), cx);
+        git_sync::init(&data_dir, cx);
         pandoc_setup::register();
         // Snapshot every default binding, apply keymap.json, build menus.
         keys::Keymap::init(data_dir.join("keymap.json"), cx);
