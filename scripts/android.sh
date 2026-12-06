@@ -2,7 +2,8 @@
 # Build Washi for Android (arm64).
 #
 #   scripts/android.sh [--install]   debug APK: target/android/Washi.apk
-#                                    (--install puts it on the running emulator/device)
+#                                    (--install puts it on the running emulator/device;
+#                                    it is "Washi Dev", dev.malikov.washi.dev)
 #   scripts/android.sh --release     signed release bundle for Google Play,
 #                                    target/android/Washi.aab, and the same
 #                                    build as an APK, target/android/Washi-release.apk
