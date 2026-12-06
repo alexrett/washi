@@ -23,3 +23,17 @@ Changes:
   moves the caret. `beginFloatingCursorAtPoint:` and its siblings put the caret
   under the finger inside the text the input reports (one editor block), and
   send arrow keys toward the finger past it, so the caret crosses blocks.
+- `src/ios/window.rs` + `src/ios/platform.rs` (resizable scenes, the iPhone
+  Duo): a new window starts at its scene's screen size and scale rather than
+  `UIScreen.mainScreen`'s, and `primary_display` is the scene's screen (the
+  main screen only before a scene connects). The keyboard height is the
+  keyboard's end frame converted from the screen's coordinate space into the
+  view and measured against the view's bottom; a floating or undocked
+  keyboard that stops short of the bottom counts as none.
+- `src/ios/window.rs` (the iPhone Duo's status column): the view controller
+  reads the view's occlusion reserved regions (iOS 27.1
+  `reservedRegionsOfKind:`) in `updateViewConstraints` and
+  `viewDidLayoutSubviews`, so UIKit lays out again when they change (a Live
+  Activity growing the Dynamic Island), and a change is passed on as an
+  insets change, which redraws the window. The app reads the regions itself
+  as it draws; a frame is no layout pass UIKit would track.

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::{Editor, InputEvent, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use l10n::{t, tf};
@@ -15,6 +15,7 @@ use note_core::fsio;
 use crate::bar::{ContextChips, Find};
 use crate::link::LinkSheet;
 use crate::note::{Note, NoteEvent};
+use crate::preview::Preview;
 use crate::search::{SearchEvent, SearchView};
 use crate::settings::{self, Prefs, Storage};
 use crate::settings_view::{SettingsEvent, SettingsView};
@@ -320,6 +321,8 @@ pub enum Sheet {
     Delete(PathBuf),
     /// Pick a folder to move `path` into.
     Move(PathBuf),
+    /// The list's buttons, when the iPhone Duo's rail has no room for all.
+    ListMenu,
 }
 
 pub enum Page {
@@ -327,6 +330,28 @@ pub enum Page {
     Note,
     Settings(Entity<SettingsView>),
     Search(Entity<SearchView>),
+}
+
+/// Split view on a wide screen: what shows beside the note being written,
+/// where the list would be.
+pub enum Beside {
+    /// The list, to pick the note to open beside this one.
+    Pick,
+    /// A second note. The open note (`Washi::note`) is the one written in,
+    /// in the start pane when `active_first`.
+    Note { other: Entity<Note>, active_first: bool },
+    /// The note's Markdown, edited on either side.
+    Source,
+    /// The pages the note's PDF export would have.
+    Preview(Entity<Preview>),
+}
+
+/// What the note menu offers to open beside the note.
+#[derive(Clone, Copy)]
+pub enum BesideKind {
+    Note,
+    Source,
+    Preview,
 }
 
 pub struct Washi {
@@ -339,6 +364,8 @@ pub struct Washi {
     /// On a tablet: whether the note list shows beside the note.
     pub sidebar: bool,
     pub page: Page,
+    /// On a wide screen: what shows beside the note instead of the list.
+    pub beside: Option<Beside>,
     pub sheet: Option<Sheet>,
     pub find: Option<Find>,
     pub chips: ContextChips,
@@ -365,14 +392,16 @@ impl Washi {
                     // iCloud), and a git clone syncs.
                     this.refresh(cx);
                     crate::sync::sync_if_auto(cx);
-                } else if let Some(note) = this.note.clone() {
-                    note.update(cx, |n, cx| n.save_now(cx));
+                } else {
+                    for note in this.open_notes() {
+                        note.update(cx, |n, cx| n.save_now(cx));
+                    }
                 }
             }),
             cx.observe_global::<crate::sync::SyncState>(|this, cx| {
                 // A sync may have changed files: the list and a clean note follow.
                 this.refresh(cx);
-                if let Some(note) = this.note.clone() {
+                for note in this.open_notes() {
                     note.update(cx, |n, cx| n.reload_if_clean(cx));
                 }
                 if let Some(message) = crate::sync::SyncState::take_message(cx) {
@@ -403,6 +432,7 @@ impl Washi {
             history: Vec::new(),
             sidebar: true,
             page: Page::List,
+            beside: None,
             sheet: None,
             find: None,
             chips: ContextChips::default(),
@@ -497,18 +527,147 @@ impl Washi {
     // ---- notes ----------------------------------------------------------------
 
     pub fn open_note(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        // Already open in the other pane: write there instead.
+        if let Some(Beside::Note { other, .. }) = &self.beside
+            && other.read(cx).path == path
+        {
+            self.activate_other(window, cx);
+            return;
+        }
         if let Some(old) = self.note.take() {
             old.update(cx, |n, cx| n.save_now(cx));
         }
+        let note = cx.new(|cx| Note::open(path, window, cx));
+        self.set_note(note.clone(), window, cx);
+        self.page = Page::Note;
+        // What shows beside the note follows it.
+        match &self.beside {
+            Some(Beside::Source) => note.update(cx, |n, cx| n.open_mirror(window, cx)),
+            Some(Beside::Preview(preview)) => preview.update(cx, |p, cx| p.set_note(note.clone(), cx)),
+            _ => {}
+        }
+    }
+
+    /// Make `note` the one being written in.
+    fn set_note(&mut self, note: Entity<Note>, window: &mut Window, cx: &mut Context<Self>) {
         self.find = None;
         self.completion = None;
         self.sheet = None;
-        let note = cx.new(|cx| Note::open(path, window, cx));
         self.note_subscription = Some(cx.subscribe_in(&note, window, Self::on_note_event));
         self.note = Some(note);
-        self.page = Page::Note;
         self.chips = ContextChips::default();
         cx.notify();
+    }
+
+    /// The notes open: the one written in, and the one beside it.
+    fn open_notes(&self) -> Vec<Entity<Note>> {
+        let other = match &self.beside {
+            Some(Beside::Note { other, .. }) => Some(other.clone()),
+            _ => None,
+        };
+        self.note.iter().cloned().chain(other).collect()
+    }
+
+    // ---- split view -------------------------------------------------------------
+
+    /// Whether the screen is split: the note and what is beside it.
+    pub(crate) fn split_shown(&self, window: &Window) -> bool {
+        self.beside.is_some() && self.note.is_some() && ui::is_wide(window) && matches!(self.page, Page::Note | Page::List)
+    }
+
+    /// Open the list, the note's Markdown or its export beside the note.
+    pub fn open_beside(&mut self, kind: BesideKind, window: &mut Window, cx: &mut Context<Self>) {
+        self.sheet = None;
+        let Some(note) = self.note.clone() else { return };
+        self.close_beside(window, cx);
+        window.blur(cx);
+        self.beside = Some(match kind {
+            BesideKind::Note => Beside::Pick,
+            BesideKind::Source => {
+                note.update(cx, |n, cx| n.open_mirror(window, cx));
+                Beside::Source
+            }
+            BesideKind::Preview => Beside::Preview(cx.new(|cx| Preview::new(note, window, cx))),
+        });
+        cx.notify();
+    }
+
+    /// Back to one note.
+    pub fn close_beside(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.beside.take() {
+            Some(Beside::Note { other, .. }) => other.update(cx, |n, cx| n.save_now(cx)),
+            Some(Beside::Source) => {
+                if let Some(note) = self.note.clone() {
+                    note.update(cx, |n, cx| n.close_mirror(cx));
+                }
+            }
+            Some(Beside::Preview(preview)) => preview.update(cx, |p, _| p.release(window)),
+            Some(Beside::Pick) | None => {}
+        }
+        cx.notify();
+    }
+
+    /// The note picked in the list beside: it opens there, to be written in.
+    fn open_beside_note(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(current) = self.note.clone() else { return };
+        if current.read(cx).path == path {
+            return;
+        }
+        current.update(cx, |n, cx| n.save_now(cx));
+        let picked = cx.new(|cx| Note::open(path, window, cx));
+        self.history.clear();
+        self.set_note(picked, window, cx);
+        self.beside = Some(Beside::Note { other: current, active_first: true });
+    }
+
+    /// The other note becomes the one written in (a tap on its pane).
+    fn activate_other(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(Beside::Note { other, active_first }) = self.beside.take() else { return };
+        let Some(current) = self.note.clone() else {
+            self.beside = Some(Beside::Note { other, active_first });
+            return;
+        };
+        current.update(cx, |n, cx| n.save_now(cx));
+        // Links followed belong to the note they were followed in.
+        self.history.clear();
+        self.set_note(other, window, cx);
+        self.beside = Some(Beside::Note { other: current, active_first: !active_first });
+    }
+
+    /// The note written in went away (deleted, or Back with nowhere to go):
+    /// the note beside it, if any, takes the whole screen.
+    fn promote_other(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        match self.beside.take() {
+            Some(Beside::Note { other, .. }) => {
+                self.history.clear();
+                self.set_note(other, window, cx);
+                self.page = Page::Note;
+                true
+            }
+            beside => {
+                self.beside = beside;
+                self.close_beside(window, cx);
+                false
+            }
+        }
+    }
+
+    /// Whether the open note's pane is the one beside the Duo's status
+    /// column (its bars then run on under the column).
+    pub(crate) fn note_by_rail(&self, window: &Window) -> bool {
+        let Some(slot) = ui::bar_slots(window).side else {
+            return false;
+        };
+        if self.rail_by_sidebar(window) {
+            return false;
+        }
+        if !self.split_shown(window) {
+            return true;
+        }
+        let on_right = slot.center().x > window.viewport_size().width / 2.;
+        // The start pane is on the right in Arabic and Hebrew.
+        let first = matches!(self.beside, Some(Beside::Note { active_first: true, .. }));
+        first == (on_right == ui::rtl())
     }
 
     fn on_note_event(&mut self, note: &Entity<Note>, event: &NoteEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -518,6 +677,7 @@ impl Washi {
                     let editor = note.read(cx).editor.clone();
                     find.status = editor.update(cx, |e, _| e.search_status());
                 }
+                note.update(cx, |n, cx| n.refresh_mirror(window, cx));
             }
             NoteEvent::Typed => {
                 self.typed_at = note.read(cx).editor.read(cx).model().caret();
@@ -559,6 +719,18 @@ impl Washi {
 
     /// Back from the note: to the note a link left, or to the list.
     pub fn close_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A link's trail goes back first; then the note beside takes over.
+        if self.history.is_empty() && matches!(self.beside, Some(Beside::Note { .. })) {
+            if let Some(note) = self.note.take() {
+                note.update(cx, |n, cx| n.save_now(cx));
+            }
+            self.promote_other(window, cx);
+            window.blur(cx);
+            return;
+        }
+        if self.history.is_empty() {
+            self.close_beside(window, cx);
+        }
         if let Some(note) = self.note.take() {
             note.update(cx, |n, cx| n.save_now(cx));
             // An empty note nobody wrote in is not kept.
@@ -589,7 +761,14 @@ impl Washi {
     /// to leave, a folder to go up from.
     #[cfg(target_os = "android")]
     pub fn can_go_back(&self) -> bool {
-        self.sheet.is_some() || self.find.is_some() || !matches!(self.page, Page::List) || self.dir != self.root
+        self.sheet.is_some() || self.find.is_some() || self.beside.is_some() || !matches!(self.page, Page::List) || self.dir != self.root
+    }
+
+    /// Where leaving Settings or Search lands: the open note if there is
+    /// one (a wide screen keeps it beside the list, and a foldable folded
+    /// shut must still show it), else the list.
+    fn page_below(&self) -> Page {
+        if self.note.is_some() { Page::Note } else { Page::List }
     }
 
     /// One step back, as Android's Back gesture asks.
@@ -599,12 +778,14 @@ impl Washi {
             self.close_sheet(window, cx);
         } else if self.find.is_some() {
             self.close_find(window, cx);
+        } else if self.split_shown(window) {
+            self.close_beside(window, cx);
         } else {
             match &self.page {
                 Page::Note => self.close_note(window, cx),
                 Page::Settings(view) => view.clone().update(cx, |view, cx| view.back(window, cx)),
                 Page::Search(_) => {
-                    self.page = Page::List;
+                    self.page = self.page_below();
                     window.blur(cx);
                 }
                 Page::List => self.folder_up(cx),
@@ -736,6 +917,7 @@ impl Washi {
             self.history.clear();
             self.page = Page::List;
             window.blur(cx);
+            self.promote_other(window, cx);
         }
         let result = if path.is_dir() { std::fs::remove_dir_all(&path) } else { std::fs::remove_file(&path) };
         if let Err(e) = result {
@@ -946,13 +1128,13 @@ impl Washi {
         let view = cx.new(|cx| SettingsView::new(window, cx));
         let sub = cx.subscribe_in(&view, window, |this, _, event: &SettingsEvent, window, cx| match event {
             SettingsEvent::Close => {
-                this.page = Page::List;
+                this.page = this.page_below();
                 window.blur(cx);
                 this.refresh(cx);
             }
             SettingsEvent::Changed => {
                 settings::apply(window, cx);
-                if let Some(note) = this.note.clone() {
+                for note in this.open_notes() {
                     note.update(cx, |n, cx| n.apply_settings(cx));
                 }
                 this.refresh(cx);
@@ -968,7 +1150,7 @@ impl Washi {
         let view = cx.new(|cx| SearchView::new(root, window, cx));
         let sub = cx.subscribe_in(&view, window, |this, _, event: &SearchEvent, window, cx| match event {
             SearchEvent::Close => {
-                this.page = Page::List;
+                this.page = this.page_below();
                 window.blur(cx);
                 cx.notify();
             }
@@ -1026,28 +1208,23 @@ impl Washi {
         } else {
             self.dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
         };
-        let mut trailing = vec![
-            ui::icon_button("search", "search", theme.primary)
-                .on_click(cx.listener(|this, _, window, cx| this.open_search(window, cx)))
-                .into_any_element(),
-            ui::icon_button("new-folder", "folder-plus", theme.primary)
-                .on_click(cx.listener(|this, _, window, cx| this.ask_name(None, window, cx)))
-                .into_any_element(),
-        ];
-        if Prefs::get(cx).mobile.storage == Storage::Git && Prefs::get(cx).git_dir().is_some_and(|d| d.is_dir()) {
-            let busy = crate::sync::SyncState::busy(cx);
-            trailing.insert(
-                0,
-                ui::icon_button("sync", if busy { "loader" } else { "refresh-cw" }, if busy { theme.muted_foreground } else { theme.primary })
-                    .on_click(cx.listener(|_, _, _, cx| crate::sync::sync_now(cx)))
-                    .into_any_element(),
-            );
+        // On the iPhone Duo the buttons go to the status column when the
+        // list is beside it (closed, or open on its side in Arabic and
+        // Hebrew), or beside the status icons (open upright). Open on its
+        // side the column otherwise serves the note, and the list keeps its
+        // buttons, as on an iPad.
+        let side = ui::bar_slots(window).side.is_some();
+        let in_rail = side && (!ui::is_wide(window) || self.rail_by_sidebar(window));
+        let top_slot = ui::top_slot(window);
+        let mut trailing = Vec::new();
+        if !in_rail {
+            let (buttons, settings) = self.list_buttons(cx);
+            trailing = buttons;
+            trailing.push(settings);
+            if top_slot.is_some() {
+                trailing.push(div().px(px(4.)).child(self.new_note_button(36., cx)).into_any_element());
+            }
         }
-        trailing.push(
-            ui::icon_button("settings", "settings", theme.primary)
-                .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx)))
-                .into_any_element(),
-        );
         let leading = if at_root {
             Vec::new()
         } else {
@@ -1075,18 +1252,42 @@ impl Washi {
                     .into_any_element(),
             ]
         };
-        let header = div()
-            .flex_none()
-            .pt(insets.safe_area.top)
-            .child(div().h(px(48.)).px(px(4.)).flex().row_dir().items_center().children(leading).child(div().flex_1()).children(trailing))
-            .child(div().px(px(20.)).pb(px(8.)).align_start().text_size(px(34.)).font_weight(FontWeight::BOLD).truncate().child(title));
+        let header = if let Some(slot) = top_slot {
+            // One row beside the status icons: the title, smaller, and the buttons.
+            ui::slot_header(window, slot).child(
+                div()
+                    .h(px(48.))
+                    .flex()
+                    .row_dir()
+                    .items_center()
+                    .when(leading.is_empty(), |row| row.pad_s(px(16.)))
+                    .children(leading)
+                    .child(div().flex_1().min_w_0().align_start().text_size(px(22.)).font_weight(FontWeight::BOLD).truncate().child(title))
+                    .children(trailing),
+            )
+        } else {
+            let row = !leading.is_empty() || !trailing.is_empty();
+            let top = ui::top_inset(window);
+            div()
+                .flex_none()
+                .pt(top)
+                .when(row, |d| {
+                    d.child(div().h(px(48.)).px(px(4.)).flex().row_dir().items_center().children(leading).child(div().flex_1()).children(trailing))
+                })
+                // With the buttons in the rail, the title moves up, level
+                // with the other screens' headers.
+                .when(!row, |d| d.pt(top.max(insets.safe_area.top + px(16.))))
+                .child(div().px(px(20.)).pb(px(8.)).align_start().text_size(px(34.)).font_weight(FontWeight::BOLD).truncate().child(title))
+        };
+        // New Note is in the rail or the top row then.
+        let fab = !side && top_slot.is_none();
         let mut list = div()
             .id("entries")
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
             .track_scroll(&self.list_scroll)
-            .pb(insets.safe_area.bottom + px(96.));
+            .pb(insets.safe_area.bottom + if fab { px(96.) } else { px(16.) });
         if self.entries.is_empty() {
             list = list.child(
                 div()
@@ -1155,26 +1356,149 @@ impl Washi {
                     ),
             );
         }
-        let new_button = div()
+        let new_button = fab.then(|| self.new_note_button(60., cx).absolute().inset_e(px(20.)).bottom(insets.safe_area.bottom + px(16.)).shadow_lg());
+        div().size_full().relative().flex().flex_col().child(header).child(list).children(new_button).into_any_element()
+    }
+
+    /// The list's buttons (sync with a Git folder, search, new folder), and
+    /// settings apart: last in a header, at the foot of the rail.
+    fn list_buttons(&mut self, cx: &mut Context<Self>) -> (Vec<AnyElement>, AnyElement) {
+        let theme = cx.theme().clone();
+        let mut buttons = vec![
+            ui::icon_button("search", "search", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| this.open_search(window, cx)))
+                .into_any_element(),
+            ui::icon_button("new-folder", "folder-plus", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| this.ask_name(None, window, cx)))
+                .into_any_element(),
+        ];
+        if Self::syncs_with_git(cx) {
+            let busy = crate::sync::SyncState::busy(cx);
+            buttons.insert(
+                0,
+                ui::icon_button("sync", if busy { "loader" } else { "refresh-cw" }, if busy { theme.muted_foreground } else { theme.primary })
+                    .on_click(cx.listener(|_, _, _, cx| crate::sync::sync_now(cx)))
+                    .into_any_element(),
+            );
+        }
+        let settings = ui::icon_button("settings", "settings", theme.primary)
+            .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx)))
+            .into_any_element();
+        (buttons, settings)
+    }
+
+    /// Whether the notes are a Git clone there is a Sync button for.
+    pub(crate) fn syncs_with_git(cx: &App) -> bool {
+        Prefs::get(cx).mobile.storage == Storage::Git && Prefs::get(cx).git_dir().is_some_and(|d| d.is_dir())
+    }
+
+    /// The list's buttons for the rail, as many as `room` holds; when some
+    /// don't fit, the last place goes to "…", a sheet with all of them.
+    fn list_rail_tools(&mut self, room: usize, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let (mut buttons, settings) = self.list_buttons(cx);
+        buttons.push(settings);
+        if buttons.len() <= room {
+            return buttons;
+        }
+        buttons.truncate(room.saturating_sub(1));
+        if room > 0 {
+            let theme = cx.theme().clone();
+            buttons.push(
+                ui::icon_button("list-menu", "ellipsis", theme.primary)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.sheet = Some(Sheet::ListMenu);
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            );
+        }
+        buttons
+    }
+
+    /// The round New Note button.
+    fn new_note_button(&mut self, size: f32, cx: &mut Context<Self>) -> Stateful<Div> {
+        let theme = cx.theme().clone();
+        div()
             .id("new-note")
-            .absolute()
-            .inset_e(px(20.))
-            .bottom(insets.safe_area.bottom + px(16.))
-            .size(px(60.))
+            .flex_none()
+            .size(px(size))
             .rounded_full()
             .bg(theme.primary)
-            .shadow_lg()
             .flex()
             .items_center()
             .justify_center()
-            .child(ui::icon("square-pen", 26., theme.primary_foreground))
-            .on_click(cx.listener(|this, _, window, cx| this.new_note(window, cx)));
-        div().size_full().relative().flex().flex_col().child(header).child(list).child(new_button).into_any_element()
+            .child(ui::icon("square-pen", (size * 0.44).round(), theme.primary_foreground))
+            .on_click(cx.listener(|this, _, window, cx| this.new_note(window, cx)))
+    }
+
+    /// Whether the sidebar (the list or search) of a wide screen is the
+    /// pane beside the Duo's status column: in Arabic and Hebrew it is on the
+    /// start side, the right, where the column is.
+    pub(crate) fn rail_by_sidebar(&self, window: &Window) -> bool {
+        let Some(slot) = ui::bar_slots(window).side else {
+            return false;
+        };
+        let on_right = slot.center().x > window.viewport_size().width / 2.;
+        ui::is_wide(window) && self.shows_sidebar() && on_right == ui::rtl()
+    }
+
+    /// Whether a wide screen shows the list (or search) beside the note.
+    /// Split view puts something else there.
+    fn shows_sidebar(&self) -> bool {
+        matches!(self.page, Page::Search(_)) || self.note.is_none() || (self.sidebar && self.beside.is_none())
+    }
+
+    /// The iPhone Duo's status column, under the status icons and clear of
+    /// what the system shows there (`slot`). It holds the tools of the
+    /// screen beside it (the list's when the list fills the screen or sits
+    /// beside the column, else the open note's), and New Note at the foot
+    /// of what the keyboard leaves of it. Tools that don't fit go to a
+    /// menu; New Note stays the longest.
+    fn render_rail(&mut self, slot: Bounds<Pixels>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let wide = ui::is_wide(window);
+        // While typing, the bar over the keyboard runs on under the rail, its
+        // "hide keyboard" where New Note would be: New Note steps aside.
+        let keyboard = window.insets().ime.bottom;
+        let typing = keyboard > px(0.);
+        // Buttons are 44 points with 4 between, New Note 40 under them;
+        // while typing, only above the bars over the keyboard.
+        let bottom = if typing {
+            let chips = if self.chips.any() { crate::bar::CHIPS_HEIGHT } else { px(0.) };
+            slot.bottom().min(window.viewport_size().height - keyboard - crate::note::BAR_HEIGHT - chips)
+        } else {
+            slot.bottom()
+        };
+        let height = (bottom - slot.top()).max(px(0.)) + px(4.) - if typing { px(0.) } else { px(44.) };
+        let room = (f32::from(height) / 48.).floor().max(0.) as usize;
+        let tools = if self.rail_by_sidebar(window) {
+            // Search beside the column has its own Cancel.
+            if matches!(self.page, Page::Search(_)) { Vec::new() } else { self.list_rail_tools(room, cx) }
+        } else if self.note.is_some() && (wide || matches!(self.page, Page::Note)) {
+            self.note_tools(if typing { room.min(2) } else { room }, cx)
+        } else if wide {
+            // No note open: the list beside the placeholder has its own buttons.
+            Vec::new()
+        } else {
+            self.list_rail_tools(room, cx)
+        };
+        div()
+            .id("rail")
+            .absolute()
+            .left(slot.left())
+            .top(slot.top())
+            .w(slot.size.width)
+            .when(!typing, |d| d.h(slot.size.height))
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap(px(4.))
+            .children(tools)
+            .when(!typing, |d| d.child(div().flex_1()).child(self.new_note_button(40., cx)))
+            .into_any_element()
     }
 
     fn render_note(&mut self, note: Entity<Note>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
-        let insets = window.insets();
         let (title, source) = {
             let n = note.read(cx);
             (n.title(), n.is_source())
@@ -1206,51 +1530,106 @@ impl Washi {
             .child(div().truncate().child(back_label))
             .on_click(cx.listener(|this, _, window, cx| this.close_note(window, cx)))
             .into_any_element();
+        // On the iPhone Duo the note's tools are in the rail (closed, or
+        // open on its side with the note beside the rail) or the row beside
+        // the status icons (open upright): no toolbar at the bottom, and its
+        // word count goes under the title. With the list between the note
+        // and the rail, the note has its tools as on an iPad.
+        let rail = ui::bar_slots(window).side.is_some() && !self.rail_by_sidebar(window);
+        let top_slot = ui::top_slot(window);
+        let duo = rail || top_slot.is_some();
+        let stats = duo.then(|| crate::bar::note_stats(&note, cx));
         let path = note.read(cx).path.clone();
         let title_el = div()
             .id("note-title")
-            .child(title)
+            .min_w_0()
+            .flex()
+            .flex_col()
+            // Centered in a bar; on the reading side in the top row.
+            .when(top_slot.is_none(), |d| d.items_center())
+            .child(div().max_w_full().when(top_slot.is_some(), |d| d.w_full().align_start()).truncate().child(title))
+            .children(stats.map(|stats| {
+                div()
+                    .max_w_full()
+                    .when(top_slot.is_some(), |d| d.w_full().align_start())
+                    .truncate()
+                    .text_size(px(12.))
+                    .font_weight(FontWeight::NORMAL)
+                    .text_color(theme.muted_foreground)
+                    .child(stats)
+            }))
             .on_click(cx.listener(move |this, _, window, cx| this.ask_name(Some(path.clone()), window, cx)));
-        let trailing = vec![
-            ui::icon_button("find", "search", theme.primary)
-                .on_click(cx.listener(|this, _, window, cx| this.open_find(None, window, cx)))
-                .into_any_element(),
-            ui::icon_button("note-menu", "ellipsis", theme.primary)
-                .on_click(cx.listener(|this, _, window, cx| {
-                    window.blur(cx);
-                    this.sheet = Some(Sheet::NoteMenu);
-                    cx.notify();
-                }))
-                .into_any_element(),
-        ];
+        let trailing = if rail || top_slot.is_some() {
+            Vec::new()
+        } else {
+            vec![
+                ui::icon_button("find", "text-search", theme.primary)
+                    .on_click(cx.listener(|this, _, window, cx| this.open_find(None, window, cx)))
+                    .into_any_element(),
+                ui::icon_button("note-menu", "ellipsis", theme.primary)
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        window.blur(cx);
+                        this.sheet = Some(Sheet::NoteMenu);
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            ]
+        };
         // A tablet shows the list beside the note: no Back to it, but a
         // button that hides it for writing (Back stays for followed links).
         let mut leading = Vec::new();
+        let split = self.split_shown(window);
         if ui::is_wide(window) {
-            // The list sits on the start edge: on the right in Arabic and Hebrew.
+            // The list sits on the start edge: on the right in Arabic and
+            // Hebrew. Split view has the other pane there instead.
             let icon = match (self.sidebar, ui::rtl()) {
                 (true, false) => "panel-left-close",
                 (false, false) => "panel-left-open",
                 (true, true) => "panel-right-close",
                 (false, true) => "panel-right-open",
             };
-            leading.push(
-                ui::icon_button("sidebar", icon, theme.primary)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.sidebar = !this.sidebar;
-                        cx.notify();
-                    }))
-                    .into_any_element(),
-            );
+            if !split {
+                leading.push(
+                    ui::icon_button("sidebar", icon, theme.primary)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.sidebar = !this.sidebar;
+                            cx.notify();
+                        }))
+                        .into_any_element(),
+                );
+            }
             if !self.history.is_empty() {
                 leading.push(back);
             }
         } else {
             leading.push(back);
         }
-        let bar = ui::nav_bar(insets.safe_area.top, title_el, leading, trailing, &theme);
+        let bar = if let Some(slot) = top_slot {
+            // One row beside the status icons: Back, the title, the tools, New
+            // Note (not while typing, as in the rail).
+            let mut tools = self.note_tools(usize::MAX, cx);
+            if window.insets().ime.bottom == px(0.) {
+                tools.push(div().px(px(4.)).child(self.new_note_button(36., cx)).into_any_element());
+            }
+            ui::slot_header(window, slot).bg(theme.background).border_b_1().border_color(theme.border).child(
+                div()
+                    .h(px(48.))
+                    .flex()
+                    .row_dir()
+                    .items_center()
+                    .children(leading)
+                    .child(title_el.flex_1().text_size(px(17.)).font_weight(FontWeight::SEMIBOLD))
+                    .children(tools),
+            )
+        } else {
+            ui::nav_bar(window, title_el, leading, trailing, &theme)
+        };
         let focused = note.read(cx).has_focus(window, cx);
         let mut page = div().size_full().relative().flex().flex_col().child(bar);
+        // Two notes side by side: a line under the title marks the one written in.
+        if split && matches!(self.beside, Some(Beside::Note { .. })) {
+            page = page.child(div().flex_none().h(px(2.)).bg(theme.primary));
+        }
         if let Some(find) = self.find.as_ref() {
             page = page.child(self.render_find(find, cx));
         }
@@ -1258,21 +1637,30 @@ impl Washi {
         if source {
             page = page.child(self.render_source_badge(cx));
         }
-        // Over the keyboard while typing; a toolbar at the bottom otherwise.
+        // Over the keyboard while typing; a toolbar at the bottom otherwise
+        // (none on the iPhone Duo, whose tools are elsewhere).
         let bottom = if focused && !source {
-            self.render_format_bar(&note, window, cx)
+            Some(self.render_format_bar(&note, window, cx))
         } else if focused {
-            self.render_keyboard_bar(window, cx)
+            let by_rail = self.note_by_rail(window);
+            Some(self.render_keyboard_bar(by_rail, window, cx))
+        } else if duo {
+            None
         } else {
-            self.render_note_toolbar(&note, window, cx)
+            Some(self.render_note_toolbar(&note, window, cx))
         };
-        page.child(bottom).into_any_element()
+        page.children(bottom).into_any_element()
     }
 
     /// A tablet's screen: the note list (or search) on the left, the open
     /// note on the right.
     fn render_split(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
+        if self.split_shown(window)
+            && let Some(note) = self.note.clone()
+        {
+            return self.render_beside(note, window, cx);
+        }
         let side = match &self.page {
             Page::Search(view) => view.clone().into_any_element(),
             _ => self.render_list(window, cx),
@@ -1281,24 +1669,218 @@ impl Washi {
             Some(note) => self.render_note(note, window, cx),
             None => self.render_no_note(window, cx),
         };
-        let show_side = self.sidebar || self.note.is_none() || matches!(self.page, Page::Search(_));
+        let show_side = self.shows_sidebar();
+        // On a foldable, if asked, the list fills the screen up to the fold
+        // and the note begins past it; the line runs down the crease.
+        let fold = Prefs::get(cx).mobile.list_at_fold.then(|| ui::fold_split(window)).flatten();
         div()
             .size_full()
             .flex()
             .row_dir()
             .when(show_side, |d| {
-                d.child(
-                    div()
-                        .id("sidebar")
-                        .w(ui::SIDEBAR_WIDTH)
-                        .flex_none()
-                        .h_full()
-                        .border_e1()
-                        .border_color(theme.border)
-                        .child(side),
-                )
+                let sidebar = div().id("sidebar").flex_none().h_full().child(side);
+                match fold {
+                    Some((width, gap)) => d
+                        .child(sidebar.w(width))
+                        .child(div().flex_none().w(gap).h_full().flex().justify_center().child(div().w(px(1.)).h_full().bg(theme.border))),
+                    None => d.child(sidebar.w(ui::SIDEBAR_WIDTH).border_e1().border_color(theme.border)),
+                }
             })
             .child(div().flex_1().min_w_0().h_full().child(main))
+            .into_any_element()
+    }
+
+    /// Split view: the note being written in and what is beside it, split
+    /// at a foldable's fold, else down the middle. What is beside the note
+    /// goes where the list would be, the start side; two notes stay where
+    /// they were opened.
+    fn render_beside(&mut self, note: Entity<Note>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let (other, active_first, preview) = match &self.beside {
+            Some(Beside::Note { other, active_first }) => (Some(other.clone()), *active_first, None),
+            Some(Beside::Preview(preview)) => (None, false, Some(preview.clone())),
+            _ => (None, false, None),
+        };
+        let source = matches!(self.beside, Some(Beside::Source));
+        let main = self.render_note(note.clone(), window, cx);
+        let (start, end) = if let Some(other) = other {
+            let other = self.render_other_note(other, window, cx);
+            if active_first { (main, other) } else { (other, main) }
+        } else if let Some(preview) = preview {
+            (self.render_preview(preview, window, cx), main)
+        } else if source {
+            (self.render_mirror(&note, window, cx), main)
+        } else {
+            (self.render_pick(window, cx), main)
+        };
+        let pane = |content: AnyElement| div().h_full().min_w_0().overflow_hidden().child(content);
+        let row = div().size_full().flex().row_dir();
+        match ui::fold_split(window) {
+            Some((width, gap)) => row
+                .child(pane(start).flex_none().w(width))
+                .child(div().flex_none().w(gap).h_full().flex().justify_center().child(div().w(px(1.)).h_full().bg(theme.border)))
+                .child(pane(end).flex_1()),
+            None => row.child(pane(start).flex_1().border_e1().border_color(theme.border)).child(pane(end).flex_1()),
+        }
+        .into_any_element()
+    }
+
+    /// The × that closes what is beside the note.
+    fn close_beside_button(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        ui::icon_button("close-beside", "x", theme.primary)
+            .on_click(cx.listener(|this, _, window, cx| this.close_beside(window, cx)))
+            .into_any_element()
+    }
+
+    /// The note beside the one written in: a tap on it writes there.
+    fn render_other_note(&mut self, other: Entity<Note>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let title = div()
+            .id("other-title")
+            .text_color(theme.muted_foreground)
+            .child(other.read(cx).title())
+            .on_click(cx.listener(|this, _, window, cx| this.activate_other(window, cx)));
+        let close = self.close_beside_button(cx);
+        div()
+            .size_full()
+            .relative()
+            .flex()
+            .flex_col()
+            .child(ui::nav_bar(window, title, vec![close], Vec::new(), &theme))
+            .child(div().flex_none().h(px(2.)))
+            .child(
+                div()
+                    .id("other-note")
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .flex_col()
+                    // The tap goes on to the editor too: the caret lands there.
+                    .capture_any_mouse_down(cx.listener(|this, _, window, cx| this.activate_other(window, cx)))
+                    .child(other),
+            )
+            .into_any_element()
+    }
+
+    /// The note's Markdown beside its page, both editable.
+    fn render_mirror(&mut self, note: &Entity<Note>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let Some(mirror) = note.read(cx).mirror.clone() else {
+            return div().into_any_element();
+        };
+        let focused = mirror.read(cx).focus_handle(cx).is_focused(window);
+        let insets = window.insets();
+        let size = px(Prefs::settings(cx).font_size) * 0.9;
+        let bottom = insets.ime.bottom.max(insets.safe_area.bottom) + if focused { px(52.) } else { px(8.) };
+        let close = self.close_beside_button(cx);
+        let by_rail = ui::bar_slots(window).side.is_some_and(|slot| (slot.center().x > window.viewport_size().width / 2.) == ui::rtl());
+        div()
+            .size_full()
+            .relative()
+            .flex()
+            .flex_col()
+            .child(ui::nav_bar(window, "Markdown", vec![close], Vec::new(), &theme))
+            .child(
+                div()
+                    .id("mirror")
+                    .flex_1()
+                    .min_h_0()
+                    .px(px(12.))
+                    .pt(px(8.))
+                    .pb(bottom)
+                    .child(Editor::new(&mirror).h_full().bordered(false).text_size(size)),
+            )
+            .when(focused, |d| d.child(self.render_keyboard_bar(by_rail, window, cx)))
+            .into_any_element()
+    }
+
+    /// The pages of the note's PDF export, and Export.
+    fn render_preview(&mut self, preview: Entity<Preview>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let close = self.close_beside_button(cx);
+        let export = ui::icon_button("export-preview", "share", theme.primary)
+            .on_click(cx.listener(|this, _, window, cx| this.export(crate::export::Format::Pdf, window, cx)))
+            .into_any_element();
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .child(ui::nav_bar(window, t("mobile.beside_preview"), vec![close], vec![export], &theme))
+            .child(preview)
+            .into_any_element()
+    }
+
+    /// The list beside the note, to pick the note to open there.
+    fn render_pick(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let insets = window.insets();
+        let current = self.note.as_ref().map(|n| n.read(cx).path.clone());
+        let mut list = div()
+            .id("pick")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .pb(insets.safe_area.bottom + px(16.));
+        let row = |id: ElementId| {
+            div()
+                .id(id)
+                .mx(px(16.))
+                .pad_s(px(4.))
+                .py(px(12.))
+                .flex()
+                .row_dir()
+                .items_center()
+                .gap(px(12.))
+                .border_b_1()
+                .border_color(theme.border)
+                .text_size(px(17.))
+        };
+        if self.dir != self.root {
+            let parent = self
+                .dir
+                .parent()
+                .filter(|p| *p != self.root.as_path())
+                .and_then(|p| p.file_name())
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| t("mobile.notes").to_string());
+            list = list.child(
+                row("pick-up".into())
+                    .text_color(theme.primary)
+                    .child(ui::icon(ui::back_chevron(), 22., theme.primary))
+                    .child(div().flex_1().min_w_0().align_start().truncate().child(parent))
+                    .on_click(cx.listener(|this, _, _, cx| this.folder_up(cx))),
+            );
+        }
+        for (i, entry) in self.entries.iter().enumerate() {
+            let path = entry.path.clone();
+            let folder = entry.folder;
+            let here = current.as_ref() == Some(&entry.path);
+            list = list.child(
+                row(("pick", i).into())
+                    .child(ui::icon(if folder { "folder" } else { "file-text" }, 22., if folder { theme.primary } else { theme.muted_foreground }))
+                    .child(div().flex_1().min_w_0().align_start().truncate().child(entry.title.clone()))
+                    .when(folder, |d| d.child(ui::icon(ui::forward_chevron(), 18., theme.muted_foreground)))
+                    // The note written in can't open beside itself.
+                    .when(here, |d| d.text_color(theme.muted_foreground))
+                    .when(!here, |d| {
+                        d.on_click(cx.listener(move |this, _, window, cx| {
+                            if folder {
+                                this.open_folder(path.clone(), cx);
+                            } else {
+                                this.open_beside_note(path.clone(), window, cx);
+                            }
+                        }))
+                    }),
+            );
+        }
+        let close = self.close_beside_button(cx);
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .child(ui::nav_bar(window, t("mobile.beside_title"), vec![close], Vec::new(), &theme))
+            .child(list)
             .into_any_element()
     }
 
@@ -1371,7 +1953,6 @@ impl Render for Washi {
         let theme = cx.theme().clone();
         let body = match &self.page {
             Page::List | Page::Note | Page::Search(_) if ui::is_wide(window) => self.render_split(window, cx),
-            Page::Settings(view) if ui::is_wide(window) => ui::centered_column(view.clone(), &theme),
             Page::List => self.render_list(window, cx),
             Page::Note => match self.note.clone() {
                 Some(note) => self.render_note(note, window, cx),
@@ -1380,17 +1961,33 @@ impl Render for Washi {
             Page::Settings(view) => view.clone().into_any_element(),
             Page::Search(view) => view.clone().into_any_element(),
         };
+        // The Duo's rail stays beside the list and the note; settings and a
+        // phone's search are pages of their own.
+        let rail = ui::bar_slots(window)
+            .rail
+            .filter(|_| match &self.page {
+                Page::List | Page::Note => true,
+                Page::Search(_) => ui::is_wide(window),
+                Page::Settings(_) => false,
+            })
+            .map(|slot| self.render_rail(slot, window, cx));
         let sheet = self.render_sheet(window, cx);
         let toast = self.render_toast(window, cx);
+        // Side insets are physical (a cutout stays on its side in RTL too);
+        // screens handle top and bottom themselves.
+        let insets = window.insets();
         div()
             .size_full()
             .relative()
+            .pl(insets.safe_area.left)
+            .pr(insets.safe_area.right)
             .bg(theme.background)
             .text_color(theme.foreground)
             .font_family(theme.font_family.clone())
             // Labels line up on the reading side; the note sets its own.
             .align_start()
             .child(body)
+            .children(rail)
             .children(sheet)
             .children(toast)
             .when(matches!(self.page, Page::Note) && self.sheet.is_none(), |d| d.children(self.render_completion(window, cx)))

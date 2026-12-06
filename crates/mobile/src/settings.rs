@@ -68,6 +68,9 @@ pub struct MobilePrefs {
     /// The public half of the app's SSH key, when there is one (the private
     /// half is in the Keychain).
     pub ssh_public_key: Option<String>,
+    /// On a foldable, the note list beside a note runs up to the fold
+    /// instead of its usual width.
+    pub list_at_fold: bool,
 }
 
 /// Who is signed in to GitHub.

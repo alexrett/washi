@@ -62,15 +62,7 @@ impl Deck {
 
     /// Slide `index` as RGBA pixels, `width_px` wide.
     pub fn render(&self, index: usize, width_px: u32) -> Option<image::RgbaImage> {
-        let page = self.doc.pages().get(index)?;
-        let width_pt = page.frame.size().x.to_pt().max(1.);
-        let options = typst_render::RenderOptions {
-            pixel_per_pt: typst::utils::Scalar::new(width_px as f64 / width_pt),
-            ..Default::default()
-        };
-        let pixmap = typst_render::render(page, &options);
-        // Slides are opaque, so premultiplied alpha is plain RGBA.
-        image::RgbaImage::from_raw(pixmap.width(), pixmap.height(), pixmap.take())
+        pdf::render_page(self.doc.pages().get(index)?, width_px)
     }
 
     pub fn pdf(&self) -> Result<Vec<u8>, String> {

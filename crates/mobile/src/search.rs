@@ -118,19 +118,20 @@ impl Render for SearchView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().clone();
         let insets = window.insets();
-        let header = div()
-            .flex_none()
-            .pt(insets.safe_area.top + px(6.))
-            .pb(px(8.))
-            .px(px(12.))
+        let row = div()
             .flex()
             .row_dir()
             .items_center()
             .gap(px(8.))
-            .border_b_1()
-            .border_color(theme.border)
             .child(div().flex_1().child(Input::new(&self.input).cleanable(true)))
             .child(ui::text_button("search-cancel", t("mobile.cancel"), &theme).on_click(cx.listener(|_, _, _, cx| cx.emit(SearchEvent::Close))));
+        let header = match ui::top_slot(window) {
+            // Beside the iPhone Duo's status icons.
+            Some(slot) => ui::slot_header(window, slot).child(row.h(px(48.)).px(px(8.))),
+            None => div().flex_none().pt(ui::top_inset(window) + px(6.)).pb(px(8.)).px(px(12.)).child(row),
+        }
+        .border_b_1()
+        .border_color(theme.border);
         let mut list = div()
             .id("search-results")
             .flex_1()

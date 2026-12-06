@@ -21,6 +21,8 @@ const SAVE_DELAY: Duration = Duration::from_millis(600);
 /// How often an open note looks at its file for changes made elsewhere
 /// (another device through iCloud, a git pull, the Files app).
 const WATCH_INTERVAL: Duration = Duration::from_millis(1500);
+/// Split view: typing on one side shows on the other after this pause.
+const MIRROR_DELAY: Duration = Duration::from_millis(300);
 
 /// What the screen around the note needs to hear.
 pub enum NoteEvent {
@@ -51,6 +53,12 @@ pub struct Note {
     pub scroll: ScrollHandle,
     /// Markdown source mode: the text in a code editor.
     pub source: Option<Entity<EditorState>>,
+    /// Split view: the page's Markdown beside it, edited on either side.
+    pub mirror: Option<Entity<EditorState>>,
+    /// The Markdown beside the page was typed in and the page is behind.
+    mirror_leads: bool,
+    mirror_task: Option<Task<()>>,
+    mirror_subscription: Option<Subscription>,
     saved_revision: u64,
     source_dirty: bool,
     save_task: Option<Task<()>>,
@@ -135,6 +143,10 @@ impl Note {
             editor,
             scroll,
             source: None,
+            mirror: None,
+            mirror_leads: false,
+            mirror_task: None,
+            mirror_subscription: None,
             saved_revision,
             source_dirty: false,
             save_task: None,
@@ -211,6 +223,7 @@ impl Note {
 
     pub fn save_now(&mut self, cx: &mut Context<Self>) {
         self.save_task = None;
+        self.apply_mirror(cx);
         if !self.is_dirty(cx) {
             return;
         }
@@ -354,6 +367,82 @@ impl Note {
         cx.notify();
     }
 
+    // ---- the Markdown beside the page (split view) -------------------------
+
+    /// Show the note's Markdown beside the page; edits on either side reach
+    /// the other. Source mode is left first: the page shows beside it.
+    pub fn open_mirror(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.source.is_some() {
+            self.toggle_source(window, cx);
+        }
+        let text = self.file_text(cx);
+        let state = cx.new(|cx| {
+            let mut state = EditorState::new(window, cx).language("markdown").line_number(false).soft_wrap(true);
+            state.set_value(text, window, cx);
+            state
+        });
+        self.mirror_subscription = Some(cx.subscribe_in(&state, window, |this, state, event: &InputEvent, window, cx| {
+            // Typed here, not filled in from the page.
+            if let InputEvent::Change = event
+                && state.read(cx).focus_handle(cx).is_focused(window)
+            {
+                this.mirror_leads = true;
+                this.mirror_task = Some(cx.spawn(async move |this, cx| {
+                    cx.background_executor().timer(MIRROR_DELAY).await;
+                    let _ = this.update(cx, |this, cx| this.apply_mirror(cx));
+                }));
+            }
+        }));
+        self.mirror = Some(state);
+        cx.notify();
+    }
+
+    pub fn close_mirror(&mut self, cx: &mut Context<Self>) {
+        self.apply_mirror(cx);
+        self.mirror = None;
+        self.mirror_task = None;
+        self.mirror_subscription = None;
+        cx.notify();
+    }
+
+    /// The Markdown typed beside the page, into the page.
+    fn apply_mirror(&mut self, cx: &mut Context<Self>) {
+        if !std::mem::take(&mut self.mirror_leads) {
+            return;
+        }
+        let Some(mirror) = self.mirror.clone() else { return };
+        let text = mirror.read(cx).value().to_string();
+        self.show_text(&text, cx);
+        if self.save_task.is_none() {
+            self.schedule_save(cx);
+        }
+        cx.emit(NoteEvent::Edited);
+        cx.notify();
+    }
+
+    /// The page changed: the Markdown beside it follows, unless it is being
+    /// typed in.
+    pub fn refresh_mirror(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(mirror) = self.mirror.clone() else { return };
+        if self.mirror_leads || mirror.read(cx).focus_handle(cx).is_focused(window) {
+            return;
+        }
+        self.mirror_task = Some(cx.spawn_in(window, async move |this, cx| {
+            cx.background_executor().timer(MIRROR_DELAY).await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                if this.mirror_leads {
+                    return;
+                }
+                let text = this.file_text(cx);
+                mirror.update(cx, |mirror, cx| {
+                    if mirror.value() != text.as_str() {
+                        mirror.set_value(text, window, cx);
+                    }
+                });
+            });
+        }));
+    }
+
     // ---- clipboard -------------------------------------------------------
 
     fn paste(&mut self, request: &PasteRequest, item: &ClipboardItem, cx: &mut Context<Self>) {
@@ -489,7 +578,7 @@ impl Note {
 }
 
 /// The bar at the bottom: format buttons while editing, stats otherwise.
-const BAR_HEIGHT: Pixels = px(48.);
+pub(crate) const BAR_HEIGHT: Pixels = px(48.);
 
 impl Render for Note {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {

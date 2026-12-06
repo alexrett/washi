@@ -44,6 +44,44 @@ pub fn to_pdf(markdown: &str, options: &Options) -> Result<Vec<u8>, String> {
     pdf(&compile(source, &files)?)
 }
 
+/// The pages a PDF export would have, laid out, to show before exporting.
+pub struct Pages {
+    doc: PagedDocument,
+}
+
+impl Pages {
+    pub fn len(&self) -> usize {
+        self.doc.pages().len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.doc.pages().is_empty()
+    }
+
+    /// Page `index` as RGBA pixels, `width_px` wide.
+    pub fn render(&self, index: usize, width_px: u32) -> Option<image::RgbaImage> {
+        render_page(self.doc.pages().get(index)?, width_px)
+    }
+}
+
+/// Lay out `markdown` as the PDF export would.
+pub fn layout(markdown: &str, options: &Options) -> Result<Pages, String> {
+    let (source, files) = to_typst(markdown, options);
+    Ok(Pages { doc: compile(source, &files)? })
+}
+
+/// A page as RGBA pixels, `width_px` wide. Pages are opaque (white unless
+/// filled), so premultiplied alpha is plain RGBA.
+pub(crate) fn render_page(page: &typst_layout::Page, width_px: u32) -> Option<image::RgbaImage> {
+    let width_pt = page.frame.size().x.to_pt().max(1.);
+    let options = typst_render::RenderOptions {
+        pixel_per_pt: typst::utils::Scalar::new(width_px as f64 / width_pt),
+        ..Default::default()
+    };
+    let pixmap = typst_render::render(page, &options);
+    image::RgbaImage::from_raw(pixmap.width(), pixmap.height(), pixmap.take())
+}
+
 /// Lay out Typst `source` that refers to `files`, with the system's fonts.
 pub(crate) fn compile(source: String, files: &[(String, Vec<u8>)]) -> Result<PagedDocument, String> {
     let engine = TypstEngine::builder()
@@ -198,7 +236,7 @@ impl<'a> Writer<'a> {
                     let Node::ListItem(item) = item else { continue };
                     let mut body = self.blocks(&item.children);
                     if let Some(checked) = item.checked {
-                        body = format!("#{}; {body}", lit(if checked { "☑" } else { "☐" }));
+                        body = format!("{}#h(0.35em);{body}", checkbox(checked));
                     }
                     items.push(format!("[{body}]"));
                 }
@@ -623,6 +661,17 @@ fn image_size(alt: &str) -> (String, Option<ImageSize>) {
 
 fn rgb(hex: &str) -> String {
     format!("rgb({})", lit(hex))
+}
+
+/// A task's checkbox, drawn: few fonts have ☐ and ☑ (none on iOS), and a
+/// missing glyph prints as a box with a question mark. In the text's color,
+/// so it follows quotes and slide themes; a checked one is tinted and ticked.
+fn checkbox(checked: bool) -> &'static str {
+    if checked {
+        r#"#context box(width: 0.76em, height: 0.76em, baseline: 0.03em, radius: 0.14em, stroke: 0.06em + text.fill, fill: text.fill.transparentize(85%), place(curve(stroke: (paint: text.fill, thickness: 0.09em, cap: "round", join: "round"), curve.move((0.18em, 0.39em)), curve.line((0.33em, 0.54em)), curve.line((0.59em, 0.22em)))));"#
+    } else {
+        "#context box(width: 0.76em, height: 0.76em, baseline: 0.03em, radius: 0.14em, stroke: 0.06em + text.fill);"
+    }
 }
 
 /// How an inline HTML tag wraps the Typst markup inside it.
