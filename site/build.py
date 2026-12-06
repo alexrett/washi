@@ -108,7 +108,7 @@ def formats(kind):
 PLAY_GROUP = "washi-testers@googlegroups.com"
 # Flip to True once a store listing or release is live; until then its button
 # says "Coming soon" and does not link.
-LIVE = {"app_store": False, "play": False, "windows": True, "linux": True}
+LIVE = {"app_store": True, "play": False, "windows": True, "linux": True}
 # While Google Play is not live, invite people to its closed test instead.
 PLAY_BETA = True
 BREW = "brew install --cask alexrett/tap/washi"
