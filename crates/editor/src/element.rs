@@ -992,7 +992,8 @@ impl Element for EditorRoot {
         // Mouse: handlers update the entity at event time, never in paint.
         let hitbox = prepaint.hitbox.clone();
         let entity = self.state.clone();
-        // Fork: a right click on a misspelled word asks for its menu.
+        // Fork: a right click asks the host for its menu, with the
+        // misspelled word under it if there is one. The caret stays put.
         {
             let hitbox = prepaint.hitbox.clone();
             let entity = self.state.clone();
@@ -1001,11 +1002,10 @@ impl Element for EditorRoot {
                     return;
                 }
                 entity.update(cx, |state, cx| {
-                    if let Some((block, range, word)) = state.misspelled_at(event.position) {
-                        cx.emit(super::BlockEditorEvent::SpellingMenu { block, range, word, at: event.position });
-                        cx.stop_propagation();
-                    }
+                    let misspelled = state.misspelled_at(event.position);
+                    cx.emit(super::BlockEditorEvent::ContextMenu { at: event.position, misspelled });
                 });
+                cx.stop_propagation();
             });
         }
         // Fork: a finger put on one end of a touch selection (its bar or

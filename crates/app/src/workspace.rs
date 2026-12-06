@@ -53,13 +53,20 @@ const SHEET_MIN: f32 = 320.;
 const STATS_DELAY: Duration = Duration::from_millis(250);
 
 /// A right-clicked misspelled word and what to offer for it.
-struct SpellMenu {
+/// A misspelled word the page menu offers to fix.
+#[derive(Clone)]
+struct Misspelling {
     doc: WeakEntity<Document>,
     block: markdown_editor::BlockId,
     range: std::ops::Range<usize>,
     word: String,
+}
+
+/// The page's right-click menu, while it shows.
+struct PageMenu {
+    menu: Entity<PopupMenu>,
     at: Point<Pixels>,
-    guesses: Vec<String>,
+    _dismissed: Subscription,
 }
 
 /// The panel whose edge is being dragged.
@@ -133,8 +140,8 @@ pub struct Workspace {
     completion: Option<washi_shared::complete::Completion>,
     /// The open folder's notes, for `[[` completion: (root, notes).
     notes_cache: Option<(PathBuf, Vec<PathBuf>)>,
-    /// The menu for a misspelled word (right click).
-    spell_menu: Option<SpellMenu>,
+    /// The page's right-click menu.
+    page_menu: Option<PageMenu>,
     /// The code block language list, while it shows.
     lang_picker: Option<Entity<washi_shared::code_lang::LangPicker>>,
     /// The superscript / subscript settings the open documents were read with.
@@ -249,7 +256,7 @@ impl Workspace {
             sync_setup: None,
             completion: None,
             notes_cache: None,
-            spell_menu: None,
+            page_menu: None,
             lang_picker: None,
             scripts: {
                 let s = crate::appearance::AppSettings::get(cx);
@@ -364,27 +371,8 @@ impl Workspace {
                     }
                     return;
                 }
-                DocumentEvent::SpellingMenu(block, range, word, at) => {
-                    let text = doc
-                        .read(cx)
-                        .editor
-                        .read(cx)
-                        .model()
-                        .document()
-                        .leaves()
-                        .find(|l| l.id() == *block)
-                        .and_then(|l| l.text().map(str::to_string))
-                        .unwrap_or_default();
-                    let guesses = crate::spelling::guesses(&text, range.clone());
-                    this.spell_menu = Some(SpellMenu {
-                        doc: doc.downgrade(),
-                        block: *block,
-                        range: range.clone(),
-                        word: word.clone(),
-                        at: *at,
-                        guesses,
-                    });
-                    cx.notify();
+                DocumentEvent::ContextMenu(at, misspelled) => {
+                    this.open_page_menu(doc.clone(), *at, misspelled.clone(), window, cx);
                     return;
                 }
                 DocumentEvent::LinkClicked(url) => {
@@ -1839,7 +1827,7 @@ impl Workspace {
             match self.active_doc().cloned() {
                 Some(doc) if on_page && doc.read(cx).text_only.is_none() => {
                     let at = window.mouse_position();
-                    doc.update(cx, |d, cx| d.drop_files(&insert, at, window, cx));
+                    doc.update(cx, |d, cx| d.insert_files(&insert, Some(at), window, cx));
                     Document::focus(&doc, window, cx);
                 }
                 _ => {
@@ -1932,19 +1920,18 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The spelling menu's choice: a guess replaces the word; otherwise the
-    /// word is learned (`learn`) or ignored for this session.
-    fn fix_spelling(&mut self, guess: Option<String>, learn: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(menu) = self.spell_menu.take() else { return };
-        let Some(doc) = menu.doc.upgrade() else { return };
+    /// The spelling choice in the page menu: a guess replaces the word;
+    /// otherwise the word is learned (`learn`) or ignored for this session.
+    fn fix_spelling(&mut self, word: &Misspelling, guess: Option<String>, learn: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = word.doc.upgrade() else { return };
         let editor = doc.read(cx).editor.clone();
         match guess {
-            Some(guess) => editor.update(cx, |e, cx| e.replace_word(menu.block, menu.range.clone(), &guess, cx)),
+            Some(guess) => editor.update(cx, |e, cx| e.replace_word(word.block, word.range.clone(), &guess, cx)),
             None => {
                 if learn {
-                    crate::spelling::learn(&menu.word);
+                    crate::spelling::learn(&word.word);
                 } else {
-                    crate::spelling::ignore(&menu.word);
+                    crate::spelling::ignore(&word.word);
                 }
                 // Every open document checks again.
                 for doc in &self.docs {
@@ -1955,6 +1942,154 @@ impl Workspace {
         }
         Document::focus(&doc, window, cx);
         cx.notify();
+    }
+
+    /// The page's right-click menu at window point `at`: the spelling of a
+    /// misspelled word first, then the clipboard, formatting, paragraph
+    /// styles, inserts and, in a table, its rows and columns. The caret
+    /// stays where it was: the commands act on it and the selection.
+    fn open_page_menu(
+        &mut self,
+        doc: Entity<Document>,
+        at: Point<Pixels>,
+        misspelled: Option<(markdown_editor::BlockId, std::ops::Range<usize>, String)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let target = doc.read(cx).focus_handle(cx);
+        let (selected, in_table, delete_line) = {
+            let editor = doc.read(cx).editor.read(cx);
+            (!editor.selection().is_collapsed(), editor.caret_in_table(), editor.table_delete_edit())
+        };
+        let spelling = misspelled.map(|(block, range, word)| {
+            let text = doc
+                .read(cx)
+                .editor
+                .read(cx)
+                .model()
+                .document()
+                .leaves()
+                .find(|l| l.id() == block)
+                .and_then(|l| l.text().map(str::to_string))
+                .unwrap_or_default();
+            let guesses = crate::spelling::guesses(&text, range.clone());
+            (Misspelling { doc: doc.downgrade(), block, range, word }, guesses)
+        });
+        let typewriter = self.ui.typewriter;
+        let this = cx.entity().downgrade();
+        let menu = PopupMenu::build(window, cx, move |mut menu, window, cx| {
+            menu = menu.action_context(target.clone()).min_w(px(200.));
+            if let Some((word, guesses)) = &spelling {
+                if guesses.is_empty() {
+                    menu = menu.label(t("spell.no_guesses"));
+                }
+                for guess in guesses {
+                    let (this, word, guess) = (this.clone(), word.clone(), guess.clone());
+                    menu = menu.item(PopupMenuItem::new(guess.clone()).on_click(move |_, window, cx| {
+                        let _ = this.update(cx, |this, cx| this.fix_spelling(&word, Some(guess.clone()), false, window, cx));
+                    }));
+                }
+                menu = menu.separator();
+                for (key, learn) in [("spell.learn", true), ("spell.ignore", false)] {
+                    let (this, word) = (this.clone(), word.clone());
+                    menu = menu.item(PopupMenuItem::new(t(key)).on_click(move |_, window, cx| {
+                        let _ = this.update(cx, |this, cx| this.fix_spelling(&word, None, learn, window, cx));
+                    }));
+                }
+                menu = menu.separator();
+            }
+            menu = menu
+                .item(menu_action("menu.edit.cut", Box::new(Cut)).disabled(!selected))
+                .item(menu_action("menu.edit.copy", Box::new(Copy)).disabled(!selected))
+                .item(menu_action("menu.edit.paste", Box::new(Paste)))
+                .item(menu_action("menu.edit.paste_plain", Box::new(PastePlain)))
+                .separator()
+                .submenu(t("menu.format"), window, cx, |menu, _, cx| {
+                    menu.item(menu_action("menu.format.bold", editor_action(cx, "block_editor::ToggleBold")))
+                        .item(menu_action("menu.format.italic", editor_action(cx, "block_editor::ToggleItalic")))
+                        .item(menu_action("menu.format.strikethrough", Box::new(Strikethrough)))
+                        .item(menu_action("menu.format.highlight", Box::new(Highlight)))
+                        .item(menu_action("menu.format.inline_code", editor_action(cx, "block_editor::ToggleCode")))
+                        .separator()
+                        .item(menu_action("menu.format.link", editor_action(cx, "block_editor::EditLink")))
+                })
+                .submenu(t("menu.paragraph_style"), window, cx, |menu, _, cx| {
+                    let heading = |n: u8, action: Box<dyn Action>| {
+                        PopupMenuItem::new(tf("menu.format.heading", &[("n", &n)])).action(action)
+                    };
+                    menu.item(menu_action("menu.format.paragraph", editor_action(cx, "block_editor::NormalText")))
+                        .item(heading(1, Box::new(Heading1)))
+                        .item(heading(2, Box::new(Heading2)))
+                        .item(heading(3, Box::new(Heading3)))
+                        .item(heading(4, Box::new(Heading4)))
+                        .item(heading(5, Box::new(Heading5)))
+                        .item(heading(6, Box::new(Heading6)))
+                        .separator()
+                        .item(menu_action("menu.format.quote", Box::new(Quote)))
+                        .item(menu_action("menu.format.bullet_list", Box::new(BulletList)))
+                        .item(menu_action("menu.format.numbered_list", Box::new(NumberedList)))
+                        .item(menu_action("menu.format.task_list", Box::new(TaskList)))
+                })
+                .submenu(t("menu.insert"), window, cx, |menu, _, _| {
+                    menu.item(menu_action("menu.format.table", Box::new(InsertTable)))
+                        .item(menu_action("menu.format.picture", Box::new(InsertPicture)))
+                        .separator()
+                        .item(menu_action("menu.format.code_block", Box::new(CodeBlock)))
+                        .item(menu_action("menu.format.math_block", Box::new(MathBlock)))
+                        .item(menu_action("menu.format.horizontal_rule", Box::new(HorizontalRule)))
+                });
+            if in_table {
+                menu = menu.submenu(t("menu.format.table"), window, cx, move |menu, _, cx| {
+                    let delete = match delete_line {
+                        Some(markdown_editor::TableEdit::RemoveColumn) => "table.delete_column",
+                        _ => "table.delete_row",
+                    };
+                    menu.item(menu_action("table.insert_row_above", editor_action(cx, "block_editor::TableInsertRowAbove")))
+                        .item(menu_action("table.insert_row_below", editor_action(cx, "block_editor::TableInsertRowBelow")))
+                        .separator()
+                        .item(menu_action("table.insert_column_left", editor_action(cx, "block_editor::TableInsertColumnLeft")))
+                        .item(menu_action("table.insert_column_right", editor_action(cx, "block_editor::TableInsertColumnRight")))
+                        .separator()
+                        .item(
+                            menu_action(delete, editor_action(cx, "block_editor::TableDeleteLine"))
+                                .disabled(delete_line.is_none()),
+                        )
+                });
+            }
+            if typewriter {
+                menu = menu.separator().item(menu_action("menu.view.exit_typewriter", Box::new(ToggleTypewriter)));
+            }
+            menu
+        });
+        let dismissed = cx.subscribe_in(&menu, window, |this, menu, _: &DismissEvent, _, cx| {
+            if this.page_menu.as_ref().is_some_and(|page| &page.menu == menu) {
+                this.page_menu = None;
+                cx.notify();
+            }
+        });
+        menu.focus_handle(cx).focus(window, cx);
+        self.page_menu = Some(PageMenu { menu, at, _dismissed: dismissed });
+        cx.notify();
+    }
+
+    /// Insert → Picture…: what is chosen goes in at the caret, as if it
+    /// were dropped there (pictures shown, other files linked).
+    fn on_insert_picture(&mut self, _: &InsertPicture, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(doc) = self.active_doc().cloned() else { return };
+        if doc.read(cx).text_only.is_some() {
+            return;
+        }
+        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: true, prompt: None });
+        let doc = doc.downgrade();
+        cx.spawn_in(window, async move |_, cx| {
+            let Ok(Ok(Some(paths))) = paths.await else { return };
+            let _ = cx.update(|window, cx| {
+                let Some(doc) = doc.upgrade() else { return };
+                doc.update(cx, |d, cx| d.insert_files(&paths, None, window, cx));
+                Document::focus(&doc, window, cx);
+            });
+        })
+        .detach();
     }
 
     /// The language button on the code block with the caret, and its list.
@@ -2536,6 +2671,16 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Esc in the page leaves typewriter mode, unless something is open
+    /// that Esc closes.
+    fn on_exit_typewriter(&mut self, _: &ExitTypewriter, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.ui.typewriter || self.completion.is_some() || self.page_menu.is_some() {
+            cx.propagate();
+            return;
+        }
+        self.on_toggle_typewriter(&ToggleTypewriter, window, cx);
+    }
+
     fn on_toggle_focus_mode(&mut self, _: &ToggleFocusMode, _: &mut Window, cx: &mut Context<Self>) {
         self.ui.focus_mode = !self.ui.focus_mode;
         self.schedule_flush(cx);
@@ -2757,14 +2902,7 @@ impl Workspace {
                             .on_click(cx.listener(|this, _, window, cx| this.on_toggle_assistant(&ToggleAssistant, window, cx))),
                     ),
             )
-            .children({
-                // Closing the window is quitting, as when the system closes it.
-                let this = cx.entity().downgrade();
-                crate::decorations::window_buttons(window, cx, move |_, cx| {
-                    let _ = this.update(cx, |this, cx| this.flush_blocking(cx));
-                    cx.quit();
-                })
-            });
+            .children(self.window_buttons(window, cx));
         div()
             .id("title-bar")
             .flex()
@@ -2775,6 +2913,55 @@ impl Workspace {
             .pr(px(8.))
             .bg(theme.title_bar)
             .child(self.drag_area("drag-lights", cx).w(lights).flex_none())
+            .child(bar)
+            .into_any_element()
+    }
+
+    /// Washi's own window buttons, where it draws the frame. Close works as
+    /// when the system closes the window (the last one quits).
+    fn window_buttons(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let this = cx.entity().downgrade();
+        crate::decorations::window_buttons(window, cx, move |window, cx| {
+            let _ = this.update(cx, |this, cx| this.on_close_window(&CloseWindow, window, cx));
+        })
+    }
+
+    /// Typewriter mode's only chrome: a strip to drag the window by, with
+    /// faint buttons that come up under the mouse. One leaves the mode
+    /// (F9 may be out of reach); without a menu bar there are also ☰ and,
+    /// where Washi draws the frame, the window buttons.
+    fn render_zen_strip(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let lights = if window.is_fullscreen() || !cfg!(target_os = "macos") { px(8.) } else { TRAFFIC_LIGHTS_WIDTH };
+        let faint = |d: Div| d.flex().flex_row().flex_none().items_center().opacity(0.35).group_hover("zen-strip", |s| s.opacity(1.));
+        let exit = icon_button("exit-typewriter", IconName::Minimize, false, &theme)
+            .size(px(24.))
+            .tooltip(tip(t("menu.view.exit_typewriter"), Some(Box::new(ToggleTypewriter))))
+            .on_click(cx.listener(|this, _, window, cx| this.on_toggle_typewriter(&ToggleTypewriter, window, cx)));
+        // As in the title bar: the traffic lights' place stays on the left,
+        // the rest mirrors right to left.
+        let bar = div()
+            .flex()
+            .row_dir()
+            .flex_1()
+            .min_w_0()
+            .items_center()
+            .h_full()
+            .when(!cfg!(target_os = "macos"), |d| d.child(faint(div()).child(self.render_app_menu(cx))))
+            .child(self.drag_area("drag-zen", cx).flex_1())
+            .child(faint(div()).child(exit).children(self.window_buttons(window, cx)));
+        div()
+            .id("zen-strip")
+            .group("zen-strip")
+            .flex()
+            .flex_row()
+            .flex_none()
+            .items_center()
+            .w_full()
+            .h(px(28.))
+            .pr(px(6.))
+            .bg(theme.background)
+            .child(self.drag_area("drag-zen-start", cx).w(lights).flex_none())
             .child(bar)
             .into_any_element()
     }
@@ -3283,6 +3470,16 @@ enum CloseWhich {
 }
 
 /// A square icon button for the top bar; `on` marks a mode that is on.
+/// A page-menu item that runs `action` and shows its shortcut.
+fn menu_action(key: &'static str, action: Box<dyn Action>) -> PopupMenuItem {
+    PopupMenuItem::new(t(key)).action(action)
+}
+
+/// One of the editor's own actions, by name.
+fn editor_action(cx: &App, name: &str) -> Box<dyn Action> {
+    cx.build_action(name, None).unwrap_or_else(|_| Box::new(NoAction))
+}
+
 fn icon_button(id: &'static str, icon: IconName, on: bool, theme: &gpui_kit::component::Theme) -> Stateful<Div> {
     div()
         .id(id)
@@ -3631,67 +3828,8 @@ impl Render for Workspace {
             );
             Some(deferred(anchored().position(point(caret.left(), caret.bottom() + px(4.))).snap_to_window_with_margin(px(8.)).child(list)).with_priority(1))
         });
-        let spell_menu = self.spell_menu.as_ref().map(|menu| {
-            let theme = cx.theme().clone();
-            let row = |id: SharedString, label: String, bold: bool| {
-                div()
-                    .id(id)
-                    .px(px(10.))
-                    .py(px(3.))
-                    .rounded(px(5.))
-                    .cursor_pointer()
-                    .when(bold, |d| d.font_weight(FontWeight::SEMIBOLD))
-                    .hover(|s| s.bg(theme.accent).text_color(theme.accent_foreground))
-                    .child(label)
-            };
-            let mut list = div()
-                .id("spell-menu")
-                .occlude()
-                .min_w(px(180.))
-                .flex()
-                .flex_col()
-                .p(px(4.))
-                .rounded(px(8.))
-                .border_1()
-                .border_color(theme.border)
-                .bg(theme.popover)
-                .text_color(theme.popover_foreground)
-                .text_size(px(13.))
-                .shadow_lg()
-                .on_mouse_down_out(cx.listener(|this, _, _, cx| {
-                    this.spell_menu = None;
-                    cx.notify();
-                }));
-            if menu.guesses.is_empty() {
-                list = list.child(div().px(px(10.)).py(px(3.)).text_color(theme.muted_foreground).child(t("spell.no_guesses")));
-            }
-            for (i, guess) in menu.guesses.iter().enumerate() {
-                let guess_text = guess.clone();
-                list = list.child(row(format!("spell-guess-{i}").into(), guess.clone(), true).on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |this, _, window, cx| {
-                        cx.stop_propagation();
-                        this.fix_spelling(Some(guess_text.clone()), false, window, cx);
-                    }),
-                ));
-            }
-            list = list
-                .child(div().h(px(1.)).my(px(3.)).bg(theme.border))
-                .child(row("spell-learn".into(), t("spell.learn").to_string(), false).on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(|this, _, window, cx| {
-                        cx.stop_propagation();
-                        this.fix_spelling(None, true, window, cx);
-                    }),
-                ))
-                .child(row("spell-ignore".into(), t("spell.ignore").to_string(), false).on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(|this, _, window, cx| {
-                        cx.stop_propagation();
-                        this.fix_spelling(None, false, window, cx);
-                    }),
-                ));
-            deferred(anchored().position(menu.at).snap_to_window_with_margin(px(8.)).child(list)).with_priority(2)
+        let page_menu = self.page_menu.as_ref().map(|page| {
+            deferred(anchored().position(page.at).snap_to_window_with_margin(px(8.)).child(page.menu.clone())).with_priority(2)
         });
         let code_lang = self.render_code_language(window, cx);
         let root = self.register_format_actions(div(), cx);
@@ -3701,7 +3839,7 @@ impl Render for Workspace {
             .children(quick_open)
             .children(sync_setup)
             .children(completion)
-            .children(spell_menu)
+            .children(page_menu)
             .capture_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                 // Enter, Tab and arrows come as editor actions
                 // (`CompletionKey`); Esc has no binding there.
@@ -3756,6 +3894,8 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_toggle_theme))
             .on_action(cx.listener(Self::on_toggle_source))
             .on_action(cx.listener(Self::on_toggle_typewriter))
+            .on_action(cx.listener(Self::on_exit_typewriter))
+            .on_action(cx.listener(Self::on_insert_picture))
             .on_action(cx.listener(Self::on_toggle_assistant))
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, window, cx| {
                 let Some(panel) = this.resizing else { return };
@@ -3775,8 +3915,8 @@ impl Render for Workspace {
             // Labels line up on the reading side.
             .align_start()
             .children(title_bar)
-            // Typewriter mode hides the chrome; keep a strip to drag by.
-            .when(zen, |d| d.child(self.drag_area("drag-zen", cx).w_full().h(px(28.)).flex_none().bg(theme.background)))
+            // Typewriter mode hides the chrome; a strip stays to drag by.
+            .when(zen, |d| d.child(self.render_zen_strip(window, cx)))
             .child(
                 div()
                     .flex()

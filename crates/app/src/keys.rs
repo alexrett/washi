@@ -130,6 +130,7 @@ pub const GROUPS: &[Group] = &[
             cmd!("washi::CodeBlock", "menu.format.code_block"),
             cmd!("washi::MathBlock", "menu.format.math_block"),
             cmd!("washi::InsertTable", "menu.format.table"),
+            cmd!("washi::InsertPicture", "menu.format.picture"),
             cmd!("washi::HorizontalRule", "menu.format.horizontal_rule"),
             cmd!("washi::SlideTitle", "menu.format.slide.title"),
             cmd!("washi::SlideBullets", "menu.format.slide.bullets"),
@@ -196,6 +197,8 @@ pub fn default_bindings() -> Vec<KeyBinding> {
         bind("cmd-/", ToggleSource, None),
         KeyBinding::new("f9", ToggleTypewriter, None),
         KeyBinding::new("f8", ToggleFocusMode, None),
+        // Esc leaves typewriter mode, unless the editor has a use for it.
+        KeyBinding::new("escape", ExitTypewriter, Some("BlockEditor && !table_menu")),
         bind("cmd-shift-a", ToggleAssistant, None),
         // Edit: the editors' own bindings in their key contexts win; these
         // show the shortcuts in the menu and act where nothing else does.
@@ -380,6 +383,7 @@ pub fn menus(cx: &App) -> Vec<Menu> {
             action("menu.format.code_block", Box::new(CodeBlock)),
             action("menu.format.math_block", Box::new(MathBlock)),
             action("menu.format.table", Box::new(InsertTable)),
+            action("menu.format.picture", Box::new(InsertPicture)),
             action("menu.format.horizontal_rule", Box::new(HorizontalRule)),
             MenuItem::separator(),
             MenuItem::submenu(Menu::new(t("menu.format.slide")).items([

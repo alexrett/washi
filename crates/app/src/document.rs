@@ -33,8 +33,9 @@ pub enum DocumentEvent {
     LinkHovered(Option<SharedString>),
     /// A key for the completion list (Enter, Tab, ↑, ↓).
     CompletionKey(markdown_editor::CompletionKey),
-    /// Right click on a misspelled word: (leaf, range, word, where).
-    SpellingMenu(markdown_editor::BlockId, std::ops::Range<usize>, String, Point<Pixels>),
+    /// Right click on the page: where, and the misspelled word under it
+    /// (leaf, range, word).
+    ContextMenu(Point<Pixels>, Option<(markdown_editor::BlockId, std::ops::Range<usize>, String)>),
 }
 
 impl EventEmitter<DocumentEvent> for Document {}
@@ -134,8 +135,8 @@ impl Document {
             BlockEditorEvent::LinkClicked { url } => cx.emit(DocumentEvent::LinkClicked(url.clone())),
             BlockEditorEvent::LinkHovered { url } => cx.emit(DocumentEvent::LinkHovered(url.clone())),
             BlockEditorEvent::CompletionKey(key) => cx.emit(DocumentEvent::CompletionKey(*key)),
-            BlockEditorEvent::SpellingMenu { block, range, word, at } => {
-                cx.emit(DocumentEvent::SpellingMenu(*block, range.clone(), word.clone(), *at))
+            BlockEditorEvent::ContextMenu { at, misspelled } => {
+                cx.emit(DocumentEvent::ContextMenu(*at, misspelled.clone()))
             }
             BlockEditorEvent::PasteRequested { request, item } => this.paste(request, item, cx),
             BlockEditorEvent::Copied { markdown } => {
@@ -898,10 +899,11 @@ impl Document {
         });
     }
 
-    /// Files dropped on the page at window point `at`: pictures are shown
-    /// (copied into `assets/` next to the document unless they are already
-    /// in its folder), other files are linked.
-    pub fn drop_files(&mut self, files: &[PathBuf], at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+    /// Files dropped on the page at window point `at`, or put at the caret
+    /// (`None`: Insert → Picture…): pictures are shown (copied into
+    /// `assets/` next to the document unless they are already in its
+    /// folder), other files are linked.
+    pub fn insert_files(&mut self, files: &[PathBuf], at: Option<Point<Pixels>>, window: &mut Window, cx: &mut Context<Self>) {
         let dir = self.path.as_deref().and_then(Path::parent).map(Path::to_path_buf);
         let mut parts = Vec::new();
         for file in files {
@@ -936,7 +938,9 @@ impl Document {
             return;
         }
         self.editor.update(cx, |state, cx| {
-            state.place_caret_at(at, cx);
+            if let Some(at) = at {
+                state.place_caret_at(at, cx);
+            }
             if let Ok(capture) = state.capture_selection() {
                 let _ = state.replace_captured_markdown(&capture, &markdown, cx);
             }

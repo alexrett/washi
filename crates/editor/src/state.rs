@@ -329,13 +329,13 @@ pub enum BlockEditorEvent {
     /// Fork: a key for the host's completion list, while it is open
     /// ([`BlockEditorState::set_completion_open`]).
     CompletionKey(CompletionKey),
-    /// Fork: a right click on a misspelled word; the host shows its menu
-    /// (guesses, Learn) and may call [`BlockEditorState::replace_word`].
-    SpellingMenu {
-        block: BlockId,
-        range: Range<usize>,
-        word: String,
+    /// Fork: a right click in the editor; the host shows its menu there.
+    /// The caret stays where it is: the menu's commands act on it. On a
+    /// misspelled word `misspelled` is (leaf, range, word), for guesses and
+    /// Learn; the host may call [`BlockEditorState::replace_word`].
+    ContextMenu {
         at: Point<Pixels>,
+        misspelled: Option<(BlockId, Range<usize>, String)>,
     },
 }
 
@@ -830,6 +830,11 @@ impl BlockEditorState {
     /// The current selection.
     pub fn selection(&self) -> &BlockSelection {
         self.model.selection()
+    }
+
+    /// Whether the caret (or a cell selection) is in a table.
+    pub fn caret_in_table(&self) -> bool {
+        self.model.current_cell().is_some()
     }
 
     /// Kind of the text block holding the caret, if any.
