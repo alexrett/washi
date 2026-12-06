@@ -18,6 +18,7 @@ mod ios;
 mod ios;
 mod link;
 mod note;
+mod preview;
 mod scripts;
 mod search;
 mod settings;

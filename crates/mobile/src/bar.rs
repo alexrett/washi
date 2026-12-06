@@ -78,7 +78,7 @@ impl ContextChips {
         }
     }
 
-    fn any(&self) -> bool {
+    pub(crate) fn any(&self) -> bool {
         self.link.is_some() || self.object.is_some() || self.code.is_some() || self.table || self.spelling.is_some()
     }
 }
@@ -99,7 +99,7 @@ fn editor_action(name: &str, window: &mut Window, cx: &mut App) {
 }
 
 /// The row of chips over the format bar: a 34 pt chip and 6 pt above and below.
-const CHIPS_HEIGHT: Pixels = px(46.);
+pub(crate) const CHIPS_HEIGHT: Pixels = px(46.);
 
 impl Washi {
     fn editor(&self, cx: &App) -> Option<Entity<BlockEditorState>> {
@@ -477,8 +477,7 @@ impl Washi {
             .absolute()
             // Swipes on the bar scroll the bar, not the note under it.
             .occlude()
-            .left_0()
-            .right_0()
+            .map(|d| self.span_keyboard_bar(d, px(0.), self.note_by_rail(window), window))
             .bottom(bottom)
             .bg(theme.background)
             .border_t_1()
@@ -502,16 +501,41 @@ impl Washi {
             .into_any_element()
     }
 
+    /// Spans a bar over the keyboard across the note, `pad` in from its
+    /// ends. On the iPhone Duo it runs on under the status column beside the
+    /// note, its last button under the rail's buttons.
+    /// `by_rail`: the bar's pane is the one beside the Duo's status column.
+    fn span_keyboard_bar(&self, bar: Div, pad: Pixels, by_rail: bool, window: &Window) -> Div {
+        let bar = bar.left_0().right_0().pl(pad).pr(pad);
+        let Some(slot) = ui::bar_slots(window).side else {
+            return bar;
+        };
+        // The list (in Arabic and Hebrew) or the other pane of a split view
+        // is beside the column, not this bar.
+        if !by_rail {
+            return bar;
+        }
+        let viewport = window.viewport_size();
+        let safe = window.insets().safe_area;
+        let on_right = slot.center().x > viewport.width / 2.;
+        // A 44-pt button centred under the rail.
+        let button = px(22.);
+        if on_right {
+            bar.right(-safe.right).pr((viewport.width - slot.center().x - button).max(pad))
+        } else {
+            bar.left(-safe.left).pl((slot.center().x - button).max(pad))
+        }
+    }
+
     /// Over the keyboard in source mode or a field: just "hide".
-    pub fn render_keyboard_bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub fn render_keyboard_bar(&mut self, by_rail: bool, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let insets = window.insets();
         let bottom = insets.ime.bottom.max(insets.safe_area.bottom);
         div()
             .absolute()
             .occlude()
-            .left_0()
-            .right_0()
+            .map(|d| self.span_keyboard_bar(d, px(4.), by_rail, window))
             .bottom(bottom)
             .h(px(44.))
             .bg(theme.background)
@@ -520,7 +544,6 @@ impl Washi {
             .flex()
             .row_dir()
             .items_center()
-            .px(px(4.))
             .child(ui::icon_button("undo-src", "undo-2", theme.foreground).on_click(cx.listener(|_, _, window, cx| editor_action("input::Undo", window, cx))))
             .child(ui::icon_button("redo-src", "redo-2", theme.foreground).on_click(cx.listener(|_, _, window, cx| editor_action("input::Redo", window, cx))))
             .child(div().flex_1())
@@ -532,12 +555,60 @@ impl Washi {
     }
 
     /// At the bottom of a note while reading.
+    /// The note's tools where the iPhone Duo keeps them (its rail or the row
+    /// beside the status icons): find, outline, share and the menu, as many
+    /// as `room` holds (two while typing: the rail is short then). Share
+    /// goes first, then outline, then find; the menu, which has them all,
+    /// stays the longest.
+    pub fn note_tools(&mut self, room: usize, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let theme = cx.theme().clone();
+        let mut tools = Vec::new();
+        if room >= 2 {
+            tools.push(
+                ui::icon_button("find", "text-search", theme.primary)
+                    .on_click(cx.listener(|this, _, window, cx| this.open_find(None, window, cx)))
+                    .into_any_element(),
+            );
+        }
+        if room >= 3 {
+            tools.push(
+                ui::icon_button("outline", "list-tree", theme.primary)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.sheet = Some(Sheet::Outline);
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            );
+        }
+        if room >= 4 {
+            tools.push(ui::icon_button("share", "share", theme.primary).on_click(cx.listener(|this, _, _, cx| this.share_note(cx))).into_any_element());
+        }
+        if room == 0 {
+            return tools;
+        }
+        tools.push(
+            ui::icon_button("note-menu", "ellipsis", theme.primary)
+                .on_click(cx.listener(|this, _, window, cx| {
+                    window.blur(cx);
+                    this.sheet = Some(Sheet::NoteMenu);
+                    cx.notify();
+                }))
+                .into_any_element(),
+        );
+        tools
+    }
+
+    fn share_note(&mut self, cx: &mut Context<Self>) {
+        if let Some(note) = self.note.clone() {
+            note.update(cx, |n, cx| n.save_now(cx));
+            ios::share_files(&[note.read(cx).path.clone()]);
+        }
+    }
+
     pub fn render_note_toolbar(&mut self, note: &Entity<Note>, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let insets = window.insets();
-        let stats = note.read(cx).stats(cx);
-        let minutes = stats.words.div_ceil(200).max(1);
-        let words = tf("mobile.stats", &[("words", &stats.words), ("minutes", &minutes)]);
+        let words = note_stats(note, cx);
         div()
             .absolute()
             .occlude()
@@ -560,13 +631,11 @@ impl Washi {
                         cx.notify();
                     })))
                     .child(div().flex_1().text_center().text_size(px(13.)).text_color(theme.muted_foreground).child(words))
-                    .child(ui::icon_button("share", "share", theme.primary).on_click(cx.listener(|this, _, _, cx| {
-                        if let Some(note) = this.note.clone() {
-                            note.update(cx, |n, cx| n.save_now(cx));
-                            ios::share_files(&[note.read(cx).path.clone()]);
-                        }
-                    })))
-                    .child(ui::icon_button("new-note-here", "square-pen", theme.primary).on_click(cx.listener(|this, _, window, cx| this.new_note(window, cx)))),
+                    .child(ui::icon_button("share", "share", theme.primary).on_click(cx.listener(|this, _, _, cx| this.share_note(cx))))
+                    // The Duo's rail has New Note at its foot already.
+                    .when(ui::bar_slots(window).side.is_none(), |d| {
+                        d.child(ui::icon_button("new-note-here", "square-pen", theme.primary).on_click(cx.listener(|this, _, window, cx| this.new_note(window, cx))))
+                    }),
             )
             .into_any_element()
     }
@@ -587,4 +656,12 @@ impl Washi {
         );
         Some(div().absolute().left(px(12.)).right(px(12.)).bottom(bottom).flex().row_dir().child(list).into_any_element())
     }
+}
+
+/// The note's word count and reading time: in its toolbar, or under its
+/// title on the iPhone Duo, which has no toolbar.
+pub fn note_stats(note: &Entity<Note>, cx: &App) -> String {
+    let stats = note.read(cx).stats(cx);
+    let minutes = stats.words.div_ceil(200).max(1);
+    tf("mobile.stats", &[("words", &stats.words), ("minutes", &minutes)])
 }

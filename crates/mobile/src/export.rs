@@ -48,6 +48,28 @@ impl Job {
         Self { markdown, options, format }
     }
 
+    /// The Markdown the export is made of.
+    pub fn markdown(&self) -> &str {
+        &self.markdown
+    }
+
+    /// The PDF's first `max` pages as GPUI images, `width_px` wide, and how
+    /// many pages there are in all.
+    pub fn pages(&self, width_px: u32, max: usize) -> Result<(Vec<std::sync::Arc<RenderImage>>, usize), String> {
+        let pages = note_export::pdf::layout(&self.markdown, &self.options)?;
+        let images = (0..pages.len().min(max))
+            .filter_map(|i| pages.render(i, width_px))
+            .map(|mut rgba| {
+                // GPUI wants BGRA.
+                for pixel in rgba.as_chunks_mut::<4>().0 {
+                    pixel.swap(0, 2);
+                }
+                std::sync::Arc::new(RenderImage::new(vec![image::Frame::new(rgba)]))
+            })
+            .collect();
+        Ok((images, pages.len()))
+    }
+
     /// Write the export to a temporary folder; returns the file.
     pub fn run(self) -> Result<PathBuf, String> {
         let bytes = match self.format {

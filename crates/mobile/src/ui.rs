@@ -49,39 +49,120 @@ pub fn text_button(id: impl Into<ElementId>, label: impl Into<SharedString>, the
 
 /// The bar at the top of a screen: leading items, a centered title,
 /// trailing items. `top` is the status bar's height.
-pub fn nav_bar(top: Pixels, title: impl IntoElement, leading: Vec<AnyElement>, trailing: Vec<AnyElement>, theme: &Theme) -> Div {
-    div()
-        .flex_none()
-        .pt(top)
-        .bg(theme.background)
-        .border_b_1()
-        .border_color(theme.border)
+pub fn nav_bar(window: &Window, title: impl IntoElement, leading: Vec<AnyElement>, trailing: Vec<AnyElement>, theme: &Theme) -> Div {
+    let row = div()
+        .relative()
+        .h(px(48.))
+        .px(px(4.))
+        .flex()
+        .row_dir()
+        .items_center()
+        .child(div().flex().row_dir().items_center().children(leading))
+        .child(div().flex_1())
+        .child(div().flex().row_dir().items_center().children(trailing))
         .child(
             div()
-                .relative()
-                .h(px(48.))
-                .px(px(4.))
+                .absolute()
+                .top_0()
+                .bottom_0()
+                .left(px(110.))
+                .right(px(110.))
                 .flex()
-                .row_dir()
                 .items_center()
-                .child(div().flex().row_dir().items_center().children(leading))
-                .child(div().flex_1())
-                .child(div().flex().row_dir().items_center().children(trailing))
-                .child(
-                    div()
-                        .absolute()
-                        .top_0()
-                        .bottom_0()
-                        .left(px(110.))
-                        .right(px(110.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .text_size(px(17.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(div().truncate().child(title)),
-                ),
-        )
+                .justify_center()
+                .text_size(px(17.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(div().truncate().child(title)),
+        );
+    let bar = match top_slot(window) {
+        Some(slot) => slot_header(window, slot),
+        None => div().flex_none().pt(top_inset(window)),
+    };
+    bar.bg(theme.background).border_b_1().border_color(theme.border).child(row)
+}
+
+/// Room the system keeps for an app's bars outside the safe area, in window
+/// points. On the iPhone Duo the status bar is a column at the side: closed,
+/// or open on its side, `side` is in that column under the status icons;
+/// open upright, `top` is beside them, above the safe area. Elsewhere both
+/// are `None` and screens keep their buttons in their own headers.
+#[derive(Clone, Copy, Default, Debug, PartialEq)]
+pub struct BarSlots {
+    pub side: Option<Bounds<Pixels>>,
+    pub top: Option<Bounds<Pixels>>,
+    /// Where a header starts when the status icons are in the side column.
+    pub head: Option<Pixels>,
+    /// The part of `side` the system leaves clear now, for the rail.
+    pub rail: Option<Bounds<Pixels>>,
+}
+
+pub fn bar_slots(window: &Window) -> BarSlots {
+    #[cfg(target_os = "ios")]
+    return crate::ios::bar_slots(window);
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = window;
+        BarSlots::default()
+    }
+}
+
+/// The fold of a foldable's open screen and the margins either side of it,
+/// in window points (the iPhone Duo); `None` elsewhere.
+pub fn fold(window: &Window) -> Option<Bounds<Pixels>> {
+    #[cfg(target_os = "ios")]
+    return crate::ios::fold(window);
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = window;
+        None
+    }
+}
+
+/// A wide window on its side (a tablet or the iPhone Duo open, in
+/// landscape): room for two pages side by side.
+pub fn is_spread(window: &Window) -> bool {
+    let viewport = window.viewport_size();
+    is_wide(window) && viewport.width > viewport.height
+}
+
+/// Where a fold running top to bottom divides the content (inside the side
+/// safe-area insets) into two pages: the start page's width, then the
+/// fold's own. None when there is no such fold or a page would be too
+/// narrow.
+pub fn fold_split(window: &Window) -> Option<(Pixels, Pixels)> {
+    let viewport = window.viewport_size();
+    let safe = window.insets().safe_area;
+    let (start, end) = (safe.left, viewport.width - safe.right);
+    fold(window)
+        .filter(|f| f.size.height > f.size.width && f.left() - start > px(200.) && end - f.right() > px(200.))
+        .map(|f| (if rtl() { end - f.right() } else { f.left() - start }, f.size.width))
+}
+
+/// Where a screen's header starts: under the status bar, or on the iPhone
+/// Duo with its status icons at the side, clear of the rounded corners.
+pub fn top_inset(window: &Window) -> Pixels {
+    let safe = window.insets().safe_area.top;
+    bar_slots(window).head.map_or(safe, |head| head.max(safe))
+}
+
+/// The top slot, for a screen that spans the window: a tablet's split view
+/// and centered column don't line up with it.
+pub fn top_slot(window: &Window) -> Option<Bounds<Pixels>> {
+    bar_slots(window).top.filter(|_| !is_wide(window))
+}
+
+/// A screen's header whose row sits in the top slot: the header covers the
+/// band down to the safe area, and its child lines up with the slot.
+pub fn slot_header(window: &Window, slot: Bounds<Pixels>) -> Div {
+    let safe = window.insets().safe_area;
+    // Side insets are the root's padding; the slot is in window points.
+    let content_right = window.viewport_size().width - safe.right;
+    div()
+        .flex_none()
+        .h(safe.top.max(slot.bottom()))
+        .pt(slot.top())
+        .pl((slot.left() - safe.left).max(px(0.)))
+        .pr((content_right - slot.right()).max(px(0.)))
 }
 
 /// A grouped section of rows, as in iOS Settings.
@@ -197,6 +278,8 @@ pub fn action_row(id: impl Into<ElementId>, icon_name: &str, label: impl Into<Sh
     let color = if danger { theme.danger } else { theme.foreground };
     div()
         .id(id.into())
+        // A long menu scrolls; its rows keep their height.
+        .flex_none()
         .h(px(52.))
         .px(px(20.))
         .flex()
@@ -219,12 +302,19 @@ pub fn is_wide(window: &Window) -> bool {
     window.viewport_size().width >= WIDE
 }
 
-/// Whether this is a tablet (an iPad, an Android tablet): its screen's
-/// shorter side is 600 pt or more, as Android's own `sw600dp` has it.
-/// The app notes it as it draws; texts that name the device read it.
+/// Whether this is a tablet: on iOS an iPad by its interface idiom (the
+/// iPhone Duo's inner screen is iPad-sized and still an iPhone), on Android a
+/// screen whose shorter side is 600 pt or more, as Android's own `sw600dp`
+/// has it. The app notes it as it draws; texts that name the device read it.
 static TABLET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub fn note_device(window: &Window, cx: &App) {
+    #[cfg(target_os = "ios")]
+    {
+        let _ = cx;
+        TABLET.store(crate::ios::is_pad(window), std::sync::atomic::Ordering::Relaxed);
+    }
+    #[cfg(not(target_os = "ios"))]
     if let Some(display) = window.display(cx) {
         let size = display.bounds().size;
         TABLET.store(size.width.min(size.height) >= px(600.), std::sync::atomic::Ordering::Relaxed);
@@ -233,18 +323,6 @@ pub fn note_device(window: &Window, cx: &App) {
 
 fn is_tablet() -> bool {
     TABLET.load(std::sync::atomic::Ordering::Relaxed)
-}
-
-/// A full-screen page (settings) as a column of a readable width.
-pub fn centered_column(content: impl IntoElement, theme: &Theme) -> AnyElement {
-    div()
-        .size_full()
-        .flex()
-        .row_dir()
-        .justify_center()
-        .bg(theme.muted)
-        .child(div().h_full().w_full().max_w(px(680.)).bg(theme.background).border_x_1().border_color(theme.border).child(content))
-        .into_any_element()
 }
 
 /// A sheet over the screen: a dimmed backdrop (tap to close) and a panel
@@ -274,10 +352,10 @@ pub fn sheet(
     // A phone's sheet rises from the bottom edge; a tablet's is a card in
     // the middle, above the keyboard.
     let card = if wide {
-        let room = window.viewport_size().height - insets.ime.bottom.max(insets.safe_area.bottom) - insets.safe_area.top - px(48.);
+        let room = window.viewport_size().height - insets.ime.bottom.max(insets.safe_area.bottom) - top_inset(window) - px(48.);
         card.w(px(460.)).max_h(room).rounded(px(16.)).shadow_lg().pb(px(16.))
     } else {
-        card.max_h(window.viewport_size().height - insets.safe_area.top - px(24.))
+        card.max_h(window.viewport_size().height - top_inset(window) - px(24.))
             .rounded_t(px(16.))
             // The bottom padding already lifts the content above the keyboard.
             .pb(bottom)
@@ -289,9 +367,12 @@ pub fn sheet(
         .inset_0()
         .occlude()
         .bg(hsla(0., 0., 0., 0.35))
+        // The backdrop fills the screen; the panel keeps clear of side cutouts.
+        .pl(insets.safe_area.left)
+        .pr(insets.safe_area.right)
         .flex()
         .flex_col()
-        .when(wide, |d| d.items_center().justify_center().pt(insets.safe_area.top).pb(insets.ime.bottom))
+        .when(wide, |d| d.items_center().justify_center().pt(top_inset(window)).pb(insets.ime.bottom))
         .when(!wide, |d| d.justify_end())
         .on_click(move |_, window, cx| close(window, cx))
         .child(card.child(div().id("sheet-body").flex().flex_col().min_h_0().overflow_y_scroll().child(content)))

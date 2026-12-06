@@ -10,7 +10,7 @@ use gpui_kit::*;
 use l10n::{t, tf};
 use markdown_editor::{BlockKind, EditorCommand};
 
-use crate::app::{Sheet, Washi};
+use crate::app::{Beside, BesideKind, Sheet, Washi};
 use crate::export::Format;
 use crate::note::Note;
 use crate::ui::{self, ButtonKind};
@@ -32,7 +32,30 @@ impl Washi {
     pub fn render_sheet(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let theme = cx.theme().clone();
         let content: AnyElement = match self.sheet.as_ref()? {
-            Sheet::NoteMenu => self.note_menu(cx),
+            Sheet::NoteMenu => self.note_menu(ui::is_wide(window), cx),
+            Sheet::ListMenu => {
+                let mut list = div().flex().flex_col();
+                if Washi::syncs_with_git(cx) {
+                    list = list.child(ui::action_row("list-sync", "refresh-cw", t("git.sync"), false, &theme).on_click(cx.listener(|this, _, _, cx| {
+                        this.sheet = None;
+                        crate::sync::sync_now(cx);
+                        cx.notify();
+                    })));
+                }
+                list.child(ui::action_row("list-search", "search", t("sidebar.search"), false, &theme).on_click(cx.listener(|this, _, window, cx| {
+                    this.sheet = None;
+                    this.open_search(window, cx);
+                })))
+                .child(
+                    ui::action_row("list-new-folder", "folder-plus", t("mobile.new_folder"), false, &theme)
+                        .on_click(cx.listener(|this, _, window, cx| this.ask_name(None, window, cx))),
+                )
+                .child(ui::action_row("list-settings", "settings", t("mobile.settings"), false, &theme).on_click(cx.listener(|this, _, window, cx| {
+                    this.sheet = None;
+                    this.open_settings(window, cx);
+                })))
+                .into_any_element()
+            }
             Sheet::EntryMenu(path) => {
                 let path = path.clone();
                 let folder = path.is_dir();
@@ -276,7 +299,8 @@ impl Washi {
         ))
     }
 
-    fn note_menu(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    /// `wide`: there is room to open something beside the note.
+    fn note_menu(&mut self, wide: bool, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let Some(note) = self.note.clone() else { return div().into_any_element() };
         let (path, source) = {
@@ -293,6 +317,22 @@ impl Washi {
         let rename = path.clone();
         let share = path.clone();
         let delete = path.clone();
+        // With its Markdown beside it, the note stays a page.
+        let mirrored = matches!(self.beside, Some(Beside::Source));
+        let beside = |id: &'static str, icon: &'static str, label: &'static str, kind: BesideKind| {
+            ui::action_row(id, icon, label, false, &theme).on_click(cx.listener(move |this, _, window, cx| this.open_beside(kind, window, cx)))
+        };
+        let beside_rows = wide.then(|| {
+            div()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .child(div().px(px(20.)).pt(px(14.)).pb(px(4.)).text_size(px(13.)).text_color(theme.muted_foreground).child(t("mobile.beside_title").to_uppercase()))
+                .child(beside("menu-beside-note", "columns-2", t("mobile.beside_note"), BesideKind::Note))
+                .child(beside("menu-beside-markdown", "file-code", "Markdown", BesideKind::Source))
+                .child(beside("menu-beside-preview", "file-search", t("mobile.beside_preview"), BesideKind::Preview))
+                .child(div().mt(px(6.)).mb(px(6.)).mx(px(20.)).h(px(1.)).bg(theme.border))
+        });
         div()
             .id("note-menu")
             .flex()
@@ -307,17 +347,20 @@ impl Washi {
                 this.sheet = Some(Sheet::Outline);
                 cx.notify();
             })))
-            .child(
-                ui::action_row("menu-source", "file-code", if source { t("mobile.rich") } else { t("mobile.source") }, false, &theme).on_click(
-                    cx.listener(|this, _, window, cx| {
-                        this.sheet = None;
-                        if let Some(note) = this.note.clone() {
-                            note.update(cx, |n, cx| n.toggle_source(window, cx));
-                        }
-                        cx.notify();
-                    }),
-                ),
-            )
+            .when(!mirrored, |d| {
+                d.child(
+                    ui::action_row("menu-source", "file-code", if source { t("mobile.rich") } else { t("mobile.source") }, false, &theme).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.sheet = None;
+                            if let Some(note) = this.note.clone() {
+                                note.update(cx, |n, cx| n.toggle_source(window, cx));
+                            }
+                            cx.notify();
+                        }),
+                    ),
+                )
+            })
+            .children(beside_rows)
             .child(ui::action_row("menu-share", "share", t("mobile.share_markdown"), false, &theme).on_click(cx.listener(move |this, _, _, cx| {
                 this.sheet = None;
                 if let Some(note) = this.note.clone() {

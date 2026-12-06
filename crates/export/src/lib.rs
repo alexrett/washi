@@ -359,6 +359,18 @@ mod tests {
     }
 
     #[test]
+    fn task_checkboxes_are_drawn_not_typed() {
+        let doc = "- [x] done\n- [ ] open\n\n* plain\n* [x] mixed\n\n1. [ ] numbered\n";
+        let (typst, _) = pdf::to_typst(doc, &options());
+        // No font on iOS has ☐ or ☑: they printed as a missing-glyph box.
+        assert!(!typst.contains('☐') && !typst.contains('☑'), "{typst}");
+        assert_eq!(typst.matches("#context box(").count(), 4, "{typst}");
+        assert_eq!(typst.matches("curve.line(").count(), 4, "a tick in each of the two checked boxes");
+        assert!(typst.contains("marker: [], body-indent: 0pt"), "a pure task list has the boxes as its markers");
+        assert!(to_pdf(doc, &options()).unwrap().starts_with(b"%PDF"));
+    }
+
+    #[test]
     fn pdf_compiles_with_typst_special_characters() {
         let (source, files) = pdf::to_typst(DOC, &options());
         assert!(source.contains("#outline("), "[TOC] becomes an outline");

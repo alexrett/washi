@@ -138,6 +138,12 @@ impl SettingsView {
         cx.notify();
     }
 
+    /// Back to the notes, from any page.
+    fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.blur(cx);
+        cx.emit(SettingsEvent::Close);
+    }
+
     pub(crate) fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         window.blur(cx);
         match self.page.parent() {
@@ -217,8 +223,14 @@ impl SettingsView {
         cx.notify();
     }
 
-    fn render_main(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    /// The main page's sections: storage, appearance, typing, Markdown,
+    /// about. In a spread the row whose page is open on the right is marked.
+    /// The main page. `fold`: the device folds, so the list can be set to
+    /// run up to the fold.
+    fn render_main(&mut self, spread: bool, fold: bool, cx: &mut Context<Self>) -> MainSections {
         let theme = cx.theme().clone();
+        let open = spread.then_some(self.page);
+        let mark = theme.primary.opacity(0.12);
         let prefs = Prefs::get(cx);
         let settings = prefs.settings.clone();
         let mobile = prefs.mobile.clone();
@@ -271,6 +283,8 @@ impl SettingsView {
                             .into_any_element(),
                     ),
                 )
+                // The section's last row: the mark keeps its rounded corners.
+                .when(matches!(open, Some(Page::Git | Page::GitManual)), |d| d.bg(mark).rounded_b(px(12.)))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     if git_ready && Prefs::get(cx).mobile.storage != Storage::Git {
                         this.change(cx, |_, m| m.storage = Storage::Git);
@@ -334,9 +348,11 @@ impl SettingsView {
                     .into_any_element(),
                 ui::row("font-size", t("settings.font_size"), Some(stepper)).into_any_element(),
                 ui::row("font", t("settings.font"), Some(ui::disclosure(font, &theme)))
+                    .when(open == Some(Page::Font), |d| d.bg(mark))
                     .on_click(cx.listener(|this, _, window, cx| this.go(Page::Font, window, cx)))
                     .into_any_element(),
                 ui::row("language", t("settings.language"), Some(ui::disclosure(language, &theme)))
+                    .when(open == Some(Page::Language), |d| d.bg(mark).rounded_b(px(12.)))
                     .on_click(cx.listener(|this, _, window, cx| this.go(Page::Language, window, cx)))
                     .into_any_element(),
             ],
@@ -350,6 +366,7 @@ impl SettingsView {
                 ui::row("smart", t("settings.smart_punctuation"), Some(switch("smart-switch", settings.smart_punctuation, |s, v| s.smart_punctuation = v, cx)))
                     .into_any_element(),
                 ui::row("quotes", t("settings.quotes"), Some(ui::disclosure(quotes_label(&settings.quotes), &theme)))
+                    .when(open == Some(Page::Quotes), |d| d.bg(mark))
                     .on_click(cx.listener(|this, _, window, cx| this.go(Page::Quotes, window, cx)))
                     .into_any_element(),
                 ui::row("emoji", t("settings.emoji_shortcodes"), Some(switch("emoji-switch", settings.emoji_shortcodes, |s, v| s.emoji_shortcodes = v, cx)))
@@ -384,13 +401,27 @@ impl SettingsView {
             ],
             &theme,
         );
-        vec![
-            storage.into_any_element(),
-            appearance.into_any_element(),
-            typing.into_any_element(),
-            markdown.into_any_element(),
-            about.into_any_element(),
-        ]
+        let layout = fold.then(|| {
+            let switch = Switch::new("list-at-fold-switch").checked(mobile.list_at_fold).on_click(cx.listener(|this, checked: &bool, _, cx| {
+                let checked = *checked;
+                this.change(cx, |_, m| m.list_at_fold = checked);
+            }));
+            ui::section(
+                None,
+                Some(t("mobile.list_at_fold_note").into()),
+                vec![ui::row("list-at-fold", t("mobile.list_at_fold"), Some(switch.into_any_element())).into_any_element()],
+                &theme,
+            )
+            .into_any_element()
+        });
+        MainSections {
+            storage: storage.into_any_element(),
+            appearance: appearance.into_any_element(),
+            layout,
+            typing: typing.into_any_element(),
+            markdown: markdown.into_any_element(),
+            about: about.into_any_element(),
+        }
     }
 
     fn render_choices(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -946,10 +977,29 @@ pub fn free_folder(url: &str) -> String {
         .unwrap_or(base)
 }
 
+/// The main page's sections, in reading order.
+struct MainSections {
+    storage: AnyElement,
+    appearance: AnyElement,
+    /// Only on a foldable.
+    layout: Option<AnyElement>,
+    typing: AnyElement,
+    markdown: AnyElement,
+    about: AnyElement,
+}
+
+impl MainSections {
+    fn into_vec(self) -> Vec<AnyElement> {
+        [Some(self.storage), Some(self.appearance), self.layout, Some(self.typing), Some(self.markdown), Some(self.about)].into_iter().flatten().collect()
+    }
+}
+
 impl Render for SettingsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().clone();
         let insets = window.insets();
+        let wide = ui::is_wide(window);
+        let spread = ui::is_spread(window);
         let title = match self.page {
             Page::Main => t("mobile.settings"),
             Page::Language => t("settings.language"),
@@ -958,8 +1008,11 @@ impl Render for SettingsView {
             Page::Git => t("mobile.storage.git"),
             Page::GitManual => t("mobile.git.other"),
         };
+        // A spread keeps the main page on the left: the bar's Back always
+        // leads to the notes, and an open page has its own on the right.
         let back_label = match self.page.parent() {
             None => t("mobile.notes"),
+            Some(_) if spread => t("mobile.notes"),
             Some(Page::Git) => t("mobile.storage.git"),
             Some(_) => t("mobile.settings"),
         };
@@ -975,30 +1028,87 @@ impl Render for SettingsView {
             .text_size(px(17.))
             .child(ui::icon(ui::back_chevron(), 26., theme.primary))
             .child(back_label)
-            .on_click(cx.listener(|this, _, window, cx| this.back(window, cx)))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if spread { this.close(window, cx) } else { this.back(window, cx) }
+            }))
             .into_any_element();
+        let bar_title = if spread { t("mobile.settings") } else { title };
+        let bar = ui::nav_bar(window, div().child(bar_title), vec![back], Vec::new(), &theme);
+        let bottom = insets.ime.bottom.max(insets.safe_area.bottom) + px(32.);
+        let root = div().size_full().flex().flex_col().bg(theme.background).child(bar);
+        if spread {
+            return root.child(self.render_spread(title, bottom, window, cx)).into_any_element();
+        }
         let body = match self.page {
-            Page::Main => self.render_main(cx),
+            Page::Main => self.render_main(false, ui::fold(window).is_some(), cx).into_vec(),
             Page::Git => self.render_git(cx),
             Page::GitManual => self.render_git_manual(cx),
             _ => self.render_choices(cx),
         };
+        root.child(
+            div()
+                .id("settings-scroll")
+                .flex_1()
+                .min_h_0()
+                .overflow_y_scroll()
+                .track_scroll(&self.scroll)
+                // A phone's grouped page is tinted; a tablet's fills the
+                // screen in one color, edge to edge.
+                .when(!wide, |d| d.bg(theme.muted.opacity(0.35)))
+                .pb(bottom)
+                .child(div().w_full().when(wide, |d| d.max_w(px(680.)).mx_auto()).children(body)),
+        )
+        .into_any_element()
+    }
+}
+
+impl SettingsView {
+    /// Two pages side by side: the main page's first sections on the left,
+    /// the rest on the right, or the page opened from a row. On the iPhone
+    /// Duo the pages meet at the fold.
+    fn render_spread(&mut self, title: &str, bottom: Pixels, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme().clone();
+        let main = self.render_main(true, ui::fold(window).is_some(), cx);
+        let left: Vec<AnyElement> = [Some(main.storage), Some(main.appearance), main.layout, Some(main.about)].into_iter().flatten().collect();
+        let right: Vec<AnyElement> = match self.page {
+            Page::Main => vec![main.typing, main.markdown],
+            page => {
+                let body = match page {
+                    Page::Git => self.render_git(cx),
+                    Page::GitManual => self.render_git_manual(cx),
+                    _ => self.render_choices(cx),
+                };
+                let header = div()
+                    .id("page-back")
+                    .mt(px(12.))
+                    .h(px(44.))
+                    .px(px(8.))
+                    .flex()
+                    .row_dir()
+                    .items_center()
+                    .gap(px(2.))
+                    .child(ui::icon(ui::back_chevron(), 26., theme.primary))
+                    .child(div().min_w_0().truncate().text_size(px(22.)).font_weight(FontWeight::BOLD).child(title.to_string()))
+                    .on_click(cx.listener(|this, _, window, cx| this.back(window, cx)));
+                std::iter::once(header.into_any_element()).chain(body).collect()
+            }
+        };
+        // The start page runs up to the fold and the other begins past it.
+        let split = ui::fold_split(window);
+        let page = |id: &'static str, children: Vec<AnyElement>| div().id(id).h_full().min_w_0().overflow_y_scroll().pb(bottom).children(children);
+        let first = page("settings-left", left);
+        let second = page("settings-right", right).track_scroll(&self.scroll).flex_1();
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
             .flex()
-            .flex_col()
-            .bg(theme.background)
-            .child(ui::nav_bar(insets.safe_area.top, div().child(title), vec![back], Vec::new(), &theme))
-            .child(
-                div()
-                    .id("settings-scroll")
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .track_scroll(&self.scroll)
-                    .bg(theme.muted.opacity(0.35))
-                    .pb(insets.ime.bottom.max(insets.safe_area.bottom) + px(32.))
-                    .children(body),
-            )
+            .row_dir()
+            .child(match split {
+                Some((width, _)) => first.w(width).flex_none(),
+                None => first.flex_1(),
+            })
+            .when_some(split, |d, (_, gap)| d.child(div().flex_none().w(gap)))
+            .child(second)
+            .into_any_element()
     }
 }

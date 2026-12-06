@@ -244,7 +244,12 @@ impl Platform for IosPlatform {
     }
 
     fn primary_display(&self) -> Option<Rc<dyn PlatformDisplay>> {
-        Some(Rc::new(IosDisplay::main()))
+        // The screen our scene is on; the main screen only before a scene connects.
+        let display = match self.0.application.window_scene() {
+            Some(scene) => IosDisplay::from_screen(scene.screen()),
+            None => IosDisplay::main(),
+        };
+        Some(Rc::new(display))
     }
 
     fn active_window(&self) -> Option<AnyWindowHandle> {

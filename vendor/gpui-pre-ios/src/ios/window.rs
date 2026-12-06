@@ -35,7 +35,7 @@ use objc2_foundation::{
 };
 use objc2_quartz_core::CAMetalLayer;
 use objc2_ui_kit::{
-    NSValueUIGeometryExtensions, UIKeyboardFrameEndUserInfoKey,
+    NSValueUIGeometryExtensions, UICoordinateSpace, UIKeyboardFrameEndUserInfoKey,
     UIKeyboardWillChangeFrameNotification, UIKeyboardWillHideNotification, UIStatusBarStyle,
 };
 use objc2_ui_kit::{
@@ -103,7 +103,26 @@ define_class!(
             unsafe {
                 let _: () = msg_send![super(self), viewDidLayoutSubviews];
             }
-            self.ivars().with_window(IosWindowState::handle_layout_change);
+            // Read here too, for tracking: a layout change tells the app anyway.
+            self.ivars().with_window(|window| {
+                window.read_occlusions();
+                window.handle_layout_change();
+            });
+        }
+
+        // Reserved regions read while constraints update are tracked: UIKit
+        // updates them again when the regions change, as when the Dynamic
+        // Island in the iPhone Duo's status column grows with a Live Activity.
+        #[unsafe(method(updateViewConstraints))]
+        fn update_view_constraints(&self) {
+            self.ivars().with_window(|window| {
+                if window.read_occlusions() {
+                    window.notify_insets_changed();
+                }
+            });
+            unsafe {
+                let _: () = msg_send![super(self), updateViewConstraints];
+            }
         }
     }
 );
@@ -284,6 +303,9 @@ pub(crate) struct IosWindowState {
     /// Where the back gesture an element claimed started, while it runs.
     back_gesture_start: Cell<Option<Point<Pixels>>>,
     keyboard_height: Cell<f32>,
+    /// The system's occlusion regions over the view at the last layout pass
+    /// (iOS 27.1), to tell when they change.
+    occlusions: RefCell<Vec<CGRect>>,
     /// Current mouse position (from touch)
     mouse_position: Cell<Point<Pixels>>,
     /// Current modifiers
@@ -298,11 +320,6 @@ impl IosWindow {
         _params: WindowParams,
         platform: &Rc<IosPlatformState>,
     ) -> anyhow::Result<Self> {
-        // Create the window on the main screen
-        let screen = IosDisplay::main();
-        let screen_bounds = screen.bounds();
-        let scale_factor = screen.scale();
-
         let main_thread = main_thread_marker().expect("UIKit requires the main thread");
         // Create UIWindow
         let window_scene = platform.application.window_scene();
@@ -319,6 +336,17 @@ impl IosWindow {
             let window = UIWindow::initWithFrame(UIWindow::alloc(main_thread), bounds);
             (window, bounds, screen.scale())
         };
+
+        // The window starts at its scene's screen size; `handle_layout_change`
+        // follows the scene from there (a foldable switching screens, Split View).
+        let screen_bounds = Bounds {
+            origin: Default::default(),
+            size: size(
+                px(screen_bounds_cg.size.width as f32),
+                px(screen_bounds_cg.size.height as f32),
+            ),
+        };
+        let scale_factor = scale as f32;
 
         let metal_frame = CGRect::new(CGPoint::ZERO, screen_bounds_cg.size);
         let view = MetalView::new(metal_frame, main_thread);
@@ -444,6 +472,7 @@ impl IosWindow {
             keyboard_dismiss_touch: Cell::new(None),
             back_gesture_start: Cell::new(None),
             keyboard_height: Cell::new(0.),
+            occlusions: RefCell::new(Vec::new()),
             mouse_position: Cell::new(Point::default()),
             modifiers: Cell::new(Modifiers::default()),
             renderer: Mutex::new(renderer),
@@ -494,7 +523,8 @@ impl IosWindowState {
                     };
                     let frame = frame_value.CGRectValue();
                     if let Some(window) = window.upgrade() {
-                        window.set_keyboard_height(frame.size.height as f32);
+                        let height = window.keyboard_overlap(frame);
+                        window.set_keyboard_height(height);
                     }
                 });
 
@@ -691,6 +721,21 @@ impl IosWindowState {
         }
     }
 
+    /// Read the system's occlusion regions over the view, from a layout
+    /// pass so that UIKit lays out again when they change; whether they
+    /// did. The app reads them as it draws, to keep its controls clear of
+    /// them, and a frame is no layout pass UIKit tracks, so a change calls
+    /// for one.
+    fn read_occlusions(&self) -> bool {
+        let frames = occlusion_frames(&self.view);
+        if *self.occlusions.borrow() == frames {
+            return false;
+        }
+        log::info!("GPUI iOS: occlusion regions {frames:?}");
+        self.occlusions.replace(frames);
+        true
+    }
+
     fn notify_insets_changed(&self) {
         self.insets_changed_callback
             .with(|callback| callback(self.current_insets()));
@@ -698,6 +743,24 @@ impl IosWindowState {
 
     fn notify_appearance_changed(&self) {
         self.appearance_changed_callback.with(|callback| callback());
+    }
+
+    /// How much of the view's bottom a keyboard covers. UIKit gives its
+    /// frame in the screen's coordinates, and the view need not fill the
+    /// screen (Split View, Stage Manager, a foldable's outer screen), so the
+    /// frame is converted first. A floating or undocked keyboard that stops
+    /// short of the bottom edge covers nothing GPUI can inset.
+    fn keyboard_overlap(&self, frame: CGRect) -> f32 {
+        let screen_space = self.window.screen().coordinateSpace();
+        let local = self.view.convertRect_fromCoordinateSpace(frame, &screen_space);
+        let bounds = self.view.bounds();
+        let bottom = bounds.origin.y + bounds.size.height;
+        let top = local.origin.y.max(bounds.origin.y);
+        let reaches_bottom = local.origin.y + local.size.height >= bottom - 1.0;
+        if !reaches_bottom || top >= bottom {
+            return 0.;
+        }
+        (bottom - top) as f32
     }
 
     fn set_keyboard_height(&self, height: f32) {
@@ -835,6 +898,28 @@ impl IosWindowState {
 }
 
 /// Whether UIKit can resolve corner configurations, which arrived in iOS 26.
+/// The frames of the system's occlusion regions over a view (iOS 27.1;
+/// none before), in its coordinates.
+fn occlusion_frames(view: &UIView) -> Vec<CGRect> {
+    let Some(kinds) = AnyClass::get(c"UIViewReservedRegionKind") else {
+        return Vec::new();
+    };
+    // SAFETY: NSObject and UIView methods on the main thread; the
+    // reserved-region ones exist from iOS 27.1 on, checked first.
+    unsafe {
+        let has: bool = msg_send![view, respondsToSelector: sel!(reservedRegionsOfKind:)];
+        if !has {
+            return Vec::new();
+        }
+        let kind: Option<Retained<AnyObject>> = msg_send![kinds, occlusionRegionKind];
+        let Some(kind) = kind else {
+            return Vec::new();
+        };
+        let regions: Retained<NSArray<AnyObject>> = msg_send![view, reservedRegionsOfKind: &*kind];
+        regions.iter().map(|region| msg_send![&*region, frame]).collect()
+    }
+}
+
 fn reports_corner_radii(view: &UIView) -> bool {
     view.respondsToSelector(sel!(effectiveRadiusForCorner:))
 }
