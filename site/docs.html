@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{meta_title}}</title>
+<meta name="description" content="{{meta_description}}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#5d66f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111226" media="(prefers-color-scheme: dark)">
+{{head}}
+{{styles}}
+{{os_detect}}
+{{keys_detect}}
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{prefix}}"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="30" height="30"><span>Washi</span></a>
+    <nav class="links">
+      <a href="{{prefix}}#features">Features</a>
+      <a href="{{prefix}}#download">Download</a>
+      <a href="{{docs}}" aria-current="page">Docs</a>
+      <a href="{{repo}}">Source code</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero doc-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">{{crumbs}}</nav>
+      <h1>{{h1}}</h1>
+      <p class="lead">{{lead}}</p>
+    </div>
+  </section>
+
+  <div class="wrap docs">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul class="docs-menu">{{nav}}</ul>
+      <div class="keys-switch" role="group" aria-label="Show shortcuts for">
+        <button type="button" data-keys="mac">Mac</button>
+        <button type="button" data-keys="pc">Windows, Linux</button>
+      </div>
+    </nav>
+    <article class="prose">
+      {{body}}
+      <nav class="pager" aria-label="Next and previous pages">{{pager}}</nav>
+    </article>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <ul class="fine"><li class="fine-brand"><img src="{{prefix}}img/icons/icon-32.png" srcset="{{prefix}}img/icons/icon-64.png 2x" alt="" width="20" height="20" loading="lazy"> Washi</li><li><a href="{{license_url}}">Apache 2.0 license</a></li><li><a href="{{prefix}}privacy/">Privacy</a></li><li><a href="{{repo}}">GitHub</a></li><li><a href="{{repo}}/issues">Report a problem</a></li></ul>
+    <ul class="fine foot-pages">{{page_links}}</ul>
+  </div>
+</footer>
+<script src="{{prefix}}menu.js" defer></script>
+</body>
+</html>

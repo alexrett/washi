@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check the site's translations: the landing (`content/<lang>.json`) and the
-other pages (`content/pages/<lang>.json`).
+other pages (`content/pages/<lang>.json`); and the user guide (`docs/*.md`).
 
     site/check.py [LANG…]
 
@@ -42,7 +42,27 @@ def main():
             for p in problems:
                 print(f"  {p}")
     print(f"{len(langs) - bad} of {len(langs)} languages are fine")
-    sys.exit(1 if bad else 0)
+    docs = check_docs()
+    for p in docs:
+        print(f"docs: {p}")
+    sys.exit(1 if bad or docs else 0)
+
+
+def check_docs():
+    """The user guide's pages (site/docs/*.md, English only) have what
+    build.py needs, with titles and descriptions that fit."""
+    problems = []
+    for path in sorted((CONTENT.parent / "docs").glob("*.md")):
+        lines = path.read_text("utf-8").split("\n")
+        meta = dict(line.split(": ", 1) for line in lines[1:lines.index("---", 1)])
+        for key in ("title", "description", "nav", "h1", "lead"):
+            if not meta.get(key, "").strip():
+                problems.append(f"{path.name} has no {key}")
+        if len(meta.get("title", "")) > TITLE_MAX:
+            problems.append(f"{path.name}: title is {len(meta['title'])} characters, over {TITLE_MAX}")
+        if len(meta.get("description", "")) > DESCRIPTION_MAX:
+            problems.append(f"{path.name}: description is {len(meta['description'])} characters, over {DESCRIPTION_MAX}")
+    return problems
 
 
 def check(folder, lang):
