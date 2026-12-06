@@ -370,7 +370,7 @@
   "settings.spell_check": "Kiểm tra chính tả",
   "settings.spell_check.description": "Các từ sai chính tả được đánh dấu bằng chấm đỏ; bấm chuột phải vào từ đó để xem gợi ý. Sử dụng từ điển của máy Mac.",
   "spell.no_guesses": "Không có gợi ý",
-  "spell.learn": "Tìm hiểu chính tả",
+  "spell.learn": "Học chính tả",
   "spell.ignore": "Bỏ qua chính tả",
 
   "code.language": "Ngôn ngữ",

@@ -95,7 +95,7 @@ Washi 运行电脑上已安装的 `git` 命令，因此你自己的 Git 设置�
 
 ### 使用 GitHub 登录 {#sign-in-with-github}
 
-1. 打开 设置 → **备忘录存储位置** → **Git 仓库**。
+1. 打开 设置 → **笔记存储位置** → **Git 仓库**。
 2. 轻点 **使用 GitHub 登录**，再轻点 **拷贝代码并打开 GitHub**。
 3. 在 GitHub 页面上粘贴代码并允许访问。Washi 会等待并自动继续。
 4. 选取一个用于存放笔记的仓库，或轻点 **新建仓库** 创建一个；它可以是私有的。
@@ -124,5 +124,5 @@ Washi 会把仓库克隆到设备上的一个文件夹中，并把笔记保存�
 
 ## 不使用 Git {#without-git}
 
-- **iCloud Drive**（iPhone、iPad 和 Mac）：在 iOS 上，选择 设置 → 备忘录存储位置 → **iCloud 云盘**。在 Mac 上，用 文件 → 打开文件夹 在 Washi 中打开 iCloud Drive 文件夹。
+- **iCloud Drive**（iPhone、iPad 和 Mac）：在 iOS 上，选择 设置 → 笔记存储位置 → **iCloud 云盘**。在 Mac 上，用 文件 → 打开文件夹 在 Washi 中打开 iCloud Drive 文件夹。
 - **任何同步文件夹**：Dropbox、OneDrive、Google Drive 或 Syncthing 文件夹与电脑上的其他文件夹用法一样。用 文件 → 打开文件夹 打开它们。

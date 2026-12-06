@@ -95,7 +95,7 @@ Washi에 “Git이 원격에 로그인할 수 없습니다.”라는 메시지�
 
 ### GitHub로 로그인 {#sign-in-with-github}
 
-1. 설정 → **메모 보관 위치** → **Git 저장소**를 엽니다.
+1. 설정 → **노트 보관 위치** → **Git 저장소**를 엽니다.
 2. **GitHub로 로그인**을 누른 다음 **코드 복사 후 GitHub 열기**를 누릅니다.
 3. GitHub 페이지에 코드를 붙여넣고 접근을 허용합니다. Washi는 기다렸다가 자동으로 계속합니다.
 4. 노트용 저장소를 고르거나, **새 저장소**를 눌러 새로 만듭니다. 비공개로 만들어도 됩니다.
@@ -124,5 +124,5 @@ Washi는 저장소를 기기의 폴더에 복제하고 그곳에 노트를 보�
 
 ## Git 없이 {#without-git}
 
-- **iCloud Drive**(iPhone, iPad, Mac): iOS에서는 설정 → 메모 보관 위치 → **iCloud Drive**를 고릅니다. Mac에서는 파일 → 폴더 열기로 iCloud Drive 폴더를 Washi에서 엽니다.
+- **iCloud Drive**(iPhone, iPad, Mac): iOS에서는 설정 → 노트 보관 위치 → **iCloud Drive**를 고릅니다. Mac에서는 파일 → 폴더 열기로 iCloud Drive 폴더를 Washi에서 엽니다.
 - **동기화되는 모든 폴더**: Dropbox, OneDrive, Google Drive, Syncthing 폴더는 컴퓨터의 다른 폴더와 똑같이 동작합니다. 파일 → 폴더 열기로 여세요.

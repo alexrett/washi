@@ -6,7 +6,7 @@ h1: Ayarlar
 lead: Washi ayarlarındaki her seçenek, başlangıçtaki değeri ve neyi değiştirdiği.
 ---
 
-Ayarlar'ı <kbd>cmd-,</kbd> ile ya da Mac'te Washi menüsünden, Windows ve Linux'ta ☰ menüsünden açın. Değişiklikler hemen uygulanır; Kaydet düğmesi yoktur. Ayarlar'ın iki sayfası vardır: burada anlatılan **Genel** ve [Klavye kısayolları](/docs/shortcuts/#change-a-shortcut) sayfasında anlatılan **Kestirmeler**.
+Ayarlar'ı <kbd>cmd-,</kbd> ile ya da Mac'te Washi menüsünden, Windows ve Linux'ta ☰ menüsünden açın. Değişiklikler hemen uygulanır; Kaydet düğmesi yoktur. Ayarlar'ın iki sayfası vardır: burada anlatılan **Genel** ve [Klavye kısayolları](/docs/shortcuts/#change-a-shortcut) sayfasında anlatılan **Kısayollar**.
 
 ## Görünüm {#appearance}
 

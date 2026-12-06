@@ -506,7 +506,7 @@
   "mobile.git.folder": "תיקייה ב״מסמכים״: {folder}",
   "mobile.git.not_found": "אין מאגר כזה, או שלאסימון אין גישה אליו.",
   "mobile.git.synced": "סונכרן: {sent} נשלחו, {received} התקבלו",
-  "mobile.git.conflicts": "נשמרו שתי הגרסאות של {count} קבצים",
+  "mobile.git.conflicts": "קבצים שבהם נשמרו שתי הגרסאות: {count}",
   "mobile.git.host_key": "מפתח ה‑SSH של {host} אינו המפתח שהיה לו קודם, ולכן Washi לא התחבר.",
   "mobile.git.other": "שרת אחר",
   "mobile.git.manual": "הגדרה ידנית",

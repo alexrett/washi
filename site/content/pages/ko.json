@@ -67,7 +67,7 @@
   "mac_p6": "노트를 저장소에 보관하세요. 커밋, 풀, 푸시, 버튼 하나로 동기화까지 사이드바에서 바로 할 수 있습니다.",
   "mac_step1": "Washi.dmg를 내려받아 열고, Washi를 응용 프로그램 폴더로 드래그하세요.",
   "mac_step2": "또는 Homebrew로 설치하세요: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": ".md 파일을 더블 클릭해 Washi로 열려면, 처음 실행할 때 Washi가 보여 주는 배너에서 Make Default를 누르세요.",
+  "mac_step3": ".md 파일을 더블 클릭해 Washi로 열려면, 처음 실행할 때 Washi가 보여 주는 배너에서 ‘기본 앱으로 설정’를 누르세요.",
   "mac_faq1_q": "Mac용 Washi는 무료인가요?",
   "mac_faq1_a": "네. Washi는 Apache 2.0 라이선스의 무료 오픈 소스이며, 구독도, 인앱 구매도, 계정도 없습니다.",
   "mac_faq2_q": "Washi로 기존 노트를 열 수 있나요?",

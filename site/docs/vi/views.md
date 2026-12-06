@@ -88,4 +88,4 @@ Hãy bắt đầu từ ví dụ trong mã nguồn, [`assets/themes/washi.json`](
 
 ## Chính tả {#spelling}
 
-Từ sai chính tả có chấm đỏ. Bấm chuột phải vào từ để xem gợi ý, **Tìm hiểu chính tả** hoặc **Bỏ qua chính tả**. Để tắt, dùng Cài đặt → [Kiểm tra chính tả](/docs/settings/#typing).
+Từ sai chính tả có chấm đỏ. Bấm chuột phải vào từ để xem gợi ý, **Học chính tả** hoặc **Bỏ qua chính tả**. Để tắt, dùng Cài đặt → [Kiểm tra chính tả](/docs/settings/#typing).

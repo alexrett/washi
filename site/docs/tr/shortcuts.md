@@ -131,7 +131,7 @@ Mac'te <kbd>mac:cmd-h</kbd> Washi'yi, <kbd>mac:cmd-alt-h</kbd> ise diğer uygula
 
 ## Kısayol değiştirme {#change-a-shortcut}
 
-1. Ayarlar'ı açın (<kbd>cmd-,</kbd>) ve **Kestirmeler** sayfasına gidin.
+1. Ayarlar'ı açın (<kbd>cmd-,</kbd>) ve **Kısayollar** sayfasına gidin.
 2. Komutu bulun ve **Değiştir**'e tıklayın.
 3. Yeni tuşlara basın. <kbd>escape</kbd> vazgeçer.
 
@@ -152,6 +152,6 @@ Kısayollarınız [veri klasöründeki](/docs/settings/#data-folder) `keymap.jso
 - Bir dize ya da dize listesi, komutun varsayılan kısayollarının yerini alır.
 - `null` onları kaldırır.
 - Tuşlar `cmd`, `ctrl`, `alt` ve `shift` ile yazılır ve `-` ile birleştirilir. Windows ve Linux'ta kendi kısayollarınızdaki `cmd` Windows veya Super tuşu anlamına gelir; orada `ctrl` yazın.
-- Bir satır hatalıysa Ayarlar, sorunu Kestirmeler sayfasının üstünde listeler.
+- Bir satır hatalıysa Ayarlar, sorunu Kısayollar sayfasının üstünde listeler.
 
 Komut adları şöyle görünür: `washi::NewFile`, `washi::QuickOpen`, `washi::ToggleTypewriter`, `washi::ToggleFocusMode`, `washi::ToggleSource`, `washi::Present`, `washi::ExportPdf`, `block_editor::ToggleBold` vb.

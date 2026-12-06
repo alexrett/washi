@@ -38,7 +38,7 @@ PDF、Word、HTML 和投影片不需要 Pandoc。
 
 ## 分享 {#share}
 
-在 Mac 上，「檔案 → 分享」會透過系統的分享選單傳送筆記：郵件、訊息、AirDrop、備忘錄和其他 App。
+在 Mac 上，「檔案 → 分享」會透過系統的分享選單傳送筆記：郵件、訊息、AirDrop、筆記和其他 App。
 
 ## 拷貝與貼上 {#copy-and-paste}
 

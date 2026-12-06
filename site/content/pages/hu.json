@@ -67,7 +67,7 @@
   "mac_p6": "Tárold a jegyzeteidet egy tárolóban: commit, pull, push és egygombos szinkron, közvetlenül az oldalsávban.",
   "mac_step1": "Töltsd le a Washi.dmg fájlt, nyisd meg, és húzd a Washit az Alkalmazások mappába.",
   "mac_step2": "Vagy telepítsd Homebrew-val: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Ha azt szeretnéd, hogy a .md fájlok dupla kattintásra a Washiban nyíljanak meg, nyomd meg a Make Default gombot a sávon, amelyet a Washi az első indításkor mutat.",
+  "mac_step3": "Ha azt szeretnéd, hogy a .md fájlok dupla kattintásra a Washiban nyíljanak meg, nyomd meg a „Legyen alapértelmezett” gombot a sávon, amelyet a Washi az első indításkor mutat.",
   "mac_faq1_q": "Ingyenes a Washi Macre?",
   "mac_faq1_a": "Igen. A Washi ingyenes és nyílt forráskódú, Apache 2.0 licenccel: nincs előfizetés, nincs alkalmazáson belüli vásárlás és nem kell fiók.",
   "mac_faq2_q": "Meg tudja nyitni a Washi a meglévő jegyzeteimet?",

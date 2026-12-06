@@ -67,7 +67,7 @@
   "mac_p6": "Spara anteckningarna i ett repo: commit, pull, push och synk med en knapp, direkt i sidofältet.",
   "mac_step1": "Ladda ned Washi.dmg, öppna den och dra Washi till Program.",
   "mac_step2": "Eller installera med Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Vill du öppna .md-filer i Washi med ett dubbelklick trycker du på Make Default i banderollen som Washi visar vid första starten.",
+  "mac_step3": "Vill du öppna .md-filer i Washi med ett dubbelklick trycker du på ”Gör till standard” i banderollen som Washi visar vid första starten.",
   "mac_faq1_q": "Är Washi för Mac gratis?",
   "mac_faq1_a": "Ja. Washi är gratis och har öppen källkod under Apache 2.0-licensen, utan prenumeration, utan köp i appen och utan konto.",
   "mac_faq2_q": "Kan Washi öppna mina befintliga anteckningar?",

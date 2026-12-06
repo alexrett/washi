@@ -115,21 +115,21 @@ Veri klasöründe: Mac'te `~/Library/Application Support/dev.malikov.washi`, Win
 
 ### Tüm ayarları nasıl sıfırlarım? {#how-do-i-reset-all-settings}
 
-Washi'den çıkın, veri klasöründeki `settings.json` dosyasını silin ve Washi'yi yeniden başlatın. Yalnızca kısayolları sıfırlamak için Ayarlar'ın Kestirmeler sayfasındaki **Tümünü Sıfırla**'yı kullanın.
+Washi'den çıkın, veri klasöründeki `settings.json` dosyasını silin ve Washi'yi yeniden başlatın. Yalnızca kısayolları sıfırlamak için Ayarlar'ın Kısayollar sayfasındaki **Tümünü Sıfırla**'yı kullanın.
 
 ## Kısayollar {#shortcuts}
 
 ### Bir kısayolu nasıl değiştiririm? {#how-do-i-change-a-shortcut}
 
-Ayarlar → Kestirmeler'de komutu bulun, **Değiştir**'e tıklayın ve yeni tuşlara basın. Bkz. [Kısayol değiştirme](/docs/shortcuts/#change-a-shortcut).
+Ayarlar → Kısayollar'da komutu bulun, **Değiştir**'e tıklayın ve yeni tuşlara basın. Bkz. [Kısayol değiştirme](/docs/shortcuts/#change-a-shortcut).
 
 ### Bir kısayol çalışmıyor. {#a-shortcut-doesnt-work}
 
-Başka bir uygulama onu önce yakalıyor olabilir ya da Washi'nin bir komutu aynı tuşları kullanıyor olabilir: Ayarlar → Kestirmeler bu tür tuşlar için “Bunu da kullanan” bilgisini gösterir. Biçimlendirme kısayolları kaynak modunda çalışmaz; çıkmak için <kbd>cmd-/</kbd> tuşlarına basın.
+Başka bir uygulama onu önce yakalıyor olabilir ya da Washi'nin bir komutu aynı tuşları kullanıyor olabilir: Ayarlar → Kısayollar bu tür tuşlar için “Bunu da kullanan” bilgisini gösterir. Biçimlendirme kısayolları kaynak modunda çalışmaz; çıkmak için <kbd>cmd-/</kbd> tuşlarına basın.
 
 ### F8 ve F9 klavyemde çalışmıyor. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Birçok dizüstü bilgisayarda F tuşları parlaklığı ve sesi denetler. Onlara basarken Fn tuşunu basılı tutun ya da Ayarlar → Kestirmeler'de Daktilo Modu ve Odak Modu komutlarına başka tuşlar atayın.
+Birçok dizüstü bilgisayarda F tuşları parlaklığı ve sesi denetler. Onlara basarken Fn tuşunu basılı tutun ya da Ayarlar → Kısayollar'da Daktilo Modu ve Odak Modu komutlarına başka tuşlar atayın.
 
 ## Eşitleme ve Git {#sync-and-git}
 

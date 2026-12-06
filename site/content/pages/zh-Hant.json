@@ -67,7 +67,7 @@
   "mac_p6": "把筆記放在儲存庫裡：commit、pull、push 和一鍵同步，都在側邊欄中完成。",
   "mac_step1": "下載 Washi.dmg，打開後將 Washi 拖到「應用程式」資料夾。",
   "mac_step2": "或用 Homebrew 安裝：`brew install --cask alexrett/tap/washi`",
-  "mac_step3": "若要按兩下 .md 檔案就用 Washi 開啟，請在 Washi 首次啟動時顯示的橫幅中按下 Make Default。",
+  "mac_step3": "若要按兩下 .md 檔案就用 Washi 開啟，請在 Washi 首次啟動時顯示的橫幅中按下 「設為預設」。",
   "mac_faq1_q": "Washi Mac 版免費嗎？",
   "mac_faq1_a": "是的。Washi 以 Apache 2.0 授權條款免費開放原始碼，沒有訂閱、沒有 App 內購買，也不需要帳號。",
   "mac_faq2_q": "Washi 能開啟我現有的筆記嗎？",

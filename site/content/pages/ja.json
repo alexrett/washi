@@ -67,7 +67,7 @@
   "mac_p6": "ノートをリポジトリで管理。commit、pull、push、ワンボタン同期をサイドバーからそのまま。",
   "mac_step1": "Washi.dmgをダウンロードして開き、Washiを「アプリケーション」にドラッグします。",
   "mac_step2": "Homebrewでもインストールできます：`brew install --cask alexrett/tap/washi`",
-  "mac_step3": ".mdファイルをダブルクリックでWashiで開くには、初回起動時にWashiが表示するバナーで「Make Default」を押します。",
+  "mac_step3": ".mdファイルをダブルクリックでWashiで開くには、初回起動時にWashiが表示するバナーで「デフォルトにする」を押します。",
   "mac_faq1_q": "Mac版Washiは無料ですか？",
   "mac_faq1_a": "はい。WashiはApache 2.0ライセンスの無料のオープンソースソフトウェアです。サブスクリプションもアプリ内課金もアカウントもありません。",
   "mac_faq2_q": "Washiで今あるノートを開けますか？",

@@ -67,7 +67,7 @@
   "mac_p6": "Desa les notes en un repositori: commit, pull, push i sincronització amb un botó, a la mateixa barra lateral.",
   "mac_step1": "Baixa Washi.dmg, obre'l i arrossega el Washi a Aplicacions.",
   "mac_step2": "O instal·la'l amb Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Per obrir els fitxers .md al Washi amb un doble clic, prem Make Default a l'avís que el Washi mostra la primera vegada que l'obres.",
+  "mac_step3": "Per obrir els fitxers .md al Washi amb un doble clic, prem «Fes-la per defecte» a l'avís que el Washi mostra la primera vegada que l'obres.",
   "mac_faq1_q": "El Washi per a Mac és gratuït?",
   "mac_faq1_a": "Sí. El Washi és gratuït i de codi obert amb llicència Apache 2.0, sense subscripció, sense compres dins l'app i sense compte.",
   "mac_faq2_q": "El Washi obrirà les notes que ja tinc?",

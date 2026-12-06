@@ -67,7 +67,7 @@
   "mac_p6": "Lưu ghi chú trong một kho: commit, pull, push và đồng bộ bằng một nút, ngay trong thanh bên.",
   "mac_step1": "Tải Washi.dmg về, mở ra và kéo Washi vào thư mục Applications.",
   "mac_step2": "Hoặc cài bằng Homebrew: `brew install --cask alexrett/tap/washi`",
-  "mac_step3": "Để mở tệp .md bằng Washi khi nhấp đúp, hãy nhấn Make Default trên biểu ngữ Washi hiện ra ở lần mở đầu tiên.",
+  "mac_step3": "Để mở tệp .md bằng Washi khi nhấp đúp, hãy nhấn “Đặt làm mặc định” trên biểu ngữ Washi hiện ra ở lần mở đầu tiên.",
   "mac_faq1_q": "Washi cho Mac có miễn phí không?",
   "mac_faq1_a": "Có. Washi miễn phí và mã nguồn mở theo giấy phép Apache 2.0, không đăng ký trả phí, không mua trong ứng dụng và không cần tài khoản.",
   "mac_faq2_q": "Washi có mở được ghi chú hiện có của tôi không?",
