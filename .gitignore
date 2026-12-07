@@ -6,5 +6,7 @@
 /crates/android/app/build/
 /crates/android/build/
 /store/out
+# Local notes with testers' addresses: never in this public repository.
+/store/play-testers.md
 __pycache__/
 /.claude/

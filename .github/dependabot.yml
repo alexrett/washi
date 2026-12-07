@@ -1,0 +1,46 @@
+# Dependabot: security updates for every ecosystem (they need no entry
+# here), and version updates only where they are few. The workflows' actions
+# are pinned by commit SHA; Dependabot moves the SHA and its # vX.Y.Z comment.
+# No CI runs on a pull request (see build.yml), so build one by hand before
+# merging when it touches the build.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # A release younger than a week waits: most hijacked releases are found
+    # and pulled within days.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI"
+
+  - package-ecosystem: gradle
+    directory: /crates/android
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      gradle:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Android"
+
+  # Security updates only: version updates of some 1100 crates would be
+  # noise, and the patched crates in vendor/ hold gpui's versions.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      cargo-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    commit-message:
+      prefix: "Cargo"

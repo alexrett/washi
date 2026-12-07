@@ -19,8 +19,9 @@ Play testing.
 2. **Update the store texts** in `store/content/<lang>/store.json` if the
    release needs a new "What's new" (see [Store listings](store-listings.md)).
 
-3. **Run the tests** (see [Building](building.md#tests)), commit and push to
-   `main`.
+3. **Run the tests** (see [Building](building.md#tests)), commit on a branch,
+   open a pull request and merge it. `main` takes changes only through pull
+   requests, and only signed commits (see [Repository rules](#repository-rules)).
 
 4. **Start the release:**
 
@@ -46,7 +47,8 @@ and start the release again on the same commit: the tag is reused.
 
 The first job tags the commit `v<version>`. If that tag already points to
 another commit, the run stops without building: bump the version, use a
-suffix, or delete the old tag. A release run does not run the tests.
+suffix, or delete the old tag (only an admin can, and only while its
+release is unpublished). A release run does not run the tests.
 
 Releases start on `main` because only runs on `main` save the Rust and
 Gradle caches. A release from `main` reuses the previous release's caches,
@@ -66,7 +68,15 @@ releases, but it saves no caches.
 Each desktop package is installed and started on a clean runner before it
 is published. Release files have no version in their names, so the website's
 `releases/latest/download/…` links always get the newest release. The
-GitHub release is created as a draft.
+GitHub release is created as a draft. Once published it is immutable: its
+files and its tag can no longer change, so a fix needs a new version.
+
+Every release file gets a build provenance attestation, a signed record of
+the commit and run that built it:
+
+```sh
+gh attestation verify Washi.dmg -R alexrett/washi
+```
 
 iOS build numbers are the UTC time (`YYYYMMDDHHMM`). The Android
 `versionCode` is `(major·10000 + minor·100 + patch)·1000` plus the CI run
@@ -177,6 +187,29 @@ The first version, and any edited by hand, is submitted from
 `winget validate --manifest packaging/winget` checks the files first. In
 `winget-pkgs`, a bot checks the pull request and installs the package in a
 clean VM, then a moderator merges it.
+
+## Repository rules
+
+GitHub enforces these on `alexrett/washi` (Settings → Rules, Advanced
+Security, Actions):
+
+- **`main`** takes changes only through pull requests, cannot be force-pushed
+  or deleted, and takes only signed commits. Nobody bypasses these rules.
+  Commits are signed with an SSH key (`gpg.format ssh`, `user.signingkey`,
+  `commit.gpgsign true` in the clone's git config) that is added to GitHub
+  as a *signing* key. Merge a contributor's unsigned commits with **Squash
+  and merge**: GitHub signs the squashed commit.
+- **`v*` tags** cannot be moved; only an admin can delete one.
+- **Releases** are immutable once published.
+- **Actions:** only GitHub's own actions and `Swatinem/rust-cache`,
+  `taiki-e/install-action` and `gradle/actions/setup-gradle` may run, each
+  pinned to a full commit SHA (`uses: owner/action@<sha> # vX.Y.Z`). A new
+  action has to be added to the allowed list in Settings → Actions too.
+- **Dependabot** sends security updates, and monthly updates of the actions
+  and Gradle (`.github/dependabot.yml`). No CI runs on its pull requests:
+  start a build by hand when one touches the build.
+- **Secret scanning** with push protection is on. Vulnerabilities are
+  reported privately ([SECURITY.md](../SECURITY.md)).
 
 ## Secrets
 
