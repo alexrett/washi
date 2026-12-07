@@ -178,12 +178,20 @@ pub fn mermaid(source: &str, dark: bool) -> Option<Picture> {
     let result = note_render::mermaid(source, dark);
     let rendered = result.as_ref().as_ref().ok()?;
     Some(Picture {
-        bytes: rendered.svg.as_bytes().to_vec(),
+        bytes: with_script_fonts(&rendered.svg, source).into_bytes(),
         kind: Kind::Svg,
         width: rendered.width,
         height: rendered.height,
         depth: 0.,
     })
+}
+
+/// The SVG with fonts for the scripts of `text` ahead of its own, which are
+/// Latin ones: each label takes the first font there is, and the characters
+/// it lacks would come from whatever font has them (on iOS, boxes).
+fn with_script_fonts(svg: &str, text: &str) -> String {
+    let fonts: String = crate::pdf::script_fonts(text).iter().map(|f| format!("'{f}',")).collect();
+    svg.replace("font-family:", &format!("font-family:{fonts}"))
 }
 
 /// Black ink for documents.
@@ -204,7 +212,10 @@ pub fn math(tex: &str, display: bool, color: &str) -> Option<Picture> {
 
 /// Font folders the font crates don't know: on iOS and Android they look
 /// for fontconfig and find nothing, and the PDF had no text at all. In the
-/// iOS simulator the system lives under the runtime's root.
+/// iOS simulator the system lives under the runtime's root. The iOS app also
+/// brings fonts of its own, in `Fonts` beside its binary: Chinese ones, as
+/// iOS's PingFang keeps its outlines in a table (hvgl) the font crates can't
+/// read.
 pub(crate) fn extra_font_dirs() -> Vec<std::path::PathBuf> {
     if cfg!(target_os = "android") {
         return vec!["/system/fonts".into()];
@@ -213,7 +224,8 @@ pub(crate) fn extra_font_dirs() -> Vec<std::path::PathBuf> {
         return Vec::new();
     }
     let root = std::env::var_os("IPHONE_SIMULATOR_ROOT").map(std::path::PathBuf::from).unwrap_or_else(|| "/".into());
-    vec![root.join("System/Library/Fonts")]
+    let app = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("Fonts")));
+    std::iter::once(root.join("System/Library/Fonts")).chain(app).collect()
 }
 
 fn font_db() -> Arc<usvg::fontdb::Database> {

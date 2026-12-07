@@ -7,6 +7,8 @@ only, so it runs anywhere (CI included).
     store/tools/play.py details                contact e-mail, website, default language
     store/tools/play.py upload AAB TRACK [--status draft|completed] [--notes-from-store]
     store/tools/play.py rollout TRACK [CODE]   roll the newest draft (or CODE) out on TRACK
+    store/tools/play.py promote FROM TO [CODE] [--notes-from-store]
+                                               the newest build on FROM (or CODE) on TO, completed
     store/tools/play.py show                   what Play has now (tracks, languages)
 
 Credentials: a service account's JSON key in PLAY_SERVICE_ACCOUNT_JSON (the
@@ -201,6 +203,16 @@ def cmd_details(_args):
     play.commit()
 
 
+def store_notes():
+    """Release notes from store.json's play.whats_new, every Play locale."""
+    notes = []
+    for lang in langs(None):
+        whats_new = store_json(lang).get("play", {}).get("whats_new")
+        if whats_new:
+            notes += [{"language": loc, "text": whats_new[:500]} for loc in LOCALES[lang]]
+    return notes
+
+
 def cmd_upload(args):
     play = Play()
     play.begin()
@@ -210,16 +222,32 @@ def cmd_upload(args):
     code = bundle["versionCode"]
     print(f"uploaded versionCode {code}")
     release = {"versionCodes": [str(code)], "status": args.status}
-    if args.notes_from_store:
-        notes = []
-        for lang in langs(None):
-            whats_new = store_json(lang).get("play", {}).get("whats_new")
-            if whats_new:
-                notes += [{"language": loc, "text": whats_new[:500]} for loc in LOCALES[lang]]
-        if notes:
-            release["releaseNotes"] = notes
+    if args.notes_from_store and store_notes():
+        release["releaseNotes"] = store_notes()
     play.call("PUT", play.e(f"tracks/{args.track}"), body={"track": args.track, "releases": [release]})
     play.commit()
+
+
+def cmd_promote(args):
+    """Puts a build already on one track (the newest there, or CODE) on
+    another as its one completed release: CI uploads to internal testing,
+    and the closed test (alpha) gets the same bundle without a new upload."""
+    play = Play()
+    play.begin()
+    releases = play.call("GET", play.e(f"tracks/{args.source}")).get("releases", [])
+    if args.code:
+        pick = [r for r in releases if args.code in r.get("versionCodes", [])]
+    else:
+        pick = sorted(releases, key=lambda r: max(int(c) for c in r.get("versionCodes", ["0"])))[-1:]
+    if not pick:
+        raise PlayError(f"nothing on {args.source}" + (f" with versionCode {args.code}" if args.code else ""))
+    release = {k: v for k, v in pick[0].items() if k in ("name", "versionCodes", "releaseNotes")}
+    release["status"] = "completed"
+    if args.notes_from_store and store_notes():
+        release["releaseNotes"] = store_notes()
+    play.call("PUT", play.e(f"tracks/{args.target}"), body={"track": args.target, "releases": [release]})
+    play.commit()
+    print(f"{args.target}: {release['versionCodes']} completed")
 
 
 def cmd_rollout(args):
@@ -266,6 +294,12 @@ def main():
     p.add_argument("--status", default="completed", choices=["draft", "completed"])
     p.add_argument("--notes-from-store", action="store_true", help="release notes from store.json play.whats_new")
     p.set_defaults(fn=cmd_upload)
+    p = sub.add_parser("promote", help="put a build from one track on another (completed)")
+    p.add_argument("source", help="the track the build is on, e.g. internal")
+    p.add_argument("target", help="the track to put it on, e.g. alpha (closed testing)")
+    p.add_argument("code", nargs="?", help="versionCode (default: the newest on the source track)")
+    p.add_argument("--notes-from-store", action="store_true", help="release notes from store.json play.whats_new")
+    p.set_defaults(fn=cmd_promote)
     p = sub.add_parser("rollout", help="roll a track's draft out (completed)")
     p.add_argument("track")
     p.add_argument("code", nargs="?", help="versionCode (default: the newest draft)")

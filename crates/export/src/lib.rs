@@ -359,6 +359,37 @@ mod tests {
     }
 
     #[test]
+    fn scripts_get_fonts_of_their_own() {
+        // Typst's own fallback took iOS's LastResort (boxes) for Chinese,
+        // Japanese, Korean and Hindi, and a keyboard font for Thai.
+        let font_line = |doc: &str| {
+            let (typst, _) = pdf::to_typst(doc, &options());
+            typst.lines().find(|l| l.starts_with("#set text(font:")).unwrap().to_string()
+        };
+        let order = |doc: &str, fonts: &[&str]| {
+            let line = font_line(doc);
+            let at: Vec<usize> = fonts.iter().map(|f| line.find(&format!("\"{f}\"")).unwrap_or_else(|| panic!("{f} in {line}"))).collect();
+            assert!(at.windows(2).all(|w| w[0] < w[1]), "{fonts:?} in this order: {line}");
+        };
+        order("リリース計画", &["Helvetica Neue", "Hiragino Sans", "Noto Sans TC", "Noto Sans SC", "Apple SD Gothic Neo"]);
+        order("发布计划", &["Noto Sans SC", "Noto Sans TC", "Hiragino Sans"]);
+        order("發布計畫", &["Noto Sans TC", "Noto Sans SC", "Hiragino Sans"]);
+        order("출시 계획 (計劃)", &["Apple SD Gothic Neo", "Noto Sans TC", "Hiragino Sans"]);
+        order("लॉन्च योजना और แผนเปิดตัว", &["Helvetica Neue", "Kohinoor Devanagari", "Thonburi"]);
+        // Fonts of scripts the text lacks would be loaded for nothing.
+        let hindi = font_line("लॉन्च योजना");
+        assert!(!hindi.contains("Hiragino") && !hindi.contains("Thonburi"), "{hindi}");
+        let plain = font_line("Plain text → arrows");
+        assert!(!plain.contains("Hiragino") && !plain.contains("Kohinoor"), "{plain}");
+
+        let svg = |source: &str| String::from_utf8(assets::mermaid(source, false).unwrap().bytes).unwrap();
+        assert!(svg("flowchart TD\n  A[问题] --> B[实验]").contains("font-family:'Hiragino Sans GB',"));
+        assert!(svg("flowchart TD\n  A[การทดลอง] --> B[ผลลัพธ์]").contains("font-family:'Thonburi',"));
+        let latin = svg("flowchart TD\n  A[Question] --> B[Result]");
+        assert!(!latin.contains("Thonburi") && !latin.contains("Hiragino"), "Latin labels keep the diagram's fonts");
+    }
+
+    #[test]
     fn task_checkboxes_are_drawn_not_typed() {
         let doc = "- [x] done\n- [ ] open\n\n* plain\n* [x] mixed\n\n1. [ ] numbered\n";
         let (typst, _) = pdf::to_typst(doc, &options());

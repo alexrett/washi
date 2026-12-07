@@ -23,12 +23,15 @@ FINAL = ROOT / "store" / "out" / "final"
 TOOL = ROOT / "target" / "store" / "compose"
 ICON = ROOT / "crates" / "mobile" / "ios" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
 
-# Device → (width, height): App Store 6.9" iPhone and 13" iPad; Google Play
+# Device → (width, height): App Store 6.9" iPhone, 13" iPad and iPhone Duo; Google Play
 # allows at most 2:1, so the phone is 9:16 and the tablet 16:10; the Mac App
 # Store's largest 16:10 size for the Mac.
 SIZES = {
     "ios-phone": (1320, 2868),
     "ios-tablet": (2064, 2752),
+    # iPhone Duo's own screens: outer (closed) and inner (open flat).
+    "ios-duo-outer": (1398, 2034),
+    "ios-duo-inner": (2853, 2007),
     "android-phone": (1080, 1920),
     "android-tablet": (2560, 1600),
     "mac": (2880, 1800),
@@ -40,6 +43,8 @@ def caption_key(device: str, scene: str) -> str:
         return "sync_ios" if device.startswith("ios") else "sync_android"
     if scene == "write" and device == "ios-tablet":
         return "tablet"
+    if scene == "write" and device == "ios-duo-inner":
+        return "duo"
     return scene
 
 

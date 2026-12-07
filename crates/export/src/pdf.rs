@@ -100,7 +100,7 @@ pub(crate) fn pdf(doc: &PagedDocument) -> Result<Vec<u8>, String> {
 pub fn to_typst(markdown: &str, options: &Options) -> (String, Vec<(String, Vec<u8>)>) {
     let root = parse(markdown);
     let mut w = Writer::new(&root, options);
-    w.preamble();
+    w.preamble(markdown);
     for node in root.children().into_iter().flatten() {
         w.block(node);
     }
@@ -125,10 +125,94 @@ pub(crate) fn lit(s: &str) -> String {
     out
 }
 
-pub(crate) fn font_list(family: Option<&str>, fallbacks: &[&str]) -> String {
-    let mut names: Vec<String> = family.map(|f| lit(f)).into_iter().collect();
-    names.extend(fallbacks.iter().map(|f| lit(f)));
+/// Text fonts for Latin, Greek and Cyrillic, as the systems name them.
+pub(crate) const TEXT_FONTS: &[&str] =
+    &["Helvetica Neue", "Arial", "Liberation Sans", "Noto Sans", "DejaVu Sans", "PT Sans", "Source Sans Pro", "Libertinus Serif"];
+/// Code fonts.
+pub(crate) const MONO_FONTS: &[&str] = &["Menlo", "SF Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Droid Sans Mono"];
+
+/// The fonts Typst tries in turn: the chosen `family`, `base`, then fonts for
+/// the scripts `base` lacks, in the order `text` wants them.
+pub(crate) fn font_list(family: Option<&str>, base: &[&str], text: &str) -> String {
+    let names: Vec<String> = family.into_iter().chain(base.iter().copied()).chain(script_fonts(text)).map(lit).collect();
     format!("({},)", names.join(", "))
+}
+
+/// Fonts for the scripts besides Latin that `text` uses, best first. They
+/// are named because Typst's own fallback takes the font with the shortest
+/// name that has the character: on iOS LastResort, which draws boxes, or a
+/// keyboard font, and on a Mac a Chinese serif for Japanese. Only the
+/// scripts the text has: Typst loads each font of the list in turn until one
+/// has the character, and the CJK ones are tens of megabytes each.
+pub(crate) fn script_fonts(text: &str) -> Vec<&'static str> {
+    let scripts = Scripts::of(text);
+    let han = scripts.kana + scripts.hangul + scripts.han > 0;
+    let han = if han { scripts.han_fonts().to_vec() } else { Vec::new() };
+    let devanagari = if scripts.devanagari > 0 { DEVANAGARI } else { &[] };
+    let thai = if scripts.thai > 0 { THAI } else { &[] };
+    han.into_iter().chain([devanagari, thai]).flatten().copied().collect()
+}
+
+const JAPANESE: &[&str] = &["Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", "Meiryo"];
+// PingFang keeps its outlines in a table (hvgl) Typst can't read: a Mac has
+// Hiragino Sans GB and Heiti too, the iOS app brings Noto Sans SC and TC.
+const SIMPLIFIED: &[&str] = &["Hiragino Sans GB", "Heiti SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"];
+const TRADITIONAL: &[&str] = &["Heiti TC", "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei"];
+const KOREAN: &[&str] = &["Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic"];
+const DEVANAGARI: &[&str] = &["Kohinoor Devanagari", "Noto Sans Devanagari", "Nirmala UI"];
+const THAI: &[&str] = &["Thonburi", "Noto Sans Thai", "Leelawadee UI"];
+
+/// How many characters of each script a text has.
+#[derive(Default)]
+struct Scripts {
+    kana: usize,
+    hangul: usize,
+    han: usize,
+    /// Han characters only simplified or only traditional Chinese writes so.
+    simplified: usize,
+    traditional: usize,
+    devanagari: usize,
+    thai: usize,
+}
+
+impl Scripts {
+    fn of(text: &str) -> Self {
+        // Common characters, as simplified and as traditional Chinese write them.
+        const SIMPLIFIED_ONLY: &str = "这个们来时会为说对发国过还问间现开关见长门东车书学习无与没样经头话从动给进实电让认请写读语计节务专区钱觉边";
+        const TRADITIONAL_ONLY: &str = "這個們來時會為說對發國過還問間現開關見長門東車書學習無與沒樣經頭話從動給進實電讓認請寫讀語計節務專區錢覺邊";
+        let mut s = Scripts::default();
+        for c in text.chars() {
+            match c {
+                '\u{3040}'..='\u{30ff}' | '\u{31f0}'..='\u{31ff}' => s.kana += 1,
+                '\u{1100}'..='\u{11ff}' | '\u{3130}'..='\u{318f}' | '\u{ac00}'..='\u{d7af}' => s.hangul += 1,
+                '\u{3400}'..='\u{4dbf}' | '\u{4e00}'..='\u{9fff}' | '\u{f900}'..='\u{faff}' => {
+                    s.han += 1;
+                    s.simplified += SIMPLIFIED_ONLY.contains(c) as usize;
+                    s.traditional += TRADITIONAL_ONLY.contains(c) as usize;
+                }
+                '\u{0900}'..='\u{097f}' => s.devanagari += 1,
+                '\u{0e00}'..='\u{0e7f}' => s.thai += 1,
+                _ => {}
+            }
+        }
+        s
+    }
+
+    /// Fonts with Han characters, in the shapes of the text's language:
+    /// Japanese when it has kana, Korean when it has Hangul, otherwise
+    /// Chinese, traditional when most of its characters that the two write
+    /// differently are.
+    fn han_fonts(&self) -> [&'static [&'static str]; 4] {
+        if self.kana > 0 && self.kana >= self.hangul {
+            [JAPANESE, TRADITIONAL, SIMPLIFIED, KOREAN]
+        } else if self.hangul > 0 {
+            [KOREAN, TRADITIONAL, SIMPLIFIED, JAPANESE]
+        } else if self.traditional > self.simplified {
+            [TRADITIONAL, SIMPLIFIED, JAPANESE, KOREAN]
+        } else {
+            [SIMPLIFIED, TRADITIONAL, JAPANESE, KOREAN]
+        }
+    }
 }
 
 impl<'a> Writer<'a> {
@@ -147,12 +231,9 @@ impl<'a> Writer<'a> {
         }
     }
 
-    fn preamble(&mut self) {
-        let text = font_list(
-            self.options.font_family.as_deref(),
-            &["Helvetica Neue", "Arial", "Liberation Sans", "Noto Sans", "DejaVu Sans", "PT Sans", "Source Sans Pro", "Libertinus Serif"],
-        );
-        let mono = font_list(self.options.mono_font_family.as_deref(), &["Menlo", "SF Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Droid Sans Mono"]);
+    fn preamble(&mut self, markdown: &str) {
+        let text = font_list(self.options.font_family.as_deref(), TEXT_FONTS, markdown);
+        let mono = font_list(self.options.mono_font_family.as_deref(), MONO_FONTS, markdown);
         let _ = write!(
             self.out,
             r##"#set document(title: {title})

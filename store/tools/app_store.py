@@ -4,9 +4,10 @@ Connect API. Standard library and openssl only, so it runs anywhere (CI
 included).
 
     store/tools/app_store.py version [VERSION] [--build NUMBER] [--wait MINUTES]
-        the editable version: its number (default: Cargo.toml's), copyright
-        and build (default: the newest valid build of that version); --wait
-        gives a fresh upload time to finish processing
+        the editable version (made if every version is in review or out):
+        its number (default: Cargo.toml's), copyright and build (default:
+        the newest valid build of that version); --wait gives a fresh
+        upload time to finish processing
     store/tools/app_store.py listing [LANG…]
         texts and screenshots in every store language
     store/tools/app_store.py details
@@ -21,9 +22,10 @@ path) or ASC_KEY (the key itself, as CI keeps it). The key needs the App
 Manager role. See docs/releasing.md.
 
 Texts come from store/content/<lang>/store.json, screenshots from
-store/out/final/{ios-phone,ios-tablet}/<lang>/ (tools/frame.py;
-APP_STORE_IMAGES overrides the folder). `listing` replaces a set of
-screenshots only when its files differ, so a rerun uploads nothing new.
+store/out/final/{ios-phone,ios-tablet,ios-duo-inner,ios-duo-outer}/<lang>/
+(tools/frame.py; APP_STORE_IMAGES overrides the folder). `listing`
+replaces a set of screenshots only when its files differ, so a rerun
+uploads nothing new.
 
 Only `submit` sends the version to review, and only when asked to. App Privacy ("Data Not Collected") has no API and is answered there
 once.
@@ -35,6 +37,7 @@ import hashlib
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -67,9 +70,15 @@ How to try it:
 On iPad the note list stays beside the note; keyboard shortcuts work with a hardware keyboard.
 
 Privacy: the app collects no data, has no analytics, ads or third-party SDKs. Network use is only Git sync with the server the user enters, and loading web pictures a note links to."""
-# Screenshot set → the folder frame.py writes it to. APP_IPHONE_67 takes the
-# 6.9" size (1320×2868), APP_IPAD_PRO_3GEN_129 the 13" one (2064×2752).
-SHOTS = {"APP_IPHONE_67": "ios-phone", "APP_IPAD_PRO_3GEN_129": "ios-tablet"}
+# Screenshot set → the folders frame.py writes its cards to, taken in turn
+# up to the 10 a set holds. APP_IPHONE_67 takes the 6.9" size (1320×2868),
+# APP_IPAD_PRO_3GEN_129 the 13" one (2064×2752). APP_IPHONE_DUO takes both
+# of the iPhone Duo's screens: the inner one open (2853×2007), the outer one
+# closed (1398×2034). Any Duo shots put the "made for iPhone Duo" badge on
+# the product page.
+SHOTS = {"APP_IPHONE_67": ["ios-phone"], "APP_IPAD_PRO_3GEN_129": ["ios-tablet"],
+         "APP_IPHONE_DUO": ["ios-duo-inner", "ios-duo-outer"]}
+SET_MAX = 10
 # Age rating questionnaire: Washi has none of it.
 AGE_NONE = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated",
             "gunsOrOtherWeapons", "horrorOrFearThemes", "matureOrSuggestiveThemes",
@@ -79,6 +88,10 @@ AGE_NONE = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulate
 AGE_FALSE = ["advertising", "ageAssurance", "gambling", "healthOrWellnessTopics", "lootBox",
              "messagingAndChat", "parentalControls", "unrestrictedWebAccess",
              "userGeneratedContent"]
+
+# python.org's Python on macOS has no CA certificates of its own.
+_CAFILE = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").exists() else None)
+TLS = ssl.create_default_context(cafile=_CAFILE)
 
 sys.path.insert(0, str(Path(__file__).parent))
 from export_texts import APP_STORE as LOCALES  # noqa: E402  Washi's language → App Store locales
@@ -140,7 +153,7 @@ class Api:
             req = urllib.request.Request(url, data=data, method=method, headers={
                 "Authorization": f"Bearer {self.jwt()}", "Content-Type": "application/json"})
             try:
-                with urllib.request.urlopen(req, timeout=120) as r:
+                with urllib.request.urlopen(req, timeout=120, context=TLS) as r:
                     text = r.read()
                     return json.loads(text) if text else None
             except urllib.error.HTTPError as e:
@@ -181,13 +194,23 @@ def rel(kind, id_):
 
 # --- what is being edited ----------------------------------------------------
 
-def editable_version(api):
-    """The iOS version that can still change (not yet sent for review)."""
+def editable_version(api, make=None):
+    """The iOS version that can still change (not yet sent for review). With
+    `make` (a version number) and none editable, a new version by that
+    number: App Store Connect fills it with the live version's texts and
+    screenshots. It is released as soon as App Review approves it, like the
+    versions before it."""
     for v in api.all(f"/v1/apps/{APP_ID}/appStoreVersions", "?filter[platform]=IOS"):
         if v["attributes"]["appVersionState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED",
                                                    "REJECTED", "METADATA_REJECTED"):
             return v
-    sys.exit("no editable iOS version: make one in App Store Connect (or `version`)")
+    if make:
+        v = api.create("appStoreVersions", {"platform": "IOS", "versionString": make,
+                                            "releaseType": "AFTER_APPROVAL"},
+                       {"app": rel("apps", APP_ID)})
+        print(f"made App Store version {make}")
+        return v
+    sys.exit("no editable iOS version: make one with `version`")
 
 
 def editable_info(api):
@@ -220,7 +243,7 @@ def store_texts():
 def cmd_version(api, args):
     number = args.version or re.search(r'^version = "(.+)"', (ROOT / "Cargo.toml").read_text(),
                                        re.M).group(1)
-    v = editable_version(api)
+    v = editable_version(api, make=number)
     api.patch("appStoreVersions", v["id"], {
         "versionString": number, "copyright": f"{time.gmtime().tm_year} {COPYRIGHT_HOLDER}"})
     query = (f"?filter[app]={APP_ID}&filter[preReleaseVersion.version]={number}"
@@ -279,10 +302,11 @@ def cmd_listing(api, args):
         sets = {s["attributes"]["screenshotDisplayType"]: s["id"] for s in
                 api.all(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")}
         done = []
-        for display, folder in SHOTS.items():
-            files = sorted((IMAGES / folder / lang).glob("*.jpg"))
+        for display, folders in SHOTS.items():
+            files = [f for folder in folders for f in sorted((IMAGES / folder / lang).glob("*.jpg"))]
+            files = files[:SET_MAX]
             if not files:
-                done.append(f"{display}: no shots in {IMAGES / folder / lang}")
+                done.append(f"{display}: no shots in {IMAGES / folders[0] / lang}")
                 continue
             if display not in sets:
                 sets[display] = api.create("appScreenshotSets", {"screenshotDisplayType": display}, {
@@ -315,7 +339,7 @@ def upload(api, set_id, path):
         for attempt in range(4):
             try:
                 urllib.request.urlopen(urllib.request.Request(
-                    op["url"], data=chunk, method=op["method"], headers=headers), timeout=300)
+                    op["url"], data=chunk, method=op["method"], headers=headers), timeout=300, context=TLS)
                 break
             except urllib.error.URLError:
                 if attempt == 3:
