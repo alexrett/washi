@@ -22,9 +22,10 @@ path) or ASC_KEY (the key itself, as CI keeps it). The key needs the App
 Manager role. See docs/releasing.md.
 
 Texts come from store/content/<lang>/store.json, screenshots from
-store/out/final/{ios-phone,ios-tablet}/<lang>/ (tools/frame.py;
-APP_STORE_IMAGES overrides the folder). `listing` replaces a set of
-screenshots only when its files differ, so a rerun uploads nothing new.
+store/out/final/{ios-phone,ios-tablet,ios-duo-inner,ios-duo-outer}/<lang>/
+(tools/frame.py; APP_STORE_IMAGES overrides the folder). `listing`
+replaces a set of screenshots only when its files differ, so a rerun
+uploads nothing new.
 
 Only `submit` sends the version to review, and only when asked to. App Privacy ("Data Not Collected") has no API and is answered there
 once.
@@ -69,9 +70,15 @@ How to try it:
 On iPad the note list stays beside the note; keyboard shortcuts work with a hardware keyboard.
 
 Privacy: the app collects no data, has no analytics, ads or third-party SDKs. Network use is only Git sync with the server the user enters, and loading web pictures a note links to."""
-# Screenshot set → the folder frame.py writes it to. APP_IPHONE_67 takes the
-# 6.9" size (1320×2868), APP_IPAD_PRO_3GEN_129 the 13" one (2064×2752).
-SHOTS = {"APP_IPHONE_67": "ios-phone", "APP_IPAD_PRO_3GEN_129": "ios-tablet"}
+# Screenshot set → the folders frame.py writes its cards to, taken in turn
+# up to the 10 a set holds. APP_IPHONE_67 takes the 6.9" size (1320×2868),
+# APP_IPAD_PRO_3GEN_129 the 13" one (2064×2752). APP_IPHONE_DUO takes both
+# of the iPhone Duo's screens: the inner one open (2853×2007), the outer one
+# closed (1398×2034). Any Duo shots put the "made for iPhone Duo" badge on
+# the product page.
+SHOTS = {"APP_IPHONE_67": ["ios-phone"], "APP_IPAD_PRO_3GEN_129": ["ios-tablet"],
+         "APP_IPHONE_DUO": ["ios-duo-inner", "ios-duo-outer"]}
+SET_MAX = 10
 # Age rating questionnaire: Washi has none of it.
 AGE_NONE = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated",
             "gunsOrOtherWeapons", "horrorOrFearThemes", "matureOrSuggestiveThemes",
@@ -295,10 +302,11 @@ def cmd_listing(api, args):
         sets = {s["attributes"]["screenshotDisplayType"]: s["id"] for s in
                 api.all(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")}
         done = []
-        for display, folder in SHOTS.items():
-            files = sorted((IMAGES / folder / lang).glob("*.jpg"))
+        for display, folders in SHOTS.items():
+            files = [f for folder in folders for f in sorted((IMAGES / folder / lang).glob("*.jpg"))]
+            files = files[:SET_MAX]
             if not files:
-                done.append(f"{display}: no shots in {IMAGES / folder / lang}")
+                done.append(f"{display}: no shots in {IMAGES / folders[0] / lang}")
                 continue
             if display not in sets:
                 sets[display] = api.create("appScreenshotSets", {"screenshotDisplayType": display}, {

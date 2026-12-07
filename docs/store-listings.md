@@ -89,6 +89,10 @@ store/tools/app_store.py show      # what App Store Connect has now
 store/tools/app_store.py submit    # send the version to App Review
 ```
 
+`listing` fills three screenshot sets: iPhone, iPad and iPhone Duo. The Duo
+set (`APP_IPHONE_DUO`) takes both of its screens, the open cards first, then
+the closed ones, up to 10.
+
 App Privacy ("Data Not Collected") has no API and is set in App Store
 Connect.
 
