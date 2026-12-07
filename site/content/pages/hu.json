@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word és HTML képletekkel és diagramokkal, valamint Markdownban írt diák teljes képernyős vetítéshez.",
   "windows_p6_title": "Beépített Git és MI",
   "windows_p6": "Szinkronizáld a jegyzeteidet bármilyen Git-tárolón keresztül, és szerkessz a már használt MI-eszközöddel: Claude Code, Codex, Gemini CLI vagy Ollama.",
-  "windows_step1": "Töltsd le a Washi-windows-x64.msi fájlt, és nyisd meg. A hordozható változathoz inkább a Washi-windows-x64.zip fájlt töltsd le.",
+  "windows_step1": "Telepítsd a Washit a Microsoft Store áruházból, vagy töltsd le a Washi-windows-x64.msi fájlt, és nyisd meg. A hordozható változathoz inkább a Washi-windows-x64.zip fájlt töltsd le.",
   "windows_step2": "A telepítő még nincs aláírva, ezért a Windows kiírhatja, hogy „A Windows megvédte a számítógépet”: kattints a További információ, majd a Futtatás mindenképp gombra. Ezután kattints a Next, majd az Install gombra; a Finish elindítja a Washit.",
   "windows_step3": "Ahol a Washi Macen a Cmd billentyűt használja, ott nyomd a Ctrl-t.",
   "windows_faq1_q": "Ingyenes a Washi Windowsra?",

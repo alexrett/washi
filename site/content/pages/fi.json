@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word ja HTML kaavoineen ja kaavioineen sekä Markdownilla kirjoitetut diat, jotka esitetään koko näytöllä.",
   "windows_p6_title": "Git ja tekoäly mukana",
   "windows_p6": "Synkronoi muistiinpanot minkä tahansa Git-repositorion kautta ja muokkaa tekoälytyökalulla, jota jo käytät: Claude Code, Codex, Gemini CLI tai Ollama.",
-  "windows_step1": "Lataa Washi-windows-x64.msi ja avaa se. Jos haluat siirrettävän version, lataa sen sijaan Washi-windows-x64.zip.",
+  "windows_step1": "Asenna Washi Microsoft Storesta tai lataa Washi-windows-x64.msi ja avaa se. Jos haluat siirrettävän version, lataa sen sijaan Washi-windows-x64.zip.",
   "windows_step2": "Asennusohjelmaa ei ole vielä allekirjoitettu, joten Windows voi näyttää ilmoituksen ”Windows suojasi tietokonettasi”: valitse Lisätietoja ja sitten Suorita silti. Valitse ”Next” ja ”Install”; ”Finish” käynnistää Washin.",
   "windows_step3": "Kun Washi käyttää Macilla Cmd-näppäintä, paina Ctrl.",
   "windows_faq1_q": "Onko Washi Windowsille ilmainen?",

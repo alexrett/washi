@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word, dan HTML lengkap dengan rumus dan diagram, serta slide yang ditulis dalam Markdown dan diputar layar penuh.",
   "windows_p6_title": "Git dan AI bawaan",
   "windows_p6": "Sinkronkan catatan lewat repositori Git mana pun, dan edit dengan alat AI yang sudah Anda pakai: Claude Code, Codex, Gemini CLI, atau Ollama.",
-  "windows_step1": "Unduh Washi-windows-x64.msi dan buka. Untuk versi portabel, unduh Washi-windows-x64.zip sebagai gantinya.",
+  "windows_step1": "Pasang Washi dari Microsoft Store, atau unduh Washi-windows-x64.msi dan buka. Untuk versi portabel, unduh Washi-windows-x64.zip sebagai gantinya.",
   "windows_step2": "Installer belum ditandatangani, jadi Windows mungkin menampilkan “Windows melindungi PC Anda”: klik Info selengkapnya, lalu Tetap jalankan. Klik “Next” dan “Install”; “Finish” menjalankan Washi.",
   "windows_step3": "Di tempat Washi di Mac memakai Cmd, tekan Ctrl.",
   "windows_faq1_q": "Apakah Washi untuk Windows gratis?",

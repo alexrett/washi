@@ -11,7 +11,7 @@ lead: Instal·la el Washi, obre una carpeta de notes i escriu la primera en pocs
 | Sistema | Com |
 |---|---|
 | macOS 13 o posterior | Baixa el DMG, o executa `brew install --cask alexrett/tap/washi`. Consulta [Washi per a Mac](/mac/). |
-| Windows 10 o posterior, 64 bits | Executa l'instal·lador o el `washi.exe` portàtil. Consulta [Washi per a Windows](/windows/). |
+| Windows 10 o posterior, 64 bits | Instal·la'l des de la [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), executa l'instal·lador o el `washi.exe` portàtil. Consulta [Washi per a Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 o posterior) | Instal·la el paquet `.deb` o `.rpm`, o descomprimeix l'arxiu. Consulta [Washi per a Linux](/linux/). |
 | iPhone i iPad, iOS 17 o posterior | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 o posterior | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

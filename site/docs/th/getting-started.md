@@ -11,7 +11,7 @@ lead: ติดตั้ง Washi เปิดโฟลเดอร์โน้�
 | ระบบ | วิธีติดตั้ง |
 |---|---|
 | macOS 13 ขึ้นไป | ดาวน์โหลดไฟล์ DMG หรือเรียกใช้ `brew install --cask alexrett/tap/washi` ดู [Washi สำหรับ Mac](/mac/) |
-| Windows 10 ขึ้นไป แบบ 64 บิต | เรียกใช้ตัวติดตั้ง หรือใช้ `washi.exe` แบบพกพา ดู [Washi สำหรับ Windows](/windows/) |
+| Windows 10 ขึ้นไป แบบ 64 บิต | ติดตั้งจาก [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0) เรียกใช้ตัวติดตั้ง หรือใช้ `washi.exe` แบบพกพา ดู [Washi สำหรับ Windows](/windows/) |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 ขึ้นไป) | ติดตั้งแพ็กเกจ `.deb` หรือ `.rpm` หรือแตกไฟล์อาร์ไคฟ์ ดู [Washi สำหรับ Linux](/linux/) |
 | iPhone และ iPad ที่ใช้ iOS 17 ขึ้นไป | [App Store](https://apps.apple.com/app/id6842877409) |
 | Android 12 ขึ้นไป | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi) |

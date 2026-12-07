@@ -11,7 +11,7 @@ lead: Εγκαταστήστε το Washi, ανοίξτε έναν φάκελο 
 | Σύστημα | Πώς |
 |---|---|
 | macOS 13 ή νεότερο | Κατεβάστε το DMG ή εκτελέστε `brew install --cask alexrett/tap/washi`. Δείτε το [Washi για Mac](/mac/). |
-| Windows 10 ή νεότερα, 64-bit | Εκτελέστε το πρόγραμμα εγκατάστασης ή το φορητό `washi.exe`. Δείτε το [Washi για Windows](/windows/). |
+| Windows 10 ή νεότερα, 64-bit | Εγκαταστήστε το από το [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), εκτελέστε το πρόγραμμα εγκατάστασης ή το φορητό `washi.exe`. Δείτε το [Washi για Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 ή νεότερα) | Εγκαταστήστε το πακέτο `.deb` ή `.rpm` ή αποσυμπιέστε το αρχείο. Δείτε το [Washi για Linux](/linux/). |
 | iPhone και iPad, iOS 17 ή νεότερο | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 ή νεότερο | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

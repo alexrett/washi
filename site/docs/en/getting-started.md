@@ -11,7 +11,7 @@ lead: Install Washi, open a folder of notes, and write your first one in a few m
 | System | How |
 |---|---|
 | macOS 13 or later | Download the DMG, or run `brew install --cask alexrett/tap/washi`. See [Washi for Mac](/mac/). |
-| Windows 10 or later, 64-bit | Run the installer, or the portable `washi.exe`. See [Washi for Windows](/windows/). |
+| Windows 10 or later, 64-bit | Get it from the [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), run the installer, or use the portable `washi.exe`. See [Washi for Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 or later) | Install the `.deb` or `.rpm` package, or unpack the archive. See [Washi for Linux](/linux/). |
 | iPhone and iPad, iOS 17 or later | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 or later | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

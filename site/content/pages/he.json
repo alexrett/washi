@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word ו-HTML עם נוסחאות ותרשימים, ומצגות שנכתבות ב-Markdown ומוצגות במסך מלא.",
   "windows_p6_title": "Git ובינה מלאכותית מובנים",
   "windows_p6": "סנכרנו פתקים דרך כל מאגר Git, וערכו עם כלי הבינה המלאכותית שאתם כבר משתמשים בו: Claude Code, Codex, Gemini CLI או Ollama.",
-  "windows_step1": "הורידו את Washi-windows-x64.msi ופתחו אותו. לגרסה הניידת, הורידו במקומו את Washi-windows-x64.zip.",
+  "windows_step1": "התקינו את Washi מ-Microsoft Store, או הורידו את Washi-windows-x64.msi ופתחו אותו. לגרסה הניידת, הורידו במקומו את Washi-windows-x64.zip.",
   "windows_step2": "המתקין עדיין לא חתום, ולכן Windows עשוי להציג “Windows protected your PC”: לחצו על More info ואז על Run anyway. לחצו על Next ועל Install; לחיצה על Finish מפעילה את Washi.",
   "windows_step3": "איפה ש-Washi ב-Mac משתמש ב-Cmd, לחצו על Ctrl.",
   "windows_faq1_q": "האם Washi ל-Windows חינמי?",

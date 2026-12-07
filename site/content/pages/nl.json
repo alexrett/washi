@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word en HTML met formules en diagrammen, en dia's in Markdown die je schermvullend afspeelt.",
   "windows_p6_title": "Git en AI ingebouwd",
   "windows_p6": "Synchroniseer notities via elke Git-repository en bewerk ze met de AI-tool die je al gebruikt: Claude Code, Codex, Gemini CLI of Ollama.",
-  "windows_step1": "Download Washi-windows-x64.msi en open het bestand. Neem voor de draagbare versie in plaats daarvan Washi-windows-x64.zip.",
+  "windows_step1": "Installeer Washi via de Microsoft Store, of download Washi-windows-x64.msi en open het bestand. Neem voor de draagbare versie in plaats daarvan Washi-windows-x64.zip.",
   "windows_step2": "De installer is nog niet ondertekend, dus Windows kan „Windows heeft uw pc beschermd” melden: klik op Meer informatie en daarna op Toch uitvoeren. Klik in de installatie op Next en Install; Finish start Washi.",
   "windows_step3": "Waar Washi op een Mac Cmd gebruikt, druk je op Ctrl.",
   "windows_faq1_q": "Is Washi voor Windows gratis?",

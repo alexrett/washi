@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word và HTML kèm công thức và sơ đồ, cùng trang chiếu viết bằng Markdown để trình chiếu toàn màn hình.",
   "windows_p6_title": "Tích hợp sẵn Git và AI",
   "windows_p6": "Đồng bộ ghi chú qua bất kỳ kho Git nào, và chỉnh sửa bằng công cụ AI bạn đang dùng: Claude Code, Codex, Gemini CLI hoặc Ollama.",
-  "windows_step1": "Tải Washi-windows-x64.msi về và mở tệp. Nếu muốn bản di động, hãy tải Washi-windows-x64.zip thay vào đó.",
+  "windows_step1": "Cài Washi từ Microsoft Store, hoặc tải Washi-windows-x64.msi về và mở tệp. Nếu muốn bản di động, hãy tải Washi-windows-x64.zip thay vào đó.",
   "windows_step2": "Trình cài đặt chưa được ký, nên Windows có thể báo “Windows đã bảo vệ PC của bạn”: nhấn Thêm thông tin, rồi Vẫn chạy. Nhấn “Next” và “Install”; “Finish” sẽ khởi động Washi.",
   "windows_step3": "Ở chỗ Washi trên Mac dùng Cmd, hãy nhấn Ctrl.",
   "windows_faq1_q": "Washi cho Windows có miễn phí không?",

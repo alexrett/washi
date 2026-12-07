@@ -11,7 +11,7 @@ lead: Установите Washi, откройте папку с заметка�
 | Система | Как установить |
 |---|---|
 | macOS 13 или новее | Скачайте DMG или выполните `brew install --cask alexrett/tap/washi`. См. [Washi для Mac](/mac/). |
-| Windows 10 или новее, 64 бит | Запустите установщик или портативный `washi.exe`. См. [Washi для Windows](/windows/). |
+| Windows 10 или новее, 64 бит | Установите из [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), запустите установщик или портативный `washi.exe`. См. [Washi для Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 или новее) | Установите пакет `.deb` или `.rpm` либо распакуйте архив. См. [Washi для Linux](/linux/). |
 | iPhone и iPad, iOS 17 или новее | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 или новее | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

@@ -92,7 +92,7 @@
   "windows_p5": "匯出包含公式與圖表的 PDF、Word 和 HTML，還能把用 Markdown 寫的投影片全螢幕播放。",
   "windows_p6_title": "內建 Git 與 AI",
   "windows_p6": "透過任何 Git 儲存庫同步筆記，並用你已在使用的 AI 工具編輯：Claude Code、Codex、Gemini CLI 或 Ollama。",
-  "windows_step1": "下載 Washi-windows-x64.msi 並開啟。若要使用可攜版，請改為下載 Washi-windows-x64.zip。",
+  "windows_step1": "從 Microsoft Store 取得 Washi，或下載 Washi-windows-x64.msi 並開啟。若要使用可攜版，請改為下載 Washi-windows-x64.zip。",
   "windows_step2": "安裝程式尚未簽署，所以 Windows 可能會顯示「Windows 已保護您的電腦」：請按「其他資訊」，再按「仍要執行」。接著按「Next」和「Install」；按「Finish」即可啟動 Washi。",
   "windows_step3": "在 Mac 版 Washi 中用 Cmd 的地方，在這裡請按 Ctrl。",
   "windows_faq1_q": "Washi Windows 版免費嗎？",

@@ -11,7 +11,7 @@ lead: Installer Washi, åpne en mappe med notater og skriv det første på noen 
 | System | Slik gjør du |
 |---|---|
 | macOS 13 eller nyere | Last ned DMG-filen, eller kjør `brew install --cask alexrett/tap/washi`. Se [Washi til Mac](/mac/). |
-| Windows 10 eller nyere, 64-bit | Kjør installasjonsprogrammet eller den portable `washi.exe`. Se [Washi til Windows](/windows/). |
+| Windows 10 eller nyere, 64-bit | Installer den fra [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), kjør installasjonsprogrammet eller den portable `washi.exe`. Se [Washi til Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 eller nyere) | Installer `.deb`- eller `.rpm`-pakken, eller pakk ut arkivfilen. Se [Washi til Linux](/linux/). |
 | iPhone og iPad, iOS 17 eller nyere | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 eller nyere | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

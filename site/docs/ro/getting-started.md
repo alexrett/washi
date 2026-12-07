@@ -11,7 +11,7 @@ lead: Instalează Washi, deschide un dosar de notițe și scrie prima ta notiț�
 | Sistem | Cum |
 |---|---|
 | macOS 13 sau mai nou | Descarcă DMG-ul sau rulează `brew install --cask alexrett/tap/washi`. Vezi [Washi pentru Mac](/mac/). |
-| Windows 10 sau mai nou, pe 64 de biți | Rulează programul de instalare sau varianta portabilă `washi.exe`. Vezi [Washi pentru Windows](/windows/). |
+| Windows 10 sau mai nou, pe 64 de biți | Instalează-l din [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), rulează programul de instalare sau varianta portabilă `washi.exe`. Vezi [Washi pentru Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 sau mai noi) | Instalează pachetul `.deb` sau `.rpm` ori dezarhivează arhiva. Vezi [Washi pentru Linux](/linux/). |
 | iPhone și iPad, iOS 17 sau mai nou | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 sau mai nou | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

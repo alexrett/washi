@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word і HTML із формулами й діаграмами, а ще слайди в Markdown, які показуються на весь екран.",
   "windows_p6_title": "Git і ШІ вже всередині",
   "windows_p6": "Синхронізуйте нотатки через будь-який Git-репозиторій і редагуйте текст із ШІ-інструментом, яким уже користуєтеся: Claude Code, Codex, Gemini CLI або Ollama.",
-  "windows_step1": "Завантажте Washi-windows-x64.msi і відкрийте його. Для портативної версії завантажте натомість Washi-windows-x64.zip.",
+  "windows_step1": "Встановіть Washi з Microsoft Store або завантажте Washi-windows-x64.msi і відкрийте його. Для портативної версії завантажте натомість Washi-windows-x64.zip.",
   "windows_step2": "Інсталятор поки не підписаний, тож Windows може показати “Windows protected your PC”: натисніть More info, а потім Run anyway. Натисніть Next та Install; кнопка Finish запустить Washi.",
   "windows_step3": "Там, де Washi на Mac використовує Cmd, натискайте Ctrl.",
   "windows_faq1_q": "Washi для Windows безкоштовний?",

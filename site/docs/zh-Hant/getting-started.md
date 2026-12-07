@@ -11,7 +11,7 @@ lead: 安裝 Washi、開啟筆記資料夾，幾分鐘內就能寫好第一則�
 | 系統 | 方式 |
 |---|---|
 | macOS 13 或更新版本 | 下載 DMG，或執行 `brew install --cask alexrett/tap/washi`。請見 [Washi Mac 版](/mac/)。 |
-| Windows 10 或更新版本，64 位元 | 執行安裝程式，或使用免安裝的 `washi.exe`。請見 [Washi Windows 版](/windows/)。 |
+| Windows 10 或更新版本，64 位元 | 從 [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0) 取得，執行安裝程式，或使用免安裝的 `washi.exe`。請見 [Washi Windows 版](/windows/)。 |
 | Linux（Ubuntu 22.04、Debian 12、Fedora 36 或更新版本） | 安裝 `.deb` 或 `.rpm` 套件，或解開壓縮檔。請見 [Washi Linux 版](/linux/)。 |
 | iPhone 和 iPad，iOS 17 或更新版本 | [App Store](https://apps.apple.com/app/id6842877409)。 |
 | Android 12 或更新版本 | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi)。 |

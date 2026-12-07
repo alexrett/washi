@@ -11,7 +11,7 @@ lead: Asenna Washi, avaa muistiinpanokansio ja kirjoita ensimmäinen muistiinpan
 | Järjestelmä | Näin |
 |---|---|
 | macOS 13 tai uudempi | Lataa DMG tai suorita `brew install --cask alexrett/tap/washi`. Katso [Washi Macille](/mac/). |
-| Windows 10 tai uudempi, 64-bittinen | Suorita asennusohjelma tai kannettava `washi.exe`. Katso [Washi Windowsille](/windows/). |
+| Windows 10 tai uudempi, 64-bittinen | Asenna se [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0)sta, suorita asennusohjelma tai kannettava `washi.exe`. Katso [Washi Windowsille](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 tai uudempi) | Asenna `.deb`- tai `.rpm`-paketti tai pura arkisto. Katso [Washi Linuxille](/linux/). |
 | iPhone ja iPad, iOS 17 tai uudempi | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 tai uudempi | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

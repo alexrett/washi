@@ -92,7 +92,7 @@
   "windows_p5": "数式や図を含むPDF、Word、HTMLへの書き出し。Markdownで書いたスライドは全画面で再生できます。",
   "windows_p6_title": "GitもAIも内蔵",
   "windows_p6": "任意のGitリポジトリでノートを同期。Claude Code、Codex、Gemini CLI、Ollamaなど、使い慣れたAIツールで編集できます。",
-  "windows_step1": "Washi-windows-x64.msiをダウンロードして開きます。ポータブル版を使う場合は、代わりにWashi-windows-x64.zipをダウンロードします。",
+  "windows_step1": "Microsoft StoreからWashiを入手するか、Washi-windows-x64.msiをダウンロードして開きます。ポータブル版を使う場合は、代わりにWashi-windows-x64.zipをダウンロードします。",
   "windows_step2": "インストーラーはまだ署名されていないため、「WindowsによってPCが保護されました」と表示されることがあります。「詳細情報」をクリックし、「実行」を押してください。続いて「Next」と「Install」をクリックします。「Finish」を押すとWashiが起動します。",
   "windows_step3": "Mac版のWashiでCmdを使う操作は、Ctrlで行います。",
   "windows_faq1_q": "Windows版Washiは無料ですか？",

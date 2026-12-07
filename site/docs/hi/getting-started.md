@@ -11,7 +11,7 @@ lead: Washi इंस्टॉल करें, नोट्स का फ़ो
 | सिस्टम | कैसे |
 |---|---|
 | macOS 13 या नया | DMG डाउनलोड करें, या `brew install --cask alexrett/tap/washi` चलाएँ। देखें [Mac के लिए Washi](/mac/)। |
-| Windows 10 या नया, 64-बिट | इंस्टॉलर चलाएँ, या पोर्टेबल `washi.exe`। देखें [Windows के लिए Washi](/windows/)। |
+| Windows 10 या नया, 64-बिट | [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0) से इंस्टॉल करें, इंस्टॉलर चलाएँ, या पोर्टेबल `washi.exe`। देखें [Windows के लिए Washi](/windows/)। |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 या नया) | `.deb` या `.rpm` पैकेज इंस्टॉल करें, या आर्काइव अनपैक करें। देखें [Linux के लिए Washi](/linux/)। |
 | iPhone और iPad, iOS 17 या नया | [App Store](https://apps.apple.com/app/id6842877409)। |
 | Android 12 या नया | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi)। |

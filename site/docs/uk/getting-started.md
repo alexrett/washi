@@ -11,7 +11,7 @@ lead: Установіть Washi, відкрийте папку з нотатк�
 | Система | Як установити |
 |---|---|
 | macOS 13 або новіша | Завантажте DMG або виконайте `brew install --cask alexrett/tap/washi`. Див. [Washi для Mac](/mac/). |
-| Windows 10 або новіша, 64-бітна | Запустіть інсталятор або портативний `washi.exe`. Див. [Washi для Windows](/windows/). |
+| Windows 10 або новіша, 64-бітна | Встановіть із [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), запустіть інсталятор або портативний `washi.exe`. Див. [Washi для Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 або новіші) | Установіть пакет `.deb` чи `.rpm` або розпакуйте архів. Див. [Washi для Linux](/linux/). |
 | iPhone та iPad, iOS 17 або новіша | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 або новіша | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

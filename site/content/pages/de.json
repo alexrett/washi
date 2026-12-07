@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word und HTML mit Formeln und Diagrammen sowie in Markdown geschriebene Folien, die im Vollbild laufen.",
   "windows_p6_title": "Git und KI integriert",
   "windows_p6": "Synchronisiere Notizen über ein beliebiges Git-Repository und bearbeite sie mit dem KI-Tool, das du schon nutzt: Claude Code, Codex, Gemini CLI oder Ollama.",
-  "windows_step1": "Lade Washi-windows-x64.msi herunter und öffne die Datei. Für die portable Version nimm stattdessen Washi-windows-x64.zip.",
+  "windows_step1": "Installiere Washi aus dem Microsoft Store oder lade Washi-windows-x64.msi herunter und öffne die Datei. Für die portable Version nimm stattdessen Washi-windows-x64.zip.",
   "windows_step2": "Der Installer ist noch nicht signiert, daher meldet Windows womöglich „Der Computer wurde durch Windows geschützt“: Klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Klick im Setup auf „Next“ und „Install“; „Finish“ startet Washi.",
   "windows_step3": "Wo Washi auf dem Mac Cmd verwendet, drückst du Strg.",
   "windows_faq1_q": "Ist Washi für Windows kostenlos?",

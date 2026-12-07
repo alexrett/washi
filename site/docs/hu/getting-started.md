@@ -11,7 +11,7 @@ lead: Telepítse a Washit, nyisson meg egy jegyzetmappát, és néhány perc ala
 | Rendszer | Hogyan |
 |---|---|
 | macOS 13 vagy újabb | Töltse le a DMG-t, vagy futtassa: `brew install --cask alexrett/tap/washi`. Lásd: [Washi Macre](/mac/). |
-| Windows 10 vagy újabb, 64 bites | Futtassa a telepítőt vagy a hordozható `washi.exe` fájlt. Lásd: [Washi Windowsra](/windows/). |
+| Windows 10 vagy újabb, 64 bites | Telepítse a [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0) áruházból, futtassa a telepítőt, vagy a hordozható `washi.exe` fájlt. Lásd: [Washi Windowsra](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 vagy újabb) | Telepítse a `.deb` vagy `.rpm` csomagot, vagy csomagolja ki az archívumot. Lásd: [Washi Linuxra](/linux/). |
 | iPhone és iPad, iOS 17 vagy újabb | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 vagy újabb | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

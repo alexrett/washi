@@ -11,7 +11,7 @@ lead: Cài Washi, mở một thư mục ghi chú và viết ghi chú đầu tiê
 | Hệ thống | Cách làm |
 |---|---|
 | macOS 13 trở lên | Tải tệp DMG về, hoặc chạy `brew install --cask alexrett/tap/washi`. Xem [Washi cho Mac](/mac/). |
-| Windows 10 trở lên, 64-bit | Chạy trình cài đặt, hoặc tệp `washi.exe` di động. Xem [Washi cho Windows](/windows/). |
+| Windows 10 trở lên, 64-bit | Cài đặt từ [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), chạy trình cài đặt, hoặc tệp `washi.exe` di động. Xem [Washi cho Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 trở lên) | Cài gói `.deb` hoặc `.rpm`, hoặc giải nén tệp lưu trữ. Xem [Washi cho Linux](/linux/). |
 | iPhone và iPad, iOS 17 trở lên | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 trở lên | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |
