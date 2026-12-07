@@ -2,14 +2,20 @@
 <!--
   The Windows installer, built with WiX 5 (packaging/windows/build-msi.ps1):
 
-    wix build washi.wxs -arch x64 -d Version=1.6.1 -d Exe=<washi.exe> -d Root=<repository> -o Washi.msi
+    wix build washi.wxs -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
+              -d Version=1.6.1 -d Exe=<washi.exe> -d Root=<repository> -o Washi.msi
 
   It installs washi.exe for every user in Program Files\Washi, adds a Start
   menu shortcut, and offers Washi for .md and .markdown files (Open with and
   Default apps) without taking the default from another app. A newer
   version replaces the installed one; UpgradeCode must never change.
+
+  Opened by double click it shows Welcome, Ready to install and Finish,
+  with "Launch Washi" ticked; a quiet install (msiexec /qn, winget) starts
+  nothing.
 -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="Washi"
            Manufacturer="Alex Malikov"
            Version="$(var.Version)"
@@ -62,5 +68,24 @@
     <Feature Id="Main">
       <ComponentRef Id="App" />
     </Feature>
+
+    <!-- The setup windows: Welcome, Ready to install, Finish. Washi needs
+         no license to accept (Apache 2.0) and no folder to pick, so those
+         pages are skipped. -->
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.Root)\packaging\windows\dialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.Root)\packaging\windows\banner.bmp" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Washi" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <!-- Finish runs in the user's own (not elevated) setup process, so the
+         app starts as the user. -->
+    <Property Id="WixShellExecTarget" Value="[#WashiExe]" />
+    <CustomAction Id="LaunchWashi" DllEntry="WixShellExec" Impersonate="yes" BinaryRef="Wix4UtilCA_X86" />
+    <UI>
+      <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+      <!-- The last NewDialog of a button wins. -->
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="99" Condition="NOT Installed" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="99" Condition="NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchWashi" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
   </Package>
 </Wix>

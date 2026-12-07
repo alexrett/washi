@@ -70,13 +70,18 @@ The installer is built with [WiX](https://wixtoolset.org/) 5 from
 
 ```powershell
 dotnet tool install --global wix --version 5.0.2
+wix extension add -g WixToolset.UI.wixext/5.0.2
+wix extension add -g WixToolset.Util.wixext/5.0.2
 packaging/windows/build-msi.ps1 -Exe target/x86_64-pc-windows-msvc/release/washi.exe -Out Washi.msi
 ```
 
 It installs Washi for all users in Program Files, adds a Start menu
 shortcut, and offers Washi for `.md` files under Open with and in Default
-apps. `packaging/windows/test-msi.ps1` installs it, starts the installed
-app and uninstalls it.
+apps. The setup has three windows (welcome, ready to install, finish); on
+the last one **Launch Washi** is ticked, so Finish starts the app.
+`packaging/windows/test-msi.ps1` installs it quietly, starts the installed
+app and uninstalls it, then goes through the setup windows the way a person
+would and checks that Finish starts Washi.
 
 The Microsoft Store package is an MSIX of the same `washi.exe`, made with
 the Windows SDK's `makeappx` (see [Microsoft Store](msstore.md)):
