@@ -11,7 +11,7 @@ lead: 安装 Washi，打开笔记文件夹，几分钟内写好第一篇笔记�
 | 系统 | 方法 |
 |---|---|
 | macOS 13 或更高版本 | 下载 DMG，或运行 `brew install --cask alexrett/tap/washi`。参见 [Washi Mac 版](/mac/)。 |
-| Windows 10 或更高版本，64 位 | 运行安装程序，或使用便携版 `washi.exe`。参见 [Washi Windows 版](/windows/)。 |
+| Windows 10 或更高版本，64 位 | 从 [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0) 获取，运行安装程序，或使用便携版 `washi.exe`。参见 [Washi Windows 版](/windows/)。 |
 | Linux（Ubuntu 22.04、Debian 12、Fedora 36 或更高版本） | 安装 `.deb` 或 `.rpm` 软件包，或解压归档文件。参见 [Washi Linux 版](/linux/)。 |
 | iPhone 和 iPad，iOS 17 或更高版本 | [App Store](https://apps.apple.com/app/id6842877409)。 |
 | Android 12 或更高版本 | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi)。 |

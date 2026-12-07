@@ -11,7 +11,7 @@ lead: Washi를 설치하고, 노트 폴더를 열고, 몇 분 만에 첫 노트�
 | 시스템 | 방법 |
 |---|---|
 | macOS 13 이상 | DMG를 내려받거나 `brew install --cask alexrett/tap/washi`를 실행합니다. [Mac용 Washi](/mac/)를 참고하세요. |
-| Windows 10 이상, 64비트 | 설치 프로그램 또는 포터블 `washi.exe`를 실행합니다. [Windows용 Washi](/windows/)를 참고하세요. |
+| Windows 10 이상, 64비트 | [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0)에서 설치하거나, 설치 프로그램 또는 포터블 `washi.exe`를 실행합니다. [Windows용 Washi](/windows/)를 참고하세요. |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 이상) | `.deb` 또는 `.rpm` 패키지를 설치하거나 압축 파일을 풉니다. [Linux용 Washi](/linux/)를 참고하세요. |
 | iPhone과 iPad, iOS 17 이상 | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 이상 | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

@@ -11,7 +11,7 @@ lead: מתקינים את Washi, פותחים תיקיית פתקים וכותב
 | מערכת | איך |
 |---|---|
 | macOS 13 ואילך | הורידו את ה-DMG, או הריצו `brew install --cask alexrett/tap/washi`. ראו [Washi ל-Mac](/mac/). |
-| Windows 10 ואילך, 64 סיביות | הריצו את תוכנית ההתקנה, או את `washi.exe` הנייד. ראו [Washi ל-Windows](/windows/). |
+| Windows 10 ואילך, 64 סיביות | התקינו מ-[Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), הריצו את תוכנית ההתקנה, או את `washi.exe` הנייד. ראו [Washi ל-Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 ואילך) | התקינו את חבילת ה-`.deb` או ה-`.rpm`, או חלצו את הארכיון. ראו [Washi ל-Linux](/linux/). |
 | iPhone ו-iPad, iOS 17 ואילך | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 ואילך | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

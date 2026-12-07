@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word και HTML με τύπους και διαγράμματα, και διαφάνειες γραμμένες σε Markdown που προβάλλονται σε πλήρη οθόνη.",
   "windows_p6_title": "Ενσωματωμένο Git και AI",
   "windows_p6": "Συγχρόνισε τις σημειώσεις μέσω οποιουδήποτε αποθετηρίου Git και επεξεργάσου τες με το εργαλείο AI που ήδη χρησιμοποιείς: Claude Code, Codex, Gemini CLI ή Ollama.",
-  "windows_step1": "Κατέβασε το Washi-windows-x64.msi και άνοιξέ το. Για τη φορητή έκδοση, κατέβασε καλύτερα το Washi-windows-x64.zip.",
+  "windows_step1": "Εγκατάστησε το Washi από το Microsoft Store ή κατέβασε το Washi-windows-x64.msi και άνοιξέ το. Για τη φορητή έκδοση, κατέβασε καλύτερα το Washi-windows-x64.zip.",
   "windows_step2": "Το πρόγραμμα εγκατάστασης δεν είναι ακόμα υπογεγραμμένο, οπότε τα Windows μπορεί να πουν «Τα Windows προστάτευσαν τον υπολογιστή σας»: πάτησε Περισσότερες πληροφορίες και μετά Εκτέλεση οπωσδήποτε. Πάτησε Next και Install· το Finish ξεκινά το Washi.",
   "windows_step3": "Όπου το Washi στο Mac χρησιμοποιεί Cmd, πάτησε Ctrl.",
   "windows_faq1_q": "Είναι δωρεάν το Washi για Windows;",

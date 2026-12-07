@@ -11,7 +11,7 @@ lead: ثبّت Washi، وافتح مجلد ملاحظات، واكتب ملاح�
 | النظام | الطريقة |
 |---|---|
 | macOS 13 أو أحدث | نزّل ملف DMG، أو شغّل `brew install --cask alexrett/tap/washi`. راجع [Washi لأجهزة Mac](/mac/). |
-| Windows 10 أو أحدث، 64 بت | شغّل المثبّت، أو النسخة المحمولة `washi.exe`. راجع [Washi لنظام Windows](/windows/). |
+| Windows 10 أو أحدث، 64 بت | ثبّته من [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0)، أو شغّل المثبّت، أو النسخة المحمولة `washi.exe`. راجع [Washi لنظام Windows](/windows/). |
 | Linux (Ubuntu 22.04 أو Debian 12 أو Fedora 36 أو أحدث) | ثبّت حزمة `.deb` أو `.rpm`، أو فكّ ضغط الأرشيف. راجع [Washi لنظام Linux](/linux/). |
 | iPhone وiPad، بنظام iOS 17 أو أحدث | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 أو أحدث | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

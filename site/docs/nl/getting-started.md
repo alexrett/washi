@@ -11,7 +11,7 @@ lead: Installeer Washi, open een map met notities en schrijf binnen een paar min
 | Systeem | Hoe |
 |---|---|
 | macOS 13 of nieuwer | Download de DMG, of voer `brew install --cask alexrett/tap/washi` uit. Zie [Washi voor Mac](/mac/). |
-| Windows 10 of nieuwer, 64-bit | Start het installatieprogramma, of de draagbare `washi.exe`. Zie [Washi voor Windows](/windows/). |
+| Windows 10 of nieuwer, 64-bit | Installeer het via de [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), start het installatieprogramma, of de draagbare `washi.exe`. Zie [Washi voor Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 of nieuwer) | Installeer het `.deb`- of `.rpm`-pakket, of pak het archief uit. Zie [Washi voor Linux](/linux/). |
 | iPhone en iPad, iOS 17 of nieuwer | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 of nieuwer | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

@@ -11,7 +11,7 @@ lead: Washi'yi kurun, bir not klasörü açın ve birkaç dakikada ilk notunuzu 
 | Sistem | Nasıl |
 |---|---|
 | macOS 13 veya üstü | DMG'yi indirin ya da `brew install --cask alexrett/tap/washi` komutunu çalıştırın. Bkz. [Mac için Washi](/mac/). |
-| Windows 10 veya üstü, 64 bit | Yükleyiciyi ya da taşınabilir `washi.exe` dosyasını çalıştırın. Bkz. [Windows için Washi](/windows/). |
+| Windows 10 veya üstü, 64 bit | [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0)'dan kurun ya da yükleyiciyi veya taşınabilir `washi.exe` dosyasını çalıştırın. Bkz. [Windows için Washi](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 veya üstü) | `.deb` ya da `.rpm` paketini kurun veya arşivi açın. Bkz. [Linux için Washi](/linux/). |
 | iPhone ve iPad, iOS 17 veya üstü | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 veya üstü | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

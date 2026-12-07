@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word และ HTML พร้อมสูตรและแผนภาพ และสไลด์ที่เขียนด้วย Markdown ซึ่งเล่นแบบเต็มจอได้",
   "windows_p6_title": "มี Git และ AI ในตัว",
   "windows_p6": "ซิงค์โน้ตผ่านคลัง Git ใดก็ได้ และแก้ไขด้วยเครื่องมือ AI ที่คุณใช้อยู่แล้ว: Claude Code, Codex, Gemini CLI หรือ Ollama",
-  "windows_step1": "ดาวน์โหลด Washi-windows-x64.msi แล้วเปิดไฟล์ หากต้องการเวอร์ชันพกพา ให้ดาวน์โหลด Washi-windows-x64.zip แทน",
+  "windows_step1": "ติดตั้ง Washi จาก Microsoft Store หรือดาวน์โหลด Washi-windows-x64.msi แล้วเปิดไฟล์ หากต้องการเวอร์ชันพกพา ให้ดาวน์โหลด Washi-windows-x64.zip แทน",
   "windows_step2": "ตัวติดตั้งยังไม่ได้ลงนาม Windows จึงอาจแสดง “Windows protected your PC” ให้คลิก More info แล้วคลิก Run anyway จากนั้นคลิก Next และ Install แล้วคลิก Finish เพื่อเปิด Washi",
   "windows_step3": "ตรงไหนที่ Washi บน Mac ใช้ Cmd ให้กด Ctrl แทน",
   "windows_faq1_q": "Washi สำหรับ Windows ฟรีไหม?",

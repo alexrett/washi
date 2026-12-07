@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word e HTML com fórmulas e diagramas, e slides escritos em Markdown que rodam em tela cheia.",
   "windows_p6_title": "Git e IA integrados",
   "windows_p6": "Sincronize as notas por qualquer repositório Git e edite com a ferramenta de IA que você já usa: Claude Code, Codex, Gemini CLI ou Ollama.",
-  "windows_step1": "Baixe o Washi-windows-x64.msi e abra o arquivo. Para a versão portátil, baixe o Washi-windows-x64.zip no lugar dele.",
+  "windows_step1": "Instale o Washi pela Microsoft Store ou baixe o Washi-windows-x64.msi e abra o arquivo. Para a versão portátil, baixe o Washi-windows-x64.zip no lugar dele.",
   "windows_step2": "O instalador ainda não é assinado, então o Windows pode mostrar “O Windows protegeu o computador”: clique em Mais informações e depois em Executar assim mesmo. Na instalação, clique em Next e Install; Finish abre o Washi.",
   "windows_step3": "Onde o Washi no Mac usa Cmd, pressione Ctrl.",
   "windows_faq1_q": "O Washi para Windows é grátis?",

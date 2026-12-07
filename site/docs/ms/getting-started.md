@@ -11,7 +11,7 @@ lead: Pasang Washi, buka folder nota, dan tulis nota pertama anda dalam beberapa
 | Sistem | Caranya |
 |---|---|
 | macOS 13 atau lebih baharu | Muat turun DMG, atau jalankan `brew install --cask alexrett/tap/washi`. Lihat [Washi untuk Mac](/mac/). |
-| Windows 10 atau lebih baharu, 64-bit | Jalankan pemasang, atau `washi.exe` mudah alih. Lihat [Washi untuk Windows](/windows/). |
+| Windows 10 atau lebih baharu, 64-bit | Pasang dari [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), jalankan pemasang, atau `washi.exe` mudah alih. Lihat [Washi untuk Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 atau lebih baharu) | Pasang pakej `.deb` atau `.rpm`, atau nyahmampatkan arkibnya. Lihat [Washi untuk Linux](/linux/). |
 | iPhone dan iPad, iOS 17 atau lebih baharu | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 atau lebih baharu | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

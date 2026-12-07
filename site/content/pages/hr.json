@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word i HTML s formulama i dijagramima te slajdovi napisani u Markdownu koji se prikazuju preko cijelog zaslona.",
   "windows_p6_title": "Ugrađeni Git i AI",
   "windows_p6": "Sinkronizirajte bilješke kroz bilo koji Git repozitorij i uređujte tekst AI alatom koji već koristite: Claude Code, Codex, Gemini CLI ili Ollama.",
-  "windows_step1": "Preuzmite Washi-windows-x64.msi i otvorite ga. Za prijenosnu verziju umjesto toga preuzmite Washi-windows-x64.zip.",
+  "windows_step1": "Instalirajte Washi iz trgovine Microsoft Store ili preuzmite Washi-windows-x64.msi i otvorite ga. Za prijenosnu verziju umjesto toga preuzmite Washi-windows-x64.zip.",
   "windows_step2": "Instalacijski program još nije potpisan, pa Windows može javiti „Windows je zaštitio vaše računalo”: kliknite Dodatne informacije, a zatim Svejedno pokreni. Kliknite Next i Install; Finish pokreće Washi.",
   "windows_step3": "Gdje Washi na Macu koristi Cmd, pritisnite Ctrl.",
   "windows_faq1_q": "Je li Washi za Windows besplatan?",

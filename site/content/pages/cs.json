@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word a HTML se vzorci a diagramy a prezentace psané v Markdownu, které se přehrají na celé obrazovce.",
   "windows_p6_title": "Vestavěný Git a AI",
   "windows_p6": "Synchronizujte poznámky přes libovolný repozitář Git a upravujte je AI nástrojem, který už používáte: Claude Code, Codex, Gemini CLI nebo Ollama.",
-  "windows_step1": "Stáhněte Washi-windows-x64.msi a otevřete ho. Pro přenosnou verzi si místo toho stáhněte Washi-windows-x64.zip.",
+  "windows_step1": "Nainstalujte si Washi z obchodu Microsoft Store, nebo stáhněte Washi-windows-x64.msi a otevřete ho. Pro přenosnou verzi si místo toho stáhněte Washi-windows-x64.zip.",
   "windows_step2": "Instalátor zatím není podepsaný, takže Windows může zobrazit „Systém Windows ochránil váš počítač“: klikněte na Další informace a pak na Přesto spustit. Klikněte na Next a Install; Finish spustí Washi.",
   "windows_step3": "Kde Washi na Macu používá Cmd, stiskněte Ctrl.",
   "windows_faq1_q": "Je Washi pro Windows zdarma?",

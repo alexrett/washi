@@ -92,7 +92,7 @@
   "windows_p5": "फ़ॉर्मूलों और डायग्राम के साथ PDF, Word और HTML, और Markdown में लिखी स्लाइड्स जो फ़ुल स्क्रीन चलती हैं।",
   "windows_p6_title": "Git और AI अंदर ही",
   "windows_p6": "किसी भी Git रिपॉज़िटरी से नोट्स सिंक करें, और उस AI टूल से एडिट करें जो आप पहले से इस्तेमाल करते हैं: Claude Code, Codex, Gemini CLI या Ollama।",
-  "windows_step1": "Washi-windows-x64.msi डाउनलोड करें और उसे खोलें। पोर्टेबल वर्शन के लिए उसकी जगह Washi-windows-x64.zip लें।",
+  "windows_step1": "Microsoft Store से Washi इंस्टॉल करें, या Washi-windows-x64.msi डाउनलोड करें और उसे खोलें। पोर्टेबल वर्शन के लिए उसकी जगह Washi-windows-x64.zip लें।",
   "windows_step2": "इंस्टॉलर अभी साइन नहीं किया गया है, इसलिए Windows “Windows protected your PC” दिखा सकता है: More info पर क्लिक करें, फिर Run anyway पर। फिर Next और Install पर क्लिक करें; Finish दबाने पर Washi शुरू हो जाता है।",
   "windows_step3": "जहाँ Mac पर Washi में Cmd इस्तेमाल होता है, वहाँ Ctrl दबाएँ।",
   "windows_faq1_q": "क्या Windows के लिए Washi मुफ़्त है?",

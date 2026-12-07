@@ -11,7 +11,7 @@ lead: Zainstaluj Washi, otwórz folder z notatkami i w kilka minut napisz pierws
 | System | Jak |
 |---|---|
 | macOS 13 lub nowszy | Pobierz plik DMG albo uruchom `brew install --cask alexrett/tap/washi`. Zobacz [Washi dla Maca](/mac/). |
-| Windows 10 lub nowszy, 64-bitowy | Uruchom instalator albo przenośny `washi.exe`. Zobacz [Washi dla Windowsa](/windows/). |
+| Windows 10 lub nowszy, 64-bitowy | Zainstaluj go ze sklepu [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), uruchom instalator albo przenośny `washi.exe`. Zobacz [Washi dla Windowsa](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 lub nowsze) | Zainstaluj pakiet `.deb` lub `.rpm` albo rozpakuj archiwum. Zobacz [Washi dla Linuksa](/linux/). |
 | iPhone i iPad, iOS 17 lub nowszy | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 lub nowszy | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

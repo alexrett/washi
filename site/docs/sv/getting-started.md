@@ -11,7 +11,7 @@ lead: Installera Washi, öppna en mapp med anteckningar och skriv din första p�
 | System | Så gör du |
 |---|---|
 | macOS 13 eller senare | Hämta DMG-filen eller kör `brew install --cask alexrett/tap/washi`. Se [Washi för Mac](/mac/). |
-| Windows 10 eller senare, 64 bitar | Kör installationsprogrammet eller den portabla `washi.exe`. Se [Washi för Windows](/windows/). |
+| Windows 10 eller senare, 64 bitar | Installera den från [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), kör installationsprogrammet eller den portabla `washi.exe`. Se [Washi för Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 eller senare) | Installera paketet `.deb` eller `.rpm`, eller packa upp arkivfilen. Se [Washi för Linux](/linux/). |
 | iPhone och iPad, iOS 17 eller senare | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 eller senare | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

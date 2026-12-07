@@ -11,7 +11,7 @@ lead: Nainštalujte Washi, otvorte priečinok s poznámkami a za pár minút nap
 | Systém | Ako |
 |---|---|
 | macOS 13 alebo novší | Stiahnite DMG alebo spustite `brew install --cask alexrett/tap/washi`. Pozrite [Washi pre Mac](/mac/). |
-| Windows 10 alebo novší, 64-bitový | Spustite inštalátor alebo prenosný `washi.exe`. Pozrite [Washi pre Windows](/windows/). |
+| Windows 10 alebo novší, 64-bitový | Nainštalujte si ho z obchodu [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), spustite inštalátor alebo prenosný `washi.exe`. Pozrite [Washi pre Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 alebo novší) | Nainštalujte balík `.deb` alebo `.rpm`, alebo rozbaľte archív. Pozrite [Washi pre Linux](/linux/). |
 | iPhone a iPad, iOS 17 alebo novší | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 alebo novší | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

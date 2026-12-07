@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word и HTML с формулами и диаграммами, а ещё слайды на Markdown, которые показываются на весь экран.",
   "windows_p6_title": "Git и ИИ уже внутри",
   "windows_p6": "Синхронизируйте заметки через любой Git-репозиторий и правьте текст с ИИ-инструментом, которым уже пользуетесь: Claude Code, Codex, Gemini CLI или Ollama.",
-  "windows_step1": "Скачайте Washi-windows-x64.msi и откройте его. Для портативной версии возьмите вместо него Washi-windows-x64.zip.",
+  "windows_step1": "Установите Washi из Microsoft Store или скачайте Washi-windows-x64.msi и откройте его. Для портативной версии возьмите вместо него Washi-windows-x64.zip.",
   "windows_step2": "Установщик пока не подписан, поэтому Windows может сообщить «Система Windows защитила ваш компьютер»: нажмите «Подробнее», а затем «Выполнить в любом случае». В окнах установки нажмите Next и Install; Finish запустит Washi.",
   "windows_step3": "Там, где Washi на Mac использует Cmd, нажимайте Ctrl.",
   "windows_faq1_q": "Washi для Windows бесплатный?",

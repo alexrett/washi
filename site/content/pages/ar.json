@@ -92,7 +92,7 @@
   "windows_p5": "PDF وWord وHTML مع المعادلات والمخططات، وشرائح تكتبها بـ Markdown وتُعرض بملء الشاشة.",
   "windows_p6_title": "Git والذكاء الاصطناعي مدمجان",
   "windows_p6": "زامن ملاحظاتك عبر أي مستودع Git، وحرّرها بأداة الذكاء الاصطناعي التي تستخدمها أصلًا: Claude Code أو Codex أو Gemini CLI أو Ollama.",
-  "windows_step1": "نزّل Washi-windows-x64.msi وافتحه. وللنسخة المحمولة، نزّل Washi-windows-x64.zip بدلًا منه.",
+  "windows_step1": "ثبّت Washi من Microsoft Store، أو نزّل Washi-windows-x64.msi وافتحه. وللنسخة المحمولة، نزّل Washi-windows-x64.zip بدلًا منه.",
   "windows_step2": "المثبّت غير موقَّع بعد، لذا قد يعرض Windows رسالة “Windows protected your PC”: انقر More info ثم Run anyway. انقر Next ثم Install، والنقر على Finish يشغّل Washi.",
   "windows_step3": "حيث يستخدم Washi على Mac مفتاح Cmd، اضغط Ctrl.",
   "windows_faq1_q": "هل Washi لنظام Windows مجاني؟",

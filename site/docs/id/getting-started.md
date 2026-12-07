@@ -11,7 +11,7 @@ lead: Instal Washi, buka folder catatan, dan tulis catatan pertama Anda dalam be
 | Sistem | Caranya |
 |---|---|
 | macOS 13 atau lebih baru | Unduh DMG, atau jalankan `brew install --cask alexrett/tap/washi`. Lihat [Washi untuk Mac](/mac/). |
-| Windows 10 atau lebih baru, 64-bit | Jalankan installer, atau `washi.exe` portabel. Lihat [Washi untuk Windows](/windows/). |
+| Windows 10 atau lebih baru, 64-bit | Pasang dari [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), jalankan installer, atau `washi.exe` portabel. Lihat [Washi untuk Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 atau lebih baru) | Instal paket `.deb` atau `.rpm`, atau ekstrak arsipnya. Lihat [Washi untuk Linux](/linux/). |
 | iPhone dan iPad, iOS 17 atau lebih baru | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 atau lebih baru | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

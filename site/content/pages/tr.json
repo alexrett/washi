@@ -92,7 +92,7 @@
   "windows_p5": "Formül ve diyagramlarıyla PDF, Word ve HTML, ayrıca Markdown ile yazılıp tam ekran oynatılan slaytlar.",
   "windows_p6_title": "Git ve yapay zekâ içinde",
   "windows_p6": "Notlarınızı herhangi bir Git deposuyla eşitleyin ve zaten kullandığınız yapay zekâ aracıyla düzenleyin: Claude Code, Codex, Gemini CLI veya Ollama.",
-  "windows_step1": "Washi-windows-x64.msi dosyasını indirip açın. Taşınabilir sürüm için bunun yerine Washi-windows-x64.zip dosyasını indirin.",
+  "windows_step1": "Washi'yi Microsoft Store'dan kurun ya da Washi-windows-x64.msi dosyasını indirip açın. Taşınabilir sürüm için bunun yerine Washi-windows-x64.zip dosyasını indirin.",
   "windows_step2": "Yükleyici henüz imzalı değil, bu yüzden Windows “Windows bilgisayarınızı korudu” diyebilir: “Ek bilgi”ye, ardından “Yine de çalıştır”a tıklayın. Sonra “Next” ve “Install” düğmelerine tıklayın; “Finish” Washi'yi başlatır.",
   "windows_step3": "Washi'nin Mac'te Cmd kullandığı yerlerde Ctrl'ye basın.",
   "windows_faq1_q": "Windows için Washi ücretsiz mi?",

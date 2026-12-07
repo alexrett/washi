@@ -11,7 +11,7 @@ lead: Washiをインストールし、ノートのフォルダを開いて、数
 | システム | 方法 |
 |---|---|
 | macOS 13以降 | DMGをダウンロードするか、`brew install --cask alexrett/tap/washi`を実行します。[Mac版Washi](/mac/)を参照。 |
-| Windows 10以降、64ビット | インストーラ、またはポータブル版の`washi.exe`を実行します。[Windows版Washi](/windows/)を参照。 |
+| Windows 10以降、64ビット | [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0)から入手するか、インストーラ、またはポータブル版の`washi.exe`を実行します。[Windows版Washi](/windows/)を参照。 |
 | Linux（Ubuntu 22.04、Debian 12、Fedora 36以降） | `.deb`または`.rpm`パッケージをインストールするか、アーカイブを展開します。[Linux版Washi](/linux/)を参照。 |
 | iPhoneとiPad、iOS 17以降 | [App Store](https://apps.apple.com/app/id6842877409)。 |
 | Android 12以降 | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi)。 |

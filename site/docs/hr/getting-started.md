@@ -11,7 +11,7 @@ lead: Instalirajte Washi, otvorite mapu s bilješkama i napišite prvu bilješku
 | Sustav | Kako |
 |---|---|
 | macOS 13 ili noviji | Preuzmite DMG ili pokrenite `brew install --cask alexrett/tap/washi`. Pogledajte [Washi za Mac](/mac/). |
-| Windows 10 ili noviji, 64-bitni | Pokrenite instalacijski program ili prijenosni `washi.exe`. Pogledajte [Washi za Windows](/windows/). |
+| Windows 10 ili noviji, 64-bitni | Instalirajte ga iz trgovine [Microsoft Store](https://apps.microsoft.com/detail/9NPTHDZB5XG0), pokrenite instalacijski program ili prijenosni `washi.exe`. Pogledajte [Washi za Windows](/windows/). |
 | Linux (Ubuntu 22.04, Debian 12, Fedora 36 ili noviji) | Instalirajte paket `.deb` ili `.rpm` ili raspakirajte arhivu. Pogledajte [Washi za Linux](/linux/). |
 | iPhone i iPad, iOS 17 ili noviji | [App Store](https://apps.apple.com/app/id6842877409). |
 | Android 12 ili noviji | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi). |

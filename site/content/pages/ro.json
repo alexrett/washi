@@ -92,7 +92,7 @@
   "windows_p5": "PDF, Word și HTML cu formule și diagrame, plus slide-uri scrise în Markdown, care rulează pe tot ecranul.",
   "windows_p6_title": "Git și AI integrate",
   "windows_p6": "Sincronizează notițele prin orice depozit Git și editează cu unealta AI pe care o folosești deja: Claude Code, Codex, Gemini CLI sau Ollama.",
-  "windows_step1": "Descarcă Washi-windows-x64.msi și deschide-l. Pentru versiunea portabilă, ia în schimb Washi-windows-x64.zip.",
+  "windows_step1": "Instalează Washi din Microsoft Store sau descarcă Washi-windows-x64.msi și deschide-l. Pentru versiunea portabilă, ia în schimb Washi-windows-x64.zip.",
   "windows_step2": "Instalatorul nu este încă semnat, așa că Windows poate afișa „Windows a protejat PC-ul”: dă clic pe Mai multe informații, apoi pe Rulează oricum. Dă clic pe Next și Install; Finish pornește Washi.",
   "windows_step3": "Unde Washi pe Mac folosește Cmd, apasă Ctrl.",
   "windows_faq1_q": "Washi pentru Windows este gratuit?",
