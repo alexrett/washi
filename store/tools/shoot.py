@@ -68,11 +68,6 @@ TABLET_SCENES = [
     ("search", {"note": "write", "page": "search", "search": "search"}, "light"),
 ]
 
-# On iOS the PDF (and so the split's PDF preview) draws these languages'
-# text as empty boxes or with misplaced marks: no split shot for them until
-# it draws them.
-IOS_PDF_NO_FONT = {"hi", "ja", "ko", "th", "zh-Hans", "zh-Hant"}
-
 # The demo notes' modification times, newest first: the list shows them in
 # this order (notes not named here are older).
 ORDER = ["write", "tables", "math"]
@@ -232,8 +227,6 @@ def main():
         out_dir.mkdir(parents=True, exist_ok=True)
         for i, (scene_name, scene, theme) in enumerate(scenes, 1):
             if only and scene_name not in only.split(","):
-                continue
-            if scene_name == "split" and device["kind"] == "ios" and lang in IOS_PDF_NO_FONT:
                 continue
             home = stage(lang, scene, theme, device["tablet"] and device["kind"])
             out = out_dir / f"{i:02}-{scene_name}.png"

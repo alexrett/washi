@@ -388,7 +388,7 @@ pub fn to_typst(markdown: &str, options: &Options) -> (String, Files, Vec<String
     let (global, mut inherited, slides) = split(&root, &options.slides);
     let mut w = Writer::new(&root, options);
     w.diagram_scale = 1.6;
-    preamble(&mut w, options, &global);
+    preamble(&mut w, options, &global, markdown);
     let mut notes = Vec::new();
     for (index, slide) in slides.iter().enumerate() {
         let mut local = inherited.clone();
@@ -409,10 +409,10 @@ pub fn to_typst(markdown: &str, options: &Options) -> (String, Files, Vec<String
     (w.out, w.files, notes)
 }
 
-fn preamble(w: &mut Writer, options: &Options, global: &Global) {
+fn preamble(w: &mut Writer, options: &Options, global: &Global, markdown: &str) {
     let family = options.slides.font_family.as_deref().or(options.font_family.as_deref());
-    let text = font_list(family, &["Helvetica Neue", "Arial", "Liberation Sans", "Noto Sans", "DejaVu Sans", "PT Sans", "Source Sans Pro", "Libertinus Serif"]);
-    let mono = font_list(options.mono_font_family.as_deref(), &["Menlo", "SF Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Droid Sans Mono"]);
+    let text = font_list(family, pdf::TEXT_FONTS, markdown);
+    let mono = font_list(options.mono_font_family.as_deref(), pdf::MONO_FONTS, markdown);
     let (width, height) = global.size;
     let heading = if global.theme == Theme::Uncover { "1.7em" } else { "1.8em" };
     w.out.push_str(&format!(

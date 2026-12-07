@@ -18,6 +18,8 @@ mkdir -p "$APP"
 cp "$BINARY" "$APP/washi-mobile"
 cp "$IOS/Info.plist" "$APP/Info.plist"
 cp "$IOS/PrivacyInfo.xcprivacy" "$APP/PrivacyInfo.xcprivacy"
+# Chinese for the PDF export: iOS's own Chinese font can't be read by it.
+cp -R "$IOS/Fonts" "$APP/Fonts"
 plist "Set :CFBundleShortVersionString $VERSION"
 plist "Set :CFBundleVersion $BUILD"
 
