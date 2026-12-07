@@ -74,6 +74,7 @@ LINKS = {
     "mac": "https://github.com/alexrett/washi/releases/latest/download/Washi.dmg",
     "app_store": "https://apps.apple.com/app/id6842877409",
     "play": "https://play.google.com/store/apps/details?id=dev.malikov.washi",
+    "ms_store": "https://apps.microsoft.com/detail/9NPTHDZB5XG0",
     # Release files must keep these names for the links to work.
     "windows": "https://github.com/alexrett/washi/releases/latest/download/Washi-windows-x64.msi",
     "linux": "https://github.com/alexrett/washi/releases/latest/download/Washi-linux-x86_64.deb",
@@ -110,7 +111,7 @@ PLAY_GROUP = "washi-testers@googlegroups.com"
 # Store links carry where the visitor came from: the page language and the
 # button's place on the page. Apple counts these in App Analytics > Campaigns
 # (pt is the provider ID of the developer account), Google Play in its
-# acquisition reports by UTM. Nothing is added to the site itself.
+# acquisition reports by UTM, Microsoft in Partner Center by cid. Nothing is added to the site itself.
 APPLE_PROVIDER = "119710375"
 
 
@@ -118,6 +119,8 @@ def store_link(kind, lang, place):
     campaign = f"site-{lang.lower()}-{place}"
     if kind == "app_store":
         return f"{LINKS['app_store']}?pt={APPLE_PROVIDER}&ct={campaign}&mt=8"
+    if kind == "ms_store":
+        return f"{LINKS['ms_store']}?cid={campaign}"
     referrer = quote(f"utm_source=washi.malikov.tech&utm_medium={place}&utm_campaign=site-{lang.lower()}", safe="")
     return f"{LINKS['play']}&referrer={referrer}"
 
@@ -361,6 +364,10 @@ def render(lang, template, out, en, en_pages):
         "app_store": button("app_store", t["btn_store_top"], "App Store",
                             store_link("app_store", lang, "platforms") if LIVE["app_store"] else None,
                             t["soon"], "apple"),
+        "ms_store_hero": button("ms_store", t["btn_play_top"], "Microsoft Store",
+                                store_link("ms_store", lang, "hero"), t["soon"], "windows"),
+        "ms_store": button("ms_store", t["btn_play_top"], "Microsoft Store",
+                           store_link("ms_store", lang, "platforms"), t["soon"], "windows"),
         "play_hero": button("play", t["btn_play_top"], "Google Play",
                             store_link("play", lang, "hero") if LIVE["play"] else None, t["soon"], "play"),
         "play": button("play", t["btn_play_top"], "Google Play",
@@ -438,6 +445,8 @@ def render(lang, template, out, en, en_pages):
         "btn_mac": buttons["mac"],
         "btn_app_store": buttons["app_store"],
         "btn_app_store_hero": buttons["app_store_hero"],
+        "btn_ms_store": buttons["ms_store"],
+        "btn_ms_store_hero": buttons["ms_store_hero"],
         "btn_play": buttons["play"],
         "btn_play_hero": buttons["play_hero"],
         "play_beta": beta,
@@ -510,7 +519,10 @@ def render_page(lang, key, path, kind, template, out, en, en_pages):
     if key == "mac":
         buttons = hero_btn("mac", "macOS", "apple")
     elif key == "windows":
-        buttons = hero_btn("windows", "Windows", "windows") + formats("windows")
+        buttons = (hero_btn("windows", "Windows", "windows")
+                   + button("ms_store", t["btn_play_top"], "Microsoft Store",
+                            store_link("ms_store", lang, "windows-page"), t["soon"], "windows")
+                   + formats("windows"))
     elif key == "linux":
         buttons = (hero_btn("linux", "Linux", "linux")
                    + f'<a class="btn store beta" href="{esc(LINKS["linux_arm"])}" data-kind="linux_arm">{ICONS["linux"]}'

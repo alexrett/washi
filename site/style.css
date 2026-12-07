@@ -170,10 +170,11 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 
 /* The hero offers one desktop download: the visitor's system (set on
    <html data-os> by a script in <head>), the Mac one otherwise. */
-.desktop-pick [data-kind="windows"], .desktop-pick [data-kind="linux"],
+.desktop-pick [data-kind="windows"], .desktop-pick [data-kind="ms_store"], .desktop-pick [data-kind="linux"],
 [data-os="windows"] .desktop-pick [data-kind="mac"],
 [data-os="linux"] .desktop-pick [data-kind="mac"] { display: none; }
 [data-os="windows"] .desktop-pick [data-kind="windows"],
+[data-os="windows"] .desktop-pick [data-kind="ms_store"],
 [data-os="linux"] .desktop-pick [data-kind="linux"] { display: inline-flex; }
 
 /* Buttons: one anatomy for every variant (a pill, one height, the same
