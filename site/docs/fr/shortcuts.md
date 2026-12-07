@@ -107,6 +107,7 @@ Ajoutez <kbd>shift</kbd> à n'importe quel déplacement pour sélectionner en m�
 |---|---|
 | Mode source (Markdown brut) | <kbd>cmd-/</kbd> |
 | Mode machine à écrire | <kbd>f9</kbd> |
+| Quitter le mode machine à écrire | <kbd>escape</kbd> |
 | Mode concentration | <kbd>f8</kbd> |
 | Assistant | <kbd>cmd-shift-a</kbd> |
 | Lancer le diaporama | <kbd>cmd-alt-p</kbd> |

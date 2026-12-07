@@ -11,7 +11,7 @@ faq: true
 
 ### Han desaparecido las pestañas, la barra lateral y la barra de estado. ¿Cómo las recupero? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Estás en el modo máquina de escribir. Pulsa <kbd>f9</kbd> para salir. En el Mac también sirve Visualización → Modo máquina de escribir en la barra de menús. Consulta [Modo máquina de escribir](/docs/views/#typewriter-mode).
+Estás en el modo máquina de escribir. Pulsa <kbd>escape</kbd> o <kbd>f9</kbd> para salir, o haz clic en el botón discreto de la esquina superior derecha de la ventana. Consulta [Modo máquina de escribir](/docs/views/#typewriter-mode).
 
 ### Todo está atenuado menos un párrafo. ¿Cómo lo quito? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Es el modo concentración. Pulsa <kbd>f8</kbd> o elige Visualización → Modo c
 
 ### Ha desaparecido la barra lateral. ¿Cómo la vuelvo a mostrar? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Pulsa <kbd>cmd-\</kbd> o elige Visualización → Mostrar u ocultar barra lateral. Si también han desaparecido las pestañas, pulsa antes <kbd>f9</kbd>.
+Pulsa <kbd>cmd-\</kbd> o elige Visualización → Mostrar u ocultar barra lateral. Si también han desaparecido las pestañas, pulsa antes <kbd>escape</kbd>.
 
 ### Veo `#`, `**` y `|` en lugar del formato. ¿Cómo vuelvo atrás? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Puede que otra app lo capture antes, o que un comando de Washi use las mismas te
 
 ### F8 y F9 no funcionan en mi teclado. {#f8-and-f9-dont-work-on-my-keyboard}
 
-En muchos portátiles, las teclas F controlan el brillo y el volumen. Mantén pulsada Fn mientras las pulsas, o asigna otras teclas a los comandos en Ajustes → Atajos de teclado: Modo máquina de escribir y Modo concentración.
+En muchos portátiles, las teclas F controlan el brillo y el volumen. Mantén pulsada Fn mientras las pulsas, o asigna otras teclas a los comandos en Ajustes → Atajos de teclado: Modo máquina de escribir y Modo concentración. Para salir del modo máquina de escribir, también sirve <kbd>escape</kbd>.
 
 ## Sincronización y Git {#sync-and-git}
 

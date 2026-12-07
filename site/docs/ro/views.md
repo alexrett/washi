@@ -31,7 +31,7 @@ Fișierele care nu sunt Markdown, cum ar fi HTML, JSON sau codul sursă, se desc
 - rândul pe care scrii rămâne în mijlocul ferestrei, ca la o mașină de scris;
 - filele, bara laterală, bara de stare și asistentul sunt ascunse, ca să rămână doar textul.
 
-> **Ca să readuci totul, apasă din nou F9.** Pe Mac funcționează și Vizualizare → Mod mașină de scris din bara de meniu. Pe Windows și Linux meniul e ascuns împreună cu filele, așa că F9 e calea de ieșire.
+> **Ca să readuci totul, apasă Esc** (sau din nou F9). Poți și să dai clic pe butonul discret din colțul din dreapta sus al ferestrei sau să dai clic dreapta pe pagină și să alegi **Ieși din modul mașină de scris**.
 
 ## Modul concentrare {#focus-mode}
 

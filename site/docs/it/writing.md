@@ -63,7 +63,7 @@ Gli avvisi in stile GitHub sono citazioni con un'etichetta nella prima riga:
 
 ```markdown
 > [!TIP]
-> Premi F9 per uscire dalla modalità macchina da scrivere.
+> Premi Esc per uscire dalla modalità macchina da scrivere.
 ```
 
 Le etichette sono `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` e `[!CAUTION]`. Ognuna ha il suo colore.
@@ -153,6 +153,7 @@ Digitando `[[` compare l'elenco delle note della cartella. Se nessuna nota ha qu
 ```
 
 - Trascina un'immagine su una nota: viene copiata in una cartella `assets` accanto alla nota e collegata.
+- Oppure scegli Formato → Immagine… per selezionarne una: viene inserita nel punto del cursore e copiata in `assets` allo stesso modo.
 - Fai clic su un'immagine per impostarne la dimensione (Originale, oppure dal 25 al 100% della colonna) e la descrizione.
 - Un'immagine dal web si può salvare in `assets` con **Salva in assets**, così la nota funziona anche offline.
 
@@ -182,6 +183,19 @@ Ognuno di questi si può disattivare nelle [Impostazioni](/docs/settings/#typing
 | Ortografia | le parole errate hanno puntini rossi; fai clic destro per i suggerimenti |
 
 La punteggiatura intelligente non modifica mai il testo all'interno del codice.
+
+## Menu contestuale {#right-click-menu}
+
+Fai clic destro in qualsiasi punto della pagina per i comandi che servono mentre scrivi:
+
+- su una parola errata, prima i suggerimenti ortografici, poi **Impara ortografia** e **Ignora ortografia**;
+- Taglia, Copia, Incolla e Incolla come testo semplice;
+- **Formato**: grassetto, corsivo, barrato, evidenziato, codice in linea e link;
+- **Stile paragrafo**: testo normale, titoli da 1 a 6, citazione ed elenchi;
+- **Inserisci**: tabella, immagine, blocco di codice, blocco matematico e linea orizzontale;
+- **Tabella**, dentro una tabella: aggiungere righe e colonne, o eliminare la riga o la colonna in cui si trova il cursore.
+
+Il clic destro non sposta il cursore: il comando agisce sulla selezione, oppure inserisce nel punto del cursore.
 
 ## Incollare {#pasting}
 

@@ -63,7 +63,7 @@ Upozornenia v štýle GitHubu sú citáty so štítkom v prvom riadku:
 
 ```markdown
 > [!TIP]
-> Stlačením F9 opustíte režim písacieho stroja.
+> Stlačením Esc opustíte režim písacieho stroja.
 ```
 
 Štítky sú `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` a `[!CAUTION]`. Každý má vlastnú farbu.
@@ -153,6 +153,7 @@ Po napísaní `[[` sa zobrazí zoznam poznámok v priečinku. Ak žiadna poznám
 ```
 
 - Presuňte obrázok do poznámky: skopíruje sa do priečinka `assets` vedľa poznámky a prepojí sa.
+- Alebo obrázok vyberte cez Formát → Obrázok…: vloží sa na miesto kurzora a rovnako sa skopíruje do `assets`.
 - Kliknutím na obrázok nastavíte jeho veľkosť (Pôvodná alebo 25 až 100 % stĺpca) a popis.
 - Obrázok z webu môžete tlačidlom **Uložiť do assets** uložiť do `assets`, aby poznámka fungovala aj offline.
 
@@ -182,6 +183,19 @@ Každú z týchto funkcií môžete vypnúť v [Nastaveniach](/docs/settings/#ty
 | Pravopis | slová s chybami majú červené bodky; návrhy zobrazíte kliknutím pravým tlačidlom |
 
 Inteligentná interpunkcia nikdy nemení text v kóde.
+
+## Ponuka pravého tlačidla {#right-click-menu}
+
+Kliknite pravým tlačidlom kamkoľvek na stránku a dostanete príkazy, ktoré pri písaní potrebujete:
+
+- na slove s chybou najprv návrhy opráv, potom **Naučiť pravopis** a **Ignorovať pravopis**;
+- Vystrihnúť, Kopírovať, Vložiť a Vložiť ako obyčajný text;
+- **Formát**: tučné, kurzíva, prečiarknutie, zvýraznenie, kód v texte a odkaz;
+- **Štýl odseku**: bežný text, nadpisy 1 až 6, citát a zoznamy;
+- **Vloženie**: tabuľka, obrázok, blok kódu, blok vzorca a vodorovná čiara;
+- **Tabuľka**, vnútri tabuľky: pridanie riadkov a stĺpcov alebo odstránenie riadka či stĺpca, v ktorom je kurzor.
+
+Kliknutie pravým tlačidlom kurzor nepresunie: príkaz pracuje s výberom alebo vkladá na miesto kurzora.
 
 ## Vkladanie {#pasting}
 

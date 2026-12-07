@@ -11,7 +11,7 @@ faq: true
 
 ### 탭, 사이드바, 상태 막대가 사라졌어요. 어떻게 되돌리나요? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-타자기 모드가 켜져 있습니다. <kbd>f9</kbd>를 눌러 나가세요. Mac에서는 메뉴 막대의 보기 → 타자기 모드도 됩니다. [타자기 모드](/docs/views/#typewriter-mode)를 참고하세요.
+타자기 모드가 켜져 있습니다. <kbd>escape</kbd>나 <kbd>f9</kbd>를 누르거나, 창 오른쪽 위의 흐릿한 버튼을 클릭해 나가세요. [타자기 모드](/docs/views/#typewriter-mode)를 참고하세요.
 
 ### 한 단락만 빼고 모두 흐려졌어요. 어떻게 되돌리나요? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ faq: true
 
 ### 사이드바가 사라졌어요. 어떻게 다시 보이게 하나요? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-<kbd>cmd-\</kbd>를 누르거나 보기 → 사이드바 보기/가리기를 고르세요. 탭도 사라졌다면 먼저 <kbd>f9</kbd>를 누르세요.
+<kbd>cmd-\</kbd>를 누르거나 보기 → 사이드바 보기/가리기를 고르세요. 탭도 사라졌다면 먼저 <kbd>escape</kbd>를 누르세요.
 
 ### 서식 대신 `#`, `**`, `|`가 보여요. 어떻게 돌아가나요? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Washi를 종료하고, 데이터 폴더에서 `settings.json`을 삭제한 뒤, 
 
 ### 내 키보드에서 F8과 F9가 동작하지 않아요. {#f8-and-f9-dont-work-on-my-keyboard}
 
-많은 노트북에서 F 키는 밝기와 음량을 조절합니다. Fn을 누른 채 누르거나, 설정 → 단축키에서 타자기 모드와 포커스 모드에 다른 키를 지정하세요.
+많은 노트북에서 F 키는 밝기와 음량을 조절합니다. Fn을 누른 채 누르거나, 설정 → 단축키에서 타자기 모드와 포커스 모드에 다른 키를 지정하세요. 타자기 모드에서 나갈 때는 <kbd>escape</kbd>도 됩니다.
 
 ## 동기화와 Git {#sync-and-git}
 

@@ -63,7 +63,7 @@ Amaran gaya GitHub ialah petikan dengan label pada baris pertamanya:
 
 ```markdown
 > [!TIP]
-> Tekan F9 untuk keluar dari mod mesin taip.
+> Tekan Esc untuk keluar dari mod mesin taip.
 ```
 
 Labelnya ialah `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` dan `[!CAUTION]`. Setiap satu dilukis dengan warnanya sendiri.
@@ -153,6 +153,7 @@ Menaip `[[` menyenaraikan nota dalam folder. Jika tiada nota dengan nama itu, me
 ```
 
 - Lepaskan gambar ke dalam nota: ia disalin ke folder `assets` di sebelah nota dan dipautkan.
+- Atau pilih Format → Gambar… untuk memilih gambar: ia disisipkan di kursor dan disalin ke dalam `assets` dengan cara yang sama.
 - Klik gambar untuk menetapkan saiznya (Asal, atau 25 hingga 100% lebar lajur) dan penerangannya.
 - Gambar dari web boleh disimpan ke dalam `assets` dengan **Simpan ke assets**, supaya nota berfungsi di luar talian.
 
@@ -182,6 +183,19 @@ Setiap satu boleh dimatikan dalam [Seting](/docs/settings/#typing).
 | Ejaan | perkataan salah eja diberi titik merah; klik kanan untuk cadangan |
 
 Tanda baca pintar tidak pernah mengubah teks di dalam kod.
+
+## Menu klik kanan {#right-click-menu}
+
+Klik kanan di mana-mana pada halaman untuk arahan yang anda perlukan semasa menulis:
+
+- pada perkataan salah eja, cadangan ejaan dahulu, kemudian **Pelajari Ejaan** dan **Abaikan Ejaan**;
+- Potong, Salin, Tampal dan Tampal sebagai Teks Biasa;
+- **Format**: tebal, condong, garis lorek, serlah, kod sebaris dan pautan;
+- **Gaya Perenggan**: teks biasa, tajuk 1 hingga 6, petikan dan senarai;
+- **Sisip**: jadual, gambar, blok kod, blok matematik dan garis mendatar;
+- **Jadual**, di dalam jadual: tambah baris dan lajur, atau padam baris atau lajur di kursor.
+
+Klik kanan tidak mengalihkan kursor: arahan bertindak pada pilihan, atau menyisipkan di kursor.
 
 ## Menampal {#pasting}
 

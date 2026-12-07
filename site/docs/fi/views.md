@@ -31,7 +31,7 @@ Kirjoituskonetilassa:
 - rivi, jolle kirjoitat, pysyy ikkunan keskellä kuin kirjoituskoneessa;
 - välilehdet, sivupalkki, tilarivi ja avustaja kätketään, joten jäljelle jää vain teksti.
 
-> **Saat kaiken takaisin painamalla uudelleen F9.** Macilla myös valikkorivin Näytä → Kirjoituskonetila toimii. Windowsissa ja Linuxissa valikko kätketään välilehtien mukana, joten F9 on tie ulos.
+> **Saat kaiken takaisin painamalla Esc** (tai uudelleen F9). Voit myös osoittaa ikkunan oikean yläkulman himmeää painiketta tai napsauttaa sivua hiiren oikealla painikkeella ja valita **Poistu kirjoituskonetilasta**.
 
 ## Keskittymistila {#focus-mode}
 

@@ -11,7 +11,7 @@ faq: true
 
 ### Tab, bar sisi dan bar status hilang. Bagaimana mendapatkannya semula? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Anda berada dalam mod mesin taip. Tekan <kbd>f9</kbd> untuk keluar. Pada Mac, Paparan → Mod Mesin Taip dalam bar menu juga boleh digunakan. Lihat [Mod mesin taip](/docs/views/#typewriter-mode).
+Anda berada dalam mod mesin taip. Tekan <kbd>escape</kbd> atau <kbd>f9</kbd> untuk keluar, atau klik butang pudar di penjuru kanan atas tetingkap. Lihat [Mod mesin taip](/docs/views/#typewriter-mode).
 
 ### Semuanya pudar kecuali satu perenggan. Bagaimana membatalkannya? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Itu mod fokus. Tekan <kbd>f8</kbd>, atau pilih Paparan → Mod Fokus.
 
 ### Bar sisi hilang. Bagaimana memaparkannya semula? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Tekan <kbd>cmd-\</kbd>, atau pilih Paparan → Tunjukkan atau Sembunyikan Bar Sisi. Jika tab juga hilang, tekan <kbd>f9</kbd> dahulu.
+Tekan <kbd>cmd-\</kbd>, atau pilih Paparan → Tunjukkan atau Sembunyikan Bar Sisi. Jika tab juga hilang, tekan <kbd>escape</kbd> dahulu.
 
 ### Saya nampak `#`, `**` dan `|`, bukan format. Bagaimana untuk kembali? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ App lain mungkin mengambilnya dahulu, atau arahan Washi lain mungkin menggunakan
 
 ### F8 dan F9 tidak berfungsi pada papan kekunci saya. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Pada banyak komputer riba, kekunci F mengawal kecerahan dan kelantangan. Tahan Fn sambil menekannya, atau berikan kekunci lain kepada arahan Mod Mesin Taip dan Mod Fokus dalam Seting → Pintasan.
+Pada banyak komputer riba, kekunci F mengawal kecerahan dan kelantangan. Tahan Fn sambil menekannya, atau berikan kekunci lain kepada arahan Mod Mesin Taip dan Mod Fokus dalam Seting → Pintasan. Untuk keluar dari mod mesin taip, <kbd>escape</kbd> juga boleh digunakan.
 
 ## Segerak dan Git {#sync-and-git}
 

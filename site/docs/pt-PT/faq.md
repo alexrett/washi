@@ -11,7 +11,7 @@ faq: true
 
 ### Os separadores, a barra lateral e a barra de estado desapareceram. Como os recupero? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Está no modo máquina de escrever. Prima <kbd>f9</kbd> para sair. No Mac, Visualização → Modo máquina de escrever na barra de menus também funciona. Consulte [Modo máquina de escrever](/docs/views/#typewriter-mode).
+Está no modo máquina de escrever. Prima <kbd>escape</kbd> ou <kbd>f9</kbd> para sair, ou clique no botão discreto no canto superior direito da janela. Consulte [Modo máquina de escrever](/docs/views/#typewriter-mode).
 
 ### Está tudo esbatido exceto um parágrafo. Como anulo isto? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Está no modo máquina de escrever. Prima <kbd>f9</kbd> para sair. No Mac, Visua
 
 ### A barra lateral desapareceu. Como a volto a mostrar? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Prima <kbd>cmd-\</kbd> ou escolha Visualização → Mostrar ou ocultar barra lateral. Se os separadores também tiverem desaparecido, prima primeiro <kbd>f9</kbd>.
+Prima <kbd>cmd-\</kbd> ou escolha Visualização → Mostrar ou ocultar barra lateral. Se os separadores também tiverem desaparecido, prima primeiro <kbd>escape</kbd>.
 
 ### Vejo `#`, `**` e `|` em vez de formatação. Como volto atrás? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Outra app pode estar a captá-lo primeiro, ou um comando do Washi pode usar as m
 
 ### F8 e F9 não funcionam no meu teclado. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Em muitos portáteis, as teclas F controlam o brilho e o volume. Mantenha Fn premida ao usá-las, ou atribua outras teclas aos comandos em Definições → Atalhos: Modo máquina de escrever e Modo foco.
+Em muitos portáteis, as teclas F controlam o brilho e o volume. Mantenha Fn premida ao usá-las, ou atribua outras teclas aos comandos em Definições → Atalhos: Modo máquina de escrever e Modo foco. Para sair do modo máquina de escrever, também pode usar <kbd>escape</kbd>.
 
 ## Sincronização e Git {#sync-and-git}
 

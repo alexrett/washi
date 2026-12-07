@@ -107,6 +107,7 @@ lead: Washi 的所有快速鍵，以及如何更改。目錄旁的切換按鈕�
 |---|---|
 | 原始碼模式（原始 Markdown） | <kbd>cmd-/</kbd> |
 | 打字機模式 | <kbd>f9</kbd> |
+| 離開打字機模式 | <kbd>escape</kbd> |
 | 專注模式 | <kbd>f8</kbd> |
 | 助理 | <kbd>cmd-shift-a</kbd> |
 | 播放投影片 | <kbd>cmd-alt-p</kbd> |

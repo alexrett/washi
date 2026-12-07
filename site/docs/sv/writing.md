@@ -63,7 +63,7 @@ Notiser i GitHub-stil är citat med en etikett på första raden:
 
 ```markdown
 > [!TIP]
-> Tryck på F9 för att lämna skrivmaskinsläget.
+> Tryck på Esc för att lämna skrivmaskinsläget.
 ```
 
 Etiketterna är `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` och `[!CAUTION]`. Var och en visas i sin egen färg.
@@ -153,6 +153,7 @@ När du skriver `[[` visas anteckningarna i mappen. Om ingen anteckning har det 
 ```
 
 - Släpp en bild på en anteckning: den kopieras till en `assets`-mapp bredvid anteckningen och länkas.
+- Eller välj Format → Bild… för att välja en: den infogas vid markören och kopieras till `assets` på samma sätt.
 - Klicka på en bild för att ställa in storleken (Original, eller 25 till 100 % av spalten) och beskrivningen.
 - En bild från webben kan sparas i `assets` med **Spara i assets**, så att anteckningen fungerar offline.
 
@@ -182,6 +183,19 @@ Allt detta kan stängas av i [Inställningar](/docs/settings/#typing).
 | Stavning | felstavade ord får röda prickar; högerklicka för förslag |
 
 Smart interpunktion ändrar aldrig text i kod.
+
+## Högerklicksmeny {#right-click-menu}
+
+Högerklicka var som helst på sidan för de kommandon du behöver medan du skriver:
+
+- på ett felstavat ord först stavningsförslag, sedan **Lär in stavning** och **Ignorera stavning**;
+- Klipp ut, Kopiera, Klistra in och Klistra in som ren text;
+- **Format**: fet, kursiv, genomstruken, överstrykning, kod i text och länk;
+- **Styckeformat**: vanlig text, rubriker 1 till 6, citat och listor;
+- **Infoga**: tabell, bild, kodblock, formelblock och horisontell linje;
+- **Tabell**, inuti en tabell: lägg till rader och kolumner, eller radera raden eller kolumnen där markören står.
+
+Ett högerklick flyttar inte markören: kommandot verkar på markeringen eller infogar vid markören.
 
 ## Klistra in {#pasting}
 

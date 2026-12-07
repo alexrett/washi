@@ -11,7 +11,7 @@ faq: true
 
 ### 標籤頁、側邊欄和狀態列都不見了。要怎麼找回來？ {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-你正在打字機模式中。按 <kbd>f9</kbd> 即可離開。在 Mac 上，也可以使用選單列中的「顯示方式 → 打字機模式」。請見[打字機模式](/docs/views/#typewriter-mode)。
+你正在打字機模式中。按 <kbd>escape</kbd> 或 <kbd>f9</kbd> 即可離開，也可以按一下視窗右上角的淡色按鈕。請見[打字機模式](/docs/views/#typewriter-mode)。
 
 ### 除了一個段落，其他都變淡了。要怎麼恢復？ {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ faq: true
 
 ### 側邊欄不見了。要怎麼再次顯示？ {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-按 <kbd>cmd-\</kbd>，或選擇「顯示方式 → 顯示或隱藏側邊欄」。如果標籤頁也不見了，請先按 <kbd>f9</kbd>。
+按 <kbd>cmd-\</kbd>，或選擇「顯示方式 → 顯示或隱藏側邊欄」。如果標籤頁也不見了，請先按 <kbd>escape</kbd>。
 
 ### 我看到的是 `#`、`**` 和 `|`，而不是排版後的文字。要怎麼回去？ {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Washi 使用系統的 Hunspell 辭典。請安裝你所用語言的辭典，例�
 
 ### 我的鍵盤上 F8 和 F9 沒有作用。 {#f8-and-f9-dont-work-on-my-keyboard}
 
-在許多筆電上，F 鍵用來控制亮度和音量。按住 Fn 再按這些鍵，或在「設定 → 快速鍵」中為「打字機模式」和「專注模式」指定其他按鍵。
+在許多筆電上，F 鍵用來控制亮度和音量。按住 Fn 再按這些鍵，或在「設定 → 快速鍵」中為「打字機模式」和「專注模式」指定其他按鍵。若要離開打字機模式，也可以按 <kbd>escape</kbd>。
 
 ## 同步與 Git {#sync-and-git}
 

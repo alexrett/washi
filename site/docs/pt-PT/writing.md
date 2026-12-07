@@ -63,7 +63,7 @@ Os alertas ao estilo do GitHub são citações com uma etiqueta na primeira linh
 
 ```markdown
 > [!TIP]
-> Prima F9 para sair do modo máquina de escrever.
+> Prima Esc para sair do modo máquina de escrever.
 ```
 
 As etiquetas são `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` e `[!CAUTION]`. Cada uma é apresentada na sua própria cor.
@@ -153,6 +153,7 @@ Ao escrever `[[` aparece a lista das notas da pasta. Se nenhuma nota tiver esse 
 ```
 
 - Largue uma imagem numa nota: é copiada para uma pasta `assets` junto à nota e fica ligada.
+- Ou escolha Formatação → Imagem… para selecionar uma: é inserida na posição do cursor e copiada para `assets` da mesma forma.
 - Clique numa imagem para definir o tamanho (Original, ou de 25 a 100% da coluna) e a descrição.
 - Uma imagem da web pode ser guardada em `assets` com **Guardar em assets**, para que a nota funcione offline.
 
@@ -182,6 +183,19 @@ Cada uma destas funcionalidades pode ser desativada nas [Definições](/docs/set
 | Ortografia | as palavras mal escritas ficam com pontos vermelhos; clique com o botão direito para ver sugestões |
 
 A pontuação inteligente nunca altera o texto dentro de código.
+
+## Menu de contexto {#right-click-menu}
+
+Clique com o botão direito em qualquer ponto da página para ter à mão os comandos de que precisa enquanto escreve:
+
+- numa palavra mal escrita, primeiro as sugestões ortográficas, depois **Memorizar ortografia** e **Ignorar ortografia**;
+- Cortar, Copiar, Colar e Colar como texto simples;
+- **Formatação**: negrito, itálico, rasurado, realçado, código em linha e ligação;
+- **Estilo de parágrafo**: texto normal, títulos de 1 a 6, citação e listas;
+- **Inserir**: tabela, imagem, bloco de código, bloco matemático e linha horizontal;
+- **Tabela**, dentro de uma tabela: acrescentar linhas e colunas, ou eliminar a linha ou a coluna onde está o cursor.
+
+Um clique com o botão direito não move o cursor: o comando atua sobre a seleção ou insere na posição do cursor.
 
 ## Colar {#pasting}
 

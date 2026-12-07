@@ -63,7 +63,7 @@ Upozornění ve stylu GitHubu jsou citace se štítkem na prvním řádku:
 
 ```markdown
 > [!TIP]
-> Režim psacího stroje opustíte klávesou F9.
+> Režim psacího stroje opustíte klávesou Esc.
 ```
 
 Štítky jsou `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` a `[!CAUTION]`. Každý má vlastní barvu.
@@ -153,6 +153,7 @@ Po napsání `[[` se zobrazí seznam poznámek ve složce. Pokud poznámka s tí
 ```
 
 - Přetáhněte obrázek do poznámky: zkopíruje se do složky `assets` vedle poznámky a vloží se na něj odkaz.
+- Nebo obrázek vyberte přes Formát → Obrázek…: vloží se na místo kurzoru a stejně se zkopíruje do `assets`.
 - Kliknutím na obrázek nastavíte jeho velikost (Původní, nebo 25 až 100 % sloupce) a popis.
 - Obrázek z webu můžete tlačítkem **Uložit do assets** uložit do složky `assets`, aby poznámka fungovala i offline.
 
@@ -182,6 +183,19 @@ Každou z těchto funkcí můžete vypnout v [Nastavení](/docs/settings/#typing
 | Pravopis | slova s chybou dostanou červené tečky; návrhy zobrazíte pravým tlačítkem |
 
 Chytrá interpunkce nikdy nemění text uvnitř kódu.
+
+## Nabídka pravého tlačítka {#right-click-menu}
+
+Klikněte pravým tlačítkem kamkoli na stránku a dostanete příkazy, které při psaní potřebujete:
+
+- na slově s chybou nejdřív návrhy oprav, pak **Naučit pravopis** a **Ignorovat pravopis**;
+- Vyjmout, Kopírovat, Vložit a Vložit jako prostý text;
+- **Formát**: tučné, kurzíva, přeškrtnutí, zvýraznění, kód v textu a odkaz;
+- **Styl odstavce**: běžný text, nadpisy 1 až 6, citace a seznamy;
+- **Vložení**: tabulka, obrázek, blok kódu, blok vzorce a vodorovná čára;
+- **Tabulka**, uvnitř tabulky: přidání řádků a sloupců, nebo smazání řádku či sloupce, ve kterém je kurzor.
+
+Kliknutí pravým tlačítkem kurzor nepřesune: příkaz pracuje s výběrem, nebo vkládá na místo kurzoru.
 
 ## Vkládání {#pasting}
 

@@ -63,7 +63,7 @@ Upozorenja u stilu GitHuba su citati s oznakom u prvom retku:
 
 ```markdown
 > [!TIP]
-> Pritisnite F9 da izađete iz načina pisaćeg stroja.
+> Pritisnite Esc da izađete iz načina pisaćeg stroja.
 ```
 
 Oznake su `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` i `[!CAUTION]`. Svaka se prikazuje u svojoj boji.
@@ -153,6 +153,7 @@ Upisivanje `[[` prikazuje popis bilježaka u mapi. Ako nijedna bilješka nema ta
 ```
 
 - Ispustite sliku na bilješku: kopira se u mapu `assets` pokraj bilješke i povezuje.
+- Ili odaberite Format → Slika… da je izaberete: umeće se na mjestu kursora i na isti se način kopira u `assets`.
 - Kliknite sliku da postavite njezinu veličinu (Izvorno ili od 25 do 100 % stupca) i opis.
 - Slika s weba može se spremiti u `assets` pomoću **Spremi u assets**, kako bi bilješka radila i izvan mreže.
 
@@ -182,6 +183,19 @@ Svaka od ovih značajki može se isključiti u [Postavkama](/docs/settings/#typi
 | Pravopis | pogrešno napisane riječi dobivaju crvene točkice; desni klik za prijedloge |
 
 Pametna interpunkcija nikad ne mijenja tekst unutar koda.
+
+## Izbornik desnog klika {#right-click-menu}
+
+Desnim klikom bilo gdje na stranici dobivate naredbe koje trebate dok pišete:
+
+- na pogrešno napisanoj riječi najprije prijedlozi pravopisa, zatim **Nauči pravopis** i **Zanemari pravopis**;
+- Izreži, Kopiraj, Zalijepi i Zalijepi kao običan tekst;
+- **Format**: podebljano, kurziv, precrtano, isticanje, kod u retku i poveznica;
+- **Stil odlomka**: običan tekst, naslovi od 1 do 6, citat i popisi;
+- **Umetni**: tablica, slika, blok koda, blok formule i vodoravna crta;
+- **Tablica**, unutar tablice: dodavanje redaka i stupaca ili brisanje retka ili stupca u kojem je kursor.
+
+Desni klik ne pomiče kursor: naredba djeluje na odabir ili umeće na mjestu kursora.
 
 ## Lijepljenje {#pasting}
 

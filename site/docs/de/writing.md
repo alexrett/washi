@@ -63,7 +63,7 @@ Hinweise im GitHub-Stil sind Zitate mit einer Kennung in der ersten Zeile:
 
 ```markdown
 > [!TIP]
-> Drücke F9, um den Schreibmaschinenmodus zu verlassen.
+> Drücke Esc, um den Schreibmaschinenmodus zu verlassen.
 ```
 
 Die Kennungen sind `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` und `[!CAUTION]`. Jede hat ihre eigene Farbe.
@@ -153,6 +153,7 @@ Tippst du `[[`, erscheint eine Liste der Notizen im Ordner. Gibt es keine Notiz 
 ```
 
 - Zieh ein Bild auf eine Notiz: Es wird in einen Ordner `assets` neben der Notiz kopiert und verlinkt.
+- Oder wähle Format → Bild…, um eines auszuwählen: Es wird an der Cursorposition eingefügt und genauso in `assets` kopiert.
 - Klicke auf ein Bild, um seine Größe (Original oder 25 bis 100 % der Spalte) und seine Beschreibung festzulegen.
 - Ein Bild aus dem Web kannst du mit **In assets sichern** im Ordner `assets` ablegen, damit die Notiz auch offline funktioniert.
 
@@ -182,6 +183,19 @@ Jede davon lässt sich in den [Einstellungen](/docs/settings/#typing) ausschalte
 | Rechtschreibung | falsch geschriebene Wörter erhalten rote Punkte; Rechtsklick zeigt Vorschläge |
 
 Intelligente Interpunktion ändert nie Text in Code.
+
+## Kontextmenü {#right-click-menu}
+
+Ein Rechtsklick irgendwo auf der Seite zeigt die Befehle, die du beim Schreiben brauchst:
+
+- auf einem falsch geschriebenen Wort zuerst Rechtschreibvorschläge, dann **Schreibweise lernen** und **Schreibweise ignorieren**;
+- Ausschneiden, Kopieren, Einsetzen und Als reinen Text einsetzen;
+- **Format**: fett, kursiv, durchgestrichen, hervorgehoben, Inline-Code und Link;
+- **Absatzformat**: normaler Text, Überschriften 1 bis 6, Zitat und Listen;
+- **Einfügen**: Tabelle, Bild, Codeblock, Formelblock und Trennlinie;
+- **Tabelle**, innerhalb einer Tabelle: Zeilen und Spalten hinzufügen oder die Zeile oder Spalte am Cursor löschen.
+
+Ein Rechtsklick bewegt den Cursor nicht: Der Befehl wirkt auf die Auswahl oder fügt an der Cursorposition ein.
 
 ## Einsetzen {#pasting}
 

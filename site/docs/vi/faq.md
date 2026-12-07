@@ -11,7 +11,7 @@ faq: true
 
 ### Tab, thanh bên và thanh trạng thái biến mất. Làm sao để lấy lại? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Bạn đang ở chế độ máy đánh chữ. Nhấn <kbd>f9</kbd> để thoát. Trên Mac, Xem → Chế độ máy đánh chữ trên thanh menu cũng được. Xem [Chế độ máy đánh chữ](/docs/views/#typewriter-mode).
+Bạn đang ở chế độ máy đánh chữ. Nhấn <kbd>escape</kbd> hoặc <kbd>f9</kbd> để thoát, hoặc bấm vào nút mờ ở góc trên bên phải cửa sổ. Xem [Chế độ máy đánh chữ](/docs/views/#typewriter-mode).
 
 ### Mọi thứ đều mờ đi, trừ một đoạn văn. Làm sao để bỏ? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Bạn đang ở chế độ máy đánh chữ. Nhấn <kbd>f9</kbd> để thoát
 
 ### Thanh bên biến mất. Làm sao để hiện lại? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Nhấn <kbd>cmd-\</kbd>, hoặc chọn Xem → Hiển thị hoặc ẩn thanh bên. Nếu tab cũng biến mất, hãy nhấn <kbd>f9</kbd> trước.
+Nhấn <kbd>cmd-\</kbd>, hoặc chọn Xem → Hiển thị hoặc ẩn thanh bên. Nếu tab cũng biến mất, hãy nhấn <kbd>escape</kbd> trước.
 
 ### Tôi thấy `#`, `**` và `|` thay vì định dạng. Làm sao để quay lại? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Có thể một ứng dụng khác đã chiếm phím tắt đó trước, hoặ
 
 ### F8 và F9 không hoạt động trên bàn phím của tôi. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Trên nhiều máy tính xách tay, các phím F điều khiển độ sáng và âm lượng. Hãy giữ Fn trong khi nhấn, hoặc gán phím khác cho các lệnh này trong Cài đặt → Phím tắt: Chế độ máy đánh chữ và Chế độ tập trung.
+Trên nhiều máy tính xách tay, các phím F điều khiển độ sáng và âm lượng. Hãy giữ Fn trong khi nhấn, hoặc gán phím khác cho các lệnh này trong Cài đặt → Phím tắt: Chế độ máy đánh chữ và Chế độ tập trung. Để thoát chế độ máy đánh chữ, bạn cũng có thể nhấn <kbd>escape</kbd>.
 
 ## Đồng bộ và Git {#sync-and-git}
 

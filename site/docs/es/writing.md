@@ -63,7 +63,7 @@ Los avisos al estilo de GitHub son citas con una etiqueta en la primera línea:
 
 ```markdown
 > [!TIP]
-> Pulsa F9 para salir del modo máquina de escribir.
+> Pulsa Esc para salir del modo máquina de escribir.
 ```
 
 Las etiquetas son `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` y `[!CAUTION]`. Cada una se muestra con su propio color.
@@ -153,6 +153,7 @@ Al escribir `[[` aparece la lista de notas de la carpeta. Si ninguna nota tiene 
 ```
 
 - Suelta una imagen sobre una nota: se copia en una carpeta `assets` junto a la nota y se enlaza.
+- O elige Formato → Imagen… para escoger una: se inserta en la posición del cursor y se copia en `assets` del mismo modo.
 - Haz clic en una imagen para elegir su tamaño (Original, o del 25 al 100 % de la columna) y su descripción.
 - Una imagen de internet se puede guardar en `assets` con **Guardar en assets**, para que la nota funcione sin conexión.
 
@@ -182,6 +183,19 @@ Cada una de estas funciones se puede desactivar en [Ajustes](/docs/settings/#typ
 | Ortografía | las palabras mal escritas se marcan con puntos rojos; haz clic con el botón derecho para ver sugerencias |
 
 La puntuación inteligente nunca cambia el texto dentro del código.
+
+## Menú contextual {#right-click-menu}
+
+Haz clic con el botón derecho en cualquier parte de la página para tener a mano los comandos que necesitas al escribir:
+
+- en una palabra mal escrita, primero las sugerencias ortográficas y luego **Aprender ortografía** e **Ignorar ortografía**;
+- Cortar, Copiar, Pegar y Pegar como texto sin formato;
+- **Formato**: negrita, cursiva, tachado, resaltado, código en línea y enlace;
+- **Estilo de párrafo**: texto normal, títulos del 1 al 6, cita y listas;
+- **Insertar**: tabla, imagen, bloque de código, bloque matemático y línea horizontal;
+- **Tabla**, dentro de una tabla: añadir filas y columnas, o eliminar la fila o la columna donde está el cursor.
+
+Un clic con el botón derecho no mueve el cursor: el comando actúa sobre la selección o inserta en la posición del cursor.
 
 ## Pegar {#pasting}
 

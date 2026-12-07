@@ -31,7 +31,7 @@ Az <kbd>f9</kbd> be- és kikapcsolja az írógépmódot. A Nézet → Írógépm
 - az a sor, amelyben gépel, az ablak közepén marad, mint egy írógépen;
 - a lapok, az oldalsáv, az állapotsor és az asszisztens rejtve van, így csak a szöveg marad.
 
-> **Ha mindent vissza szeretne kapni, nyomja meg újra az F9 billentyűt.** Macen a menüsor Nézet → Írógépmód menüpontja is működik. Windowson és Linuxon a menü a lapokkal együtt rejtve van, így ott az F9 a kiút.
+> **Ha mindent vissza szeretne kapni, nyomja meg az Esc billentyűt** (vagy újra az F9-et). Kattinthat az ablak jobb felső sarkában lévő halvány gombra is, vagy az oldalra jobb gombbal kattintva választhatja a **Kilépés az írógépmódból** parancsot.
 
 ## Fókuszmód {#focus-mode}
 

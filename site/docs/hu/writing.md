@@ -63,7 +63,7 @@ A GitHub-stílusú kiemelt dobozok (alerts) olyan idézetek, amelyek első sorá
 
 ```markdown
 > [!TIP]
-> Az írógépmódból az F9 billentyűvel léphet ki.
+> Az írógépmódból az Esc billentyűvel léphet ki.
 ```
 
 A címkék: `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` és `[!CAUTION]`. Mindegyik saját színnel jelenik meg.
@@ -153,6 +153,7 @@ A `[[` begépelésekor megjelenik a mappa jegyzeteinek listája. Ha nincs ilyen 
 ```
 
 - Húzzon egy képet a jegyzetre: a kép a jegyzet melletti `assets` mappába másolódik, és hivatkozás kerül rá a jegyzetbe.
+- Vagy válasszon képet a Formátum → Kép… menüponttal: a kurzorhoz kerül, és ugyanígy az `assets` mappába másolódik.
 - Kattintson egy képre a méretének (Eredeti, vagy a hasáb 25–100%-a) és a leírásának beállításához.
 - A webes képek a **Mentés az assets mappába** gombbal menthetők az `assets` mappába, így a jegyzet offline is működik.
 
@@ -182,6 +183,19 @@ Ezek mindegyike kikapcsolható a [Beállításokban](/docs/settings/#typing).
 | Helyesírás | a hibásan írt szavakat piros pontok jelzik; jobb kattintásra javaslatok jelennek meg |
 
 Az intelligens írásjelek a kódban lévő szöveget sosem módosítják.
+
+## Jobb gombos menü {#right-click-menu}
+
+Az oldalon bárhol a jobb gombbal kattintva megjelennek az íráshoz szükséges parancsok:
+
+- hibásan írt szón először a helyesírási javaslatok, majd a **Helyesírás megtanulása** és a **Helyesírás figyelmen kívül hagyása**;
+- Kivágás, Másolás, Beillesztés és Beillesztés egyszerű szövegként;
+- **Formátum**: félkövér, dőlt, áthúzott, kiemelés, soron belüli kód és hivatkozás;
+- **Bekezdésstílus**: normál szöveg, 1–6. szintű címsorok, idézet és listák;
+- **Beszúrás**: táblázat, kép, kódblokk, képletblokk és vízszintes vonal;
+- **Táblázat**, táblázaton belül: sorok és oszlopok hozzáadása, illetve a kurzornál lévő sor vagy oszlop törlése.
+
+A jobb kattintás nem mozgatja a kurzort: a parancs a kijelölésre vonatkozik, vagy a kurzorhoz szúr be.
 
 ## Beillesztés {#pasting}
 

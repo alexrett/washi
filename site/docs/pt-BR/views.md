@@ -31,7 +31,7 @@ No modo máquina de escrever:
 - a linha em que você digita fica no meio da janela, como em uma máquina de escrever;
 - as abas, a barra lateral, a barra de status e o assistente ficam ocultos, e só sobra o texto.
 
-> **Para trazer tudo de volta, pressione F9 de novo.** No Mac, Visualizar → Modo Máquina de Escrever na barra de menus também funciona. No Windows e no Linux, o menu fica oculto junto com as abas, então o F9 é a saída.
+> **Para trazer tudo de volta, pressione Esc** (ou F9 de novo). Você também pode clicar no botão discreto no canto superior direito da janela, ou clicar com o botão direito na página e escolher **Sair do Modo Máquina de Escrever**.
 
 ## Modo foco {#focus-mode}
 

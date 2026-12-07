@@ -31,7 +31,7 @@ Dalam mode mesin tik:
 - baris tempat Anda mengetik tetap berada di tengah jendela, seperti pada mesin tik;
 - tab, bar samping, bar status, dan asisten disembunyikan, sehingga hanya teks yang tersisa.
 
-> **Untuk memunculkan semuanya kembali, tekan F9 lagi.** Di Mac, Tampilan → Mode Mesin Tik di bar menu juga bisa dipakai. Di Windows dan Linux, menu ikut tersembunyi bersama tab, jadi F9 adalah jalan keluarnya.
+> **Untuk memunculkan semuanya kembali, tekan Esc** (atau F9 lagi). Anda juga bisa mengklik tombol samar di kanan atas jendela, atau mengklik kanan halaman lalu memilih **Keluar dari Mode Mesin Tik**.
 
 ## Mode fokus {#focus-mode}
 

@@ -31,7 +31,7 @@ Les raccourcis de ces pages s'affichent pour votre système. Le sélecteur à c�
 
 | Ce qui s'est passé | Que faire |
 |---|---|
-| Les onglets, la barre latérale et la barre d'état ont disparu | Appuyez sur <kbd>f9</kbd> pour quitter le mode machine à écrire |
+| Les onglets, la barre latérale et la barre d'état ont disparu | Appuyez sur <kbd>escape</kbd> pour quitter le mode machine à écrire |
 | Tout est estompé sauf un paragraphe | Appuyez sur <kbd>f8</kbd> pour quitter le mode concentration |
 | Vous voyez `**` et `#` au lieu de la mise en forme | Appuyez sur <kbd>cmd-/</kbd> pour quitter le mode source |
 | La barre latérale est masquée | Appuyez sur <kbd>cmd-\</kbd> |

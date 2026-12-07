@@ -31,7 +31,7 @@ En mode màquina d'escriure:
 - la línia on escrius es queda al mig de la finestra, com en una màquina d'escriure;
 - les pestanyes, la barra lateral, la barra d'estat i l'assistent s'amaguen, i només queda el text.
 
-> **Per recuperar-ho tot, torna a prémer F9.** Al Mac, també funciona Visualització → Mode màquina d’escriure a la barra de menús. A Windows i Linux el menú s'amaga amb les pestanyes, així que F9 és la manera de sortir-ne.
+> **Per recuperar-ho tot, prem Esc** (o torna a prémer F9). També pots fer clic al botó discret de la part superior dreta de la finestra, o fer clic amb el botó dret a la pàgina i triar **Surt del mode màquina d’escriure**.
 
 ## Mode de concentració {#focus-mode}
 

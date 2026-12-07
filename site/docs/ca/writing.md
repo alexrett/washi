@@ -63,7 +63,7 @@ Els avisos a l'estil de GitHub són cites amb una etiqueta a la primera línia:
 
 ```markdown
 > [!TIP]
-> Prem F9 per sortir del mode màquina d'escriure.
+> Prem Esc per sortir del mode màquina d'escriure.
 ```
 
 Les etiquetes són `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` i `[!CAUTION]`. Cadascuna es mostra amb el seu propi color.
@@ -153,6 +153,7 @@ En escriure `[[` apareix la llista de notes de la carpeta. Si cap nota no té aq
 ```
 
 - Deixa anar una imatge en una nota: es copia a una carpeta `assets` al costat de la nota i s'hi enllaça.
+- O fes servir Format → Imatge… per escollir-ne una: s'insereix a la posició del cursor i es copia a `assets` de la mateixa manera.
 - Fes clic en una imatge per definir-ne la mida (Original, o del 25 al 100% de la columna) i la descripció.
 - Una imatge del web es pot desar a `assets` amb **Desa a assets**, perquè la nota funcioni sense connexió.
 
@@ -182,6 +183,19 @@ Cadascuna d'aquestes funcions es pot desactivar a la [configuració](/docs/setti
 | Ortografia | les paraules amb errors es marquen amb punts vermells; fes clic amb el botó dret per veure suggeriments |
 
 La puntuació intel·ligent no canvia mai el text dins del codi.
+
+## Menú contextual {#right-click-menu}
+
+Fes clic amb el botó dret a qualsevol lloc de la pàgina per tenir a mà les ordres que necessites mentre escrius:
+
+- en una paraula amb errors, primer els suggeriments d'ortografia i després **Aprèn l’ortografia** i **Ignora l’ortografia**;
+- Retalla, Copia, Enganxa i Enganxa com a text sense format;
+- **Format**: negreta, cursiva, ratllat, ressaltat, codi en línia i enllaç;
+- **Estil de paràgraf**: text normal, títols de l'1 al 6, cita i llistes;
+- **Insereix**: taula, imatge, bloc de codi, bloc matemàtic i línia horitzontal;
+- **Taula**, dins d'una taula: afegir files i columnes, o eliminar la fila o la columna on hi ha el cursor.
+
+Un clic amb el botó dret no mou el cursor: l'ordre s'aplica a la selecció o insereix a la posició del cursor.
 
 ## Enganxar {#pasting}
 

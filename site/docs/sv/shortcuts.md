@@ -107,6 +107,7 @@ Lägg till <kbd>shift</kbd> till en förflyttning för att markera samtidigt. P�
 |---|---|
 | Källkodsläge (rå Markdown) | <kbd>cmd-/</kbd> |
 | Skrivmaskinsläge | <kbd>f9</kbd> |
+| Lämna skrivmaskinsläget | <kbd>escape</kbd> |
 | Fokusläge | <kbd>f8</kbd> |
 | Assistent | <kbd>cmd-shift-a</kbd> |
 | Spela upp bildspel | <kbd>cmd-alt-p</kbd> |

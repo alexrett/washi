@@ -11,7 +11,7 @@ faq: true
 
 ### De tabbladen, navigatiekolom en statusbalk zijn weg. Hoe krijg ik ze terug? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Je zit in de typemachinemodus. Druk op <kbd>f9</kbd> om die te verlaten. Op de Mac werkt ook Weergave → Typemachinemodus in de menubalk. Zie [Typemachinemodus](/docs/views/#typewriter-mode).
+Je zit in de typemachinemodus. Druk op <kbd>escape</kbd> of <kbd>f9</kbd> om die te verlaten, of klik op de onopvallende knop rechtsboven in het venster. Zie [Typemachinemodus](/docs/views/#typewriter-mode).
 
 ### Alles behalve één alinea is vervaagd. Hoe maak ik dat ongedaan? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Dat is de focusmodus. Druk op <kbd>f8</kbd>, of kies Weergave → Focusmodus.
 
 ### De navigatiekolom is weg. Hoe toon ik hem weer? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Druk op <kbd>cmd-\</kbd>, of kies Weergave → Toon of verberg navigatiekolom. Zijn de tabbladen ook weg, druk dan eerst op <kbd>f9</kbd>.
+Druk op <kbd>cmd-\</kbd>, of kies Weergave → Toon of verberg navigatiekolom. Zijn de tabbladen ook weg, druk dan eerst op <kbd>escape</kbd>.
 
 ### Ik zie `#`, `**` en `|` in plaats van opmaak. Hoe ga ik terug? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Misschien pakt een andere app hem eerst, of gebruikt een opdracht van Washi deze
 
 ### F8 en F9 werken niet op mijn toetsenbord. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Op veel laptops regelen de F-toetsen helderheid en volume. Houd Fn ingedrukt terwijl je erop drukt, of geef de opdrachten andere toetsen in Instellingen → Toetscombinaties: Typemachinemodus en Focusmodus.
+Op veel laptops regelen de F-toetsen helderheid en volume. Houd Fn ingedrukt terwijl je erop drukt, of geef de opdrachten andere toetsen in Instellingen → Toetscombinaties: Typemachinemodus en Focusmodus. De typemachinemodus verlaat je ook met <kbd>escape</kbd>.
 
 ## Synchronisatie en Git {#sync-and-git}
 

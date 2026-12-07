@@ -63,7 +63,7 @@ Peringatan gaya GitHub adalah kutipan dengan label di baris pertamanya:
 
 ```markdown
 > [!TIP]
-> Tekan F9 untuk keluar dari mode mesin tik.
+> Tekan Esc untuk keluar dari mode mesin tik.
 ```
 
 Labelnya adalah `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, dan `[!CAUTION]`. Masing-masing digambar dengan warnanya sendiri.
@@ -153,6 +153,7 @@ Mengetik `[[` menampilkan daftar catatan di folder. Jika tidak ada catatan denga
 ```
 
 - Letakkan gambar ke catatan: gambar disalin ke folder `assets` di samping catatan dan ditautkan.
+- Atau pilih Format → Gambar… untuk memilih gambar: gambar disisipkan di posisi kursor dan disalin ke `assets` dengan cara yang sama.
 - Klik gambar untuk mengatur ukurannya (Asli, atau 25 sampai 100% lebar kolom) dan deskripsinya.
 - Gambar dari web bisa disimpan ke `assets` dengan **Simpan ke assets**, sehingga catatan tetap berfungsi saat offline.
 
@@ -182,6 +183,19 @@ Masing-masing bisa dinonaktifkan di [Pengaturan](/docs/settings/#typing).
 | Ejaan | kata yang salah eja diberi titik merah; klik kanan untuk saran |
 
 Tanda baca cerdas tidak pernah mengubah teks di dalam kode.
+
+## Menu klik kanan {#right-click-menu}
+
+Klik kanan di mana saja pada halaman untuk perintah yang Anda perlukan saat menulis:
+
+- pada kata yang salah eja, saran ejaan lebih dulu, lalu **Pelajari Ejaan** dan **Abaikan Ejaan**;
+- Potong, Salin, Tempel, dan Tempel sebagai Teks Biasa;
+- **Format**: tebal, miring, coret, sorot, kode sebaris, dan tautan;
+- **Gaya Paragraf**: teks normal, judul 1 sampai 6, kutipan, dan daftar;
+- **Sisipkan**: tabel, gambar, blok kode, blok matematika, dan garis horizontal;
+- **Tabel**, di dalam tabel: tambahkan baris dan kolom, atau hapus baris atau kolom di posisi kursor.
+
+Klik kanan tidak memindahkan kursor: perintah bekerja pada teks yang dipilih, atau menyisipkan di posisi kursor.
 
 ## Menempel {#pasting}
 

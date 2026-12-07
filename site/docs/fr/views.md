@@ -31,7 +31,7 @@ En mode machine à écrire :
 - la ligne que vous tapez reste au milieu de la fenêtre, comme sur une machine à écrire ;
 - les onglets, la barre latérale, la barre d'état et l'assistant sont masqués : il ne reste que le texte.
 
-> **Pour tout retrouver, appuyez de nouveau sur F9.** Sur Mac, Présentation → Mode machine à écrire dans la barre des menus fonctionne aussi. Sous Windows et Linux, le menu est masqué avec les onglets : F9 est donc la seule issue.
+> **Pour tout retrouver, appuyez sur Échap** (ou de nouveau sur F9). Vous pouvez aussi cliquer sur le bouton discret en haut à droite de la fenêtre, ou faire un clic droit sur la page et choisir **Quitter le mode machine à écrire**.
 
 ## Mode concentration {#focus-mode}
 

@@ -11,7 +11,7 @@ faq: true
 
 ### The tabs, sidebar and status bar are gone. How do I get them back? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-You are in typewriter mode. Press <kbd>f9</kbd> to leave it. On the Mac, View → Typewriter Mode in the menu bar works too. See [Typewriter mode](/docs/views/#typewriter-mode).
+You are in typewriter mode. Press <kbd>escape</kbd> or <kbd>f9</kbd> to leave it, or click the faint button at the top right of the window. See [Typewriter mode](/docs/views/#typewriter-mode).
 
 ### Everything except one paragraph is faded. How do I undo that? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ That is focus mode. Press <kbd>f8</kbd>, or choose View → Focus Mode.
 
 ### The sidebar is gone. How do I show it again? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Press <kbd>cmd-\</kbd>, or choose View → Show or Hide Sidebar. If the tabs are gone too, press <kbd>f9</kbd> first.
+Press <kbd>cmd-\</kbd>, or choose View → Show or Hide Sidebar. If the tabs are gone too, press <kbd>escape</kbd> first.
 
 ### I see `#`, `**` and `|` instead of formatting. How do I go back? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Another app may take it first, or a command of Washi may use the same keys: Sett
 
 ### F8 and F9 don't work on my keyboard. {#f8-and-f9-dont-work-on-my-keyboard}
 
-On many laptops the F keys control brightness and volume. Hold Fn while pressing them, or give the commands other keys in Settings → Shortcuts: Typewriter Mode and Focus Mode.
+On many laptops the F keys control brightness and volume. Hold Fn while pressing them, or give the commands other keys in Settings → Shortcuts: Typewriter Mode and Focus Mode. To leave typewriter mode, <kbd>escape</kbd> works too.
 
 ## Sync and Git {#sync-and-git}
 

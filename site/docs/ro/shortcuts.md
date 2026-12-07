@@ -107,6 +107,7 @@ Adaugă <kbd>shift</kbd> la orice deplasare ca să selectezi pe parcurs. Pe Mac 
 |---|---|
 | Mod sursă (Markdown brut) | <kbd>cmd-/</kbd> |
 | Mod mașină de scris | <kbd>f9</kbd> |
+| Ieși din modul mașină de scris | <kbd>escape</kbd> |
 | Mod concentrare | <kbd>f8</kbd> |
 | Asistent | <kbd>cmd-shift-a</kbd> |
 | Pornește prezentarea | <kbd>cmd-alt-p</kbd> |

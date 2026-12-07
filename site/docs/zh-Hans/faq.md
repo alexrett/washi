@@ -11,7 +11,7 @@ faq: true
 
 ### 标签页、侧边栏和状态栏都不见了。怎样找回来？ {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-你处于打字机模式。按 <kbd>f9</kbd> 退出。在 Mac 上，也可以使用菜单栏中的 显示 → 打字机模式。参见[打字机模式](/docs/views/#typewriter-mode)。
+你处于打字机模式。按 <kbd>escape</kbd> 或 <kbd>f9</kbd> 退出，或点按窗口右上角的淡色按钮。参见[打字机模式](/docs/views/#typewriter-mode)。
 
 ### 除了一个段落，其余内容都变淡了。怎样恢复？ {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ faq: true
 
 ### 侧边栏不见了。怎样重新显示？ {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-按 <kbd>cmd-\</kbd>，或选择 显示 → 显示或隐藏边栏。如果标签页也不见了，请先按 <kbd>f9</kbd>。
+按 <kbd>cmd-\</kbd>，或选择 显示 → 显示或隐藏边栏。如果标签页也不见了，请先按 <kbd>escape</kbd>。
 
 ### 看到的是 `#`、`**` 和 `|`，而不是排版效果。怎样恢复？ {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Washi 使用系统中的 Hunspell 词典。请安装你所用语言的词典，�
 
 ### 我的键盘上 F8 和 F9 不起作用。 {#f8-and-f9-dont-work-on-my-keyboard}
 
-在许多笔记本电脑上，F 键用于控制亮度和音量。按住 Fn 再按它们，或在 设置 → 快捷键 中为“打字机模式”和“专注模式”这两个命令指定其他按键。
+在许多笔记本电脑上，F 键用于控制亮度和音量。按住 Fn 再按它们，或在 设置 → 快捷键 中为“打字机模式”和“专注模式”这两个命令指定其他按键。要退出打字机模式，也可以按 <kbd>escape</kbd>。
 
 ## 同步和 Git {#sync-and-git}
 

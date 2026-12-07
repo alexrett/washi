@@ -107,6 +107,7 @@ Voeg <kbd>shift</kbd> toe aan een beweging om onderweg te selecteren. Op de Mac 
 |---|---|
 | Bronmodus (ruwe Markdown) | <kbd>cmd-/</kbd> |
 | Typemachinemodus | <kbd>f9</kbd> |
+| Typemachinemodus verlaten | <kbd>escape</kbd> |
 | Focusmodus | <kbd>f8</kbd> |
 | Assistent | <kbd>cmd-shift-a</kbd> |
 | Presentatie afspelen | <kbd>cmd-alt-p</kbd> |

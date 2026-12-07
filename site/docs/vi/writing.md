@@ -63,7 +63,7 @@ Hộp cảnh báo kiểu GitHub là trích dẫn có nhãn ở dòng đầu tiê
 
 ```markdown
 > [!TIP]
-> Nhấn F9 để thoát chế độ máy đánh chữ.
+> Nhấn Esc để thoát chế độ máy đánh chữ.
 ```
 
 Các nhãn là `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` và `[!CAUTION]`. Mỗi loại có một màu riêng.
@@ -153,6 +153,7 @@ Gõ `[[` sẽ hiện danh sách ghi chú trong thư mục. Nếu chưa có ghi c
 ```
 
 - Thả một hình ảnh vào ghi chú: ảnh được sao chép vào thư mục `assets` cạnh ghi chú và được liên kết.
+- Hoặc chọn Định dạng → Ảnh… để chọn một ảnh: ảnh được chèn tại con trỏ và sao chép vào `assets` theo cách tương tự.
 - Bấm vào hình ảnh để đặt kích thước (Gốc, hoặc từ 25 đến 100% độ rộng cột) và mô tả của nó.
 - Hình ảnh từ web có thể được lưu vào `assets` bằng **Lưu vào assets**, để ghi chú dùng được khi ngoại tuyến.
 
@@ -182,6 +183,19 @@ Có thể tắt từng tính năng này trong [Cài đặt](/docs/settings/#typi
 | Chính tả | từ sai chính tả có chấm đỏ; bấm chuột phải để xem gợi ý |
 
 Dấu câu thông minh không bao giờ thay đổi văn bản bên trong mã.
+
+## Menu chuột phải {#right-click-menu}
+
+Bấm chuột phải ở bất kỳ đâu trên trang để có các lệnh bạn cần khi viết:
+
+- trên một từ sai chính tả, gợi ý chính tả hiện trước, sau đó là **Học chính tả** và **Bỏ qua chính tả**;
+- Cắt, Sao chép, Dán và Dán dưới dạng văn bản thuần;
+- **Định dạng**: đậm, nghiêng, gạch ngang, tô sáng, mã nội dòng và liên kết;
+- **Kiểu đoạn văn**: văn bản thường, tiêu đề 1 đến 6, trích dẫn và danh sách;
+- **Chèn**: bảng, ảnh, khối mã, khối công thức toán và đường kẻ ngang;
+- **Bảng**, khi ở trong bảng: thêm hàng và cột, hoặc xóa hàng hay cột tại con trỏ.
+
+Bấm chuột phải không di chuyển con trỏ: lệnh áp dụng cho vùng chọn, hoặc chèn tại con trỏ.
 
 ## Dán {#pasting}
 

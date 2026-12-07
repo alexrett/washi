@@ -31,7 +31,7 @@ No modo máquina de escrever:
 - a linha em que está a escrever fica a meio da janela, como numa máquina de escrever;
 - os separadores, a barra lateral, a barra de estado e o assistente ficam ocultos, para que só reste o texto.
 
-> **Para recuperar tudo, prima F9 de novo.** No Mac, Visualização → Modo máquina de escrever na barra de menus também funciona. No Windows e no Linux, o menu fica oculto juntamente com os separadores, por isso a saída é a tecla F9.
+> **Para recuperar tudo, prima Esc** (ou F9 de novo). Também pode clicar no botão discreto no canto superior direito da janela, ou clicar na página com o botão direito e escolher **Sair do modo máquina de escrever**.
 
 ## Modo foco {#focus-mode}
 

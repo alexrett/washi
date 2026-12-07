@@ -63,7 +63,7 @@ GitHub tarzı uyarılar, ilk satırında etiket olan alıntılardır:
 
 ```markdown
 > [!TIP]
-> Daktilo modundan çıkmak için F9'a basın.
+> Daktilo modundan çıkmak için Esc'ye basın.
 ```
 
 Etiketler `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` ve `[!CAUTION]`'dır. Her biri kendi renginde çizilir.
@@ -153,6 +153,7 @@ Bkz. [[Plan]], [[Plan#Step 2]] veya [[Plan|plan]].
 ```
 
 - Bir resmi notun üzerine bırakın: resim notun yanındaki `assets` klasörüne kopyalanır ve bağlanır.
+- Ya da Biçim → Resim… komutuyla bir resim seçin: imlecin olduğu yere eklenir ve aynı şekilde `assets` klasörüne kopyalanır.
 - Boyutunu (Orijinal ya da sütunun %25'i ile %100'ü arası) ve açıklamasını ayarlamak için resme tıklayın.
 - Web'den gelen bir resim **assets klasörüne kaydet** ile `assets` klasörüne kaydedilebilir, böylece not çevrimdışı da çalışır.
 
@@ -182,6 +183,19 @@ Bunların her biri [Ayarlar](/docs/settings/#typing)'da kapatılabilir.
 | Yazım | yanlış yazılan sözcüklerde kırmızı noktalar olur; öneriler için sağ tıklayın |
 
 Akıllı noktalama kodun içindeki metni asla değiştirmez.
+
+## Sağ tıklama menüsü {#right-click-menu}
+
+Yazarken gereken komutlar için sayfanın herhangi bir yerine sağ tıklayın:
+
+- yanlış yazılmış bir sözcükte önce yazım önerileri, ardından **Yazımı Öğren** ve **Yazımı Yok Say**;
+- Kes, Kopyala, Yapıştır ve Düz Metin Olarak Yapıştır;
+- **Biçim**: kalın, italik, üstü çizili, vurgu, satır içi kod ve bağlantı;
+- **Paragraf Stili**: normal metin, 1'den 6'ya kadar başlıklar, alıntı ve listeler;
+- **Ekle**: tablo, resim, kod bloğu, matematik bloğu ve yatay çizgi;
+- **Tablo**, bir tablonun içinde: satır ve sütun ekleme ya da imlecin olduğu satırı veya sütunu silme.
+
+Sağ tıklama imleci taşımaz: komut seçime uygulanır ya da imlecin olduğu yere ekleme yapar.
 
 ## Yapıştırma {#pasting}
 

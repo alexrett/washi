@@ -31,7 +31,7 @@ Los atajos de estas páginas se muestran para tu sistema. Con el selector que ha
 
 | Qué ha pasado | Qué hacer |
 |---|---|
-| Han desaparecido las pestañas, la barra lateral y la barra de estado | Pulsa <kbd>f9</kbd> para salir del modo máquina de escribir |
+| Han desaparecido las pestañas, la barra lateral y la barra de estado | Pulsa <kbd>escape</kbd> para salir del modo máquina de escribir |
 | Todo está atenuado menos un párrafo | Pulsa <kbd>f8</kbd> para salir del modo concentración |
 | Ves `**` y `#` en lugar del formato | Pulsa <kbd>cmd-/</kbd> para salir del modo de código fuente |
 | La barra lateral está oculta | Pulsa <kbd>cmd-\</kbd> |

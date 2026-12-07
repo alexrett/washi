@@ -11,7 +11,7 @@ faq: true
 
 ### As abas, a barra lateral e a barra de status sumiram. Como trago tudo de volta? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Você está no modo máquina de escrever. Pressione <kbd>f9</kbd> para sair dele. No Mac, Visualizar → Modo Máquina de Escrever na barra de menus também funciona. Veja [Modo máquina de escrever](/docs/views/#typewriter-mode).
+Você está no modo máquina de escrever. Pressione <kbd>escape</kbd> ou <kbd>f9</kbd> para sair dele, ou clique no botão discreto no canto superior direito da janela. Veja [Modo máquina de escrever](/docs/views/#typewriter-mode).
 
 ### Tudo, menos um parágrafo, está apagado. Como desfaço isso? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Esse é o modo foco. Pressione <kbd>f8</kbd> ou escolha Visualizar → Modo Foco
 
 ### A barra lateral sumiu. Como mostro de novo? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Pressione <kbd>cmd-\</kbd> ou escolha Visualizar → Mostrar ou Ocultar Barra Lateral. Se as abas também sumiram, pressione <kbd>f9</kbd> primeiro.
+Pressione <kbd>cmd-\</kbd> ou escolha Visualizar → Mostrar ou Ocultar Barra Lateral. Se as abas também sumiram, pressione <kbd>escape</kbd> primeiro.
 
 ### Vejo `#`, `**` e `|` em vez da formatação. Como volto? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Outro app pode estar capturando o atalho antes, ou um comando do Washi pode usar
 
 ### F8 e F9 não funcionam no meu teclado. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Em muitos notebooks, as teclas F controlam o brilho e o volume. Segure Fn enquanto as pressiona, ou atribua outras teclas aos comandos em Ajustes → Atalhos: Modo Máquina de Escrever e Modo Foco.
+Em muitos notebooks, as teclas F controlam o brilho e o volume. Segure Fn enquanto as pressiona, ou atribua outras teclas aos comandos em Ajustes → Atalhos: Modo Máquina de Escrever e Modo Foco. Para sair do modo máquina de escrever, <kbd>escape</kbd> também funciona.
 
 ## Sincronização e Git {#sync-and-git}
 

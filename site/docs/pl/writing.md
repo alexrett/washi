@@ -63,7 +63,7 @@ Alerty w stylu GitHuba to cytaty z etykietą w pierwszym wierszu:
 
 ```markdown
 > [!TIP]
-> Naciśnij F9, aby wyjść z trybu maszyny do pisania.
+> Naciśnij Esc, aby wyjść z trybu maszyny do pisania.
 ```
 
 Etykiety to `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` i `[!CAUTION]`. Każda ma własny kolor.
@@ -153,6 +153,7 @@ Wpisanie `[[` pokazuje listę notatek w folderze. Jeśli żadna notatka nie ma t
 ```
 
 - Upuść obraz na notatkę: zostanie skopiowany do folderu `assets` obok notatki i podlinkowany.
+- Albo wybierz Format → Obraz…, aby go wskazać: trafi w miejsce kursora i tak samo zostanie skopiowany do `assets`.
 - Kliknij obraz, aby ustawić jego rozmiar (Oryginalny albo od 25 do 100% szerokości kolumny) i opis.
 - Obraz z internetu można zapisać w `assets` przyciskiem **Zachowaj w assets**, aby notatka działała offline.
 
@@ -182,6 +183,19 @@ Każdą z tych funkcji można wyłączyć w [ustawieniach](/docs/settings/#typin
 | Pisownia | błędne słowa mają czerwone kropki; kliknij prawym przyciskiem, aby zobaczyć propozycje |
 
 Inteligentna interpunkcja nigdy nie zmienia tekstu w kodzie.
+
+## Menu prawego przycisku {#right-click-menu}
+
+Kliknij prawym przyciskiem w dowolnym miejscu strony, aby mieć pod ręką polecenia potrzebne przy pisaniu:
+
+- na błędnym słowie najpierw propozycje pisowni, potem **Naucz się pisowni** i **Ignoruj pisownię**;
+- Wytnij, Kopiuj, Wklej i Wklej jako zwykły tekst;
+- **Format**: pogrubienie, kursywa, przekreślenie, wyróżnienie, kod w tekście i link;
+- **Styl akapitu**: zwykły tekst, nagłówki od 1 do 6, cytat i listy;
+- **Wstaw**: tabela, obraz, blok kodu, blok wzoru i linia pozioma;
+- **Tabela**, wewnątrz tabeli: dodawanie wierszy i kolumn albo usuwanie wiersza lub kolumny pod kursorem.
+
+Kliknięcie prawym przyciskiem nie przesuwa kursora: polecenie działa na zaznaczeniu albo wstawia w miejscu kursora.
 
 ## Wklejanie {#pasting}
 

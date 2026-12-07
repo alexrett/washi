@@ -31,7 +31,7 @@ Prečaci na ovim stranicama prikazani su za vaš sustav. Prekidačem pokraj sadr
 
 | Što se dogodilo | Što učiniti |
 |---|---|
-| Nestali su kartice, rubni stupac i traka stanja | Pritisnite <kbd>f9</kbd> da izađete iz načina pisaćeg stroja |
+| Nestali su kartice, rubni stupac i traka stanja | Pritisnite <kbd>escape</kbd> da izađete iz načina pisaćeg stroja |
 | Sve osim jednog odlomka je izblijedjelo | Pritisnite <kbd>f8</kbd> da izađete iz načina fokusa |
 | Umjesto oblikovanja vidite `**` i `#` | Pritisnite <kbd>cmd-/</kbd> da izađete iz načina izvornog koda |
 | Rubni stupac je skriven | Pritisnite <kbd>cmd-\</kbd> |

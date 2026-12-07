@@ -31,7 +31,7 @@ Phím tắt trên các trang này được hiển thị theo hệ thống của 
 
 | Điều đã xảy ra | Cách làm |
 |---|---|
-| Tab, thanh bên và thanh trạng thái biến mất | Nhấn <kbd>f9</kbd> để thoát chế độ máy đánh chữ |
+| Tab, thanh bên và thanh trạng thái biến mất | Nhấn <kbd>escape</kbd> để thoát chế độ máy đánh chữ |
 | Mọi thứ đều mờ đi, trừ một đoạn văn | Nhấn <kbd>f8</kbd> để thoát chế độ tập trung |
 | Bạn thấy `**` và `#` thay vì định dạng | Nhấn <kbd>cmd-/</kbd> để thoát chế độ mã nguồn |
 | Thanh bên bị ẩn | Nhấn <kbd>cmd-\</kbd> |

@@ -31,7 +31,7 @@ Le abbreviazioni in queste pagine sono mostrate per il tuo sistema. Usa l'interr
 
 | Cosa è successo | Cosa fare |
 |---|---|
-| Le schede, la barra laterale e la barra di stato sono sparite | Premi <kbd>f9</kbd> per uscire dalla modalità macchina da scrivere |
+| Le schede, la barra laterale e la barra di stato sono sparite | Premi <kbd>escape</kbd> per uscire dalla modalità macchina da scrivere |
 | Tutto è sbiadito tranne un paragrafo | Premi <kbd>f8</kbd> per uscire dalla modalità concentrazione |
 | Vedi `**` e `#` invece della formattazione | Premi <kbd>cmd-/</kbd> per uscire dalla modalità sorgente |
 | La barra laterale è nascosta | Premi <kbd>cmd-\</kbd> |

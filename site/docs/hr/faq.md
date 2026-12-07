@@ -11,7 +11,7 @@ faq: true
 
 ### Nestali su kartice, rubni stupac i traka stanja. Kako ih vratiti? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Uključen je način pisaćeg stroja. Pritisnite <kbd>f9</kbd> da izađete iz njega. Na Macu radi i Prikaz → Način pisaćeg stroja u traci izbornika. Pogledajte [Način pisaćeg stroja](/docs/views/#typewriter-mode).
+Uključen je način pisaćeg stroja. Pritisnite <kbd>escape</kbd> ili <kbd>f9</kbd> da izađete iz njega ili kliknite diskretan gumb u gornjem desnom kutu prozora. Pogledajte [Način pisaćeg stroja](/docs/views/#typewriter-mode).
 
 ### Sve osim jednog odlomka je izblijedjelo. Kako to poništiti? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ To je način fokusa. Pritisnite <kbd>f8</kbd> ili odaberite Prikaz → Način fo
 
 ### Rubni stupac je nestao. Kako ga ponovno prikazati? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Pritisnite <kbd>cmd-\</kbd> ili odaberite Prikaz → Prikaži ili sakrij rubni stupac. Ako su nestale i kartice, najprije pritisnite <kbd>f9</kbd>.
+Pritisnite <kbd>cmd-\</kbd> ili odaberite Prikaz → Prikaži ili sakrij rubni stupac. Ako su nestale i kartice, najprije pritisnite <kbd>escape</kbd>.
 
 ### Umjesto oblikovanja vidim `#`, `**` i `|`. Kako se vratiti? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Možda ga prije preuzima druga aplikacija ili iste tipke koristi neka naredba Wa
 
 ### F8 i F9 ne rade na mojoj tipkovnici. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Na mnogim prijenosnim računalima tipke F upravljaju svjetlinom i glasnoćom. Držite Fn dok ih pritišćete ili naredbama dodijelite druge tipke u Postavke → Prečaci: Način pisaćeg stroja i Način fokusa.
+Na mnogim prijenosnim računalima tipke F upravljaju svjetlinom i glasnoćom. Držite Fn dok ih pritišćete ili naredbama dodijelite druge tipke u Postavke → Prečaci: Način pisaćeg stroja i Način fokusa. Za izlazak iz načina pisaćeg stroja radi i <kbd>escape</kbd>.
 
 ## Sinkronizacija i Git {#sync-and-git}
 

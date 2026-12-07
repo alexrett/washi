@@ -31,7 +31,7 @@ Trong chế độ máy đánh chữ:
 - dòng bạn đang gõ luôn nằm giữa cửa sổ, như trên máy đánh chữ;
 - tab, thanh bên, thanh trạng thái và trợ lý bị ẩn, chỉ còn lại văn bản.
 
-> **Để lấy lại mọi thứ, hãy nhấn F9 lần nữa.** Trên Mac, Xem → Chế độ máy đánh chữ trên thanh menu cũng được. Trên Windows và Linux, menu bị ẩn cùng với tab, nên F9 là lối thoát.
+> **Để lấy lại mọi thứ, hãy nhấn Esc** (hoặc nhấn F9 lần nữa). Bạn cũng có thể bấm vào nút mờ ở góc trên bên phải cửa sổ, hoặc bấm chuột phải vào trang và chọn **Thoát chế độ máy đánh chữ**.
 
 ## Chế độ tập trung {#focus-mode}
 

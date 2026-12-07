@@ -11,7 +11,7 @@ faq: true
 
 ### Les onglets, la barre latérale et la barre d'état ont disparu. Comment les retrouver ? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Vous êtes en mode machine à écrire. Appuyez sur <kbd>f9</kbd> pour le quitter. Sur Mac, Présentation → Mode machine à écrire dans la barre des menus fonctionne aussi. Voir [Mode machine à écrire](/docs/views/#typewriter-mode).
+Vous êtes en mode machine à écrire. Appuyez sur <kbd>escape</kbd> ou <kbd>f9</kbd> pour le quitter, ou cliquez sur le bouton discret en haut à droite de la fenêtre. Voir [Mode machine à écrire](/docs/views/#typewriter-mode).
 
 ### Tout est estompé sauf un paragraphe. Comment annuler cela ? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ C'est le mode concentration. Appuyez sur <kbd>f8</kbd>, ou choisissez Présentat
 
 ### La barre latérale a disparu. Comment l'afficher de nouveau ? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Appuyez sur <kbd>cmd-\</kbd>, ou choisissez Présentation → Afficher ou masquer la barre latérale. Si les onglets ont aussi disparu, appuyez d'abord sur <kbd>f9</kbd>.
+Appuyez sur <kbd>cmd-\</kbd>, ou choisissez Présentation → Afficher ou masquer la barre latérale. Si les onglets ont aussi disparu, appuyez d'abord sur <kbd>escape</kbd>.
 
 ### Je vois `#`, `**` et `|` au lieu de la mise en forme. Comment revenir en arrière ? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Une autre app l'intercepte peut-être, ou une commande de Washi utilise les mêm
 
 ### F8 et F9 ne fonctionnent pas sur mon clavier. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Sur beaucoup d'ordinateurs portables, les touches F règlent la luminosité et le volume. Maintenez Fn en appuyant dessus, ou attribuez d'autres touches aux commandes Mode machine à écrire et Mode concentration dans Réglages → Raccourcis.
+Sur beaucoup d'ordinateurs portables, les touches F règlent la luminosité et le volume. Maintenez Fn en appuyant dessus, ou attribuez d'autres touches aux commandes Mode machine à écrire et Mode concentration dans Réglages → Raccourcis. Pour quitter le mode machine à écrire, <kbd>escape</kbd> fonctionne aussi.
 
 ## Synchronisation et Git {#sync-and-git}
 

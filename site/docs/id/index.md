@@ -31,7 +31,7 @@ Pintasan di halaman-halaman ini ditampilkan untuk sistem Anda. Gunakan sakelar d
 
 | Yang terjadi | Yang perlu dilakukan |
 |---|---|
-| Tab, bar samping, dan bar status hilang | Tekan <kbd>f9</kbd> untuk keluar dari mode mesin tik |
+| Tab, bar samping, dan bar status hilang | Tekan <kbd>escape</kbd> untuk keluar dari mode mesin tik |
 | Semua teks pudar kecuali satu paragraf | Tekan <kbd>f8</kbd> untuk keluar dari mode fokus |
 | Anda melihat `**` dan `#`, bukan format | Tekan <kbd>cmd-/</kbd> untuk keluar dari mode sumber |
 | Bar samping tersembunyi | Tekan <kbd>cmd-\</kbd> |

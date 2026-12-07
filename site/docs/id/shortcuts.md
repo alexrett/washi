@@ -107,6 +107,7 @@ Tambahkan <kbd>shift</kbd> pada perpindahan apa pun untuk memilih teks sambil be
 |---|---|
 | Mode Sumber (Markdown mentah) | <kbd>cmd-/</kbd> |
 | Mode Mesin Tik | <kbd>f9</kbd> |
+| Keluar dari Mode Mesin Tik | <kbd>escape</kbd> |
 | Mode Fokus | <kbd>f8</kbd> |
 | Asisten | <kbd>cmd-shift-a</kbd> |
 | Putar Tayangan Slide | <kbd>cmd-alt-p</kbd> |

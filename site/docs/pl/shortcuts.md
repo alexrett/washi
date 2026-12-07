@@ -107,6 +107,7 @@ Dodaj <kbd>shift</kbd> do dowolnego ruchu, aby zaznaczać po drodze. Na Macu dzi
 |---|---|
 | Tryb źródła (surowy Markdown) | <kbd>cmd-/</kbd> |
 | Tryb maszyny do pisania | <kbd>f9</kbd> |
+| Wyjdź z trybu maszyny do pisania | <kbd>escape</kbd> |
 | Tryb skupienia | <kbd>f8</kbd> |
 | Asystent | <kbd>cmd-shift-a</kbd> |
 | Odtwórz pokaz slajdów | <kbd>cmd-alt-p</kbd> |

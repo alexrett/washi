@@ -11,7 +11,7 @@ faq: true
 
 ### Filele, bara laterală și bara de stare au dispărut. Cum le readuc? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Ești în modul mașină de scris. Apasă <kbd>f9</kbd> ca să ieși din el. Pe Mac funcționează și Vizualizare → Mod mașină de scris din bara de meniu. Vezi [Modul mașină de scris](/docs/views/#typewriter-mode).
+Ești în modul mașină de scris. Apasă <kbd>escape</kbd> sau <kbd>f9</kbd> ca să ieși din el ori dă clic pe butonul discret din colțul din dreapta sus al ferestrei. Vezi [Modul mașină de scris](/docs/views/#typewriter-mode).
 
 ### Totul în afară de un paragraf este estompat. Cum anulez asta? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Acesta este modul concentrare. Apasă <kbd>f8</kbd> sau alege Vizualizare → Mo
 
 ### Bara laterală a dispărut. Cum o afișez din nou? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Apasă <kbd>cmd-\</kbd> sau alege Vizualizare → Afișează sau ascunde bara laterală. Dacă au dispărut și filele, apasă întâi <kbd>f9</kbd>.
+Apasă <kbd>cmd-\</kbd> sau alege Vizualizare → Afișează sau ascunde bara laterală. Dacă au dispărut și filele, apasă întâi <kbd>escape</kbd>.
 
 ### Văd `#`, `**` și `|` în loc de formatare. Cum revin? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Poate că o altă aplicație o preia prima sau o comandă Washi folosește acele
 
 ### F8 și F9 nu funcționează pe tastatura mea. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Pe multe laptopuri, tastele F controlează luminozitatea și volumul. Ține apăsat Fn când le apeși sau dă comenzilor alte taste în Configurări → Scurtături: Mod mașină de scris și Mod concentrare.
+Pe multe laptopuri, tastele F controlează luminozitatea și volumul. Ține apăsat Fn când le apeși sau dă comenzilor alte taste în Configurări → Scurtături: Mod mașină de scris și Mod concentrare. Ca să ieși din modul mașină de scris, merge și <kbd>escape</kbd>.
 
 ## Sincronizare și Git {#sync-and-git}
 

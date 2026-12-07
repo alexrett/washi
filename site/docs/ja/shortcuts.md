@@ -107,6 +107,7 @@ WindowsとLinuxでは、ほぼすべてのショートカットで、Macの⌘ C
 |---|---|
 | ソースモード（Markdownをそのまま表示） | <kbd>cmd-/</kbd> |
 | タイプライターモード | <kbd>f9</kbd> |
+| タイプライターモードを終了 | <kbd>escape</kbd> |
 | フォーカスモード | <kbd>f8</kbd> |
 | アシスタント | <kbd>cmd-shift-a</kbd> |
 | スライドショーを再生 | <kbd>cmd-alt-p</kbd> |

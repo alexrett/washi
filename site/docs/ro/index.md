@@ -31,7 +31,7 @@ Scurtăturile din aceste pagini sunt afișate pentru sistemul tău. Folosește c
 
 | Ce s-a întâmplat | Ce faci |
 |---|---|
-| Filele, bara laterală și bara de stare au dispărut | Apasă <kbd>f9</kbd> ca să ieși din modul mașină de scris |
+| Filele, bara laterală și bara de stare au dispărut | Apasă <kbd>escape</kbd> ca să ieși din modul mașină de scris |
 | Totul în afară de un paragraf este estompat | Apasă <kbd>f8</kbd> ca să ieși din modul concentrare |
 | Vezi `**` și `#` în loc de formatare | Apasă <kbd>cmd-/</kbd> ca să ieși din modul sursă |
 | Bara laterală este ascunsă | Apasă <kbd>cmd-\</kbd> |

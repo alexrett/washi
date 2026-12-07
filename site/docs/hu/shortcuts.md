@@ -107,6 +107,7 @@ Ha bármelyik mozgáshoz hozzáadja a <kbd>shift</kbd> billentyűt, menet közbe
 |---|---|
 | Forrásmód (nyers Markdown) | <kbd>cmd-/</kbd> |
 | Írógépmód | <kbd>f9</kbd> |
+| Kilépés az írógépmódból | <kbd>escape</kbd> |
 | Fókuszmód | <kbd>f8</kbd> |
 | Asszisztens | <kbd>cmd-shift-a</kbd> |
 | Diavetítés indítása | <kbd>cmd-alt-p</kbd> |

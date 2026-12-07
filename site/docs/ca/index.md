@@ -31,7 +31,7 @@ Les dreceres d'aquestes pàgines es mostren per al teu sistema. Fes servir el co
 
 | Què ha passat | Què has de fer |
 |---|---|
-| Han desaparegut les pestanyes, la barra lateral i la barra d'estat | Prem <kbd>f9</kbd> per sortir del mode màquina d'escriure |
+| Han desaparegut les pestanyes, la barra lateral i la barra d'estat | Prem <kbd>escape</kbd> per sortir del mode màquina d'escriure |
 | Tot el text menys un paràgraf es veu esvaït | Prem <kbd>f8</kbd> per sortir del mode de concentració |
 | Veus `**` i `#` en lloc del format | Prem <kbd>cmd-/</kbd> per sortir del mode de codi font |
 | La barra lateral està amagada | Prem <kbd>cmd-\</kbd> |

@@ -63,7 +63,7 @@ Varsler i GitHub-stil er sitater med en etikett på første linje:
 
 ```markdown
 > [!TIP]
-> Trykk på F9 for å gå ut av skrivemaskinmodus.
+> Trykk på Esc for å gå ut av skrivemaskinmodus.
 ```
 
 Etikettene er `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` og `[!CAUTION]`. Hver av dem vises i sin egen farge.
@@ -153,6 +153,7 @@ Når du skriver `[[`, vises notatene i mappen. Finnes det ikke noe notat med det
 ```
 
 - Slipp et bilde i et notat: det kopieres til en `assets`-mappe ved siden av notatet og lenkes inn.
+- Eller velg Format → Bilde… for å velge et: det settes inn ved markøren og kopieres til `assets` på samme måte.
 - Klikk på et bilde for å angi størrelsen (Original, eller 25 til 100 % av spalten) og beskrivelsen.
 - Et bilde fra nettet kan lagres i `assets` med **Lagre i assets**, så notatet virker uten nett.
 
@@ -182,6 +183,19 @@ Hver av disse kan slås av i [Innstillinger](/docs/settings/#typing).
 | Stavekontroll | feilstavede ord får røde prikker; høyreklikk for forslag |
 
 Smart tegnsetting endrer aldri tekst i kode.
+
+## Høyreklikkmeny {#right-click-menu}
+
+Høyreklikk hvor som helst på siden for kommandoene du trenger mens du skriver:
+
+- på et feilstavet ord først staveforslag, deretter **Lær stavemåte** og **Ignorer stavemåte**;
+- Klipp ut, Kopier, Lim inn og Lim inn som ren tekst;
+- **Format**: fet, kursiv, gjennomstreking, utheving, kode i tekst og lenke;
+- **Avsnittsstil**: vanlig tekst, overskrifter 1 til 6, sitat og lister;
+- **Sett inn**: tabell, bilde, kodeblokk, formelblokk og vannrett linje;
+- **Tabell**, inne i en tabell: legg til rader og kolonner, eller slett raden eller kolonnen markøren står i.
+
+Et høyreklikk flytter ikke markøren: kommandoen virker på markeringen, eller setter inn ved markøren.
 
 ## Innliming {#pasting}
 

@@ -31,7 +31,7 @@ Klávesové zkratky se na těchto stránkách zobrazují pro váš systém. Pře
 
 | Co se stalo | Co udělat |
 |---|---|
-| Zmizely karty, boční panel a stavový řádek | Stiskněte <kbd>f9</kbd> a opustíte režim psacího stroje |
+| Zmizely karty, boční panel a stavový řádek | Stiskněte <kbd>escape</kbd> a opustíte režim psacího stroje |
 | Vše kromě jednoho odstavce je vybledlé | Stiskněte <kbd>f8</kbd> a opustíte režim soustředění |
 | Místo formátování vidíte `**` a `#` | Stiskněte <kbd>cmd-/</kbd> a opustíte režim zdroje |
 | Boční panel je skrytý | Stiskněte <kbd>cmd-\</kbd> |

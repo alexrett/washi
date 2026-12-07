@@ -31,7 +31,7 @@ Im Schreibmaschinenmodus:
 - bleibt die Zeile, in der du tippst, in der Mitte des Fensters, wie bei einer Schreibmaschine;
 - sind Tabs, Seitenleiste, Statusleiste und Assistent ausgeblendet, sodass nur der Text bleibt.
 
-> **Um alles zurückzuholen, drücke erneut F9.** Auf dem Mac funktioniert auch Darstellung → Schreibmaschinenmodus in der Menüleiste. Unter Windows und Linux ist das Menü zusammen mit den Tabs ausgeblendet, daher ist F9 der Weg zurück.
+> **Um alles zurückzuholen, drücke Esc** (oder erneut F9). Du kannst auch auf die dezente Schaltfläche oben rechts im Fenster klicken oder mit der rechten Maustaste auf die Seite klicken und **Schreibmaschinenmodus beenden** wählen.
 
 ## Fokusmodus {#focus-mode}
 

@@ -31,7 +31,7 @@ I skrivemaskinetilstand:
 - bliver linjen, du skriver på, i midten af vinduet som på en skrivemaskine;
 - skjules fanerne, sidepanelet, statuslinjen og assistenten, så kun teksten er tilbage.
 
-> **Tryk på F9 igen for at få det hele tilbage.** På Mac virker Oversigt → Skrivemaskinetilstand i menulinjen også. På Windows og Linux er menuen skjult sammen med fanerne, så F9 er vejen ud.
+> **Tryk på Esc for at få det hele tilbage** (eller på F9 igen). Du kan også klikke på den svagt synlige knap øverst til højre i vinduet eller højreklikke på siden og vælge **Afslut skrivemaskinetilstand**.
 
 ## Fokustilstand {#focus-mode}
 

@@ -31,7 +31,7 @@ Näiden sivujen pikanäppäimet näytetään sinun järjestelmällesi. Sisällys
 
 | Mitä tapahtui | Tee näin |
 |---|---|
-| Välilehdet, sivupalkki ja tilarivi ovat kadonneet | Poistu kirjoituskonetilasta painamalla <kbd>f9</kbd> |
+| Välilehdet, sivupalkki ja tilarivi ovat kadonneet | Poistu kirjoituskonetilasta painamalla <kbd>escape</kbd> |
 | Kaikki paitsi yksi kappale on himmennetty | Poistu keskittymistilasta painamalla <kbd>f8</kbd> |
 | Näet muotoilun sijaan merkit `**` ja `#` | Poistu lähdekooditilasta painamalla <kbd>cmd-/</kbd> |
 | Sivupalkki on piilossa | Paina <kbd>cmd-\</kbd> |

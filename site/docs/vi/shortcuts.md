@@ -107,6 +107,7 @@ Thêm <kbd>shift</kbd> vào bất kỳ phím di chuyển nào để vừa di chu
 |---|---|
 | Chế độ mã nguồn (Markdown thô) | <kbd>cmd-/</kbd> |
 | Chế độ máy đánh chữ | <kbd>f9</kbd> |
+| Thoát chế độ máy đánh chữ | <kbd>escape</kbd> |
 | Chế độ tập trung | <kbd>f8</kbd> |
 | Trợ lý | <kbd>cmd-shift-a</kbd> |
 | Trình chiếu | <kbd>cmd-alt-p</kbd> |

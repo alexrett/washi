@@ -11,7 +11,7 @@ faq: true
 
 ### タブ、サイドバー、ステータスバーが消えました。どうすれば戻りますか？ {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-タイプライターモードになっています。<kbd>f9</kbd>を押すと終了します。Macでは、メニューバーの表示 → タイプライターモードでも戻せます。[タイプライターモード](/docs/views/#typewriter-mode)をご覧ください。
+タイプライターモードになっています。<kbd>escape</kbd>か<kbd>f9</kbd>を押すか、ウインドウ右上の薄いボタンをクリックすると終了します。[タイプライターモード](/docs/views/#typewriter-mode)をご覧ください。
 
 ### 1つの段落以外がすべて薄くなっています。どうすれば元に戻りますか？ {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ faq: true
 
 ### サイドバーが消えました。どうすれば再表示できますか？ {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-<kbd>cmd-\</kbd>を押すか、表示 → サイドバーを表示/非表示を選びます。タブも消えている場合は、先に<kbd>f9</kbd>を押してください。
+<kbd>cmd-\</kbd>を押すか、表示 → サイドバーを表示/非表示を選びます。タブも消えている場合は、先に<kbd>escape</kbd>を押してください。
 
 ### 書式の代わりに`#`、`**`、`|`が見えます。どうすれば戻りますか？ {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Washiを終了し、データフォルダから`settings.json`を削除して、
 
 ### キーボードでF8とF9が効きません。 {#f8-and-f9-dont-work-on-my-keyboard}
 
-多くのノートパソコンでは、Fキーが画面の明るさや音量の操作に割り当てられています。Fnを押しながら押すか、設定 → ショートカットで、タイプライターモードとフォーカスモードに別のキーを割り当ててください。
+多くのノートパソコンでは、Fキーが画面の明るさや音量の操作に割り当てられています。Fnを押しながら押すか、設定 → ショートカットで、タイプライターモードとフォーカスモードに別のキーを割り当ててください。タイプライターモードの終了には、<kbd>escape</kbd>も使えます。
 
 ## 同期とGit {#sync-and-git}
 

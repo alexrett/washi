@@ -31,7 +31,7 @@ Pintasan dalam halaman ini dipaparkan untuk sistem anda. Gunakan suis di sebelah
 
 | Apa yang berlaku | Apa yang perlu dibuat |
 |---|---|
-| Tab, bar sisi dan bar status hilang | Tekan <kbd>f9</kbd> untuk keluar dari mod mesin taip |
+| Tab, bar sisi dan bar status hilang | Tekan <kbd>escape</kbd> untuk keluar dari mod mesin taip |
 | Semuanya pudar kecuali satu perenggan | Tekan <kbd>f8</kbd> untuk keluar dari mod fokus |
 | Anda nampak `**` dan `#`, bukan format | Tekan <kbd>cmd-/</kbd> untuk keluar dari mod sumber |
 | Bar sisi tersembunyi | Tekan <kbd>cmd-\</kbd> |

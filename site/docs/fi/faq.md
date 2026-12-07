@@ -11,7 +11,7 @@ faq: true
 
 ### Välilehdet, sivupalkki ja tilarivi ovat kadonneet. Miten saan ne takaisin? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Olet kirjoituskonetilassa. Poistu siitä painamalla <kbd>f9</kbd>. Macilla myös valikkorivin Näytä → Kirjoituskonetila toimii. Katso [Kirjoituskonetila](/docs/views/#typewriter-mode).
+Olet kirjoituskonetilassa. Poistu siitä painamalla <kbd>escape</kbd> tai <kbd>f9</kbd> tai osoittamalla ikkunan oikean yläkulman himmeää painiketta. Katso [Kirjoituskonetila](/docs/views/#typewriter-mode).
 
 ### Kaikki paitsi yksi kappale on himmennetty. Miten peruutan sen? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Se on keskittymistila. Paina <kbd>f8</kbd> tai valitse Näytä → Keskittymisti
 
 ### Sivupalkki on kadonnut. Miten saan sen näkyviin? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Paina <kbd>cmd-\</kbd> tai valitse Näytä → Näytä tai kätke sivupalkki. Jos myös välilehdet ovat kadonneet, paina ensin <kbd>f9</kbd>.
+Paina <kbd>cmd-\</kbd> tai valitse Näytä → Näytä tai kätke sivupalkki. Jos myös välilehdet ovat kadonneet, paina ensin <kbd>escape</kbd>.
 
 ### Näen muotoilun sijaan merkit `#`, `**` ja `|`. Miten palaan takaisin? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Toinen sovellus voi siepata sen ensin, tai jokin Washin komento voi käyttää s
 
 ### F8 ja F9 eivät toimi näppäimistölläni. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Monissa kannettavissa F-näppäimet säätävät kirkkautta ja äänenvoimakkuutta. Pidä Fn-näppäintä pohjassa niitä painaessasi tai anna komennoille muut näppäimet kohdassa Asetukset → Pikanäppäimet: Kirjoituskonetila ja Keskittymistila.
+Monissa kannettavissa F-näppäimet säätävät kirkkautta ja äänenvoimakkuutta. Pidä Fn-näppäintä pohjassa niitä painaessasi tai anna komennoille muut näppäimet kohdassa Asetukset → Pikanäppäimet: Kirjoituskonetila ja Keskittymistila. Kirjoituskonetilasta pääsee pois myös näppäimellä <kbd>escape</kbd>.
 
 ## Synkronointi ja Git {#sync-and-git}
 

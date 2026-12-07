@@ -31,7 +31,7 @@ V režimu psacího stroje:
 - řádek, na kterém píšete, zůstává uprostřed okna jako u psacího stroje;
 - karty, boční panel, stavový řádek a asistent jsou skryté, takže zbude jen text.
 
-> **Vše vrátíte dalším stisknutím F9.** Na Macu funguje i Zobrazení → Režim psacího stroje v řádku nabídek. Ve Windows a v Linuxu je nabídka skrytá spolu s kartami, takže cestou ven je F9.
+> **Vše vrátíte stisknutím Esc** (nebo dalším stisknutím F9). Můžete také kliknout na nenápadné tlačítko vpravo nahoře v okně, nebo kliknout pravým tlačítkem na stránku a zvolit **Ukončit režim psacího stroje**.
 
 ## Režim soustředění {#focus-mode}
 

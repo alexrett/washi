@@ -31,7 +31,7 @@ Az oldalakon a billentyűparancsok az Ön rendszerének megfelelően jelennek me
 
 | Mi történt | Teendő |
 |---|---|
-| Eltűntek a lapok, az oldalsáv és az állapotsor | Nyomja meg az <kbd>f9</kbd> billentyűt az írógépmódból való kilépéshez |
+| Eltűntek a lapok, az oldalsáv és az állapotsor | Nyomja meg az <kbd>escape</kbd> billentyűt az írógépmódból való kilépéshez |
 | Egy bekezdés kivételével minden halvány | Nyomja meg az <kbd>f8</kbd> billentyűt a fókuszmódból való kilépéshez |
 | Formázás helyett `**` és `#` jelek látszanak | Nyomja meg a <kbd>cmd-/</kbd> billentyűparancsot a forrásmódból való kilépéshez |
 | Az oldalsáv rejtve van | Nyomja meg a <kbd>cmd-\</kbd> billentyűparancsot |

@@ -107,6 +107,7 @@ Add <kbd>shift</kbd> to any move to select as you go. On the Mac, the text-field
 |---|---|
 | Source mode (raw Markdown) | <kbd>cmd-/</kbd> |
 | Typewriter mode | <kbd>f9</kbd> |
+| Leave typewriter mode | <kbd>escape</kbd> |
 | Focus mode | <kbd>f8</kbd> |
 | Assistant | <kbd>cmd-shift-a</kbd> |
 | Play slideshow | <kbd>cmd-alt-p</kbd> |

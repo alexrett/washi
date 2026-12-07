@@ -11,7 +11,7 @@ faq: true
 
 ### Tabs, Seitenleiste und Statusleiste sind weg. Wie bekomme ich sie zurück? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Du bist im Schreibmaschinenmodus. Drücke <kbd>f9</kbd>, um ihn zu verlassen. Auf dem Mac funktioniert auch Darstellung → Schreibmaschinenmodus in der Menüleiste. Siehe [Schreibmaschinenmodus](/docs/views/#typewriter-mode).
+Du bist im Schreibmaschinenmodus. Drücke <kbd>escape</kbd> oder <kbd>f9</kbd>, um ihn zu verlassen, oder klicke auf die dezente Schaltfläche oben rechts im Fenster. Siehe [Schreibmaschinenmodus](/docs/views/#typewriter-mode).
 
 ### Alles außer einem Absatz ist blass. Wie mache ich das rückgängig? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Das ist der Fokusmodus. Drücke <kbd>f8</kbd> oder wähle Darstellung → Fokusm
 
 ### Die Seitenleiste ist weg. Wie blende ich sie wieder ein? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Drücke <kbd>cmd-\</kbd> oder wähle Darstellung → Seitenleiste ein-/ausblenden. Sind auch die Tabs weg, drücke zuerst <kbd>f9</kbd>.
+Drücke <kbd>cmd-\</kbd> oder wähle Darstellung → Seitenleiste ein-/ausblenden. Sind auch die Tabs weg, drücke zuerst <kbd>escape</kbd>.
 
 ### Ich sehe `#`, `**` und `|` statt Formatierung. Wie komme ich zurück? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Vielleicht fängt eine andere App ihn ab, oder ein Befehl von Washi nutzt diesel
 
 ### F8 und F9 funktionieren auf meiner Tastatur nicht. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Auf vielen Laptops steuern die F-Tasten Helligkeit und Lautstärke. Halte beim Drücken Fn gedrückt oder weise den Befehlen unter Einstellungen → Kurzbefehle andere Tasten zu: Schreibmaschinenmodus und Fokusmodus.
+Auf vielen Laptops steuern die F-Tasten Helligkeit und Lautstärke. Halte beim Drücken Fn gedrückt oder weise den Befehlen unter Einstellungen → Kurzbefehle andere Tasten zu: Schreibmaschinenmodus und Fokusmodus. Den Schreibmaschinenmodus verlässt du auch mit <kbd>escape</kbd>.
 
 ## Sync und Git {#sync-and-git}
 

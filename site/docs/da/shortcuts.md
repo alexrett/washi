@@ -107,6 +107,7 @@ Tilføj <kbd>shift</kbd> til en hvilken som helst bevægelse for at markere unde
 |---|---|
 | Kildetekst (rå Markdown) | <kbd>cmd-/</kbd> |
 | Skrivemaskinetilstand | <kbd>f9</kbd> |
+| Forlad skrivemaskinetilstand | <kbd>escape</kbd> |
 | Fokustilstand | <kbd>f8</kbd> |
 | Assistent | <kbd>cmd-shift-a</kbd> |
 | Afspil præsentation | <kbd>cmd-alt-p</kbd> |
