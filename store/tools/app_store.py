@@ -161,6 +161,12 @@ class Api:
                     time.sleep(3 * (attempt + 1))
                     continue
                 raise SystemExit(f"{method} {path}: {e.code} {e.read().decode()[:1500]}")
+            except OSError:
+                # A timeout or dropped connection: a read or a PATCH is safe
+                # to repeat, a POST or DELETE might have gone through.
+                if method not in ("GET", "PATCH"):
+                    raise
+                time.sleep(3 * (attempt + 1))
         raise SystemExit(f"{method} {path}: App Store Connect keeps failing")
 
     def get(self, path, query=""):
@@ -341,7 +347,7 @@ def upload(api, set_id, path):
                 urllib.request.urlopen(urllib.request.Request(
                     op["url"], data=chunk, method=op["method"], headers=headers), timeout=300, context=TLS)
                 break
-            except urllib.error.URLError:
+            except OSError:  # URLError, or a timeout while reading the answer
                 if attempt == 3:
                     raise
                 time.sleep(3)
