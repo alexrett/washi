@@ -60,7 +60,7 @@ releases, but it saves no caches.
 | macOS | macos-15 | Signed with Developer ID, notarized: `Washi.dmg` |
 | Windows x64 | windows-2022 | `Washi-windows-x64.msi` and `.zip`; the Microsoft Store package as the run's `msstore-…` artifact ([Microsoft Store](msstore.md)) |
 | Linux x86_64, aarch64 | ubuntu-22.04, ubuntu-22.04-arm | `Washi-linux-<arch>.deb`, `.rpm` and `.tar.gz` |
-| iPhone, iPad | macos-26 | Uploaded to TestFlight and attached to the App Store version being prepared |
+| iPhone, iPad | xcode-27 (Xcode 27.2, iOS 27.2 SDK) | Uploaded to TestFlight and attached to the App Store version being prepared (made if there is none) |
 | Android | ubuntu-24.04 | `.aab` to Google Play internal testing; `Washi-android.apk` |
 
 Each desktop package is installed and started on a clean runner before it

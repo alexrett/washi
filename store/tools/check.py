@@ -10,8 +10,9 @@ LIMITS = {
     ("app_store", "promotional_text"): 170, ("app_store", "keywords"): 100,
     ("app_store", "description"): 4000, ("app_store", "whats_new"): 4000,
     ("play", "title"): 30, ("play", "short_description"): 80, ("play", "full_description"): 4000,
+    ("play", "whats_new"): 500,
 }
-CAPTIONS = ["write", "tables", "math", "files", "sync_ios", "sync_android", "dark", "search", "tablet"]
+CAPTIONS = ["write", "tables", "math", "files", "sync_ios", "sync_android", "dark", "search", "tablet", "split"]
 
 
 def check(lang):

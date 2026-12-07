@@ -1888,7 +1888,7 @@ dependencies = [
 
 [[package]]
 name = "editor"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "anyhow",
  "gpui-kit",
@@ -5699,7 +5699,7 @@ dependencies = [
 
 [[package]]
 name = "note-core"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "dirs 6.0.0",
  "emojis",
@@ -5715,7 +5715,7 @@ dependencies = [
 
 [[package]]
 name = "note-export"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "base64 0.22.1",
  "docx-rs",
@@ -5735,7 +5735,7 @@ dependencies = [
 
 [[package]]
 name = "note-l10n"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "core-foundation 0.10.1",
  "serde_json",
@@ -5743,7 +5743,7 @@ dependencies = [
 
 [[package]]
 name = "note-render"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "merman",
  "ratex-layout",
@@ -10636,7 +10636,7 @@ dependencies = [
 
 [[package]]
 name = "washi"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "anyhow",
  "arboard",
@@ -10671,21 +10671,21 @@ dependencies = [
 
 [[package]]
 name = "washi-ai"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "washi-android"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "washi-mobile",
 ]
 
 [[package]]
 name = "washi-gitsync"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "base64 0.22.1",
  "git2",
@@ -10701,7 +10701,7 @@ dependencies = [
 
 [[package]]
 name = "washi-mobile"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "android-activity",
  "android_logger",
@@ -10732,7 +10732,7 @@ dependencies = [
 
 [[package]]
 name = "washi-shared"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -12105,7 +12105,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "1.7.1"
+version = "1.7.2"
 dependencies = [
  "resvg 0.45.1",
  "serde_json",
