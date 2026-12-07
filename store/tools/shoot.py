@@ -8,10 +8,15 @@ the app and saves a screenshot.
 
     store/tools/shoot.py DEVICE [LANG ...]
 
-DEVICE is ios-phone, ios-tablet, android-phone or android-tablet. Without
-languages it shoots every folder in store/content. The app must be built
-(scripts/ios-sim.sh, scripts/android.sh); the simulator or emulator must run.
-Shots go to store/out/raw/DEVICE/LANG/NN-scene.png.
+DEVICE is ios-phone, ios-tablet, ios-duo-outer, ios-duo-inner, android-phone
+or android-tablet. Without languages it shoots every folder in store/content.
+The app must be built (scripts/ios-sim.sh, scripts/android.sh); the simulator
+or emulator must run. Shots go to store/out/raw/DEVICE/LANG/NN-scene.png.
+
+iPhone Duo has two screens and simctl can't fold it: close it (Simulator ›
+Device › Posture) before ios-duo-outer, which shoots the outer screen like a
+phone, and open it flat before ios-duo-inner, which shoots the inner one like
+a tablet.
 """
 
 import json
@@ -34,6 +39,9 @@ ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 DEVICES = {
     "ios-phone": {"kind": "ios", "udid": os.environ.get("WASHI_SIM_PHONE", "2DC3924D-CE55-4C8D-BF31-8C1EB8050373"), "tablet": False},
     "ios-tablet": {"kind": "ios", "udid": os.environ.get("WASHI_SIM_TABLET", "A4FA64D7-73A6-4DCC-A21A-F3BF86F6EACF"), "tablet": True},
+    # iPhone Duo: simctl's display 1 is the outer screen, 3 the inner one.
+    "ios-duo-outer": {"kind": "ios", "udid": os.environ.get("WASHI_SIM_DUO", "C6BBE7AD-5056-41E8-89FC-F067C7B4D01E"), "tablet": False, "display": 1},
+    "ios-duo-inner": {"kind": "ios", "udid": os.environ.get("WASHI_SIM_DUO", "C6BBE7AD-5056-41E8-89FC-F067C7B4D01E"), "tablet": True, "display": 3},
     "android-phone": {"kind": "android", "tablet": False},
     "android-tablet": {"kind": "android", "tablet": True},
 }
@@ -149,7 +157,7 @@ def ios_prepare(udid: str):
         "--batteryState", "charged", "--batteryLevel", "100")
 
 
-def ios_shoot(udid: str, home: Path, out: Path, tablet: bool):
+def ios_shoot(udid: str, home: Path, out: Path, tablet: bool, display=None):
     container = Path(run("xcrun", "simctl", "get_app_container", udid, BUNDLE_IOS, "data").strip())
     subprocess.run(["xcrun", "simctl", "terminate", udid, BUNDLE_IOS], capture_output=True)
     for name in ("Documents", "Library/Application Support"):
@@ -157,7 +165,8 @@ def ios_shoot(udid: str, home: Path, out: Path, tablet: bool):
         shutil.copytree(home / name, container / name, copy_function=shutil.copy2)
     run("xcrun", "simctl", "launch", udid, BUNDLE_IOS)
     time.sleep(4)
-    run("xcrun", "simctl", "io", udid, "screenshot", str(out))
+    shot = [f"--display={display}"] if display else []
+    run("xcrun", "simctl", "io", udid, "screenshot", *shot, str(out))
 
 
 def android_prepare(tablet: bool):
@@ -230,7 +239,7 @@ def main():
             out = out_dir / f"{i:02}-{scene_name}.png"
             try:
                 if device["kind"] == "ios":
-                    ios_shoot(device["udid"], home, out, device["tablet"])
+                    ios_shoot(device["udid"], home, out, device["tablet"], device.get("display"))
                 else:
                     android_shoot(home, out, device["tablet"])
             finally:

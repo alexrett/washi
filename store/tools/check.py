@@ -12,7 +12,7 @@ LIMITS = {
     ("play", "title"): 30, ("play", "short_description"): 80, ("play", "full_description"): 4000,
     ("play", "whats_new"): 500,
 }
-CAPTIONS = ["write", "tables", "math", "files", "sync_ios", "sync_android", "dark", "search", "tablet", "split"]
+CAPTIONS = ["write", "tables", "math", "files", "sync_ios", "sync_android", "dark", "search", "tablet", "split", "duo"]
 
 
 def check(lang):

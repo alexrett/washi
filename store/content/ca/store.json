@@ -15,7 +15,8 @@
     "dark": "Descansa la vista, dia i nit",
     "search": "Troba-ho tot a totes les notes",
     "tablet": "També per a iPad i tauletes",
-    "split": "La nota al costat del seu PDF"
+    "split": "La nota al costat del seu PDF",
+    "duo": "Fet per a l'iPhone Duo"
   },
   "banner": {
     "tagline": "Notes en Markdown, amb estil",

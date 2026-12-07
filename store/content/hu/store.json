@@ -15,7 +15,8 @@
     "dark": "Kíméli a szemet, éjjel-nappal",
     "search": "Keress bármit az összes jegyzetben",
     "tablet": "iPadre és táblagépre is",
-    "split": "Jegyzet és PDF egymás mellett"
+    "split": "Jegyzet és PDF egymás mellett",
+    "duo": "iPhone Duo készülékre"
   },
   "banner": {
     "tagline": "Markdown-jegyzetek, szépen",

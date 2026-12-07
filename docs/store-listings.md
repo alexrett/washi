@@ -33,7 +33,8 @@ store/tools/check.py [LANG…]
 2. **Shoot:**
 
    ```sh
-   store/tools/shoot.py DEVICE [LANG…]   # ios-phone, ios-tablet, android-phone, android-tablet
+   store/tools/shoot.py DEVICE [LANG…]   # ios-phone, ios-tablet, ios-duo-outer, ios-duo-inner,
+                                         # android-phone, android-tablet
    store/tools/shoot_mac.py [LANG…]      # the installed Mac app
    ```
 
@@ -43,8 +44,12 @@ store/tools/check.py [LANG…]
    scenes.
 
    Devices: the iPhone 17 Pro Max simulator (`WASHI_SIM_PHONE`, its UDID),
-   the iPad Pro 13-inch simulator (`WASHI_SIM_TABLET`), and an Android
-   emulator running as `emulator-5554`. The Mac shots use
+   the iPad Pro 13-inch simulator (`WASHI_SIM_TABLET`), the iPhone Duo
+   simulator (`WASHI_SIM_DUO`), and an Android emulator running as
+   `emulator-5554` (with a phone plugged in too, set
+   `ANDROID_SERIAL=emulator-5554`). simctl can't fold the iPhone Duo: close it (Simulator ›
+   Device › Posture) before `ios-duo-outer`, and open it flat before
+   `ios-duo-inner`. The Mac shots use
    `/Applications/Washi.app` (or `WASHI_APP`) with a data folder of their
    own, so the Washi you use is not touched.
 
@@ -57,6 +62,8 @@ store/tools/check.py [LANG…]
    |---|---|
    | App Store iPhone | 1320×2868 |
    | App Store iPad | 2064×2752 |
+   | iPhone Duo, closed (outer screen) | 1398×2034 |
+   | iPhone Duo, open (inner screen) | 2853×2007 |
    | Google Play phone | 1080×1920 |
    | Google Play tablet | 2560×1600 |
 
