@@ -63,7 +63,7 @@ Meldingen in GitHub-stijl zijn citaten met een label op de eerste regel:
 
 ```markdown
 > [!TIP]
-> Druk op F9 om de typemachinemodus te verlaten.
+> Druk op Esc om de typemachinemodus te verlaten.
 ```
 
 De labels zijn `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` en `[!CAUTION]`. Elk krijgt een eigen kleur.
@@ -153,6 +153,7 @@ Als je `[[` typt, verschijnt een lijst met de notities in de map. Bestaat er gee
 ```
 
 - Sleep een afbeelding naar een notitie: ze wordt gekopieerd naar een map `assets` naast de notitie en gelinkt.
+- Of gebruik Opmaak → Afbeelding… om er een te kiezen: ze komt op de plek van de cursor en wordt op dezelfde manier naar `assets` gekopieerd.
 - Klik op een afbeelding om de grootte in te stellen (Origineel, of 25 tot 100% van de kolom) en de beschrijving.
 - Een afbeelding van het web kun je met **Bewaar in assets** in `assets` opslaan, zodat de notitie ook offline werkt.
 
@@ -182,6 +183,19 @@ Elk van deze functies kun je uitzetten in [Instellingen](/docs/settings/#typing)
 | Spelling | verkeerd gespelde woorden krijgen rode puntjes; klik met de rechtermuisknop voor suggesties |
 
 Slimme interpunctie verandert nooit tekst in code.
+
+## Contextmenu {#right-click-menu}
+
+Klik met de rechtermuisknop ergens op de pagina voor de opdrachten die je tijdens het schrijven nodig hebt:
+
+- op een verkeerd gespeld woord eerst spellingsuggesties, dan **Leer spelling** en **Negeer spelling**;
+- Knip, Kopieer, Plak en Plak als platte tekst;
+- **Opmaak**: vet, cursief, doorgehaald, gemarkeerd, inline code en link;
+- **Alineastijl**: normale tekst, koppen 1 tot en met 6, citaat en lijsten;
+- **Voeg in**: tabel, afbeelding, codeblok, wiskundeblok en horizontale lijn;
+- **Tabel**, in een tabel: rijen en kolommen toevoegen, of de rij of kolom bij de cursor verwijderen.
+
+Een rechterklik verplaatst de cursor niet: de opdracht werkt op de selectie, of voegt in bij de cursor.
 
 ## Plakken {#pasting}
 

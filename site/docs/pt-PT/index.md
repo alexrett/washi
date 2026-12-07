@@ -31,7 +31,7 @@ Os atalhos destas páginas são apresentados para o seu sistema. Use o seletor a
 
 | O que aconteceu | O que fazer |
 |---|---|
-| Os separadores, a barra lateral e a barra de estado desapareceram | Prima <kbd>f9</kbd> para sair do modo máquina de escrever |
+| Os separadores, a barra lateral e a barra de estado desapareceram | Prima <kbd>escape</kbd> para sair do modo máquina de escrever |
 | Tudo está esbatido exceto um parágrafo | Prima <kbd>f8</kbd> para sair do modo foco |
 | Vê `**` e `#` em vez de formatação | Prima <kbd>cmd-/</kbd> para sair do modo de código-fonte |
 | A barra lateral está oculta | Prima <kbd>cmd-\</kbd> |

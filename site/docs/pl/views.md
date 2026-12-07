@@ -31,7 +31,7 @@ W trybie maszyny do pisania:
 - wiersz, w którym piszesz, pozostaje na środku okna, jak w maszynie do pisania;
 - karty, pasek boczny, pasek stanu i asystent są ukryte, więc zostaje tylko tekst.
 
-> **Aby wszystko przywrócić, naciśnij ponownie F9.** Na Macu działa też Widok → Tryb maszyny do pisania na pasku menu. Na Windowsie i Linuksie menu jest ukryte razem z kartami, więc wyjściem jest F9.
+> **Aby wszystko przywrócić, naciśnij Esc** (albo ponownie F9). Możesz też kliknąć dyskretny przycisk w prawym górnym rogu okna albo kliknąć stronę prawym przyciskiem i wybrać **Zakończ tryb maszyny do pisania**.
 
 ## Tryb skupienia {#focus-mode}
 

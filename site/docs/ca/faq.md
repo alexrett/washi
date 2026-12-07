@@ -11,7 +11,7 @@ faq: true
 
 ### Han desaparegut les pestanyes, la barra lateral i la barra d'estat. Com les recupero? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Ets en mode màquina d'escriure. Prem <kbd>f9</kbd> per sortir-ne. Al Mac, també funciona Visualització → Mode màquina d’escriure a la barra de menús. Consulta [Mode màquina d'escriure](/docs/views/#typewriter-mode).
+Ets en mode màquina d'escriure. Prem <kbd>escape</kbd> o <kbd>f9</kbd> per sortir-ne, o fes clic al botó discret de la part superior dreta de la finestra. Consulta [Mode màquina d'escriure](/docs/views/#typewriter-mode).
 
 ### Tot el text menys un paràgraf es veu esvaït. Com ho desfaig? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Ets en mode màquina d'escriure. Prem <kbd>f9</kbd> per sortir-ne. Al Mac, tamb�
 
 ### Ha desaparegut la barra lateral. Com la torno a mostrar? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Prem <kbd>cmd-\</kbd> o tria Visualització → Mostra o oculta la barra lateral. Si també han desaparegut les pestanyes, prem primer <kbd>f9</kbd>.
+Prem <kbd>cmd-\</kbd> o tria Visualització → Mostra o oculta la barra lateral. Si també han desaparegut les pestanyes, prem primer <kbd>escape</kbd>.
 
 ### Veig `#`, `**` i `|` en lloc del format. Com hi torno? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Potser una altra app la intercepta abans, o una ordre del Washi fa servir les ma
 
 ### F8 i F9 no funcionen al meu teclat. {#f8-and-f9-dont-work-on-my-keyboard}
 
-En molts portàtils, les tecles F controlen la brillantor i el volum. Mantén premuda la tecla Fn mentre les prems, o assigna altres tecles a les ordres a Configuració → Dreceres: Mode màquina d’escriure i Mode de concentració.
+En molts portàtils, les tecles F controlen la brillantor i el volum. Mantén premuda la tecla Fn mentre les prems, o assigna altres tecles a les ordres a Configuració → Dreceres: Mode màquina d’escriure i Mode de concentració. Per sortir del mode màquina d'escriure, també funciona <kbd>escape</kbd>.
 
 ## Sincronització i Git {#sync-and-git}
 

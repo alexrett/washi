@@ -31,7 +31,7 @@ In modalità macchina da scrivere:
 - la riga su cui scrivi resta al centro della finestra, come su una macchina da scrivere;
 - le schede, la barra laterale, la barra di stato e l'assistente sono nascosti, così resta solo il testo.
 
-> **Per far ricomparire tutto, premi di nuovo F9.** Su Mac funziona anche Vista → Modalità macchina da scrivere nella barra dei menu. Su Windows e Linux il menu è nascosto insieme alle schede, quindi F9 è l'unico modo per uscire.
+> **Per far ricomparire tutto, premi Esc** (o di nuovo F9). Puoi anche fare clic sul pulsante discreto in alto a destra nella finestra, oppure fare clic destro sulla pagina e scegliere **Esci dalla modalità macchina da scrivere**.
 
 ## Modalità concentrazione {#focus-mode}
 

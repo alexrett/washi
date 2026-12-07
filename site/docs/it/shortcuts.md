@@ -107,6 +107,7 @@ Aggiungi <kbd>shift</kbd> a qualsiasi spostamento per selezionare man mano. Su M
 |---|---|
 | Modalità sorgente (Markdown grezzo) | <kbd>cmd-/</kbd> |
 | Modalità macchina da scrivere | <kbd>f9</kbd> |
+| Esci dalla modalità macchina da scrivere | <kbd>escape</kbd> |
 | Modalità concentrazione | <kbd>f8</kbd> |
 | Assistente | <kbd>cmd-shift-a</kbd> |
 | Avvia presentazione | <kbd>cmd-alt-p</kbd> |

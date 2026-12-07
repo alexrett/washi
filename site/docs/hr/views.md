@@ -31,7 +31,7 @@ U načinu pisaćeg stroja:
 - redak u kojem pišete ostaje u sredini prozora, kao na pisaćem stroju;
 - kartice, rubni stupac, traka stanja i asistent skriveni su, pa ostaje samo tekst.
 
-> **Da vratite sve, ponovno pritisnite F9.** Na Macu radi i Prikaz → Način pisaćeg stroja u traci izbornika. Na Windowsima i Linuxu izbornik je skriven zajedno s karticama, pa je F9 jedini izlaz.
+> **Da vratite sve, pritisnite Esc** (ili ponovno F9). Možete i kliknuti diskretan gumb u gornjem desnom kutu prozora ili desnom tipkom kliknuti stranicu i odabrati **Izađi iz načina pisaćeg stroja**.
 
 ## Način fokusa {#focus-mode}
 

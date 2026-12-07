@@ -11,7 +11,7 @@ faq: true
 
 ### Zmizely karty, boční panel a stavový řádek. Jak je vrátím? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Jste v režimu psacího stroje. Opustíte ho klávesou <kbd>f9</kbd>. Na Macu funguje i Zobrazení → Režim psacího stroje v řádku nabídek. Viz [Režim psacího stroje](/docs/views/#typewriter-mode).
+Jste v režimu psacího stroje. Opustíte ho klávesou <kbd>escape</kbd> nebo <kbd>f9</kbd>, nebo kliknutím na nenápadné tlačítko vpravo nahoře v okně. Viz [Režim psacího stroje](/docs/views/#typewriter-mode).
 
 ### Vše kromě jednoho odstavce je vybledlé. Jak to zruším? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ To je režim soustředění. Stiskněte <kbd>f8</kbd>, nebo zvolte Zobrazení �
 
 ### Zmizel boční panel. Jak ho znovu zobrazím? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Stiskněte <kbd>cmd-\</kbd>, nebo zvolte Zobrazení → Zobrazit nebo skrýt boční panel. Pokud zmizely i karty, stiskněte nejdřív <kbd>f9</kbd>.
+Stiskněte <kbd>cmd-\</kbd>, nebo zvolte Zobrazení → Zobrazit nebo skrýt boční panel. Pokud zmizely i karty, stiskněte nejdřív <kbd>escape</kbd>.
 
 ### Místo formátování vidím `#`, `**` a `|`. Jak se vrátím? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Může ji zachytávat jiná aplikace, nebo stejné klávesy používá jiný př
 
 ### F8 a F9 na mé klávesnici nefungují. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Na mnoha noteboocích ovládají klávesy F jas a hlasitost. Při jejich stisknutí držte Fn, nebo příkazům přidělte jiné klávesy v Nastavení → Zkratky: Režim psacího stroje a Režim soustředění.
+Na mnoha noteboocích ovládají klávesy F jas a hlasitost. Při jejich stisknutí držte Fn, nebo příkazům přidělte jiné klávesy v Nastavení → Zkratky: Režim psacího stroje a Režim soustředění. Režim psacího stroje opustíte také klávesou <kbd>escape</kbd>.
 
 ## Synchronizace a Git {#sync-and-git}
 

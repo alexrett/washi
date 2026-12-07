@@ -31,7 +31,7 @@ I skrivemaskinmodus:
 - holder linjen du skriver på seg midt i vinduet, som på en skrivemaskin;
 - skjules fanene, sidepanelet, statuslinjen og assistenten, så bare teksten er igjen.
 
-> **Trykk på F9 igjen for å få alt tilbake.** På Mac virker også Vis → Skrivemaskinmodus i menylinjen. På Windows og Linux er menyen skjult sammen med fanene, så F9 er veien ut.
+> **Trykk på Esc for å få alt tilbake** (eller på F9 igjen). Du kan også klikke på den svakt synlige knappen øverst til høyre i vinduet, eller høyreklikke på siden og velge **Avslutt skrivemaskinmodus**.
 
 ## Fokusmodus {#focus-mode}
 

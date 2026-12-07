@@ -107,6 +107,7 @@ Windows और Linux पर लगभग हर शॉर्टकट में 
 |---|---|
 | सोर्स मोड (कच्चा Markdown) | <kbd>cmd-/</kbd> |
 | टाइपराइटर मोड | <kbd>f9</kbd> |
+| टाइपराइटर मोड से बाहर निकलें | <kbd>escape</kbd> |
 | फ़ोकस मोड | <kbd>f8</kbd> |
 | असिस्टेंट | <kbd>cmd-shift-a</kbd> |
 | स्लाइड शो चलाएँ | <kbd>cmd-alt-p</kbd> |

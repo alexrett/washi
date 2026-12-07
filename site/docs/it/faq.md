@@ -11,7 +11,7 @@ faq: true
 
 ### Le schede, la barra laterale e la barra di stato sono sparite. Come le faccio ricomparire? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Sei in modalità macchina da scrivere. Premi <kbd>f9</kbd> per uscirne. Su Mac funziona anche Vista → Modalità macchina da scrivere nella barra dei menu. Vedi [Modalità macchina da scrivere](/docs/views/#typewriter-mode).
+Sei in modalità macchina da scrivere. Premi <kbd>escape</kbd> o <kbd>f9</kbd> per uscirne, oppure fai clic sul pulsante discreto in alto a destra nella finestra. Vedi [Modalità macchina da scrivere](/docs/views/#typewriter-mode).
 
 ### Tutto è sbiadito tranne un paragrafo. Come torno indietro? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Sei in modalità macchina da scrivere. Premi <kbd>f9</kbd> per uscirne. Su Mac f
 
 ### La barra laterale è sparita. Come la mostro di nuovo? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Premi <kbd>cmd-\</kbd>, oppure scegli Vista → Mostra o nascondi barra laterale. Se sono sparite anche le schede, premi prima <kbd>f9</kbd>.
+Premi <kbd>cmd-\</kbd>, oppure scegli Vista → Mostra o nascondi barra laterale. Se sono sparite anche le schede, premi prima <kbd>escape</kbd>.
 
 ### Vedo `#`, `**` e `|` invece della formattazione. Come torno indietro? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Potrebbe intercettarla prima un'altra app, oppure un comando di Washi potrebbe u
 
 ### F8 e F9 non funzionano sulla mia tastiera. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Su molti portatili i tasti F controllano luminosità e volume. Tieni premuto Fn mentre li premi, oppure assegna altri tasti ai comandi in Impostazioni → Abbreviazioni: Modalità macchina da scrivere e Modalità concentrazione.
+Su molti portatili i tasti F controllano luminosità e volume. Tieni premuto Fn mentre li premi, oppure assegna altri tasti ai comandi in Impostazioni → Abbreviazioni: Modalità macchina da scrivere e Modalità concentrazione. Per uscire dalla modalità macchina da scrivere funziona anche <kbd>escape</kbd>.
 
 ## Sincronizzazione e Git {#sync-and-git}
 

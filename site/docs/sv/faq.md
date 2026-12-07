@@ -11,7 +11,7 @@ faq: true
 
 ### Flikarna, sidofältet och statusfältet är borta. Hur får jag tillbaka dem? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Du är i skrivmaskinsläget. Tryck på <kbd>f9</kbd> för att lämna det. På Mac fungerar även Innehåll → Skrivmaskinsläge i menyraden. Se [Skrivmaskinsläge](/docs/views/#typewriter-mode).
+Du är i skrivmaskinsläget. Tryck på <kbd>escape</kbd> eller <kbd>f9</kbd> för att lämna det, eller klicka på den svagt synliga knappen uppe till höger i fönstret. Se [Skrivmaskinsläge](/docs/views/#typewriter-mode).
 
 ### Allt utom ett stycke är blekt. Hur ändrar jag tillbaka? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Det är fokusläget. Tryck på <kbd>f8</kbd> eller välj Innehåll → Fokusläg
 
 ### Sidofältet är borta. Hur visar jag det igen? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Tryck på <kbd>cmd-\</kbd> eller välj Innehåll → Visa eller göm sidofält. Om flikarna också är borta trycker du först på <kbd>f9</kbd>.
+Tryck på <kbd>cmd-\</kbd> eller välj Innehåll → Visa eller göm sidofält. Om flikarna också är borta trycker du först på <kbd>escape</kbd>.
 
 ### Jag ser `#`, `**` och `|` i stället för formatering. Hur går jag tillbaka? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ En annan app kan ta det först, eller så använder ett kommando i Washi samma t
 
 ### F8 och F9 fungerar inte på mitt tangentbord. {#f8-and-f9-dont-work-on-my-keyboard}
 
-På många bärbara datorer styr F-tangenterna ljusstyrka och volym. Håll ned Fn medan du trycker på dem, eller ge kommandona andra tangenter i Inställningar → Kortkommandon: Skrivmaskinsläge och Fokusläge.
+På många bärbara datorer styr F-tangenterna ljusstyrka och volym. Håll ned Fn medan du trycker på dem, eller ge kommandona andra tangenter i Inställningar → Kortkommandon: Skrivmaskinsläge och Fokusläge. Du kan också lämna skrivmaskinsläget med <kbd>escape</kbd>.
 
 ## Synk och Git {#sync-and-git}
 

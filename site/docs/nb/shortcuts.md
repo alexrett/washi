@@ -107,6 +107,7 @@ Legg til <kbd>shift</kbd> på en hvilken som helst forflytning for å markere un
 |---|---|
 | Kildemodus (rå Markdown) | <kbd>cmd-/</kbd> |
 | Skrivemaskinmodus | <kbd>f9</kbd> |
+| Gå ut av skrivemaskinmodus | <kbd>escape</kbd> |
 | Fokusmodus | <kbd>f8</kbd> |
 | Assistent | <kbd>cmd-shift-a</kbd> |
 | Spill av lysbildefremvisning | <kbd>cmd-alt-p</kbd> |

@@ -63,7 +63,7 @@ Os alertas no estilo do GitHub são citações com um rótulo na primeira linha:
 
 ```markdown
 > [!TIP]
-> Pressione F9 para sair do modo máquina de escrever.
+> Pressione Esc para sair do modo máquina de escrever.
 ```
 
 Os rótulos são `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` e `[!CAUTION]`. Cada um aparece com sua própria cor.
@@ -153,6 +153,7 @@ Digitar `[[` mostra a lista das notas da pasta. Se nenhuma nota tiver esse nome,
 ```
 
 - Solte uma imagem em uma nota: ela é copiada para uma pasta `assets` ao lado da nota e recebe um link.
+- Ou escolha Formatar → Imagem… para selecionar uma: ela entra na posição do cursor e é copiada para `assets` do mesmo jeito.
 - Clique em uma imagem para definir o tamanho (Original, ou de 25 a 100% da coluna) e a descrição.
 - Uma imagem da web pode ser salva em `assets` com **Salvar em assets**, para que a nota funcione offline.
 
@@ -182,6 +183,19 @@ Cada um destes recursos pode ser desativado nos [Ajustes](/docs/settings/#typing
 | Verificar ortografia | palavras com erro ganham pontos vermelhos; clique com o botão direito para ver sugestões |
 
 A pontuação inteligente nunca altera o texto dentro de código.
+
+## Menu de contexto {#right-click-menu}
+
+Clique com o botão direito em qualquer lugar da página para ter os comandos de que você precisa enquanto escreve:
+
+- em uma palavra com erro, primeiro as sugestões de ortografia, depois **Memorizar Ortografia** e **Ignorar Ortografia**;
+- Recortar, Copiar, Colar e Colar Como Texto Simples;
+- **Formatar**: negrito, itálico, tachado, realçado, código em linha e link;
+- **Estilo de Parágrafo**: texto normal, títulos de 1 a 6, citação e listas;
+- **Inserir**: tabela, imagem, bloco de código, bloco matemático e linha horizontal;
+- **Tabela**, dentro de uma tabela: adicionar linhas e colunas, ou apagar a linha ou a coluna onde está o cursor.
+
+Um clique com o botão direito não move o cursor: o comando age sobre a seleção ou insere na posição do cursor.
 
 ## Colar {#pasting}
 

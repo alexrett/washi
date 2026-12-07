@@ -31,7 +31,7 @@ Shortcuts on these pages are shown for your system. Use the switch beside the co
 
 | Something happened | Do this |
 |---|---|
-| The tabs, sidebar and status bar are gone | Press <kbd>f9</kbd> to leave typewriter mode |
+| The tabs, sidebar and status bar are gone | Press <kbd>escape</kbd> to leave typewriter mode |
 | Everything but one paragraph is faded | Press <kbd>f8</kbd> to leave focus mode |
 | You see `**` and `#` instead of formatting | Press <kbd>cmd-/</kbd> to leave source mode |
 | The sidebar is hidden | Press <kbd>cmd-\</kbd> |

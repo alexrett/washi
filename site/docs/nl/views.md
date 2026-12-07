@@ -31,7 +31,7 @@ In de typemachinemodus:
 - blijft de regel waarop je typt in het midden van het venster, zoals op een typemachine;
 - zijn de tabbladen, de navigatiekolom, de statusbalk en de assistent verborgen, zodat alleen de tekst overblijft.
 
-> **Druk nog eens op F9 om alles terug te krijgen.** Op de Mac werkt ook Weergave → Typemachinemodus in de menubalk. Op Windows en Linux is het menu samen met de tabbladen verborgen, dus daar is F9 de uitweg.
+> **Druk op Esc om alles terug te krijgen** (of nog eens op F9). Je kunt ook op de onopvallende knop rechtsboven in het venster klikken, of met de rechtermuisknop op de pagina klikken en **Stop typemachinemodus** kiezen.
 
 ## Focusmodus {#focus-mode}
 

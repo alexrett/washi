@@ -63,7 +63,7 @@ Alertele în stil GitHub sunt citate cu o etichetă pe primul rând:
 
 ```markdown
 > [!TIP]
-> Apasă F9 ca să ieși din modul mașină de scris.
+> Apasă Esc ca să ieși din modul mașină de scris.
 ```
 
 Etichetele sunt `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` și `[!CAUTION]`. Fiecare are culoarea ei.
@@ -153,6 +153,7 @@ Când tastezi `[[`, apare lista notițelor din dosar. Dacă nicio notiță nu ar
 ```
 
 - Trage o imagine pe o notiță: este copiată într-un dosar `assets` de lângă notiță și legată.
+- Sau alege Format → Imagine… ca să selectezi una: apare la cursor și e copiată la fel în `assets`.
 - Dă clic pe o imagine ca să-i setezi dimensiunea (Originală sau între 25 și 100% din coloană) și descrierea.
 - O imagine de pe web poate fi salvată în `assets` cu **Salvează în assets**, ca notița să funcționeze offline.
 
@@ -182,6 +183,19 @@ Fiecare dintre acestea se poate dezactiva în [Configurări](/docs/settings/#typ
 | Ortografie | cuvintele greșite primesc puncte roșii; clic dreapta pentru sugestii |
 
 Punctuația inteligentă nu modifică niciodată textul din cod.
+
+## Meniul de clic dreapta {#right-click-menu}
+
+Dă clic dreapta oriunde în pagină pentru comenzile de care ai nevoie când scrii:
+
+- pe un cuvânt scris greșit, mai întâi sugestii de ortografie, apoi **Învață ortografia** și **Ignoră ortografia**;
+- Taie, Copiază, Lipește și Lipește ca text simplu;
+- **Format**: aldin, cursiv, tăiat, evidențiere, cod în linie și link;
+- **Stil paragraf**: text normal, titluri de la 1 la 6, citat și liste;
+- **Inserează**: tabel, imagine, bloc de cod, bloc matematic și linie orizontală;
+- **Tabel**, într-un tabel: adaugă rânduri și coloane sau șterge rândul ori coloana de la cursor.
+
+Un clic dreapta nu mută cursorul: comanda lucrează pe selecție sau inserează la cursor.
 
 ## Lipire {#pasting}
 

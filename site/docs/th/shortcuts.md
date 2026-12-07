@@ -107,6 +107,7 @@ lead: ปุ่มลัดทั้งหมดใน Washi และวิธ�
 |---|---|
 | โหมดซอร์ส (Markdown ดิบ) | <kbd>cmd-/</kbd> |
 | โหมดพิมพ์ดีด | <kbd>f9</kbd> |
+| ออกจากโหมดพิมพ์ดีด | <kbd>escape</kbd> |
 | โหมดโฟกัส | <kbd>f8</kbd> |
 | ผู้ช่วย | <kbd>cmd-shift-a</kbd> |
 | เล่นสไลด์โชว์ | <kbd>cmd-alt-p</kbd> |

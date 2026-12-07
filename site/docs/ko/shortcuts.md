@@ -107,6 +107,7 @@ Windows와 Linux에서는 거의 모든 단축키에서 Mac의 ⌘ Command 키 �
 |---|---|
 | 소스 모드(원본 Markdown) | <kbd>cmd-/</kbd> |
 | 타자기 모드 | <kbd>f9</kbd> |
+| 타자기 모드에서 나가기 | <kbd>escape</kbd> |
 | 포커스 모드 | <kbd>f8</kbd> |
 | 어시스턴트 | <kbd>cmd-shift-a</kbd> |
 | 슬라이드쇼 재생 | <kbd>cmd-alt-p</kbd> |

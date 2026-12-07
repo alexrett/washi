@@ -107,6 +107,7 @@ Giderken seçmek için herhangi bir harekete <kbd>shift</kbd> ekleyin. Mac'te di
 |---|---|
 | Kaynak Modu (ham Markdown) | <kbd>cmd-/</kbd> |
 | Daktilo Modu | <kbd>f9</kbd> |
+| Daktilo modundan çık | <kbd>escape</kbd> |
 | Odak Modu | <kbd>f8</kbd> |
 | Asistan | <kbd>cmd-shift-a</kbd> |
 | Slayt gösterisini oynat | <kbd>cmd-alt-p</kbd> |

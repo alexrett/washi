@@ -31,7 +31,7 @@ Bu sayfalardaki kısayollar sisteminize göre gösterilir. Mac ya da Windows ve 
 
 | Ne oldu | Ne yapmalı |
 |---|---|
-| Sekmeler, kenar çubuğu ve durum çubuğu kayboldu | Daktilo modundan çıkmak için <kbd>f9</kbd> tuşuna basın |
+| Sekmeler, kenar çubuğu ve durum çubuğu kayboldu | Daktilo modundan çıkmak için <kbd>escape</kbd> tuşuna basın |
 | Bir paragraf dışında her şey soluk | Odak modundan çıkmak için <kbd>f8</kbd> tuşuna basın |
 | Biçimlendirme yerine `**` ve `#` görüyorsunuz | Kaynak modundan çıkmak için <kbd>cmd-/</kbd> tuşlarına basın |
 | Kenar çubuğu gizli | <kbd>cmd-\</kbd> tuşlarına basın |

@@ -11,7 +11,7 @@ faq: true
 
 ### Fanerne, sidepanelet og statuslinjen er væk. Hvordan får jeg dem tilbage? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Du er i skrivemaskinetilstand. Tryk på <kbd>f9</kbd> for at forlade den. På Mac virker Oversigt → Skrivemaskinetilstand i menulinjen også. Se [Skrivemaskinetilstand](/docs/views/#typewriter-mode).
+Du er i skrivemaskinetilstand. Tryk på <kbd>escape</kbd> eller <kbd>f9</kbd> for at forlade den, eller klik på den svagt synlige knap øverst til højre i vinduet. Se [Skrivemaskinetilstand](/docs/views/#typewriter-mode).
 
 ### Alt undtagen ét afsnit er nedtonet. Hvordan slår jeg det fra? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Det er fokustilstand. Tryk på <kbd>f8</kbd>, eller vælg Oversigt → Fokustils
 
 ### Sidepanelet er væk. Hvordan viser jeg det igen? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Tryk på <kbd>cmd-\</kbd>, eller vælg Oversigt → Vis eller skjul indholdsoversigt. Hvis fanerne også er væk, så tryk først på <kbd>f9</kbd>.
+Tryk på <kbd>cmd-\</kbd>, eller vælg Oversigt → Vis eller skjul indholdsoversigt. Hvis fanerne også er væk, så tryk først på <kbd>escape</kbd>.
 
 ### Jeg ser `#`, `**` og `|` i stedet for formatering. Hvordan kommer jeg tilbage? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ En anden app tager den måske først, eller en kommando i Washi bruger de samme 
 
 ### F8 og F9 virker ikke på mit tastatur. {#f8-and-f9-dont-work-on-my-keyboard}
 
-På mange bærbare styrer F-tasterne lysstyrke og lydstyrke. Hold Fn nede, mens du trykker på dem, eller giv kommandoerne andre taster under Indstillinger → Genveje: Skrivemaskinetilstand og Fokustilstand.
+På mange bærbare styrer F-tasterne lysstyrke og lydstyrke. Hold Fn nede, mens du trykker på dem, eller giv kommandoerne andre taster under Indstillinger → Genveje: Skrivemaskinetilstand og Fokustilstand. Du kan også forlade skrivemaskinetilstand med <kbd>escape</kbd>.
 
 ## Synkronisering og Git {#sync-and-git}
 

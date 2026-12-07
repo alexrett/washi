@@ -31,7 +31,7 @@ Daktilo modunda:
 - yazdığınız satır, daktilodaki gibi pencerenin ortasında kalır;
 - sekmeler, kenar çubuğu, durum çubuğu ve asistan gizlenir, yalnızca metin kalır.
 
-> **Her şeyi geri getirmek için F9'a tekrar basın.** Mac'te menü çubuğundaki Görüntü → Daktilo Modu da işe yarar. Windows ve Linux'ta menü sekmelerle birlikte gizlenir, bu yüzden çıkış yolu F9'dur.
+> **Her şeyi geri getirmek için Esc'ye basın** (ya da tekrar F9'a). Pencerenin sağ üst köşesindeki soluk düğmeye de tıklayabilir ya da sayfaya sağ tıklayıp **Daktilo Modundan Çık** komutunu seçebilirsiniz.
 
 ## Odak modu {#focus-mode}
 

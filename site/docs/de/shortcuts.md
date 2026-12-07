@@ -107,6 +107,7 @@ Nimm bei jeder Bewegung <kbd>shift</kbd> dazu, um dabei auszuwählen. Auf dem Ma
 |---|---|
 | Quelltextmodus (rohes Markdown) | <kbd>cmd-/</kbd> |
 | Schreibmaschinenmodus | <kbd>f9</kbd> |
+| Schreibmaschinenmodus verlassen | <kbd>escape</kbd> |
 | Fokusmodus | <kbd>f8</kbd> |
 | Assistent | <kbd>cmd-shift-a</kbd> |
 | Präsentation starten | <kbd>cmd-alt-p</kbd> |

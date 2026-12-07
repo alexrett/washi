@@ -31,7 +31,7 @@ Hurtigtastene på disse sidene vises for systemet ditt. Bruk bryteren ved siden 
 
 | Dette skjedde | Gjør dette |
 |---|---|
-| Fanene, sidepanelet og statuslinjen er borte | Trykk på <kbd>f9</kbd> for å gå ut av skrivemaskinmodus |
+| Fanene, sidepanelet og statuslinjen er borte | Trykk på <kbd>escape</kbd> for å gå ut av skrivemaskinmodus |
 | Alt unntatt ett avsnitt er bleknet | Trykk på <kbd>f8</kbd> for å gå ut av fokusmodus |
 | Du ser `**` og `#` i stedet for formatering | Trykk på <kbd>cmd-/</kbd> for å gå ut av kildemodus |
 | Sidepanelet er skjult | Trykk på <kbd>cmd-\</kbd> |

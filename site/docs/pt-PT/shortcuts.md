@@ -107,6 +107,7 @@ Junte <kbd>shift</kbd> a qualquer movimento para ir selecionando. No Mac, as tec
 |---|---|
 | Modo de código-fonte (Markdown em bruto) | <kbd>cmd-/</kbd> |
 | Modo máquina de escrever | <kbd>f9</kbd> |
+| Sair do modo máquina de escrever | <kbd>escape</kbd> |
 | Modo foco | <kbd>f8</kbd> |
 | Assistente | <kbd>cmd-shift-a</kbd> |
 | Reproduzir apresentação | <kbd>cmd-alt-p</kbd> |

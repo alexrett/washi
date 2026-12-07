@@ -63,7 +63,7 @@ Les alertes à la GitHub sont des citations avec une étiquette sur la première
 
 ```markdown
 > [!TIP]
-> Appuyez sur F9 pour quitter le mode machine à écrire.
+> Appuyez sur Échap pour quitter le mode machine à écrire.
 ```
 
 Les étiquettes sont `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` et `[!CAUTION]`. Chacune s'affiche dans sa propre couleur.
@@ -153,6 +153,7 @@ Taper `[[` affiche la liste des notes du dossier. Si aucune note ne porte ce nom
 ```
 
 - Déposez une image sur une note : elle est copiée dans un dossier `assets` à côté de la note, et liée.
+- Ou passez par Format → Image… pour en sélectionner une : elle s'insère à l'emplacement du curseur et est copiée dans `assets` de la même façon.
 - Cliquez sur une image pour régler sa taille (Originale, ou de 25 à 100 % de la colonne) et sa description.
 - Une image venue du web peut être enregistrée dans `assets` avec **Enregistrer dans assets**, pour que la note fonctionne hors ligne.
 
@@ -182,6 +183,19 @@ Chacune de ces aides peut être désactivée dans les [Réglages](/docs/settings
 | Orthographe | les mots mal orthographiés sont marqués de points rouges ; clic droit pour des suggestions |
 
 La ponctuation intelligente ne modifie jamais le texte dans le code.
+
+## Menu contextuel {#right-click-menu}
+
+Faites un clic droit n'importe où dans la page pour accéder aux commandes utiles pendant l'écriture :
+
+- sur un mot mal orthographié, d'abord les suggestions d'orthographe, puis **Mémoriser l’orthographe** et **Ignorer l’orthographe** ;
+- Couper, Copier, Coller et Coller comme texte brut ;
+- **Format** : gras, italique, barré, surligné, code en ligne et lien ;
+- **Style de paragraphe** : texte normal, titres 1 à 6, citation et listes ;
+- **Insérer** : tableau, image, bloc de code, bloc mathématique et ligne horizontale ;
+- **Tableau**, dans un tableau : ajouter des lignes et des colonnes, ou supprimer la ligne ou la colonne où se trouve le curseur.
+
+Un clic droit ne déplace pas le curseur : la commande s'applique à la sélection, ou insère à l'emplacement du curseur.
 
 ## Coller {#pasting}
 

@@ -31,7 +31,7 @@ Sneltoetsen op deze pagina’s worden getoond voor jouw systeem. Met de schakela
 
 | Wat er gebeurde | Wat je doet |
 |---|---|
-| De tabbladen, navigatiekolom en statusbalk zijn weg | Druk op <kbd>f9</kbd> om de typemachinemodus te verlaten |
+| De tabbladen, navigatiekolom en statusbalk zijn weg | Druk op <kbd>escape</kbd> om de typemachinemodus te verlaten |
 | Alles behalve één alinea is vervaagd | Druk op <kbd>f8</kbd> om de focusmodus te verlaten |
 | Je ziet `**` en `#` in plaats van opmaak | Druk op <kbd>cmd-/</kbd> om de bronmodus te verlaten |
 | De navigatiekolom is verborgen | Druk op <kbd>cmd-\</kbd> |

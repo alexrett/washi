@@ -63,7 +63,7 @@ GitHub-style alerts are quotes with a label in the first line:
 
 ```markdown
 > [!TIP]
-> Press F9 to leave typewriter mode.
+> Press Esc to leave typewriter mode.
 ```
 
 The labels are `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]`. Each is drawn in its own color.
@@ -153,6 +153,7 @@ Typing `[[` lists the notes in the folder. If no note has that name, following t
 ```
 
 - Drop a picture onto a note: it is copied into an `assets` folder next to the note and linked.
+- Or choose Format → Picture… to pick one: it goes in at the caret, copied into `assets` the same way.
 - Click a picture to set its size (Original, or 25 to 100% of the column) and its description.
 - A picture from the web can be saved into `assets` with **Save to assets**, so the note works offline.
 
@@ -182,6 +183,19 @@ Each of these can be turned off in [Settings](/docs/settings/#typing).
 | Spelling | misspelled words get red dots; right-click for suggestions |
 
 Smart punctuation never changes text inside code.
+
+## Right-click menu {#right-click-menu}
+
+Right-click anywhere in the page for the commands you need while writing:
+
+- on a misspelled word, spelling suggestions first, then **Learn Spelling** and **Ignore Spelling**;
+- Cut, Copy, Paste and Paste as Plain Text;
+- **Format**: bold, italic, strikethrough, highlight, inline code and link;
+- **Paragraph Style**: normal text, headings 1 to 6, quote and lists;
+- **Insert**: table, picture, code block, math block and horizontal rule;
+- **Table**, inside a table: add rows and columns, or delete the one at the caret.
+
+A right click doesn't move the caret: the command works on the selection, or inserts at the caret.
 
 ## Pasting {#pasting}
 

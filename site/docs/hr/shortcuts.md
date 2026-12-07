@@ -107,6 +107,7 @@ Dodajte <kbd>shift</kbd> bilo kojem pomaku da usput odabirete tekst. Na Macu rad
 |---|---|
 | Način izvornog koda (sirovi Markdown) | <kbd>cmd-/</kbd> |
 | Način pisaćeg stroja | <kbd>f9</kbd> |
+| Izlazak iz načina pisaćeg stroja | <kbd>escape</kbd> |
 | Način fokusa | <kbd>f8</kbd> |
 | Asistent | <kbd>cmd-shift-a</kbd> |
 | Pokreni prezentaciju | <kbd>cmd-alt-p</kbd> |

@@ -31,7 +31,7 @@ Skratky sa na týchto stránkach zobrazujú pre váš systém. Prepínačom ved�
 
 | Čo sa stalo | Čo urobiť |
 |---|---|
-| Zmizli karty, bočný panel a stavový riadok | Stlačte <kbd>f9</kbd> a opustíte režim písacieho stroja |
+| Zmizli karty, bočný panel a stavový riadok | Stlačte <kbd>escape</kbd> a opustíte režim písacieho stroja |
 | Všetko okrem jedného odseku je vyblednuté | Stlačte <kbd>f8</kbd> a opustíte režim sústredenia |
 | Namiesto formátovania vidíte `**` a `#` | Stlačte <kbd>cmd-/</kbd> a opustíte režim zdroja |
 | Bočný panel je skrytý | Stlačte <kbd>cmd-\</kbd> |

@@ -107,6 +107,7 @@ Tambah <kbd>shift</kbd> pada mana-mana pergerakan untuk memilih sambil bergerak.
 |---|---|
 | Mod Sumber (Markdown mentah) | <kbd>cmd-/</kbd> |
 | Mod Mesin Taip | <kbd>f9</kbd> |
+| Keluar Mod Mesin Taip | <kbd>escape</kbd> |
 | Mod Fokus | <kbd>f8</kbd> |
 | Pembantu | <kbd>cmd-shift-a</kbd> |
 | Main Tayangan Slaid | <kbd>cmd-alt-p</kbd> |

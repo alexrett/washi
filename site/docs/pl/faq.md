@@ -11,7 +11,7 @@ faq: true
 
 ### Zniknęły karty, pasek boczny i pasek stanu. Jak je przywrócić? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Jesteś w trybie maszyny do pisania. Naciśnij <kbd>f9</kbd>, aby z niego wyjść. Na Macu działa też Widok → Tryb maszyny do pisania na pasku menu. Zobacz [Tryb maszyny do pisania](/docs/views/#typewriter-mode).
+Jesteś w trybie maszyny do pisania. Naciśnij <kbd>escape</kbd> lub <kbd>f9</kbd>, aby z niego wyjść, albo kliknij dyskretny przycisk w prawym górnym rogu okna. Zobacz [Tryb maszyny do pisania](/docs/views/#typewriter-mode).
 
 ### Wszystko poza jednym akapitem jest wyblakłe. Jak to cofnąć? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ To tryb skupienia. Naciśnij <kbd>f8</kbd> albo wybierz Widok → Tryb skupienia
 
 ### Zniknął pasek boczny. Jak go znowu pokazać? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Naciśnij <kbd>cmd-\</kbd> albo wybierz Widok → Pokaż lub ukryj pasek boczny. Jeśli zniknęły też karty, najpierw naciśnij <kbd>f9</kbd>.
+Naciśnij <kbd>cmd-\</kbd> albo wybierz Widok → Pokaż lub ukryj pasek boczny. Jeśli zniknęły też karty, najpierw naciśnij <kbd>escape</kbd>.
 
 ### Zamiast formatowania widzę `#`, `**` i `|`. Jak wrócić? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Może przechwytuje go inna aplikacja albo te same klawisze ma inne polecenie Was
 
 ### F8 i F9 nie działają na mojej klawiaturze. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Na wielu laptopach klawisze F sterują jasnością i głośnością. Przytrzymaj Fn, naciskając je, albo przypisz poleceniom inne klawisze w Ustawienia → Skróty: Tryb maszyny do pisania i Tryb skupienia.
+Na wielu laptopach klawisze F sterują jasnością i głośnością. Przytrzymaj Fn, naciskając je, albo przypisz poleceniom inne klawisze w Ustawienia → Skróty: Tryb maszyny do pisania i Tryb skupienia. Z trybu maszyny do pisania wyjdziesz też klawiszem <kbd>escape</kbd>.
 
 ## Synchronizacja i Git {#sync-and-git}
 

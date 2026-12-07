@@ -11,7 +11,7 @@ faq: true
 
 ### Fanene, sidepanelet og statuslinjen er borte. Hvordan får jeg dem tilbake? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Du er i skrivemaskinmodus. Trykk på <kbd>f9</kbd> for å gå ut av den. På Mac virker også Vis → Skrivemaskinmodus i menylinjen. Se [Skrivemaskinmodus](/docs/views/#typewriter-mode).
+Du er i skrivemaskinmodus. Trykk på <kbd>escape</kbd> eller <kbd>f9</kbd> for å gå ut av den, eller klikk på den svakt synlige knappen øverst til høyre i vinduet. Se [Skrivemaskinmodus](/docs/views/#typewriter-mode).
 
 ### Alt unntatt ett avsnitt er bleknet. Hvordan angrer jeg det? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Det er fokusmodus. Trykk på <kbd>f8</kbd>, eller velg Vis → Fokusmodus.
 
 ### Sidepanelet er borte. Hvordan viser jeg det igjen? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Trykk på <kbd>cmd-\</kbd>, eller velg Vis → Vis eller skjul sidepanel. Er fanene også borte, trykker du først på <kbd>f9</kbd>.
+Trykk på <kbd>cmd-\</kbd>, eller velg Vis → Vis eller skjul sidepanel. Er fanene også borte, trykker du først på <kbd>escape</kbd>.
 
 ### Jeg ser `#`, `**` og `|` i stedet for formatering. Hvordan går jeg tilbake? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ En annen app kan ta den først, eller en kommando i Washi kan bruke de samme tas
 
 ### F8 og F9 virker ikke på tastaturet mitt. {#f8-and-f9-dont-work-on-my-keyboard}
 
-På mange bærbare styrer F-tastene lysstyrke og volum. Hold inne Fn mens du trykker på dem, eller gi kommandoene andre taster i Innstillinger → Snarveier: Skrivemaskinmodus og Fokusmodus.
+På mange bærbare styrer F-tastene lysstyrke og volum. Hold inne Fn mens du trykker på dem, eller gi kommandoene andre taster i Innstillinger → Snarveier: Skrivemaskinmodus og Fokusmodus. Du kan også gå ut av skrivemaskinmodus med <kbd>escape</kbd>.
 
 ## Synkronisering og Git {#sync-and-git}
 

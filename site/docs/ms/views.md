@@ -31,7 +31,7 @@ Dalam mod mesin taip:
 - baris tempat anda menaip kekal di tengah tetingkap, seperti pada mesin taip;
 - tab, bar sisi, bar status dan pembantu disembunyikan, jadi hanya teks yang tinggal.
 
-> **Untuk mendapatkan semuanya semula, tekan F9 sekali lagi.** Pada Mac, Paparan → Mod Mesin Taip dalam bar menu juga boleh digunakan. Pada Windows dan Linux, menu turut tersembunyi bersama tab, jadi F9 ialah jalan keluarnya.
+> **Untuk mendapatkan semuanya semula, tekan Esc** (atau F9 sekali lagi). Anda juga boleh klik butang pudar di penjuru kanan atas tetingkap, atau klik kanan pada halaman dan pilih **Keluar Mod Mesin Taip**.
 
 ## Mod fokus {#focus-mode}
 

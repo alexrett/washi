@@ -63,7 +63,7 @@ GitHub-tyyliset huomiot ovat lainauksia, joiden ensimmäisellä rivillä on tunn
 
 ```markdown
 > [!TIP]
-> Poistu kirjoituskonetilasta painamalla F9.
+> Poistu kirjoituskonetilasta painamalla Esc.
 ```
 
 Tunnisteet ovat `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` ja `[!CAUTION]`. Jokainen piirretään omalla värillään.
@@ -153,6 +153,7 @@ Kun kirjoitat `[[`, näet luettelon kansion muistiinpanoista. Jos sen nimistä m
 ```
 
 - Pudota kuva muistiinpanoon: se kopioidaan muistiinpanon viereiseen `assets`-kansioon ja linkitetään.
+- Voit myös valita kuvan kohdasta Muoto → Kuva…: se lisätään kohdistimen kohdalle ja kopioidaan `assets`-kansioon samalla tavalla.
 - Osoita kuvaa, niin voit asettaa sen koon (Alkuperäinen tai 25–100 % palstasta) ja kuvauksen.
 - Verkosta haetun kuvan voi tallentaa `assets`-kansioon valitsemalla **Tallenna assets-kansioon**, jolloin muistiinpano toimii ilman verkkoyhteyttä.
 
@@ -182,6 +183,19 @@ Jokaisen näistä voi poistaa käytöstä [Asetuksissa](/docs/settings/#typing).
 | Oikeinkirjoitus | väärin kirjoitetut sanat saavat punaiset pisteet; ehdotukset saat hiiren oikealla painikkeella |
 
 Älykäs välimerkitys ei koskaan muuta koodin sisällä olevaa tekstiä.
+
+## Pikavalikko {#right-click-menu}
+
+Napsauta sivua missä tahansa hiiren oikealla painikkeella, niin saat komennot, joita tarvitset kirjoittaessasi:
+
+- väärin kirjoitetun sanan kohdalla ensin korjausehdotukset, sitten **Opi oikeinkirjoitus** ja **Ohita oikeinkirjoitus**;
+- Leikkaa, Kopioi, Sijoita ja Sijoita pelkkänä tekstinä;
+- **Muoto**: lihavointi, kursivointi, yliviivaus, korostus, koodi tekstissä ja linkki;
+- **Kappaletyyli**: tavallinen teksti, otsikot 1–6, lainaus ja luettelot;
+- **Lisää**: taulukko, kuva, koodilohko, kaavalohko ja vaakaviiva;
+- **Taulukko**, kun kohdistin on taulukossa: lisää rivejä ja sarakkeita tai poista rivi tai sarake kohdistimen kohdalta.
+
+Napsautus hiiren oikealla painikkeella ei siirrä kohdistinta: komento kohdistuu valintaan tai lisää kohdistimen kohdalle.
 
 ## Liittäminen {#pasting}
 

@@ -11,7 +11,7 @@ faq: true
 
 ### Tab, bar samping, dan bar status hilang. Bagaimana memunculkannya kembali? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Anda sedang berada di mode mesin tik. Tekan <kbd>f9</kbd> untuk keluar. Di Mac, Tampilan → Mode Mesin Tik di bar menu juga bisa dipakai. Lihat [Mode mesin tik](/docs/views/#typewriter-mode).
+Anda sedang berada di mode mesin tik. Tekan <kbd>escape</kbd> atau <kbd>f9</kbd> untuk keluar, atau klik tombol samar di kanan atas jendela. Lihat [Mode mesin tik](/docs/views/#typewriter-mode).
 
 ### Semua teks pudar kecuali satu paragraf. Bagaimana mengembalikannya? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Itu mode fokus. Tekan <kbd>f8</kbd>, atau pilih Tampilan → Mode Fokus.
 
 ### Bar samping hilang. Bagaimana menampilkannya lagi? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Tekan <kbd>cmd-\</kbd>, atau pilih Tampilan → Tampilkan atau Sembunyikan Bar Samping. Jika tab juga hilang, tekan <kbd>f9</kbd> lebih dulu.
+Tekan <kbd>cmd-\</kbd>, atau pilih Tampilan → Tampilkan atau Sembunyikan Bar Samping. Jika tab juga hilang, tekan <kbd>escape</kbd> lebih dulu.
 
 ### Saya melihat `#`, `**`, dan `|`, bukan format. Bagaimana kembali? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Mungkin app lain menangkapnya lebih dulu, atau ada perintah Washi yang memakai t
 
 ### F8 dan F9 tidak berfungsi di keyboard saya. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Di banyak laptop, tombol F mengatur kecerahan dan volume. Tahan Fn sambil menekannya, atau berikan tombol lain untuk perintah Mode Mesin Tik dan Mode Fokus di Pengaturan → Pintasan.
+Di banyak laptop, tombol F mengatur kecerahan dan volume. Tahan Fn sambil menekannya, atau berikan tombol lain untuk perintah Mode Mesin Tik dan Mode Fokus di Pengaturan → Pintasan. Untuk keluar dari mode mesin tik, <kbd>escape</kbd> juga bisa dipakai.
 
 ## Sinkronisasi dan Git {#sync-and-git}
 

@@ -11,7 +11,7 @@ faq: true
 
 ### Sekmeler, kenar çubuğu ve durum çubuğu kayboldu. Nasıl geri getiririm? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Daktilo modundasınız. Çıkmak için <kbd>f9</kbd> tuşuna basın. Mac'te menü çubuğundaki Görüntü → Daktilo Modu da işe yarar. Bkz. [Daktilo modu](/docs/views/#typewriter-mode).
+Daktilo modundasınız. Çıkmak için <kbd>escape</kbd> veya <kbd>f9</kbd> tuşuna basın ya da pencerenin sağ üst köşesindeki soluk düğmeye tıklayın. Bkz. [Daktilo modu](/docs/views/#typewriter-mode).
 
 ### Bir paragraf dışında her şey soluk. Bunu nasıl geri alırım? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Bu odak modudur. <kbd>f8</kbd> tuşuna basın ya da Görüntü → Odak Modu'nu 
 
 ### Kenar çubuğu kayboldu. Nasıl yeniden gösteririm? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-<kbd>cmd-\</kbd> tuşlarına basın ya da Görüntü → Kenar Çubuğunu Göster veya Gizle'yi seçin. Sekmeler de kaybolduysa önce <kbd>f9</kbd> tuşuna basın.
+<kbd>cmd-\</kbd> tuşlarına basın ya da Görüntü → Kenar Çubuğunu Göster veya Gizle'yi seçin. Sekmeler de kaybolduysa önce <kbd>escape</kbd> tuşuna basın.
 
 ### Biçimlendirme yerine `#`, `**` ve `|` görüyorum. Nasıl geri dönerim? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Başka bir uygulama onu önce yakalıyor olabilir ya da Washi'nin bir komutu ayn
 
 ### F8 ve F9 klavyemde çalışmıyor. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Birçok dizüstü bilgisayarda F tuşları parlaklığı ve sesi denetler. Onlara basarken Fn tuşunu basılı tutun ya da Ayarlar → Kısayollar'da Daktilo Modu ve Odak Modu komutlarına başka tuşlar atayın.
+Birçok dizüstü bilgisayarda F tuşları parlaklığı ve sesi denetler. Onlara basarken Fn tuşunu basılı tutun ya da Ayarlar → Kısayollar'da Daktilo Modu ve Odak Modu komutlarına başka tuşlar atayın. Daktilo modundan çıkmak için <kbd>escape</kbd> de işe yarar.
 
 ## Eşitleme ve Git {#sync-and-git}
 

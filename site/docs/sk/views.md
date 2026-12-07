@@ -31,7 +31,7 @@ V režime písacieho stroja:
 - riadok, na ktorom píšete, zostáva v strede okna ako na písacom stroji;
 - karty, bočný panel, stavový riadok a asistent sú skryté, takže zostane len text.
 
-> **Všetko vrátite ďalším stlačením F9.** Na Macu funguje aj Zobraziť → Režim písacieho stroja v lište ponúk. Vo Windows a Linuxe je ponuka skrytá spolu s kartami, takže von sa dostanete klávesom F9.
+> **Všetko vrátite stlačením Esc** (alebo ďalším stlačením F9). Môžete tiež kliknúť na nenápadné tlačidlo vpravo hore v okne alebo kliknúť pravým tlačidlom na stránku a zvoliť **Ukončiť režim písacieho stroja**.
 
 ## Režim sústredenia {#focus-mode}
 

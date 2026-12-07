@@ -31,7 +31,7 @@ Os atalhos nestas páginas aparecem para o seu sistema. Use o seletor ao lado do
 
 | O que aconteceu | O que fazer |
 |---|---|
-| As abas, a barra lateral e a barra de status sumiram | Pressione <kbd>f9</kbd> para sair do modo máquina de escrever |
+| As abas, a barra lateral e a barra de status sumiram | Pressione <kbd>escape</kbd> para sair do modo máquina de escrever |
 | Tudo, menos um parágrafo, está apagado | Pressione <kbd>f8</kbd> para sair do modo foco |
 | Você vê `**` e `#` em vez da formatação | Pressione <kbd>cmd-/</kbd> para sair do modo de código-fonte |
 | A barra lateral está oculta | Pressione <kbd>cmd-\</kbd> |

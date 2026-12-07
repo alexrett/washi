@@ -31,7 +31,7 @@ Kortkommandona på de här sidorna visas för ditt system. Med reglaget bredvid 
 
 | Det här hände | Gör så här |
 |---|---|
-| Flikarna, sidofältet och statusfältet är borta | Tryck på <kbd>f9</kbd> för att lämna skrivmaskinsläget |
+| Flikarna, sidofältet och statusfältet är borta | Tryck på <kbd>escape</kbd> för att lämna skrivmaskinsläget |
 | Allt utom ett stycke är blekt | Tryck på <kbd>f8</kbd> för att lämna fokusläget |
 | Du ser `**` och `#` i stället för formatering | Tryck på <kbd>cmd-/</kbd> för att lämna källkodsläget |
 | Sidofältet är dolt | Tryck på <kbd>cmd-\</kbd> |

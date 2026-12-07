@@ -11,7 +11,7 @@ faq: true
 
 ### Eltűntek a lapok, az oldalsáv és az állapotsor. Hogyan kaphatom vissza őket? {#the-tabs-sidebar-and-status-bar-are-gone-how-do-i-get-them-back}
 
-Írógépmódban van. A kilépéshez nyomja meg az <kbd>f9</kbd> billentyűt. Macen a menüsor Nézet → Írógépmód menüpontja is működik. Lásd: [Írógépmód](/docs/views/#typewriter-mode).
+Írógépmódban van. A kilépéshez nyomja meg az <kbd>escape</kbd> vagy az <kbd>f9</kbd> billentyűt, vagy kattintson az ablak jobb felső sarkában lévő halvány gombra. Lásd: [Írógépmód](/docs/views/#typewriter-mode).
 
 ### Egy bekezdés kivételével minden halvány. Hogyan kapcsolhatom ki? {#everything-except-one-paragraph-is-faded-how-do-i-undo-that}
 
@@ -19,7 +19,7 @@ Ez a fókuszmód. Nyomja meg az <kbd>f8</kbd> billentyűt, vagy válassza a Néz
 
 ### Eltűnt az oldalsáv. Hogyan jeleníthetem meg újra? {#the-sidebar-is-gone-how-do-i-show-it-again}
 
-Nyomja meg a <kbd>cmd-\</kbd> billentyűparancsot, vagy válassza a Nézet → Oldalsáv megjelenítése vagy elrejtése menüpontot. Ha a lapok is eltűntek, előbb nyomja meg az <kbd>f9</kbd> billentyűt.
+Nyomja meg a <kbd>cmd-\</kbd> billentyűparancsot, vagy válassza a Nézet → Oldalsáv megjelenítése vagy elrejtése menüpontot. Ha a lapok is eltűntek, előbb nyomja meg az <kbd>escape</kbd> billentyűt.
 
 ### Formázás helyett `#`, `**` és `|` jeleket látok. Hogyan térhetek vissza? {#i-see-and-instead-of-formatting-how-do-i-go-back}
 
@@ -129,7 +129,7 @@ Lehet, hogy egy másik alkalmazás előbb elkapja, vagy a Washi egy másik paran
 
 ### Az F8 és az F9 nem működik a billentyűzetemen. {#f8-and-f9-dont-work-on-my-keyboard}
 
-Sok laptopon az F billentyűk a fényerőt és a hangerőt szabályozzák. Tartsa lenyomva az Fn billentyűt, miközben megnyomja őket, vagy adjon más billentyűket a parancsoknak a Beállítások → Billentyűparancsok oldalon: Írógépmód és Fókuszmód.
+Sok laptopon az F billentyűk a fényerőt és a hangerőt szabályozzák. Tartsa lenyomva az Fn billentyűt, miközben megnyomja őket, vagy adjon más billentyűket a parancsoknak a Beállítások → Billentyűparancsok oldalon: Írógépmód és Fókuszmód. Az írógépmódból az <kbd>escape</kbd> billentyűvel is kiléphet.
 
 ## Szinkronizálás és Git {#sync-and-git}
 

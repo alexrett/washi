@@ -31,7 +31,7 @@ Genvejene på disse sider vises for dit system. Brug kontakten ved siden af indh
 
 | Det skete | Gør dette |
 |---|---|
-| Fanerne, sidepanelet og statuslinjen er væk | Tryk på <kbd>f9</kbd> for at forlade skrivemaskinetilstand |
+| Fanerne, sidepanelet og statuslinjen er væk | Tryk på <kbd>escape</kbd> for at forlade skrivemaskinetilstand |
 | Alt undtagen ét afsnit er nedtonet | Tryk på <kbd>f8</kbd> for at forlade fokustilstand |
 | Du ser `**` og `#` i stedet for formatering | Tryk på <kbd>cmd-/</kbd> for at forlade kildetekst |
 | Sidepanelet er skjult | Tryk på <kbd>cmd-\</kbd> |

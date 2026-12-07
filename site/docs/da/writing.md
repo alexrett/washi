@@ -63,7 +63,7 @@ Infobokse som på GitHub er citater med en etiket i første linje:
 
 ```markdown
 > [!TIP]
-> Tryk på F9 for at forlade skrivemaskinetilstand.
+> Tryk på Esc for at forlade skrivemaskinetilstand.
 ```
 
 Etiketterne er `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` og `[!CAUTION]`. Hver vises i sin egen farve.
@@ -153,6 +153,7 @@ Når du skriver `[[`, vises noterne i mappen. Hvis ingen note har det navn, opre
 ```
 
 - Slip et billede på en note: det kopieres til en `assets`-mappe ved siden af noten, og der indsættes et link.
+- Eller vælg Format → Billede… for at vælge et: det indsættes ved markøren og kopieres til `assets` på samme måde.
 - Klik på et billede for at vælge størrelsen (Original eller 25 til 100 % af spalten) og beskrivelsen.
 - Et billede fra nettet kan gemmes i `assets` med **Gem i assets**, så noten virker offline.
 
@@ -182,6 +183,19 @@ Hver af disse kan slås fra i [Indstillinger](/docs/settings/#typing).
 | Stavning | ord med stavefejl får røde prikker; højreklik for forslag |
 
 Smart tegnsætning ændrer aldrig tekst i kode.
+
+## Højreklikmenu {#right-click-menu}
+
+Højreklik et vilkårligt sted på siden for at få de kommandoer, du har brug for, mens du skriver:
+
+- på et ord med stavefejl først staveforslag, derefter **Lær stavning** og **Ignorer stavning**;
+- Klip, Kopier, Indsæt og Indsæt som almindelig tekst;
+- **Format**: fed, kursiv, gennemstreget, fremhævning, kode i tekst og link;
+- **Afsnitsformat**: normal tekst, overskrifter 1 til 6, citat og lister;
+- **Indsæt**: tabel, billede, kodeblok, formelblok og vandret linje;
+- **Tabel**, inde i en tabel: tilføj rækker og kolonner, eller slet den række eller kolonne, markøren står i.
+
+Et højreklik flytter ikke markøren: kommandoen virker på markeringen eller indsætter ved markøren.
 
 ## Indsætning {#pasting}
 

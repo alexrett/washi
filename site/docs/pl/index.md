@@ -31,7 +31,7 @@ Skróty na tych stronach są pokazane dla twojego systemu. Przełącznik obok sp
 
 | Co się stało | Co zrobić |
 |---|---|
-| Zniknęły karty, pasek boczny i pasek stanu | Naciśnij <kbd>f9</kbd>, aby wyjść z trybu maszyny do pisania |
+| Zniknęły karty, pasek boczny i pasek stanu | Naciśnij <kbd>escape</kbd>, aby wyjść z trybu maszyny do pisania |
 | Wszystko poza jednym akapitem jest wyblakłe | Naciśnij <kbd>f8</kbd>, aby wyjść z trybu skupienia |
 | Zamiast formatowania widać `**` i `#` | Naciśnij <kbd>cmd-/</kbd>, aby wyjść z trybu źródła |
 | Pasek boczny jest ukryty | Naciśnij <kbd>cmd-\</kbd> |

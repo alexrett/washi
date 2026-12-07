@@ -107,6 +107,7 @@ Ak k ľubovoľnému pohybu pridáte <kbd>shift</kbd>, text sa zároveň vyberá.
 |---|---|
 | Režim zdroja (surový Markdown) | <kbd>cmd-/</kbd> |
 | Režim písacieho stroja | <kbd>f9</kbd> |
+| Opustiť režim písacieho stroja | <kbd>escape</kbd> |
 | Režim sústredenia | <kbd>f8</kbd> |
 | Asistent | <kbd>cmd-shift-a</kbd> |
 | Prehrať prezentáciu | <kbd>cmd-alt-p</kbd> |

@@ -107,6 +107,7 @@ Lisää mihin tahansa siirtoon <kbd>shift</kbd>, niin valitset tekstiä samalla.
 |---|---|
 | Lähdekooditila (raaka Markdown) | <kbd>cmd-/</kbd> |
 | Kirjoituskonetila | <kbd>f9</kbd> |
+| Poistu kirjoituskonetilasta | <kbd>escape</kbd> |
 | Keskittymistila | <kbd>f8</kbd> |
 | Avustaja | <kbd>cmd-shift-a</kbd> |
 | Toista diaesitys | <kbd>cmd-alt-p</kbd> |

@@ -31,7 +31,7 @@ Die Kurzbefehle auf diesen Seiten werden für dein System angezeigt. Mit dem Sch
 
 | Was passiert ist | Was du tust |
 |---|---|
-| Tabs, Seitenleiste und Statusleiste sind weg | Drücke <kbd>f9</kbd>, um den Schreibmaschinenmodus zu verlassen |
+| Tabs, Seitenleiste und Statusleiste sind weg | Drücke <kbd>escape</kbd>, um den Schreibmaschinenmodus zu verlassen |
 | Alles außer einem Absatz ist blass | Drücke <kbd>f8</kbd>, um den Fokusmodus zu verlassen |
 | Du siehst `**` und `#` statt Formatierung | Drücke <kbd>cmd-/</kbd>, um den Quelltextmodus zu verlassen |
 | Die Seitenleiste ist ausgeblendet | Drücke <kbd>cmd-\</kbd> |

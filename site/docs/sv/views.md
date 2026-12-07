@@ -31,7 +31,7 @@ I skrivmaskinsläget:
 - stannar raden du skriver på mitt i fönstret, som på en skrivmaskin;
 - döljs flikarna, sidofältet, statusfältet och assistenten, så att bara texten är kvar.
 
-> **Tryck på F9 igen för att få tillbaka allt.** På Mac fungerar även Innehåll → Skrivmaskinsläge i menyraden. På Windows och Linux döljs menyn tillsammans med flikarna, så där är F9 vägen ut.
+> **Tryck på Esc för att få tillbaka allt** (eller på F9 igen). Du kan också klicka på den svagt synliga knappen uppe till höger i fönstret, eller högerklicka på sidan och välja **Avsluta skrivmaskinsläge**.
 
 ## Fokusläge {#focus-mode}
 

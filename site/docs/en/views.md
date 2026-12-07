@@ -31,7 +31,7 @@ In typewriter mode:
 - the line you type on stays in the middle of the window, as on a typewriter;
 - the tabs, the sidebar, the status bar and the assistant are hidden, so only the text is left.
 
-> **To get everything back, press F9 again.** On the Mac, View → Typewriter Mode in the menu bar also works. On Windows and Linux the menu is hidden with the tabs, so F9 is the way out.
+> **To get everything back, press Esc** (or F9 again). You can also click the faint button at the top right of the window, or right-click the page and choose **Exit Typewriter Mode**.
 
 ## Focus mode {#focus-mode}
 
