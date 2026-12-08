@@ -45,6 +45,7 @@ that names its source, its license and every change:
 | `vendor/gpui-pre-wgpu` | The wgpu renderer with OpenGL on Android |
 | `vendor/gpui-android` | GPUI's Android backend, from a community port of Zed |
 | `vendor/cosmic-text` | A number at the start of a right-to-left line was dropped |
+| `vendor/docx-rs` | Uses zip 9.0.5 instead of zip 8, which has security advisories, until docx-rs releases it |
 
 ## Saving without reformatting
 
