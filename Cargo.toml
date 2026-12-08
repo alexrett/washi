@@ -40,3 +40,5 @@ gpui-base = { path = "vendor/gpui-base" }
 cosmic-text = { path = "vendor/cosmic-text" }
 # Parsing grew with the square of a note's table cells (vendor/markdown/WASHI.md).
 markdown = { path = "vendor/markdown" }
+# zip 9.0.5 instead of 8, which has security advisories (vendor/docx-rs/WASHI.md).
+docx-rs = { path = "vendor/docx-rs" }
