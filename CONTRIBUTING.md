@@ -16,6 +16,11 @@ Open an [issue](https://github.com/alexrett/washi/issues) with:
 If Washi crashes, run it from a terminal with `RUST_BACKTRACE=1` and attach
 the output.
 
+## Security issues
+
+Do not report a vulnerability in a public issue: see
+[SECURITY.md](SECURITY.md).
+
 ## Pull requests
 
 1. Build and test as described in [docs/building.md](docs/building.md).

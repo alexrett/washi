@@ -89,7 +89,9 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       tag: ${{ steps.v.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
@@ -152,7 +154,9 @@ jobs:
     env:
       WASHI_TAG: ${{ needs.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: System libraries
         run: |
           sudo apt-get update -q
@@ -163,11 +167,11 @@ jobs:
             dpkg-dev desktop-file-utils appstream
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.target }}
           save-if: ${{ env.SAVE_CACHE }}
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-deb,cargo-generate-rpm
       - name: Build
@@ -188,8 +192,10 @@ jobs:
       # The .deb on this Ubuntu, the .rpm in a Fedora container: each must
       # install with its dependencies, find every library and uninstall.
       - name: Install the packages
-        run: packaging/linux/test-packages.sh ${{ steps.pack.outputs.name }}
-      - uses: actions/upload-artifact@v4
+        env:
+          NAME: ${{ steps.pack.outputs.name }}
+        run: packaging/linux/test-packages.sh "$NAME"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.pack.outputs.name }}
           path: |
@@ -197,7 +203,7 @@ jobs:
             ${{ steps.pack.outputs.name }}.deb
             ${{ steps.pack.outputs.name }}.rpm
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: screenshot-linux-${{ matrix.arch }}
@@ -221,7 +227,9 @@ jobs:
           - { runner: macos-15, name: macOS }
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: System libraries
         if: runner.os == 'Linux'
         run: |
@@ -234,7 +242,7 @@ jobs:
         run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
       # Only the downloaded crates: the test builds' targets (2 GB each)
       # would push the release builds' caches out of the 10 GB.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: crates-${{ matrix.name }}
           cache-targets: false
@@ -252,10 +260,12 @@ jobs:
       TARGET: x86_64-pc-windows-msvc
       WASHI_TAG: ${{ needs.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: rustup toolchain install $env:RUST_TOOLCHAIN --profile minimal; rustup default $env:RUST_TOOLCHAIN
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: x86_64-pc-windows-msvc
           save-if: ${{ env.SAVE_CACHE }}
@@ -285,15 +295,17 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
       # Install the MSI, start the installed app, uninstall.
       - name: Install and start the app
-        run: packaging/windows/test-msi.ps1 -Msi "${{ steps.pack.outputs.name }}.msi" -File "$PWD\README.md" -Shot "$PWD\windows-x64.png"
-      - uses: actions/upload-artifact@v4
+        env:
+          NAME: ${{ steps.pack.outputs.name }}
+        run: packaging/windows/test-msi.ps1 -Msi "$($env:NAME).msi" -File "$PWD\README.md" -Shot "$PWD\windows-x64.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.pack.outputs.name }}
           path: |
             ${{ steps.pack.outputs.name }}.zip
             ${{ steps.pack.outputs.name }}.msi
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: msi-logs
@@ -314,13 +326,15 @@ jobs:
       # Windows PowerShell: its Appx module installs packages.
       - name: Install and start the Store package
         shell: powershell
-        run: packaging/windows/test-msix.ps1 -Msix "${{ steps.msix.outputs.name }}.msix" -File "$PWD\README.md" -Shot "$PWD\windows-x64-msix.png"
-      - uses: actions/upload-artifact@v4
+        env:
+          NAME: ${{ steps.msix.outputs.name }}
+        run: packaging/windows/test-msix.ps1 -Msix "$($env:NAME).msix" -File "$PWD\README.md" -Shot "$PWD\windows-x64-msix.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: msstore-${{ steps.msix.outputs.name }}
           path: ${{ steps.msix.outputs.name }}.msix
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: screenshot-windows-x64-msix
@@ -337,13 +351,13 @@ jobs:
         run: |
           python -m pip install --quiet --disable-pip-version-check pillow
           python store/tools/shoot_windows.py --exe "target/$TARGET/release/washi.exe" en
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() && inputs.windows_shots }}
         with:
           name: store-shots-windows
           path: store/out/raw/windows/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: screenshot-windows-x64
@@ -364,10 +378,12 @@ jobs:
       SIGN: ${{ needs.version.outputs.tag != '' && secrets.MACOS_CERT_P12 != '' }}
       WASHI_TAG: ${{ needs.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: rustup toolchain install $RUST_TOOLCHAIN --profile minimal && rustup default $RUST_TOOLCHAIN
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ env.SAVE_CACHE }}
       - name: Signing keychain
@@ -407,7 +423,7 @@ jobs:
           NAME=Washi-$(.github/version.sh)-macos
           [ "$SIGN" = true ] || NAME=unsigned-$NAME
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.pack.outputs.name }}
           path: dist/Washi.dmg
@@ -434,13 +450,15 @@ jobs:
       signed: ${{ env.SIGN }}
       build: ${{ steps.number.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: |
           rustup toolchain install $RUST_TOOLCHAIN --profile minimal --target aarch64-apple-ios
           rustup default $RUST_TOOLCHAIN
           xcodebuild -version
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: aarch64-apple-ios
           workspaces: '. -> target/ios'
@@ -493,7 +511,7 @@ jobs:
       - name: Build and sign
         if: env.SIGN == 'true'
         run: scripts/ios-device.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: env.SIGN == 'true'
         with:
           name: ios-Washi-${{ needs.version.outputs.version }}
@@ -527,27 +545,29 @@ jobs:
       name: ${{ steps.build.outputs.name }}
       play: ${{ env.PLAY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '17'
       # Caches Gradle's downloads (so Maven Central isn't asked for all of
       # them, and doesn't answer 429); Gradle itself is
       # crates/android/gradlew. Like the Rust caches, saved only on main.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           cache-read-only: ${{ env.SAVE_CACHE != 'true' }}
       - name: Rust ${{ env.RUST_TOOLCHAIN }}
         run: |
           rustup toolchain install $RUST_TOOLCHAIN --profile minimal --target aarch64-linux-android
           rustup default $RUST_TOOLCHAIN
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: aarch64-linux-android
           workspaces: '. -> target/android'
           save-if: ${{ env.SAVE_CACHE }}
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-ndk
       - name: Upload key
@@ -587,7 +607,7 @@ jobs:
             cp target/android/Washi.apk "out/$NAME-debug.apk"
           fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.build.outputs.name }}
           path: out/*
@@ -607,8 +627,10 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       WASHI_BUILD: ${{ needs.ios.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: ios-Washi-${{ needs.version.outputs.version }}
       - name: App Store Connect key
@@ -644,8 +666,10 @@ jobs:
     outputs:
       uploaded: ${{ steps.play.outcome == 'success' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: ${{ needs.android.outputs.name }}
           path: out
@@ -661,11 +685,12 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+          AAB: out/${{ needs.android.outputs.name }}.aab
         # Play drops an open edit when another one (the Console, a listing
         # upload) is committed meanwhile: try again a few minutes later.
         run: |
           for try in 1 2 3; do
-            python3 store/tools/play.py upload "out/${{ needs.android.outputs.name }}.aab" internal --status "$STATUS" --notes-from-store && exit 0
+            python3 store/tools/play.py upload "$AAB" internal --status "$STATUS" --notes-from-store && exit 0
             [ $try = 3 ] || { echo "retrying in 3 minutes"; sleep 180; }
           done
           exit 1
@@ -682,7 +707,9 @@ jobs:
     if: needs.version.outputs.tag != '' && vars.MAS_ENABLED == 'true'
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Not ready yet
         run: |
           echo "::error::the Mac App Store lane is not written yet; unset the MAS_ENABLED variable"
@@ -706,8 +733,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # The build provenance attestation (Sigstore) of the release files.
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: Washi-*
           merge-multiple: true
@@ -742,3 +772,10 @@ jobs:
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag $flags --title "Washi ${TAG#v}" --notes "$notes"
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber Washi*
+      # Each file gets a signed statement of the commit and workflow run that
+      # built it, after the upload so a failure here loses no release file.
+      # Check one with: gh attestation verify Washi.dmg -R alexrett/washi
+      - name: Attest the build provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3.0.0
+        with:
+          subject-path: Washi*
