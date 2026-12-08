@@ -115,6 +115,7 @@
   "linux_arm": "למחשבי ARM",
   "platform_ios_req": "iOS ו-iPadOS 17 ואילך",
   "platform_android_req": "Android 12 ואילך, טלפונים וטאבלטים",
+  "apk_note": "אין Google Play? הורידו את קובץ ה-‎.apk ואפשרו לדפדפן להתקין אפליקציות כש-Android ישאל. גרסאות חדשות מותקנות באותה דרך: ה-APK והאפליקציה מ-Google Play חתומים באופן שונה ואינם מעדכנים זה את זה.",
   "beta_top": "בדיקה סגורה",
   "beta_title": "נסו אותה לפני כולם",
   "beta_text": "Washi ל-Android נמצאת בבדיקה סגורה ב-Google Play. ‏Google פותחת אפליקציה לכולם רק אחרי שמספיק אנשים בדקו אותה, כך שכל בודק מקרב את ההשקה.",

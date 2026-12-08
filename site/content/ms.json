@@ -121,6 +121,7 @@
   "linux_arm": "Untuk komputer ARM",
   "platform_ios_req": "iOS dan iPadOS 17 atau lebih baharu",
   "platform_android_req": "Android 12 atau lebih baharu, telefon dan tablet",
+  "apk_note": "Tiada Google Play? Muat turun fail .apk dan benarkan pelayar memasang apl apabila Android bertanya. Versi baharu dipasang dengan cara yang sama: APK dan apl daripada Google Play ditandatangani secara berbeza dan tidak mengemas kini satu sama lain.",
   "beta_top": "Ujian tertutup",
   "beta_title": "Cuba sebelum orang lain",
   "beta_text": "Washi untuk Android sedang dalam ujian tertutup di Google Play. Google hanya membuka apl kepada semua orang selepas cukup ramai yang mengujinya, jadi setiap penguji mendekatkan pelancarannya.",

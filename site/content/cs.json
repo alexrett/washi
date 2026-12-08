@@ -121,6 +121,7 @@
   "linux_arm": "Pro počítače ARM",
   "platform_ios_req": "iOS a iPadOS 17 nebo novější",
   "platform_android_req": "Android 12 nebo novější, telefony i tablety",
+  "apk_note": "Nemáte Google Play? Stáhněte si .apk a povolte prohlížeči instalovat aplikace, až se Android zeptá. Nové verze se instalují stejně: APK a aplikace z Google Play jsou podepsané jinak a navzájem se neaktualizují.",
   "beta_top": "Uzavřený test",
   "beta_title": "Vyzkoušejte ho dřív než ostatní",
   "beta_text": "Washi pro Android je v uzavřeném testu na Google Play. Google zpřístupní aplikaci všem až poté, co ji vyzkouší dost lidí, takže každý tester přibližuje vydání.",

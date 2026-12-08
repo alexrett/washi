@@ -115,6 +115,7 @@
   "linux_arm": "ARM搭載のコンピュータ向け",
   "platform_ios_req": "iOSおよびiPadOS 17以降",
   "platform_android_req": "Android 12以降、スマートフォンとタブレット",
+  "apk_note": "Google Play がない場合は、.apk をダウンロードし、Android に確認されたらブラウザからのアプリのインストールを許可してください。新しいバージョンも同じ方法で入れます。APK と Google Play 版は署名が異なるため、互いに更新し合いません。",
   "beta_top": "クローズドテスト",
   "beta_title": "一足先に試す",
   "beta_text": "Android 版 Washi は Google Play でクローズドテスト中です。Google は十分な人数がテストしたアプリだけを一般公開するので、テスターが一人増えるごとにリリースが近づきます。",

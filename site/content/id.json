@@ -115,6 +115,7 @@
   "linux_arm": "Untuk komputer ARM",
   "platform_ios_req": "iOS dan iPadOS 17 atau lebih baru",
   "platform_android_req": "Android 12 atau lebih baru, ponsel dan tablet",
+  "apk_note": "Tidak ada Google Play? Unduh file .apk dan izinkan browser memasang aplikasi saat Android meminta. Versi baru dipasang dengan cara yang sama: APK dan aplikasi dari Google Play ditandatangani secara berbeda sehingga tidak saling memperbarui.",
   "beta_top": "Uji tertutup",
   "beta_title": "Coba sebelum yang lain",
   "beta_text": "Washi untuk Android sedang dalam uji tertutup di Google Play. Google baru membuka aplikasi untuk semua orang setelah cukup banyak orang mengujinya, jadi setiap penguji mendekatkan rilisnya.",

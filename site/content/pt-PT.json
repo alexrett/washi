@@ -121,6 +121,7 @@
   "linux_arm": "Para computadores ARM",
   "platform_ios_req": "iOS e iPadOS 17 ou posterior",
   "platform_android_req": "Android 12 ou posterior, telemóveis e tablets",
+  "apk_note": "Sem Google Play? Transfira o .apk e permita que o navegador instale apps quando o Android pedir. As novas versões instalam-se da mesma forma: o APK e a app do Google Play têm assinaturas diferentes e não se atualizam um ao outro.",
   "beta_top": "Teste fechado",
   "beta_title": "Experimente antes de todos",
   "beta_text": "O Washi para Android está em teste fechado no Google Play. A Google só abre uma app a todos depois de pessoas suficientes a terem testado, por isso cada testador aproxima o lançamento.",

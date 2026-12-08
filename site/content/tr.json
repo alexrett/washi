@@ -121,6 +121,7 @@
   "linux_arm": "ARM bilgisayarlar için",
   "platform_ios_req": "iOS ve iPadOS 17 veya üstü",
   "platform_android_req": "Android 12 veya üstü, telefonlar ve tabletler",
+  "apk_note": "Google Play yok mu? .apk dosyasını indirin ve Android sorduğunda tarayıcınızın uygulama yüklemesine izin verin. Yeni sürümler de aynı yoldan gelir: APK ile Google Play uygulaması farklı imzalanmıştır ve birbirini güncellemez.",
   "beta_top": "Kapalı test",
   "beta_title": "Herkesten önce dene",
   "beta_text": "Android için Washi, Google Play'de kapalı testte. Google bir uygulamayı ancak yeterince kişi test ettikten sonra herkese açar; yani her test kullanıcısı çıkışı yaklaştırır.",
