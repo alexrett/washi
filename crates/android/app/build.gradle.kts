@@ -90,7 +90,7 @@ android {
         }
     }
 
-    sourceSets["main"].jniLibs.srcDirs("../../../target/android/jniLibs")
+    sourceSets["main"].jniLibs.directories.add("../../../target/android/jniLibs")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
