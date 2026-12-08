@@ -90,7 +90,7 @@ android {
         }
     }
 
-    sourceSets["main"].jniLibs.srcDirs("../../../target/android/jniLibs")
+    sourceSets["main"].jniLibs.directories.add("../../../target/android/jniLibs")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -118,9 +118,9 @@ gradle.taskGraph.whenReady {
 }
 
 dependencies {
-    implementation("androidx.games:games-activity:4.4.0")
+    implementation("androidx.games:games-activity:4.4.2")
     // One Kotlin standard library for AppCompat and its old dependencies.
-    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.4.21"))
+    implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.core:core:1.13.1")
 }
