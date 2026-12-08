@@ -121,6 +121,7 @@
   "linux_arm": "Dành cho máy tính ARM",
   "platform_ios_req": "iOS và iPadOS 17 trở lên",
   "platform_android_req": "Android 12 trở lên, điện thoại và máy tính bảng",
+  "apk_note": "Không có Google Play? Hãy tải tệp .apk và cho phép trình duyệt cài ứng dụng khi Android hỏi. Phiên bản mới cũng cài theo cách này: APK và ứng dụng trên Google Play được ký khác nhau nên không cập nhật cho nhau.",
   "beta_top": "Thử nghiệm kín",
   "beta_title": "Dùng thử trước mọi người",
   "beta_text": "Washi cho Android đang thử nghiệm kín trên Google Play. Google chỉ mở ứng dụng cho mọi người khi đã có đủ người thử nghiệm, nên mỗi người thử nghiệm đều giúp ngày phát hành đến gần hơn.",

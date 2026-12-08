@@ -115,6 +115,7 @@
   "linux_arm": "Za računala s ARM procesorom",
   "platform_ios_req": "iOS i iPadOS 17 ili noviji",
   "platform_android_req": "Android 12 ili noviji, telefoni i tableti",
+  "apk_note": "Nemate Google Play? Preuzmite .apk i dopustite pregledniku da instalira aplikacije kada Android to zatraži. Nove verzije instaliraju se na isti način: APK i aplikacija s Google Playa potpisani su različito i ne ažuriraju jedno drugo.",
   "beta_top": "Zatvoreno testiranje",
   "beta_title": "Isprobajte je prije svih",
   "beta_text": "Washi za Android je u zatvorenom testiranju na Google Playu. Google aplikaciju otvara svima tek kad je dovoljno ljudi isproba, pa svaki tester približava izdanje.",

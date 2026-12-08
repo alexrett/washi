@@ -115,6 +115,7 @@
   "linux_arm": "Pour les ordinateurs ARM",
   "platform_ios_req": "iOS et iPadOS 17 ou version ultérieure",
   "platform_android_req": "Android 12 ou version ultérieure, téléphones et tablettes",
+  "apk_note": "Pas de Google Play ? Téléchargez le .apk et autorisez votre navigateur à installer des applis quand Android le demande. Les nouvelles versions s'installent de la même façon : l'APK et l'appli de Google Play sont signées différemment et ne se mettent pas à jour l'une l'autre.",
   "beta_top": "Test fermé",
   "beta_title": "Essayez-la avant tout le monde",
   "beta_text": "Washi pour Android est en test fermé sur Google Play. Google n'ouvre une app à tous qu'une fois assez de personnes l'ont testée : chaque testeur rapproche la sortie.",

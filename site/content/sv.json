@@ -121,6 +121,7 @@
   "linux_arm": "För ARM-datorer",
   "platform_ios_req": "iOS och iPadOS 17 eller senare",
   "platform_android_req": "Android 12 eller senare, telefoner och surfplattor",
+  "apk_note": "Inget Google Play? Ladda ned .apk-filen och låt webbläsaren installera appar när Android frågar. Nya versioner installeras på samma sätt: APK:n och appen från Google Play är signerade på olika sätt och uppdaterar inte varandra.",
   "beta_top": "Stängt test",
   "beta_title": "Testa före alla andra",
   "beta_text": "Washi för Android är i ett stängt test på Google Play. Google öppnar en app för alla först när tillräckligt många har testat den, så varje testare för lanseringen närmare.",

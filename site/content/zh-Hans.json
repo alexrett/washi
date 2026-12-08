@@ -121,6 +121,7 @@
   "linux_arm": "适用于 ARM 电脑",
   "platform_ios_req": "iOS 和 iPadOS 17 或更高版本",
   "platform_android_req": "Android 12 或更高版本，手机和平板均可",
+  "apk_note": "没有 Google Play？下载 .apk，并在 Android 询问时允许浏览器安装应用。新版本也用同样的方式安装：APK 与 Google Play 版的签名不同，二者不能互相更新。",
   "beta_top": "封闭测试",
   "beta_title": "抢先试用",
   "beta_text": "Android 版 Washi 正在 Google Play 上进行封闭测试。只有足够多的人测试过，Google 才会向所有人开放应用，所以每位测试者都能让正式发布更快到来。",

@@ -121,6 +121,7 @@
   "linux_arm": "ARM-tietokoneille",
   "platform_ios_req": "iOS ja iPadOS 17 tai uudempi",
   "platform_android_req": "Android 12 tai uudempi, puhelimet ja tabletit",
+  "apk_note": "Eikö Google Playta ole? Lataa .apk ja salli selaimen asentaa sovelluksia, kun Android kysyy. Uudet versiot asennetaan samalla tavalla: APK ja Google Playn sovellus on allekirjoitettu eri avaimilla, eivätkä ne päivitä toisiaan.",
   "beta_top": "Suljettu testi",
   "beta_title": "Kokeile ennen muita",
   "beta_text": "Washi Androidille on suljetussa testissä Google Playssa. Google avaa sovelluksen kaikille vasta, kun tarpeeksi moni on testannut sen, joten jokainen testaaja tuo julkaisua lähemmäs.",

@@ -115,6 +115,7 @@
   "linux_arm": "ARM-alapú gépekre",
   "platform_ios_req": "iOS és iPadOS 17 vagy újabb",
   "platform_android_req": "Android 12 vagy újabb, telefonok és táblagépek",
+  "apk_note": "Nincs Google Play? Töltse le az .apk fájlt, és engedélyezze a böngészőnek az alkalmazások telepítését, amikor az Android rákérdez. Az új verziók ugyanígy érkeznek: az APK és a Google Play-alkalmazás eltérő aláírású, ezért nem frissítik egymást.",
   "beta_top": "Zárt teszt",
   "beta_title": "Próbáld ki mindenki előtt",
   "beta_text": "Az androidos Washi zárt tesztben van a Google Playen. A Google csak akkor nyit meg egy alkalmazást mindenkinek, ha elég sokan kipróbálták, így minden tesztelő közelebb hozza a megjelenést.",
