@@ -47,7 +47,7 @@ PACKAGE = "dev.malikov.washi"
 API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}"
 UPLOAD = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{PACKAGE}"
 CONTACT_EMAIL = "alex@malikov.tech"
-WEBSITE = "https://alexrett.github.io/washi/"
+WEBSITE = "https://washi.malikov.tech/"
 
 # python.org's Python on macOS has no CA certificates of its own.
 _CAFILE = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").exists() else None)
