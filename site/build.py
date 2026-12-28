@@ -22,7 +22,7 @@ shots uses the English ones. `--og` remakes the 1200×630 link previews in
 """
 
 import argparse
-import datetime
+import functools
 import html
 import json
 import os
@@ -653,6 +653,13 @@ def docs_langs():
             if all((SITE / "docs" / c / f"{slug}.md").exists() for slug in DOCS)]
 
 
+# The guide's languages offered to search engines. The other translations are
+# for readers who come from the app or the site: noindex, not in the sitemap.
+# All 34 made two thirds of the site help pages: too many for a young domain,
+# where they compete with the landing for a place in the index.
+DOCS_INDEXED = ["en"]
+
+
 def docs_url(code, slug):
     return page_url(code, "docs/" if slug == "index" else f"docs/{slug}/")
 
@@ -705,8 +712,10 @@ def render_docs(code, out, en, en_pages, langs):
             crumbs += f'<a href="{docs}">{esc(p["link_docs"])}</a>{sep}<span aria-current="page">{esc(meta["nav"])}</span>'
             trail.append({"@type": "ListItem", "position": 3, "name": meta["nav"], "item": url})
         lang_tag = TAGS.get(code, code)
+        changed = last_changed(f"site/docs/{code}/{slug}.md")
         graph = [{"@type": "TechArticle", "headline": meta["h1"], "description": meta["description"],
-                  "url": url, "inLanguage": lang_tag, "dateModified": datetime.date.today().isoformat(),
+                  "url": url, "inLanguage": lang_tag,
+                  **({"dateModified": changed} if changed else {}),
                   "about": {"@id": f"{SITE_URL}#app"}, "isPartOf": {"@type": "WebSite", "name": "Washi", "url": SITE_URL}},
                  {"@type": "BreadcrumbList", "itemListElement": trail}]
         if page.faq:
@@ -720,7 +729,8 @@ def render_docs(code, out, en, en_pages, langs):
             "dir": "rtl" if code in RTL else "ltr",
             "meta_title": esc(meta["title"]),
             "meta_description": esc(meta["description"]),
-            "head": docs_head(code, slug, meta["title"], meta["description"], prefix, graph, langs),
+            "head": docs_head(code, slug, meta["title"], meta["description"], prefix, graph, DOCS_INDEXED,
+                              index=code in DOCS_INDEXED),
             "styles": styles(prefix),
             "os_detect": OS_DETECT,
             "keys_detect": KEYS_DETECT,
@@ -755,15 +765,17 @@ def render_docs(code, out, en, en_pages, langs):
         dst.write_text(re.sub(r"\{\{(\w+)\}\}", fill, template), "utf-8")
 
 
-def docs_head(code, slug, title, desc, prefix, graph, langs):
-    """head() for a page of the guide: alternates only to the languages
-    the guide is in."""
+def docs_head(code, slug, title, desc, prefix, graph, langs, index=True):
+    """head() for a page of the guide: alternates only to langs, the languages
+    search engines may show; index=False keeps this page out of them."""
     url = docs_url(code, slug)
     title, desc = esc(title), esc(desc)
     og_image = og_image_url(code)
     ld = {"@context": "https://schema.org", "@graph": graph}
     lines = [f'<link rel="canonical" href="{url}">']
-    if len(langs) > 1:
+    if not index:
+        lines.append('<meta name="robots" content="noindex, follow">')
+    elif len(langs) > 1:
         lines += [f'<link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{docs_url(c, slug)}">' for c in langs]
         lines.append(f'<link rel="alternate" hreflang="x-default" href="{docs_url("en", slug)}">')
     lines += [
@@ -1067,31 +1079,67 @@ def make_og(langs):
             print("og", code)
 
 
+@functools.cache
+def git_dates():
+    """{path: date of its last commit} for the site's sources. Empty without
+    the full history (no git, a shallow clone): no date beats a wrong one."""
+    def git(*args):
+        return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=ROOT, check=True,
+                              capture_output=True, encoding="utf-8").stdout
+    try:
+        if git("rev-parse", "--is-shallow-repository").strip() != "false":
+            print("shallow clone: no dates in the sitemap")
+            return {}
+        log = git("log", "--format=commit %cs", "--name-only", "--", "site", "store/content")
+    except (OSError, subprocess.CalledProcessError):
+        print("no git history: no dates in the sitemap")
+        return {}
+    dates, day = {}, ""
+    for line in log.splitlines():
+        if line.startswith("commit "):
+            day = line.removeprefix("commit ")
+        elif line:
+            dates[line] = max(day, dates.get(line, ""))
+    return dates
+
+
+def last_changed(*paths):
+    """The day the text in these files last changed, or "" if unknown. Only
+    texts count: Google stops trusting dates that move with every deploy."""
+    return max((git_dates().get(p, "") for p in paths), default="")
+
+
+def sitemap_url(loc, alts, *sources):
+    day = last_changed(*sources)
+    return f"<url><loc>{loc}</loc>{f'<lastmod>{day}</lastmod>' if day else ''}{alts}</url>\n"
+
+
 def write_extras(out):
-    """sitemap.xml (every language, with its alternates), robots.txt and the
-    web manifest."""
-    today = datetime.date.today().isoformat()
+    """sitemap.xml (every page for search engines, with its alternates),
+    robots.txt and the web manifest."""
     urls = ""
     for path in ["", *[p for _, p, _ in PAGES]]:
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{page_url(c, path)}"/>'
                        for c, _ in LANGUAGES)
         alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en", path)}"/>'
-        urls += "".join(f"<url><loc>{page_url(c, path)}</loc><lastmod>{today}</lastmod>{alts}</url>\n"
-                        for c, _ in LANGUAGES)
-    langs = docs_langs()
+        urls += "".join(
+            sitemap_url(page_url(c, path), alts, *([f"site/content/pages/{c}.json"] if path else
+                                                   [f"site/content/{c}.json", f"store/content/{c}/store.json"]))
+            for c, _ in LANGUAGES)
+    langs = DOCS_INDEXED
     for d in DOCS:
         alts = ""
         if len(langs) > 1:
             alts = "".join(f'<xhtml:link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{docs_url(c, d)}"/>' for c in langs)
             alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{docs_url("en", d)}"/>'
-        urls += "".join(f"<url><loc>{docs_url(c, d)}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for c in langs)
+        urls += "".join(sitemap_url(docs_url(c, d), alts, f"site/docs/{c}/{d}.md") for c in langs)
     langs = about_langs()
     alts = ""
     if len(langs) > 1:
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{TAGS.get(c, c)}" href="{page_url(c, "about/")}"/>' for c in langs)
         alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en", "about/")}"/>'
-    urls += "".join(f"<url><loc>{page_url(c, 'about/')}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for c in langs)
-    urls += f"<url><loc>{SITE_URL}privacy/</loc><lastmod>{today}</lastmod></url>\n"
+    urls += "".join(sitemap_url(page_url(c, "about/"), alts, f"site/about/{c}.md") for c in langs)
+    urls += sitemap_url(f"{SITE_URL}privacy/", "", "site/privacy.html")
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
