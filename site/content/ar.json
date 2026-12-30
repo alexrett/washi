@@ -18,6 +18,7 @@
   "btn_github": "اعرضه على GitHub",
   "soon": "قريبًا",
   "brew_hint": "أو ثبّته عبر Homebrew:",
+  "winget_hint": "أو ثبّته عبر winget:",
 
   "ribbon_free": "مجاني، بلا مشتريات داخل التطبيق",
   "ribbon_open": "مفتوح المصدر",

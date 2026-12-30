@@ -16,7 +16,7 @@ if (menu) {
   });
 }
 
-// Copy the Homebrew command.
+// Copy the Homebrew or winget command.
 document.querySelectorAll("[data-copy]").forEach(function (b) {
   b.addEventListener("click", function () {
     if (!navigator.clipboard) return;

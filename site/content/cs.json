@@ -18,6 +18,7 @@
   "btn_github": "Zobrazit na GitHubu",
   "soon": "Již brzy",
   "brew_hint": "Nebo nainstalujte přes Homebrew:",
+  "winget_hint": "Nebo nainstalujte přes winget:",
 
   "ribbon_free": "Zdarma, bez nákupů v aplikaci",
   "ribbon_open": "Open source",

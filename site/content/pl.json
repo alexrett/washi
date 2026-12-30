@@ -18,6 +18,7 @@
   "btn_github": "Zobacz na GitHubie",
   "soon": "Już wkrótce",
   "brew_hint": "Lub zainstaluj przez Homebrew:",
+  "winget_hint": "Lub zainstaluj przez winget:",
 
   "ribbon_free": "Za darmo, bez zakupów w aplikacji",
   "ribbon_open": "Otwarty kod",
