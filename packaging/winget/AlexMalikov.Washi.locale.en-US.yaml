@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: AlexMalikov.Washi
-PackageVersion: 1.7.0
+PackageVersion: 1.7.2
 PackageLocale: en-US
 Publisher: Alex Malikov
 PublisherUrl: https://github.com/alexrett
@@ -30,11 +30,12 @@ Tags:
 - wysiwyg
 - writing
 ReleaseNotes: |-
-  - Several windows: File → New Window. Each window has its own tabs and folder, and all windows come back after a restart.
-  - Split view: View → Open Beside shows another tab, the note's Markdown source or a live PDF preview next to the note.
-  - Git sync built in, with no git to install: clone over HTTPS or SSH, sync from the sidebar, optional automatic sync after saving.
-  - Large notes open fast: a 1 MB note opens in about a quarter of a second instead of two.
-ReleaseNotesUrl: https://github.com/alexrett/washi/releases/tag/v1.7.0
+  - Right-click menu in the page: spelling suggestions, Cut, Copy and Paste, Format, Paragraph Style, Insert and, inside a table, the table commands.
+  - Typewriter mode is easier to leave: use the button at the top right, press Esc, or pick it in the right-click menu.
+  - Format → Picture… inserts a picture at the caret.
+  - The installer, opened by double click, shows Welcome, Ready to install and Finish, and can start Washi at the end. A quiet install starts nothing, as before.
+  - PDF export shows Chinese, Japanese, Korean, Hindi and Thai text.
+ReleaseNotesUrl: https://github.com/alexrett/washi/releases/tag/v1.7.2
 Documentations:
 - DocumentLabel: User guide
   DocumentUrl: https://washi.malikov.tech/docs/

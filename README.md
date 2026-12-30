@@ -45,7 +45,7 @@ no web view: text, tables, math and diagrams are drawn natively.
 | Platform | How |
 |---|---|
 | macOS 13+ (Apple silicon) | `brew install --cask alexrett/tap/washi`, or `Washi.dmg` from [Releases](https://github.com/alexrett/washi/releases/latest) |
-| Windows 10+ (x64) | `Washi-windows-x64.msi` (installer) or `Washi-windows-x64.zip` (portable) from [Releases](https://github.com/alexrett/washi/releases/latest) |
+| Windows 10+ (x64) | `winget install AlexMalikov.Washi`; `Washi-windows-x64.msi` (installer) or `Washi-windows-x64.zip` (portable) from [Releases](https://github.com/alexrett/washi/releases/latest) |
 | Linux (x86_64, aarch64) | `.deb` (Debian, Ubuntu), `.rpm` (Fedora, openSUSE) or `.tar.gz` from [Releases](https://github.com/alexrett/washi/releases/latest) |
 | iPhone and iPad (iOS 17+) | [App Store](https://apps.apple.com/app/id6842877409) |
 | Android 12+ | [Google Play](https://play.google.com/store/apps/details?id=dev.malikov.washi), or `Washi-android.apk` from [Releases](https://github.com/alexrett/washi/releases/latest) |
@@ -56,7 +56,8 @@ or `sudo dnf install ./Washi-linux-x86_64.rpm`; the archive has an
 newer (Ubuntu 22.04, Debian 12, Fedora 36 and later).
 
 The Windows build is not code-signed yet: SmartScreen asks you to confirm
-the first time (More info → Run anyway).
+the first time you open a downloaded file (More info → Run anyway). An
+install with winget skips that question.
 
 ## Build from source
 

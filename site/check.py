@@ -23,7 +23,7 @@ SAME_WORDS = {"Open source", "Download", "Questions", "Computer", "Windows, Linu
 # Names that must survive translation wherever English has them.
 # A name may also appear in its local spelling.
 ALSO = {"Markdown": ["마크다운"], ".md": ["md"]}
-KEEP = ["Washi", "Markdown", "iCloud", "GitHub", "Apache 2.0", "Rust", "Homebrew", "Pandoc", "Ollama", "Mermaid", "LaTeX", ".md",
+KEEP = ["Washi", "Markdown", "iCloud", "GitHub", "Apache 2.0", "Rust", "Homebrew", "winget", "Pandoc", "Ollama", "Mermaid", "LaTeX", ".md",
         "Claude Code", "Codex", "Gemini CLI", "Excel", "Google Sheets", "JSON", "YouTube", "EPUB", "SSH",
         "Typora", "Obsidian", "Electron", "DirectX", "Vulkan", "OpenGL", "Hunspell", "Wayland", "X11", "AirDrop",
         "Windows", "Linux", "washi.exe", "glibc", "xdg-desktop-portal"]

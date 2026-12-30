@@ -15,6 +15,7 @@
   "btn_github": "Megnézem a GitHubon",
   "soon": "Hamarosan",
   "brew_hint": "Vagy telepítsd Homebrew-val:",
+  "winget_hint": "Vagy telepítsd winget segítségével:",
   "ribbon_free": "Ingyenes, alkalmazáson belüli vásárlás nélkül",
   "ribbon_open": "Nyílt forráskód",
   "ribbon_account": "Nincs fiók",

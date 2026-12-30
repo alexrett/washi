@@ -18,6 +18,7 @@
   "btn_github": "Открыть на GitHub",
   "soon": "Скоро",
   "brew_hint": "Или установите через Homebrew:",
+  "winget_hint": "Или установите через winget:",
 
   "ribbon_free": "Бесплатно, без встроенных покупок",
   "ribbon_open": "Открытый исходный код",

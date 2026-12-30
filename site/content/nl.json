@@ -18,6 +18,7 @@
   "btn_github": "Bekijk op GitHub",
   "soon": "Binnenkort",
   "brew_hint": "Of installeer met Homebrew:",
+  "winget_hint": "Of installeer met winget:",
 
   "ribbon_free": "Gratis, geen in-app-aankopen",
   "ribbon_open": "Open source",

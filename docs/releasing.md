@@ -167,8 +167,7 @@ installer manifest:
 [Komac](https://github.com/russellbanks/Komac) (`brew install komac`, runs on
 macOS) and [wingetcreate](https://github.com/microsoft/winget-create)
 (Windows) do all of this from the package's last version in `winget-pkgs`
-and open the pull request from your fork of it. This works once the first
-version is merged there:
+and open the pull request from your fork of it:
 
 ```sh
 komac update AlexMalikov.Washi --version <version> --urls https://github.com/alexrett/washi/releases/download/v<version>/Washi-windows-x64.msi --submit
@@ -181,8 +180,8 @@ wingetcreate update AlexMalikov.Washi --version <version> --urls https://github.
 Both need a GitHub token (`komac token add`; wingetcreate asks to sign in).
 Copy the files they write back into `packaging/winget/`.
 
-The first version, and any edited by hand, is submitted from
-`packaging/winget/` as it is: `komac submit packaging/winget` or
+Manifests edited by hand are submitted from `packaging/winget/` as they
+are: `komac submit packaging/winget` or
 `wingetcreate submit packaging/winget`. On Windows,
 `winget validate --manifest packaging/winget` checks the files first. In
 `winget-pkgs`, a bot checks the pull request and installs the package in a

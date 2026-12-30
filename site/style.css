@@ -363,7 +363,7 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 [data-os="windows"] .platform[data-row="windows"],
 [data-os="linux"] .platform[data-row="linux"] { background: var(--primary-c); color: var(--on-primary-c); }
 :root:not([data-os="windows"], [data-os="linux"]) .platform[data-row="mac"] :is(.p-text p, .brew-hint),
-[data-os="windows"] .platform[data-row="windows"] .p-text p,
+[data-os="windows"] .platform[data-row="windows"] :is(.p-text p, .brew-hint),
 [data-os="linux"] .platform[data-row="linux"] .p-text p { color: inherit; opacity: .78; }
 :root:not([data-os="windows"], [data-os="linux"]) .platform[data-row="mac"] .p-act .btn,
 [data-os="windows"] .platform[data-row="windows"] .p-act .btn,

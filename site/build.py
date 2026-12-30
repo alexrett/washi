@@ -133,6 +133,7 @@ LIVE = {"app_store": True, "play": True, "windows": True, "linux": True}
 # While Google Play is not live, invite people to its closed test instead.
 PLAY_BETA = True
 BREW = "brew install --cask alexrett/tap/washi"
+WINGET = "winget install AlexMalikov.Washi"
 
 # (feature key, caption key in store.json or own title key, device, raw shot)
 FEATURES = [
@@ -461,6 +462,7 @@ def render(lang, template, out, en, en_pages):
         "linux_formats": formats("linux"),
         "os_detect": OS_DETECT,
         "brew": esc(BREW),
+        "winget": esc(WINGET),
         "ribbon": ribbon,
         "features": "".join(features),
         "all_cards": all_cards,

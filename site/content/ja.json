@@ -15,6 +15,7 @@
   "btn_github": "GitHubで見る",
   "soon": "近日公開",
   "brew_hint": "Homebrewでもインストールできます：",
+  "winget_hint": "wingetでもインストールできます：",
   "ribbon_free": "無料、アプリ内課金なし",
   "ribbon_open": "オープンソース",
   "ribbon_account": "アカウント不要",
