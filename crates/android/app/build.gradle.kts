@@ -120,7 +120,7 @@ gradle.taskGraph.whenReady {
 dependencies {
     implementation("androidx.games:games-activity:4.4.2")
     // One Kotlin standard library for AppCompat and its old dependencies.
-    implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.4.21"))
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.5.0"))
     implementation("androidx.appcompat:appcompat:1.8.0")
-    implementation("androidx.core:core:1.13.1")
+    implementation("androidx.core:core:1.20.0")
 }
